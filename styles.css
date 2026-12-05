@@ -1546,6 +1546,10 @@
 .lmp-tool-labeled svg { width: 16px; height: 16px; }
 .lmp-lib-pane-par { cursor: pointer; }
 .lmp-lib-doc [data-pid] { border-radius: 4px; transition: background-color 0.2s ease; }
+.lmp-lib-doc [data-pid].is-par-picked { background: color-mix(in srgb, var(--interactive-accent) 6%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 6%, transparent); }
+/* tocco su un paragrafo col pannello chiuso: l'apertura è un secondo tocco, voluto */
+.lmp-par-offer { position: absolute; z-index: 25; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); color: var(--text-normal); font-size: var(--font-ui-small); white-space: nowrap; }
+.lmp-par-offer svg { width: 16px; height: 16px; color: var(--text-accent); }
 .lmp-lib-doc [data-pid].is-par-selected { background: color-mix(in srgb, var(--interactive-accent) 9%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 9%, transparent); }
 .lmp-lib-doc [data-pid].is-flash { background: color-mix(in srgb, var(--interactive-accent) 22%, transparent); }
 .lmp-note-quote { font-size: 12.5px; color: var(--text-muted); font-style: italic; margin-bottom: 4px; }
@@ -2032,13 +2036,58 @@ button.lmp-ai-ask-copy { margin-top: 4px; }
 .lmp-ai-ask-form button { flex: none; width: 36px; height: 36px; }
 .lmp-ai-ask-clear.is-hidden { display: none; }
 
-/* Chiedi alla biblioteca */
-.lmp-chat { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
-.lmp-chat-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--text-muted); font-family: var(--font-interface); }
-.lmp-chat .lmp-ai-ask { margin: 0; }
-.lmp-chat .lmp-ai-ask-a { white-space: pre-line; }
-.lmp-chat-view { padding: 0 !important; display: flex; flex-direction: column; overflow: hidden; }
-.lmp-chat-view > .lmp-chat { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* Chiedi alla biblioteca: conversazioni a sinistra (sopra la chat quando è stretto), messaggi al centro, campo in basso.
+   Separazione solo a piani di colore: elenco e domande su --background-secondary, risposte sul fondo. L'accento solo su Invia. */
+.lmp-chat-view { padding: 0 !important; display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; }
+.lmp-chat-view .lmp-tb-title { flex: 1 1 auto; min-width: 0; cursor: default; }
+.lmp-chat { flex: 1 1 auto; min-height: 0; display: flex; position: relative; font-family: var(--font-interface); }
+.lmp-chat-side { flex: 0 0 250px; display: flex; flex-direction: column; gap: 1px; padding: 10px 8px 16px; overflow-y: auto; background: var(--background-secondary); }
+.lmp-chat-view.side-hidden .lmp-chat-side { display: none; }
+button.lmp-chat-new { justify-content: flex-start; gap: 8px; margin: 0 0 8px; height: 36px; padding: 0 10px; font-size: 14px; font-weight: 600; }
+button.lmp-chat-new svg { width: 16px; height: 16px; }
+.lmp-chat-group { padding: 14px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-faint); }
+.lmp-chat-item { display: flex; align-items: center; border-radius: 8px; }
+.lmp-chat-item:hover { background: var(--background-modifier-hover); }
+.lmp-chat-item.is-active { background: var(--background-modifier-active-hover); }
+button.lmp-chat-item-title { display: block; flex: 1 1 auto; min-width: 0; height: auto; padding: 7px 10px; border: none; background: none !important; box-shadow: none !important; text-align: left; font-size: 13px; font-weight: 400; color: var(--text-normal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lmp-chat-item-del { flex: none; opacity: 0; }
+.lmp-chat-item:hover .lmp-chat-item-del, .lmp-chat-item.is-active .lmp-chat-item-del, .lmp-chat-item-del:focus-visible, .is-mobile .lmp-chat-item-del { opacity: 1; }
+.lmp-chat-side-empty { padding: 8px 10px; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+.lmp-chat-backdrop { display: none; }
+@container (max-width: 699px) {
+  .lmp-chat-side, .lmp-chat-view.side-hidden .lmp-chat-side { display: none; position: absolute; inset: 0 auto 0 0; z-index: 2; width: min(290px, 85%); box-shadow: var(--shadow-l); }
+  .lmp-chat-view.side-shown .lmp-chat-side { display: flex; }
+  .lmp-chat-view.side-shown .lmp-chat-backdrop { display: block; position: absolute; inset: 0; z-index: 1; background: var(--background-modifier-cover); }
+}
+
+.lmp-chat-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+/* Chat nuova: titolo, indice e domande d'esempio al centro, il campo subito sotto (come la pagina iniziale di una chat). */
+.lmp-chat-main:not(:has(.lmp-ai-ask-turn)) { justify-content: center; padding-bottom: 8vh; }
+.lmp-chat-main:has(.lmp-ai-ask-turn) .lmp-chat-empty { display: none; }
+.lmp-chat-empty { padding: 0 16px 20px; text-align: center; }
+.lmp-chat-empty h2 { margin: 0 0 8px; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+.lmp-chat-info { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--text-muted); }
+.lmp-chat-info .lmp-small-btn { margin: 0; }
+.lmp-chat-sugg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.lmp-chat-sugg button { height: auto; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 400; white-space: normal; color: var(--text-muted); }
+.lmp-chat-sugg button:hover { color: var(--text-normal); }
+
+.lmp-chat-main > .lmp-ai-ask { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; border-radius: 0; background: none; }
+.lmp-chat-main:not(:has(.lmp-ai-ask-turn)) > .lmp-ai-ask { flex: 0 0 auto; }
+.lmp-chat-main .lmp-ai-ask-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px max(16px, calc((100% - 760px) / 2)) 8px; }
+.lmp-chat-main .lmp-ai-ask-list:empty { display: none; }
+.lmp-chat-main .lmp-ai-ask-turn { display: flex; flex-direction: column; padding: 0; margin-bottom: 32px; border: none; }
+.lmp-chat-main .lmp-ai-ask-q { align-self: flex-end; max-width: 80%; margin: 0 0 16px; padding: 9px 15px; border-radius: 20px 20px 6px 20px; background: var(--background-secondary); color: var(--text-normal); font-size: 15px; font-weight: 400; line-height: 1.5; white-space: pre-wrap; }
+.lmp-chat-main .lmp-ai-ask-a { font-size: 15px; line-height: 1.7; white-space: pre-line; }
+.lmp-chat-main .lmp-ai-ask-a.is-error { font-size: 14px; }
+.lmp-chat-main .lmp-ai-ask-turn > .lmp-small-btn { align-self: flex-start; margin: 6px 0 0 -8px; height: 28px; padding: 0 8px; border: none; background: none; box-shadow: none; color: var(--text-faint); }
+.lmp-chat-main .lmp-ai-ask-turn > .lmp-small-btn:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.lmp-chat-main .lmp-ai-ask-form { margin: 0 max(12px, calc((100% - 760px) / 2)) 22px; padding: 6px 6px 6px 16px; gap: 4px; border-radius: 26px; background: var(--background-secondary); align-items: flex-end; }
+.lmp-chat-main .lmp-ai-ask-input { padding: 8px 0; border: none; background: none; box-shadow: none; max-height: 200px; }
+.lmp-chat-main .lmp-ai-ask-input:focus { box-shadow: none; }
+.lmp-chat-main .lmp-ai-ask-form button.lmp-ai-ask-send { border-radius: 50%; background: var(--interactive-accent); color: var(--text-on-accent); }
+.lmp-chat-main .lmp-ai-ask-form button.lmp-ai-ask-send:hover { background: var(--interactive-accent-hover); }
+.lmp-chat-main .lmp-ai-ask-clear { display: none; }
 
 /* ---------- Vista unica (guscio): Bibbia, Biblioteca, SCRABB e Chiedi in una scheda ---------- */
 .lmp-shell { padding: 0 !important; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
@@ -2344,3 +2393,6 @@ button.lmp-lang-btn.lmp-par2-btn.is-active { color: var(--text-accent); backgrou
   .lmp-reader.lmp-par2-cols > .lmp-par2 { grid-column: 2; margin: 0.35em 0 1em; }
 }
 .lmp-main.is-paged > .lmp-reader.lmp-par2-cols { display: block; }
+
+/* Impostazioni: nota sui marchi in fondo */
+.lmp-legal { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--background-modifier-border); }

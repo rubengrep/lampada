@@ -248,9 +248,9 @@ class JwlImportModal extends Modal {
 
   onOpen() {
     const { contentEl } = this;
-    this.titleEl.setText(t('Importa backup JW Library'));
+    this.titleEl.setText(t('Importa backup JW Library®'));
     contentEl.createEl('p', {
-      text: t('Scegli un file .jwlibrary (in JW Library: Impostazioni → Backup e ripristino → Crea un backup). Puoi reimportare backup più recenti: le note già importate vengono saltate.'),
+      text: t('Scegli un file .jwlibrary (in JW Library®: Impostazioni → Backup e ripristino → Crea un backup). Puoi reimportare backup più recenti: le note già importate vengono saltate.'),
       cls: 'setting-item-description',
     });
     const opt = (key, name, desc) =>
@@ -259,7 +259,7 @@ class JwlImportModal extends Modal {
         .setDesc(desc)
         .addToggle((t) => t.setValue(this.opts[key]).onChange((v) => (this.opts[key] = v)));
     opt('bibleNotes', 'Note sulla Bibbia', t('Nelle note personali dei versetti ({folder}).', { folder: this.plugin.settings.notesFolder }));
-    opt('highlights', 'Evidenziazioni sulla Bibbia', t('Parola per parola, come in JW Library. Sostituiscono quelle importate prima; quelle create in Obsidian e non ancora esportate restano.'));
+    opt('highlights', 'Evidenziazioni sulla Bibbia', t('Parola per parola, come in JW Library®. Sostituiscono quelle importate prima; quelle create in Obsidian e non ancora esportate restano.'));
     opt('bookmarks', 'Segnalibri sulla Bibbia', t('Nei segnalibri del lettore.'));
     opt('pubNotes', 'Note sulle pubblicazioni', t('Un file per pubblicazione in {folder}.', { folder: `${this.plugin.settings.notesFolder}/JW Library` }));
 

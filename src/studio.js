@@ -349,7 +349,7 @@ function plain(md) {
  * ponytail: tetto di caratteri fisso; oltre si tralasciano le fonti meno vicine (prima cadono i "Citato in").
  */
 class SourceList {
-  constructor(budget = 200000) {
+  constructor(budget = 60000) {
     this.items = [];
     this.chars = 0;
     this.budget = budget;
@@ -374,12 +374,34 @@ class SourceList {
   }
 }
 
+/** Parole (le prime 6 lettere di quelle lunghe almeno 5: «proteggerà» e «protezione» contano uguale). */
+const stems = (s) => new Set((String(s).toLowerCase().match(/\p{L}{5,}/gu) || []).map((w) => w.slice(0, 6)));
+
 /**
- * Per le scritture citate: testo di ogni versetto, note di studio, note in calce, riferimenti a margine (Bibbia per lo
- * studio e Bibbia con riferimenti, con il testo) e i paragrafi delle pubblicazioni in "Citato in".
+ * Le fonti più vicine a `about` (il paragrafo o i versetti di cui si parla) prima: quante parole hanno in comune.
+ * Senza `about` restano nell'ordine in cui sono.
+ * ponytail: parole in comune, niente embedding; basta a scartare i «Citato in» che col paragrafo non c'entrano.
+ */
+function byRelevance(about, items) {
+  if (!about) return items;
+  const want = stems(about);
+  const score = (x) => {
+    const w = stems(x.text);
+    let n = 0;
+    for (const k of w) if (want.has(k)) n++;
+    return n / Math.sqrt(w.size || 1);
+  };
+  return items.map((x) => [score(x), x]).sort((a, b) => b[0] - a[0]).map((p) => p[1]);
+}
+
+/**
+ * Per le scritture citate: testo di ogni versetto, note di studio, note in calce, poi i riferimenti a margine (Bibbia per
+ * lo studio e Bibbia con riferimenti, con il testo) e i paragrafi delle pubblicazioni in "Citato in": di questi due solo
+ * i più vicini a `about` (al massimo `maxMargin` e `maxCites`). Mandarli tutti (centinaia) annegava il paragrafo: il
+ * modello rispondeva quasi uguale per ogni paragrafo.
  * `citesFirst`: i "Citato in" prima dei riferimenti a margine (se le fonti superano il tetto cadono questi).
  */
-async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 40, citesFirst = false } = {}) {
+async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 40, citesFirst = false, about = '', maxMargin = 12, maxCites = 8 } = {}) {
   const bible = plugin.bible;
   const verses = [];
   for (const ref of refs)
@@ -416,6 +438,7 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
 
   // 2. riferimenti a margine, con il loro testo
   const marginRefs = async () => {
+    const found = [];
     const seen = new Set(details.map((d) => d.label));
     for (const d of details) {
       const more = parseRefLinks(sec(d, 'Riferimenti')).map((x) => x.ref || bible.refFromLinkpath(x.link));
@@ -426,14 +449,16 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
         if (seen.has(lbl)) continue;
         seen.add(lbl);
         const p = await bible.previewRef(r2, lbl).catch(() => null);
-        if (p && p.text) list.add(t('Riferimento a margine di {ref}: {to}', { ref: d.label, to: lbl }), p.text, { verse: r2 });
+        if (p && p.text) found.push({ label: t('Riferimento a margine di {ref}: {to}', { ref: d.label, to: lbl }), text: p.text, target: { verse: r2 } });
       }
     }
+    for (const x of byRelevance(about, found).slice(0, maxMargin)) list.add(x.label, x.text, x.target);
   };
 
   // 3. "Citato in": il paragrafo della pubblicazione che cita il versetto
   const citedIn = async () => {
     const pubs = await bible.docPublications().catch(() => new Map());
+    const found = [];
     const seenCite = new Set();
     for (const d of details) {
       for (const line of sec(d, 'Citato in').split('\n')) {
@@ -448,10 +473,11 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
           if (seenCite.has(key)) continue;
           seenCite.add(key);
           const b = await bible.getBlock(file, `p${m[1]}`, '').catch(() => null);
-          if (b) list.add(`${pubs.get(file) ? `${pubs.get(file)}, ` : ''}«${title}» ¶${m[1]} ${t('(cita {ref})', { ref: d.label })}`, plain(b.md), { cite: file, par: +m[1] });
+          if (b) found.push({ label: `${pubs.get(file) ? `${pubs.get(file)}, ` : ''}«${title}» ¶${m[1]} ${t('(cita {ref})', { ref: d.label })}`, text: plain(b.md), target: { cite: file, par: +m[1] } });
         }
       }
     }
+    for (const x of byRelevance(about, found).slice(0, maxCites)) list.add(x.label, x.text, x.target);
   };
 
   for (const step of citesFirst ? [citedIn, marginRefs] : [marginRefs, citedIn]) await step();
@@ -460,13 +486,15 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
 // Prompt in italiano, tradotti quando servono con t(): restano identici tra le domande finché la lingua non cambia.
 // Uguale per spunti e domande: così l'articolo in cache (subito dopo) serve a tutte e due.
 const AI_SYSTEM = `Aiuti un Testimone di Geova a prepararsi alle adunanze e a studiare la Bibbia e le pubblicazioni.
-Ricevi l'articolo intero (o il capitolo della Bibbia) e molte fonti numerate [F1], [F2]…: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.
+Ricevi i paragrafi (o i versetti) di cui si parla, a volte con l'articolo intero o il capitolo della Bibbia, e fonti numerate [F1], [F2]…: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.
 Usa SOLO le fonti fornite. Non aggiungere informazioni, interpretazioni o spiegazioni che non ci sono.
 Il COMPITO alla fine del messaggio dice cosa fare e in che formato rispondere.`;
 
 const COMMENT_TASK = `Proponi 3 commenti diversi tra loro, secondo la RICHIESTA.
-- Ogni commento risponde alla domanda, in prima persona, con parole semplici e naturali, come si parla in sala: 1-3 frasi, al massimo 50 parole (circa 30 secondi), salvo richiesta diversa.
-- Non ripetere il paragrafo parola per parola: riformula.
+- Ogni commento risponde alla domanda (se c'è un PARAGRAFO SCELTO: dice quello che insegna quel paragrafo), in prima persona, con parole semplici e naturali, come si parla in sala: 1-3 frasi, al massimo 50 parole (circa 30 secondi), salvo richiesta diversa.
+- Prendi i commenti dal testo dei paragrafi (o dei versetti) riportati qui sopra e dalle scritture che citano. Se c'è il resto dell'articolo, serve solo a capire il contesto: non riassumerlo e non prendere da lì esempi o dettagli.
+- Almeno 2 commenti su 3 entrano nel dettaglio di una di quelle scritture con quello che le fonti dicono di lei: nota di studio, nota in calce, riferimento a margine o una pubblicazione che la cita. Di' da dove viene (es. «la nota di studio a Matteo 5:28 spiega che…»). Usa il dettaglio solo se si collega al punto dei paragrafi o si può applicare a quello; se non c'entra, lascialo.
+- Non ripetere il paragrafo parola per parola: riformula. Fai cominciare ogni commento in modo diverso.
 - Per ogni commento indica in "fonti" gli identificativi delle fonti che hai usato (es. "F3"), dalla più importante.
 Rispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}`;
 
@@ -507,16 +535,34 @@ const sourcesOf = (ctx, ids) => {
   return (Array.isArray(ids) ? ids : []).map((id) => byId.get(String(id).replace(/[[\]\s]/g, ''))).filter(Boolean);
 };
 
+/**
+ * Il testo dei paragrafi (o versetti) della richiesta, ripetuto accanto alla domanda: con solo il numero [F12] il modello
+ * guarda tutto l'articolo e dà quasi la stessa risposta per ogni paragrafo. Vuoto se è troppo lungo (es. un capitolo intero).
+ * ponytail: tetto fisso di 8000 caratteri; oltre si torna ai soli numeri.
+ */
+function focusText(ctx) {
+  const byId = new Map(ctx.sources.items.map((x) => [x.id, x]));
+  const text = (ctx.paragraphIds || []).map((id) => byId.get(id)).filter(Boolean).map((x) => `[${x.id}] (${x.label}) ${x.text}`).join('\n');
+  return text.length <= 8000 ? text : '';
+}
+
 async function suggestComments(plugin, ctx, preset) {
   const src = (ids) => ids.map((id) => `[${id}]`).join(' ');
   const middle = [];
-  // Senza domanda (un paragrafo qualsiasi, una parte del programma): si commenta il punto principale.
-  middle.push(t('DOMANDA DA COMMENTARE: {q}', { q: ctx.question || t('nessuna domanda stampata: commenta il punto principale dei paragrafi indicati') }));
-  middle.push(
-    t('PARAGRAFI DELLA DOMANDA: {p}', {
-      p: ctx.review ? t('domanda di ripasso: la risposta riassume il punto dell’articolo che la riguarda, cercalo nei paragrafi') : src(ctx.paragraphIds) || t('(vedi articolo)'),
-    })
-  );
+  const focus = focusText(ctx);
+  if (ctx.chosen && focus) {
+    // Un paragrafo scelto: i commenti parlano di quello, non della domanda (che copre anche i paragrafi vicini).
+    middle.push(`${t('PARAGRAFO SCELTO (i commenti parlano di questo, non degli altri paragrafi della domanda):')}\n${focus}`);
+    if (ctx.question) middle.push(t('DOMANDA STAMPATA, SOLO PER CONTESTO: {q}', { q: ctx.question }));
+  } else {
+    // Senza domanda (un paragrafo qualsiasi, una parte del programma): si commenta il punto principale.
+    middle.push(t('DOMANDA DA COMMENTARE: {q}', { q: ctx.question || t('nessuna domanda stampata: commenta il punto principale dei paragrafi indicati') }));
+    middle.push(
+      t('PARAGRAFI DELLA DOMANDA: {p}', {
+        p: ctx.review ? t('domanda di ripasso: la risposta riassume il punto dell’articolo che la riguarda, cercalo nei paragrafi') : focus ? `\n${focus}` : src(ctx.paragraphIds) || t('(vedi articolo)'),
+      })
+    );
+  }
   if (ctx.focus) middle.push(t('TESTO SELEZIONATO (i commenti partono da qui): «{focus}»', { focus: ctx.focus }));
   if (ctx.notes && ctx.notes.length) middle.push(`${t('MIE NOTE SU QUESTI PARAGRAFI:')}\n${ctx.notes.join('\n')}`);
   const text = await aiChat(plugin, t(AI_SYSTEM), aiMessage(ctx, middle, [t('RICHIESTA: {p}', { p: preset.prompt }), `${t('COMPITO:')}\n${t(COMMENT_TASK)}`]));
@@ -533,7 +579,8 @@ async function suggestComments(plugin, ctx, preset) {
 async function askAboutSources(plugin, ctx, question, history = []) {
   const src = (ids) => ids.map((id) => `[${id}]`).join(' ');
   const middle = [];
-  if (ctx.paragraphIds && ctx.paragraphIds.length) middle.push(t('PARAGRAFI DI CUI SI PARLA: {p}', { p: src(ctx.paragraphIds) }));
+  const focus = focusText(ctx);
+  if (ctx.paragraphIds && ctx.paragraphIds.length) middle.push(t('PARAGRAFI DI CUI SI PARLA: {p}', { p: focus ? `\n${focus}` : src(ctx.paragraphIds) }));
   if (ctx.question) middle.push(t('DOMANDA STAMPATA PER QUESTI PARAGRAFI: {q}', { q: ctx.question }));
   if (ctx.focus) middle.push(t('TESTO SELEZIONATO: «{focus}»', { focus: ctx.focus }));
   if (ctx.notes && ctx.notes.length) middle.push(`${t('MIE NOTE SU QUESTI PARAGRAFI:')}\n${ctx.notes.join('\n')}`);
@@ -564,7 +611,7 @@ function splitCited(text, ctx) {
  * `chat` ({ turns: [] }) lo tiene chi chiama, così la conversazione resta quando il pannello si ridisegna.
  * Restituisce il riquadro (da mettere nel pannello).
  */
-function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qualcosa su questo paragrafo…'), { ask: askFn } = {}) {
+function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qualcosa su questo paragrafo…'), { ask: askFn, onDone, onClear, scroll } = {}) {
   const box = createDiv('lmp-ai-ask');
   const list = box.createDiv('lmp-ai-ask-list');
   const turnEl = (turn) => {
@@ -574,6 +621,14 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qu
     if (turn.error) {
       a.addClass('is-error');
       a.setText(turn.error);
+      if (turn === chat.turns[chat.turns.length - 1]) {
+        const retry = el.createEl('button', { cls: 'lmp-small-btn lmp-ai-ask-copy', text: t('Riprova') });
+        retry.addEventListener('click', () => {
+          chat.turns.pop();
+          input.value = turn.q;
+          ask();
+        });
+      }
     } else if (!turn.a) {
       a.addClass('is-loading');
       a.setText(turn.status || t('Sto cercando nelle fonti…'));
@@ -598,15 +653,23 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qu
     for (const turn of chat.turns) list.appendChild(turnEl(turn));
     clear.toggleClass('is-hidden', !chat.turns.length);
     input.setAttr('placeholder', chat.turns.length ? t('Un’altra domanda…') : placeholder);
+    if (scroll) list.scrollTop = list.scrollHeight;
   };
   const form = box.createDiv('lmp-ai-ask-form');
   const input = form.createEl('textarea', { cls: 'lmp-ai-ask-input', attr: { rows: '1', 'aria-label': placeholder } });
+  // Il campo cresce con il testo (fino al massimo del CSS).
+  const fit = () => {
+    input.style.height = 'auto';
+    if (input.value) input.style.height = `${input.scrollHeight}px`;
+  };
+  input.addEventListener('input', fit);
   const send = form.createEl('button', { cls: 'clickable-icon lmp-ai-ask-send', attr: { 'aria-label': t('Chiedi') } });
   setIcon(send, 'send');
   const clear = form.createEl('button', { cls: 'clickable-icon lmp-ai-ask-clear', attr: { 'aria-label': t('Nuova conversazione') } });
   setIcon(clear, 'rotate-ccw');
   clear.addEventListener('click', () => {
     if (chat.busy) return;
+    if (onClear) return onClear();
     chat.turns = [];
     chat.ctx = null;
     draw();
@@ -615,6 +678,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qu
     const q = input.value.trim();
     if (!q || chat.busy) return;
     input.value = '';
+    fit();
     chat.busy = true;
     const turn = { q };
     const history = chat.turns.filter((x) => x.a).map((x) => ({ q: x.q, a: x.a }));
@@ -640,6 +704,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qu
     }
     chat.busy = false;
     chat.redraw();
+    if (onDone) onDone(chat);
   };
   send.addEventListener('click', ask);
   input.addEventListener('keydown', (e) => {
@@ -762,7 +827,7 @@ async function showAiSuggestions(plugin, preset, getCtx, { btn, ta, place, onSou
 /**
  * Contesto per l'AI su alcuni versetti di un capitolo (`d` = bible.getChapter; senza versetti: il capitolo intero):
  * il capitolo, le tue note che citano i versetti e, per ognuno, note di studio, note in calce, "Citato in" e riferimenti.
- * ponytail: tetto di 400.000 caratteri (~100k token); oltre cadono prima i riferimenti a margine, poi i "Citato in".
+ * Dei riferimenti a margine e dei "Citato in" solo i più vicini ai versetti scelti (vedi addScriptureSources).
  */
 async function verseAiCtx(plugin, d, vs, title, focus) {
   const bible = plugin.bible;
@@ -781,7 +846,8 @@ async function verseAiCtx(plugin, d, vs, title, focus) {
       seen.add(key);
       sources.add(t('Mia nota «{name}» (cita {ref})', { name: e.path.split('/').pop().replace(/\.md$/, ''), ref: bible.refLabel(at(v)) }), e.snippet, { note: e.path, line: e.line });
     }
-  await addScriptureSources(plugin, chosen.map(at), sources, '', { maxVerses: Infinity, citesFirst: true });
+  const about = vs ? [focus, ...vs.map((v) => bible.verseText(d, v))].filter(Boolean).join(' ') : '';
+  await addScriptureSources(plugin, chosen.map(at), sources, '', { maxVerses: Infinity, citesFirst: true, about, ...(vs ? {} : { maxMargin: 30, maxCites: 30 }) });
   return {
     title: t('Bibbia, {ref}', { ref: bible.refLabel({ book: d.book.num, chapter: d.chapter }) }),
     question: t('Che cosa impariamo da {ref}?', { ref: title }),

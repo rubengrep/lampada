@@ -256,8 +256,8 @@ class LampadaPlugin extends Plugin {
         else new Notice(t('Nessun riferimento biblico in questa riga.'));
       },
     });
-    this.addCommand({ id: 'import-jwlibrary', name: t('Importa backup JW Library…'), callback: () => new JwlImportModal(this).open() });
-    this.addCommand({ id: 'export-jwlibrary', name: t('Esporta backup JW Library…'), callback: () => new JwlExportModal(this).open() });
+    this.addCommand({ id: 'import-jwlibrary', name: t('Importa backup JW Library®…'), callback: () => new JwlImportModal(this).open() });
+    this.addCommand({ id: 'export-jwlibrary', name: t('Esporta backup JW Library®…'), callback: () => new JwlExportModal(this).open() });
     this.addCommand({
       id: 'note-refs',
       name: t('Mostra i versetti citati in questa nota'),
@@ -901,6 +901,7 @@ class LampadaPlugin extends Plugin {
     if (this.mergingConflicts) return;
     this.mergingConflicts = true;
     try {
+      await this.mergePositionCopies().catch((e) => console.warn('[lampada] copie di position.json non unite', e));
       const a = this.app.vault.adapter;
       const path = this.userDataPath;
       const dir = path.slice(0, path.lastIndexOf('/'));
@@ -1323,14 +1324,39 @@ class LampadaPlugin extends Plugin {
    * Dove si è arrivati a leggere (Bibbia e ogni documento), condiviso tra dispositivi: vince la lettura più recente.
    * File piccolo a parte: quello dei dati utente è grande e lento da riscrivere a ogni pagina.
    */
-  async readPositions() {
-    const f = (await this.readJson(this.positionPath)) || {};
-    const m = this.positions || { docs: {} };
+  async readPositions(extra = []) {
     const newer = (a, b) => (!a ? b : !b ? a : (a.t || 0) >= (b.t || 0) ? a : b);
-    const docs = { ...(f.docs || {}) };
-    for (const [k, v] of Object.entries(m.docs || {})) docs[k] = newer(v, docs[k]);
-    this.positions = { bible: newer(m.bible, f.bible), docs };
+    // File, copie in conflitto, memoria: a parità di ora vince l'ultimo.
+    let bible = null;
+    const docs = {};
+    for (const p of [(await this.readJson(this.positionPath)) || {}, ...extra, this.positions || {}]) {
+      bible = newer(p.bible, bible);
+      for (const [k, v] of Object.entries(p.docs || {})) docs[k] = newer(v, docs[k]);
+    }
+    this.positions = { bible, docs };
     return this.positions;
+  }
+
+  async writePositions(cur) {
+    cur.docs = Object.fromEntries(Object.entries(cur.docs).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 300));
+    await this.app.vault.adapter.write(this.positionPath, JSON.stringify(cur));
+  }
+
+  /** Copie in conflitto di position.json (Syncthing): unite (vince la lettura più recente) e poi cancellate. */
+  async mergePositionCopies() {
+    const a = this.app.vault.adapter;
+    const path = this.positionPath;
+    const prefix = `${path.replace(/\.json$/, '')}.sync-conflict-`;
+    const list = await a.list(path.slice(0, path.lastIndexOf('/'))).catch(() => null);
+    const copies = [];
+    for (const f of list ? list.files : []) {
+      if (!f.startsWith(prefix) || !f.endsWith('.json')) continue;
+      const data = await this.readJson(f);
+      if (data) copies.push([f, data]); // illeggibile = ancora in arrivo
+    }
+    if (!copies.length) return;
+    await this.writePositions(await this.readPositions(copies.map(([, d]) => d)));
+    for (const [f] of copies) await a.remove(f).catch(() => null);
   }
 
   /** doc: id del documento, oppure null per la Bibbia. */
@@ -1342,9 +1368,7 @@ class LampadaPlugin extends Plugin {
     window.clearTimeout(this.positionTimer);
     this.positionTimer = window.setTimeout(async () => {
       try {
-        const cur = await this.readPositions();
-        cur.docs = Object.fromEntries(Object.entries(cur.docs).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 300));
-        await this.app.vault.adapter.write(this.positionPath, JSON.stringify(cur));
+        await this.writePositions(await this.readPositions());
       } catch (e) {
         console.warn('[lampada] posizione di lettura non salvata', e);
       }
@@ -1861,7 +1885,7 @@ class LampadaPlugin extends Plugin {
   detectBibleLink(target, forClick) {
     if (!(target instanceof HTMLElement) || !this.bible.validCodes) return null;
     // Bibbia, testo delle pubblicazioni e pannello "approfondisci" gestiscono da sé i loro link.
-    if (target.closest('.lmp-view, .lmp-hover-card, .modal-container, .lmp-lib [data-pid], .lmp-deep')) return null;
+    if (target.closest('.lmp-view, .lmp-hover-card, .modal-container, .lmp-lib-doc, .lmp-deep')) return null;
     const a = target.closest('a');
     if (a) {
       const href = a.getAttribute('href') || '';
@@ -1974,8 +1998,9 @@ class LampadaPlugin extends Plugin {
         fn();
       });
     };
-    act(t('Apri nel lettore'), () => this.openReader(info.ref));
-    act('JW Library', () => this.openInJwLibrary(info.ref));
+    act(t('Apri in Lampada'), () => this.openReader(info.ref));
+    act('JW Library®', () => this.openInJwLibrary(info.ref));
+    if (info.deep) act(t('Approfondisci'), info.deep);
 
     const r = info.el.getBoundingClientRect();
     card.show();

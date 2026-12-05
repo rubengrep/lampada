@@ -46,7 +46,7 @@ Formati dei dati del vault (note, indici, campi risposta): skill `jwstudy-format
 - Nessun dato personale nel repo; commit con l'email noreply di GitHub.
 - Prove in `test/*.test.js` (Node, con `test/obsidian-finto.js` al posto di `obsidian`, senza DOM; per l'HTML c'è `test/dom-finto.js`, un `DOMParser` minimo).
 - Gli indici in `.lampada/markdown/index/<simbolo>.json` li scrive l'importatore: il plugin modifica solo quelli che ha scritto lui dagli EPUB (`source: "epub"`; per un periodico di un'altra fonte i numeri nuovi vanno in `<simbolo>.epub.json`). I documenti scaricati (da un'estensione) vanno in `<simbolo>.wol.json`.
-- Nessun nome di marchio in README e manifest; "JW Library" solo dove serve per la compatibilità (backup `.jwlibrary`, "Apri in JW Library").
+- Nessun nome di marchio nel manifest; "JW Library" solo dove serve per la compatibilità (backup `.jwlibrary`, "Apri in JW Library®"), e **sempre come "JW Library®"** nei testi dell'interfaccia, nel README e nelle novità. Non nei dati (cartella `JW Library/`, `*JW Library · data*` nelle note): si rileggono. La nota sui marchi è nel README (sezione Marchi) e in fondo alle impostazioni; niente frasi su permessi o licenze di Watch Tower: Lampada non ne ha.
 - Nomi interni senza "jw": classi CSS con prefisso `lmp-`, viste ed eventi `lampada-…`/`lampada:…`. Fanno eccezione i moduli del formato `.jwlibrary` (`jwl-formati.js`…).
 
 ## Pubblicare un aggiornamento

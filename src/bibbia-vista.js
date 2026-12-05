@@ -430,7 +430,7 @@ class BibleView extends ItemView {
       menu.addItem((i) => i.setTitle(t('Spunti sul capitolo')).setIcon('lightbulb').onClick((evt) => this.bibleAi(evt, null)));
       menu.addItem((i) =>
         i
-          .setTitle(t('Apri il capitolo in JW Library'))
+          .setTitle(t('Apri il capitolo in JW Library®'))
           .setIcon('smartphone')
           .onClick(() => this.plugin.openInJwLibrary({ book: this.state.book, chapter: this.state.chapter, verse: this.primary ?? 1 }))
       );
@@ -782,7 +782,7 @@ class BibleView extends ItemView {
     const tagsCard = quick.createDiv('lmp-continue lmp-tags-card');
     setIcon(tagsCard.createDiv('lmp-continue-icon'), 'tags');
     const tagsTxt = tagsCard.createDiv();
-    tagsTxt.createDiv({ cls: 'lmp-continue-label', text: t('Note di JW Library') });
+    tagsTxt.createDiv({ cls: 'lmp-continue-label', text: t('Note di JW Library®') });
     tagsTxt.createDiv({ cls: 'lmp-continue-ref', text: t('Etichette') });
     tagsCard.addEventListener('click', () => this.navigate({ mode: 'tags' }));
 
@@ -849,7 +849,7 @@ class BibleView extends ItemView {
     const counts = new Map();
     for (const n of notes) for (const t of n.tags) counts.set(t, (counts.get(t) || 0) + 1);
     if (!counts.size) {
-      wrap.createDiv({ cls: 'lmp-empty', text: t('Nessuna etichetta: importa un backup di JW Library o aggiungi #etichette nei blocchi delle note.') });
+      wrap.createDiv({ cls: 'lmp-empty', text: t('Nessuna etichetta: importa un backup di JW Library® o aggiungi #etichette nei blocchi delle note.') });
       return;
     }
     const input = wrap.createEl('input', { type: 'search', cls: 'lmp-tags-filter', attr: { placeholder: t('Filtra le etichette…') } });
@@ -1836,7 +1836,7 @@ class BibleView extends ItemView {
       new Notice(t('Versetto copiato'));
     });
     tool('lightbulb', t('Spunti su questi versetti'), (evt) => this.bibleAi(evt, [...this.selected]));
-    tool('smartphone', t('Apri in JW Library'), () => this.plugin.openInJwLibrary(info.ref));
+    tool('smartphone', t('Apri in JW Library®'), () => this.plugin.openInJwLibrary(info.ref));
     tool('more-horizontal', t('Altre azioni'), (evt) => {
       const menu = new Menu();
       menu.addItem((it) => it.setTitle(t('Copia link')).setIcon('link').onClick(async () => {

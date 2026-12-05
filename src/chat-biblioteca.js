@@ -1,4 +1,4 @@
-import { ItemView, Notice, Platform, TFile, setIcon } from 'obsidian';
+import { ItemView, Notice, Platform, TFile, normalizePath, setIcon } from 'obsidian';
 import { dataDir } from './costanti.js';
 import { fileAt, readFile } from './file.js';
 import { contentLang, lang, t } from './lingua.js';
@@ -218,8 +218,51 @@ async function runTool(plugin, list, name, args) {
  * Una domanda nella chat: l'AI fa le sue ricerche (dice a che punto è con `status`) e risponde con le fonti [F…].
  * La conversazione (messaggi e fonti) resta in chat.ctx fino a "Nuova conversazione".
  */
+const stripCites = (s) => String(s).replace(/\s*\[F\d+(?:\s*,\s*F\d+)*\]/g, '');
+
+/* ---------------- conversazioni salvate ---------------- */
+
+// Un file per conversazione, con i dati dell'utente: arriva sugli altri dispositivi e due conversazioni non si scontrano.
+const chatDir = (plugin) => normalizePath(`${plugin.settings.notesFolder}/JW Library/chat`);
+
+/** Conversazioni salvate, dalla più recente. */
+async function listChats(plugin) {
+  const list = await plugin.app.vault.adapter.list(chatDir(plugin)).catch(() => null);
+  const out = [];
+  for (const f of list ? list.files : []) {
+    if (!f.endsWith('.json') || f.includes('.sync-conflict-')) continue;
+    const c = await plugin.readJson(f);
+    if (c && c.id && Array.isArray(c.turns)) out.push(c);
+  }
+  return out.sort((x, y) => (y.updated || 0) - (x.updated || 0));
+}
+
+/** Salva la conversazione (solo le domande con risposta; delle fonti l'inizio del testo, per il suggerimento). */
+async function saveChat(plugin, chat) {
+  const turns = chat.turns
+    .filter((x) => x.a)
+    .map((x) => ({ q: x.q, a: x.a, parts: (x.parts || []).map((p) => (p.src ? { src: { label: p.src.label, text: p.src.text.slice(0, 300), target: p.src.target } } : p)) }));
+  if (!turns.length) return;
+  chat.id = chat.id || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  chat.created = chat.created || Date.now();
+  chat.title = chat.title || turns[0].q.replace(/\s+/g, ' ').slice(0, 80);
+  const a = plugin.app.vault.adapter;
+  const dir = chatDir(plugin);
+  if (!(await a.exists(dir))) await a.mkdir(dir);
+  await a.write(`${dir}/${chat.id}.json`, JSON.stringify({ id: chat.id, title: chat.title, created: chat.created, updated: Date.now(), turns }));
+}
+
+/** Gruppo per data nell'elenco, come «Oggi», «Ieri»… */
+function chatGroup(time, now = Date.now()) {
+  const day = (x) => new Date(x).setHours(0, 0, 0, 0);
+  const days = Math.round((day(now) - day(time)) / 86400000);
+  return days <= 0 ? 'Oggi' : days === 1 ? 'Ieri' : days < 7 ? 'Ultimi 7 giorni' : days < 30 ? 'Ultimi 30 giorni' : 'Prima';
+}
+
 async function askLibrary(plugin, chat, question, status) {
-  const st = chat.ctx || (chat.ctx = { sources: new SourceList(400000), messages: [] });
+  // Conversazione ripresa (salvata, o dopo un errore): le domande e risposte di prima, senza le fonti [F…] di allora.
+  const history = () => (chat.turns || []).filter((x) => x.a).slice(-10).flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: stripCites(x.a) }]);
+  const st = chat.ctx || (chat.ctx = { sources: new SourceList(400000), messages: history() });
   const meta = plugin.librarySearch && plugin.librarySearch.reader && plugin.librarySearch.reader.meta;
   const system = withUserStyle(plugin, t(CHAT_SYSTEM) + (meta && meta.noteTotal ? t(NOTES_HINT) : ''));
   st.messages.push({ role: 'user', content: question });
@@ -266,6 +309,7 @@ class LibraryChatView extends ItemView {
     super(leaf);
     this.plugin = plugin;
     this.chat = { turns: [] };
+    this.chats = [];
     this.building = false;
   }
 
@@ -285,7 +329,7 @@ class LibraryChatView extends ItemView {
     const root = this.contentEl;
     root.empty();
     root.addClass('lmp-chat-view');
-    // Stessa barra delle altre sezioni: Indietro, selettore, titolo.
+    // Stessa barra delle altre sezioni: Indietro, selettore, titolo; poi conversazioni e nuova chat.
     const tb = root.createDiv('lmp-toolbar');
     this.backBtn = tb.createEl('button', { cls: 'lmp-tb-btn clickable-icon', attr: { 'aria-label': t('Indietro') } });
     setIcon(this.backBtn, 'arrow-left');
@@ -293,19 +337,96 @@ class LibraryChatView extends ItemView {
     this.backBtn.toggle(!!this.inShell);
     addViewSwitch(tb, this.plugin, 'chat', () => {}, this.inShell);
     tb.createDiv({ cls: 'lmp-tb-title', text: Platform.isPhone ? t('Chiedi') : t('Chiedi alla biblioteca') });
-    this.bodyEl = root.createDiv('lmp-chat');
-    await (this.rendering = this.render());
+    const side = tb.createEl('button', { cls: 'lmp-tb-btn clickable-icon', attr: { 'aria-label': t('Conversazioni') } });
+    setIcon(side, 'panel-left');
+    side.addEventListener('click', () => this.toggleSide());
+    const add = tb.createEl('button', { cls: 'lmp-tb-btn clickable-icon', attr: { 'aria-label': t('Nuova chat') } });
+    setIcon(add, 'square-pen');
+    add.addEventListener('click', () => this.openChat(null));
+    const wrap = root.createDiv('lmp-chat');
+    this.sideEl = wrap.createDiv('lmp-chat-side');
+    wrap.createDiv('lmp-chat-backdrop').addEventListener('click', () => root.removeClass('side-shown'));
+    this.bodyEl = wrap.createDiv('lmp-chat-main');
+    await (this.rendering = Promise.all([this.render(), this.renderSide()]));
   }
 
   snapshot() {
     return {};
   }
 
+  /** Stretto (telefono): l'elenco si apre sopra la chat. Largo: sta a sinistra e si può nascondere. */
+  toggleSide() {
+    const root = this.contentEl;
+    if (root.clientWidth < 700) {
+      root.removeClass('side-hidden');
+      root.toggleClass('side-shown', !root.hasClass('side-shown'));
+    } else root.toggleClass('side-hidden', !root.hasClass('side-hidden'));
+  }
+
+  async renderSide() {
+    const chats = await listChats(this.plugin);
+    const el = this.sideEl;
+    el.empty();
+    this.chats = chats;
+    const add = el.createEl('button', { cls: 'lmp-chat-new' });
+    setIcon(add.createSpan(), 'square-pen');
+    add.createSpan({ text: t('Nuova chat') });
+    add.addEventListener('click', () => this.openChat(null));
+    if (!chats.length) el.createDiv({ cls: 'lmp-chat-side-empty', text: t('Qui restano le conversazioni che fai, anche sugli altri dispositivi.') });
+    let group = '';
+    for (const c of chats) {
+      const g = chatGroup(c.updated || c.created);
+      if (g !== group) el.createDiv({ cls: 'lmp-chat-group', text: t((group = g)) });
+      const row = el.createDiv({ cls: 'lmp-chat-item' });
+      row.toggleClass('is-active', c.id === this.chat.id);
+      const open = row.createEl('button', { cls: 'lmp-chat-item-title', text: c.title || t('Conversazione'), attr: { title: c.title || '' } });
+      open.addEventListener('click', () => this.openChat(c));
+      const del = row.createEl('button', { cls: 'clickable-icon lmp-chat-item-del', attr: { 'aria-label': t('Elimina la conversazione') } });
+      setIcon(del, 'trash-2');
+      del.addEventListener('click', () => this.deleteChat(c));
+    }
+  }
+
+  /** c: una conversazione salvata, null = nuova. */
+  openChat(c) {
+    this.chat = c ? { id: c.id, title: c.title, created: c.created, turns: c.turns.map((x) => ({ ...x })) } : { turns: [] };
+    this.contentEl.removeClass('side-shown');
+    for (const row of this.sideEl.querySelectorAll('.lmp-chat-item')) row.removeClass('is-active');
+    this.renderSide();
+    return (this.rendering = this.render());
+  }
+
+  /** Si cancella subito; per qualche secondo «Annulla» la rimette com'era. */
+  async deleteChat(c) {
+    const a = this.app.vault.adapter;
+    const path = `${chatDir(this.plugin)}/${c.id}.json`;
+    const raw = await a.read(path).catch(() => null);
+    await a.remove(path).catch(() => null);
+    if (this.chat.id === c.id) this.openChat(null);
+    else this.renderSide();
+    if (!raw) return;
+    const notice = new Notice(
+      createFragment((f) => {
+        f.appendText(`${t('Conversazione eliminata.')} `);
+        const undo = f.createEl('a', { text: t('Annulla'), href: '#' });
+        undo.addEventListener('click', async (e) => {
+          e.preventDefault();
+          notice.hide();
+          await a.write(path, raw);
+          this.renderSide();
+        });
+      }),
+      8000,
+    );
+  }
+
   async render() {
     const el = this.bodyEl;
     el.empty();
     this.canAsk = false;
-    const info = el.createDiv('lmp-chat-info');
+    const empty = el.createDiv('lmp-chat-empty');
+    empty.createEl('h2', { text: t('Chiedi alla biblioteca') });
+    const info = empty.createDiv('lmp-chat-info');
     const search = this.plugin.librarySearch;
     let reader = null;
     try {
@@ -335,14 +456,27 @@ class LibraryChatView extends ItemView {
     btn.disabled = this.building;
     btn.addEventListener('click', () => this.buildIndex());
     if (!reader) return;
-    el.appendChild(renderAskBox(this.plugin, null, this.chat, (x) => this.openSource(x), t('Chiedi qualcosa alle pubblicazioni…'), { ask: (q, chat, status) => askLibrary(this.plugin, chat, q, status) }));
+    const chat = this.chat;
+    el.appendChild(
+      renderAskBox(this.plugin, null, chat, (x) => this.openSource(x), t('Chiedi qualcosa alle pubblicazioni…'), {
+        ask: (q, c, status) => askLibrary(this.plugin, c, q, status),
+        onDone: () => saveChat(this.plugin, chat).then(() => this.renderSide(), (e) => new Notice(t('Conversazione non salvata: {e}', { e: e.message || e }))),
+        onClear: () => this.openChat(null),
+        scroll: true,
+      }),
+    );
     this.canAsk = true;
+    const sugg = empty.createDiv('lmp-chat-sugg');
+    for (const q of [t('Cosa insegna la Bibbia sulla risurrezione?'), t('Come posso vincere l’ansia?'), t('Chi era Melchisedec?')]) {
+      sugg.createEl('button', { text: q }).addEventListener('click', () => this.askNow(q, false));
+    }
     const input = el.querySelector('textarea');
     if (input && !Platform.isMobile) input.focus();
   }
 
-  /** Fa subito una domanda (da "Cerca o chiedi"): come scriverla nel campo e premere invio. */
-  async askNow(q) {
+  /** Fa subito una domanda (da "Cerca o chiedi": in una chat nuova): come scriverla nel campo e premere invio. */
+  async askNow(q, fresh = true) {
+    if (fresh && this.chat.turns.length) await this.openChat(null);
     await this.rendering;
     const input = this.bodyEl.querySelector('.lmp-ai-ask-input');
     const send = this.bodyEl.querySelector('.lmp-ai-ask-send');
@@ -385,4 +519,4 @@ class LibraryChatView extends ItemView {
   }
 }
 
-export { CHAT_VIEW_TYPE, LibraryChatView, LibrarySearch, askLibrary };
+export { CHAT_VIEW_TYPE, LibraryChatView, LibrarySearch, askLibrary, chatGroup, listChats, saveChat };

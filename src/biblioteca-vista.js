@@ -1,6 +1,6 @@
 import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform } from 'obsidian';
 import { LIB_VIEW_TYPE, findDocLabel, isoDate, issueLabel, mondayOf, weekLabel } from './biblioteca-dati.js';
-import { BIBLE_LANGS, epubInfo, renderBibleDownload } from './bibbia-epub.js';
+import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bibbia-epub.js';
 import { EpubImportModal } from './biblioteca-epub.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './costanti.js';
 import { paragraphsOf } from './ricerca.js';
@@ -192,7 +192,7 @@ class LibraryView extends ItemView {
     this.registerDomEvent(this.mainEl, 'click', (evt) => this.onLinkClick(evt), { capture: true });
     this.buildSelectionBar();
     this.registerDomEvent(document, 'selectionchange', debounce(() => this.onSelectionChange(), 200, true));
-    this.registerDomEvent(this.mainEl, 'scroll', () => this.hideSelectionBar());
+    this.registerDomEvent(this.mainEl, 'scroll', () => (this.hideSelectionBar(), this.hideParOffer()));
     autoHideBars(this, this.mainEl);
     this.registerEvent(this.app.workspace.on('lampada:scrabb-changed', () => {
       this.layoutDocNoteSquares();
@@ -268,6 +268,7 @@ class LibraryView extends ItemView {
     if (token !== this.renderToken) return;
     if (opts.push !== false && this.state.mode) this.pushHistory();
     this.state = { mode: target.mode || 'home', sym: target.sym, issue: target.issue, doc: target.doc, letter: target.letter, week: target.week, cat: target.cat, url: target.url, title: target.title };
+    this.hideParOffer();
     this.paneMode = null;
     this.panePar = null;
     this.docWrap = null;
@@ -756,8 +757,9 @@ class LibraryView extends ItemView {
       menu.addItem((it) => {
         if (code === cur) return it.setTitle(name).setChecked(true);
         if (have.includes(code)) return it.setTitle(name).onClick(() => this.openInLang(code, p, issue, d));
-        if (!bibles[i]) return it.setTitle(t('{lingua} · prima scarica la Bibbia', { lingua: name })).onClick(() => this.plugin.setPubLang(code));
-        it.setTitle(t('Scarica in {lingua}', { lingua: name })).setIcon('download').onClick(() => this.downloadInLang(code, name, p, issue));
+        it.setTitle(bibles[i] ? t('Scarica in {lingua}', { lingua: name }) : t('Scarica in {lingua} (con la Bibbia)', { lingua: name }))
+          .setIcon('download')
+          .onClick(() => this.downloadInLang(code, name, p, issue, d));
       });
     });
     menu.showAtMouseEvent(evt);
@@ -784,15 +786,30 @@ class LibraryView extends ItemView {
     this.navigate(target, { push: false });
   }
 
-  async downloadInLang(code, name, p, issue) {
+  /**
+   * Scarica la pubblicazione (o il numero) nella lingua code, e prima la Bibbia di quella lingua se manca (serve per i
+   * versetti). Dalla pubblicazione: apre quella lingua. Da un documento (d): si resta qui, con la nuova lingua affiancata.
+   */
+  async downloadInLang(code, name, p, issue, d) {
+    const back = pubLang(this.plugin.settings);
+    let done = false;
     try {
       if (!(await epubInfo(code, p.symbol, issue || ''))) return new Notice(t('Su jw.org non c’è un EPUB in {lingua} di questa pubblicazione.', { lingua: name }));
-      await this.plugin.setPubLang(code);
-      if (await this.plugin.importFromJw(p.symbol, issue || '', () => {}, p.category)) {
-        await this.plugin.openLibraryAt(issue ? { mode: 'issue', sym: p.symbol, issue } : { mode: 'pub', sym: p.symbol });
-      }
+      if (await hasBibleIn(this.plugin, code)) await this.plugin.setPubLang(code);
+      else await downloadBible(this.plugin, code); // poi passa da sola a quella lingua
+      done = !!(await this.plugin.importFromJw(p.symbol, issue || '', () => {}, p.category));
+      if (done && !d) await this.plugin.openLibraryAt(issue ? { mode: 'issue', sym: p.symbol, issue } : { mode: 'pub', sym: p.symbol });
     } catch (e) {
       if (!e.cancelled) new Notice(`${t('Scarica in {lingua}', { lingua: name })}: ${e.message || e}`);
+    } finally {
+      if (d && (done || pubLang(this.plugin.settings) !== back)) {
+        if (done) {
+          this.plugin.ui.libPar2 = code;
+          this.plugin.requestSave();
+        }
+        await this.plugin.setPubLang(back);
+        await this.plugin.openLibraryAt({ mode: 'doc', sym: p.symbol, doc: d.id });
+      }
     }
   }
 
@@ -900,10 +917,11 @@ class LibraryView extends ItemView {
     const wrap = this.mainEl.createDiv('lmp-lib-doc');
     const top = wrap.createDiv('lmp-lib-doc-top');
     const crumbs = top.createDiv('lmp-lib-crumbs');
-    // Lingua: solo se il documento c'è anche in un'altra lingua.
+    // Lingua: apre o scarica il documento in un'altra lingua; le lingue affiancate solo se c'è già in un'altra.
     this.pubLangsOf(d.pub).then((have) => {
-      if (!have.length || token !== this.renderToken) return;
+      if (token !== this.renderToken) return;
       pubLangButton(this.plugin, top, (evt) => this.pubLangMenu(evt, d.pub, d.issue !== 'altro' ? d.issue : '', d));
+      if (!have.length) return;
       const par2 = this.plugin.ui.libPar2;
       const on = have.includes(par2);
       const mode = this.plugin.ui.libPar2Mode || 'cols';
@@ -1239,6 +1257,8 @@ class LibraryView extends ItemView {
    */
   async docAiCtx({ label, q, used, focus }) {
     const d = this.currentDoc();
+    // Paragrafo scelto (non una domanda): i commenti parlano di quello.
+    const chosen = !label && Array.isArray(used) && used.length === 1;
     const blocks = [...this.docWrap.querySelectorAll('[data-pid]')];
     if (label) q = blocks[blocks.indexOf(label) - 1];
     // Domanda di ripasso ("Come rispondereste?", senza numero): riguarda tutto l'articolo. Prima qui finivano
@@ -1253,16 +1273,20 @@ class LibraryView extends ItemView {
       }
     }
     const sources = new SourceList();
-    // L'articolo intero, paragrafo per paragrafo (i campi di risposta esclusi).
+    // Solo la domanda e i suoi paragrafi: con l'articolo intero il modello rispondeva quasi uguale per ogni paragrafo.
+    // L'articolo intero serve alle domande di ripasso, che lo riassumono (e a un documento senza domande né paragrafi scelti).
+    const whole = review || !used.length;
+    const mine = new Set([q, ...used]);
     const parIds = new Map();
     for (const b of blocks) {
-      if (isLabelBlock(b) || !blockText(b)) continue;
+      if (isLabelBlock(b) || !blockText(b) || (!whole && !mine.has(b))) continue;
       const id = sources.add(this.parLabel(+b.dataset.pid), blockText(b), { par: +b.dataset.pid });
       if (id) parIds.set(b, id);
     }
     // Immagini: testo alternativo e didascalia, con il paragrafo che le precede (toccando la fonte si va lì).
     for (const el of this.docWrap.querySelectorAll('.lmp-img-alt, p.lmp-img-caption')) {
       const prev = blocks.filter((b) => b.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+      if (!whole && !mine.has(prev)) continue;
       const pid = prev ? +prev.dataset.pid : null;
       const where = pid ? this.parLabel(pid) : t('Paragrafo');
       sources.add(where === t('Paragrafo') ? t('Immagine') : t('Immagine dopo {where}', { where }), blockText(el), pid ? { par: pid } : {});
@@ -1275,14 +1299,16 @@ class LibraryView extends ItemView {
         const lbl = ref && ref.chapter && this.plugin.bible.refLabel(ref);
         if (lbl && !refs.has(lbl)) refs.set(lbl, ref);
       }
-    // Fin qui (articolo intero e immagini) è uguale per tutte le domande dell'articolo: resta in cache (vedi aiChat).
-    const shared = sources.items.length;
-    await addScriptureSources(this.plugin, [...refs.values()], sources, d ? d.file : '');
+    // L'articolo intero (e le immagini) è uguale per tutte le domande dell'articolo: resta in cache (vedi aiChat).
+    const shared = whole ? sources.items.length : 0;
+    const about = [q, ...used].filter(Boolean).map(blockText).concat(focus || []).join(' ');
+    await addScriptureSources(this.plugin, [...refs.values()], sources, d ? d.file : '', { about });
     const pids = new Set([q, ...used].filter(Boolean).map((b) => +b.dataset.pid));
     return {
       title: d ? d.title : '',
       question: q ? blockText(q) : '',
       review,
+      chosen,
       shared,
       paragraphIds: used.map((b) => parIds.get(b)).filter(Boolean),
       focus: focus ? focus.replace(/\s+/g, ' ').trim().slice(0, 1500) : '',
@@ -1371,7 +1397,7 @@ class LibraryView extends ItemView {
         seen.add(key);
         sources.add(t('Mia nota «{nome}» (cita {ref})', { nome: e.path.split('/').pop().replace(/\.md$/, ''), ref: bible.refLabel(r) }), e.snippet, { note: e.path, line: e.line });
       }
-    await addScriptureSources(this.plugin, refs, sources, '', { maxVerses: Infinity, citesFirst: true });
+    await addScriptureSources(this.plugin, refs, sources, '', { maxVerses: Infinity, citesFirst: true, maxMargin: 30, maxCites: 30 });
     return {
       title: t('Lettura biblica della settimana: {ref}', { ref: `${bible.refLabel({ book: a.book, chapter: a.chapter })}${b.chapter !== a.chapter ? `-${b.chapter}` : ''}` }),
       question: `${q} ${t("(Ogni commento parte da un versetto preciso della lettura, che va nominato all'inizio, e aggiunge un dettaglio che lo rende prezioso: una nota di studio, un riferimento a margine o una pubblicazione che lo cita. Tre versetti diversi.)")}`,
@@ -1572,7 +1598,51 @@ class LibraryView extends ItemView {
 
   /* ---------- pannello laterale della biblioteca ---------- */
 
+  /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e in basso compare «Apri il paragrafo», per qualche secondo. */
+  offerParPane(block, pid) {
+    const btn = this.bodyEl.createEl('button', { cls: 'lmp-par-offer' });
+    setIcon(btn.createSpan(), 'panel-right-open');
+    btn.createSpan({ text: t('Apri il paragrafo') });
+    btn.addEventListener('click', () => {
+      this.hideParOffer();
+      this.openParPane(pid);
+    });
+    block.addClass('is-par-picked');
+    this.parOffer = { btn, block, timer: window.setTimeout(() => this.hideParOffer(), 5000) };
+  }
+
+  hideParOffer() {
+    const o = this.parOffer;
+    if (!o) return;
+    this.parOffer = null;
+    window.clearTimeout(o.timer);
+    o.btn.remove();
+    o.block.removeClass('is-par-picked');
+  }
+
+  /**
+   * Aprire o chiudere il pannello cambia lo spazio del testo (più stretto, o a pagine più basse): si resta sullo stesso
+   * punto. Aprendo, il paragrafo del pannello resta visibile sopra il foglio dal basso.
+   */
+  keepPlace() {
+    const main = this.mainEl;
+    const anchor = this.pager.anchorEl();
+    if (!anchor) return () => {};
+    const dy = anchor.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    return () => {
+      const par = this.paneMode === 'par' ? this.docBlock(this.panePar) : null;
+      if (this.pager.on) return this.pager.layout(par || anchor);
+      main.scrollTop += anchor.getBoundingClientRect().top - main.getBoundingClientRect().top - dy;
+      if (!par) return;
+      const top = main.getBoundingClientRect().top;
+      const bottom = this.bodyEl.hasClass('is-narrow') ? this.paneEl.getBoundingClientRect().top : main.getBoundingClientRect().bottom;
+      const r = par.getBoundingClientRect();
+      if (r.top < top || r.top > bottom - 40) main.scrollTop += r.top - top - 12;
+    };
+  }
+
   openParPane(pid) {
+    this.hideParOffer();
     this.paneMode = 'par';
     this.panePar = pid;
     this.paneDeep = [];
@@ -1606,7 +1676,9 @@ class LibraryView extends ItemView {
     const token = (this.libPaneToken = (this.libPaneToken || 0) + 1);
     const d = this.currentDoc();
     const show = !!(d && this.paneMode);
+    const restore = show !== this.bodyEl.hasClass('has-pane') && this.docWrap ? this.keepPlace() : null;
     this.bodyEl.toggleClass('has-pane', show);
+    if (restore) restore();
     if (!show) this.bodyEl.removeClass('pane-expanded');
     if (this.docWrap) this.docWrap.querySelectorAll('.is-par-selected').forEach((b) => b.removeClass('is-par-selected'));
     pane.empty();
@@ -1680,7 +1752,7 @@ class LibraryView extends ItemView {
       await navigator.clipboard.writeText(parText());
       new Notice(t('Paragrafo copiato'));
     });
-    tool('smartphone', 'JW Library', () => window.open(`jwlibrary:///finder?docid=${d.id}&par=${pid}`));
+    tool('smartphone', 'JW Library®', () => window.open(`jwlibrary:///finder?docid=${d.id}&par=${pid}`));
     tool('lightbulb', t('Spunti'), (evt) => this.aiOnParagraph(evt, pid));
     pane.appendChild(content);
     // Domande libere all'AI su questo paragrafo (solo con la chiave OpenRouter): la conversazione resta per paragrafo.
@@ -2127,25 +2199,35 @@ class LibraryView extends ItemView {
       const w = target.closest('.lmp-w[data-mid], .lmp-sp[data-mid]');
       if (w && this.toggleDocNoteForMark(w.dataset.mid)) return;
       const block = target.closest('[data-pid]');
+      if (target.closest('.lmp-par-offer')) return;
+      this.hideParOffer();
       if (!block || !this.docWrap || !this.docWrap.contains(block)) return;
       const pid = +block.dataset.pid;
-      if (this.paneMode === 'par' && this.panePar === pid) this.closeLibPane();
-      else this.openParPane(pid);
+      // Pannello già aperto: il tocco lo porta su questo paragrafo (il testo non si sposta). Chiuso: un tocco per sbaglio
+      // non deve aprirlo e rimpaginare tutto, quindi si offre solo un pulsante.
+      if (this.paneMode) {
+        if (this.paneMode !== 'par' || this.panePar !== pid) this.openParPane(pid);
+      } else this.offerParPane(block, pid);
       return;
     }
     const href = a.getAttribute('href') || '';
-    // Versetto citato nel testo: si apre nel pannello del paragrafo, da dove si può scendere nei riferimenti
-    // (⌘/Ctrl-clic: come prima, nel lettore della Bibbia).
-    const block = this.state.mode === 'doc' && !(evt.metaKey || evt.ctrlKey) && a.closest('[data-pid]');
-    if (block) {
+    // Versetto citato nel documento: sempre il popup col testo, con Lampada, JW Library® e (in un paragrafo) il pannello
+    // per scendere nei riferimenti. ⌘/Ctrl-clic: come prima, nel lettore della Bibbia.
+    if (this.state.mode === 'doc' && !(evt.metaKey || evt.ctrlKey)) {
       const codes = /bible=/.test(href) ? codesFromJwUrl(href) : null;
       const vref = codes ? refFromCodes(codes[0], codes[1]) : a.hasClass('internal-link') ? this.plugin.bible.refFromLinkpath((a.dataset.href || href).split('#')[0]) : null;
       if (vref && vref.chapter) {
         evt.preventDefault();
         evt.stopPropagation();
-        this.paneMode = 'par';
-        this.panePar = +block.dataset.pid;
-        this.goDeep(vref, true);
+        const block = a.closest('[data-pid]');
+        const deep = block
+          ? () => {
+              this.paneMode = 'par';
+              this.panePar = +block.dataset.pid;
+              this.goDeep(vref, true);
+            }
+          : null;
+        this.plugin.showHover({ kind: 'jw', ref: vref, el: a, pinned: true, deep });
         return;
       }
     }

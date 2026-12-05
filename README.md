@@ -19,7 +19,7 @@ Lampada è un plugin per [Obsidian](https://obsidian.md) che riunisce in un solo
 | 🔎 **Ricerca intelligente (RAG)** | *Chiedi* trova i paragrafi pertinenti in tutta la biblioteca e nelle tue note con un indice costruito sul dispositivo. Se vuoi, un assistente AI risponde citando **solo** le tue fonti, con il rimando a ogni paragrafo. |
 | 🔗 **Scritture collegate in Obsidian** | "Gv 3:16" scritto in qualsiasi nota diventa un link con anteprima. Ogni versetto sa in quali tue note compare, e `@gv 3:16` lo inserisce mentre scrivi. |
 | ✍️ **Note e appunti al centro** | Note sui versetti e sui paragrafi, campi "La tua risposta", schede di studio SCRABB: tutto è un normale file di Obsidian, collegato a quello che leggi. |
-| 🔄 **Il tuo backup di JW Library, in Markdown** | Importi un backup `.jwlibrary` e note, evidenziazioni, segnalibri, tag e risposte diventano normali note Markdown. Quando vuoi, esporti un backup con tutto quello che hai fatto in Obsidian e lo riapri in JW Library. |
+| 🔄 **Il tuo backup di JW Library®, in Markdown** | Importi un backup `.jwlibrary` e note, evidenziazioni, segnalibri, tag e risposte diventano normali note Markdown. Quando vuoi, esporti un backup con tutto quello che hai fatto in Obsidian e lo riapri in JW Library®. |
 | 🔒 **Locale, offline, tuo** | Nessun server, nessun account, nessun tracciamento. Lettura, ricerca e note funzionano anche in aereo. |
 
 ## Cosa cambia nel tuo studio
@@ -69,10 +69,10 @@ Lampada nasce come progetto personale di fratelli Testimoni di Geova: uno spazio
 È disponibile come software libero per due motivi:
 
 - **Per chi studia con Obsidian** e vuole avere tutto in un unico posto.
-- **Per i fratelli che hanno un dispositivo non più supportato** dagli aggiornamenti di JW Library, o un sistema su cui l'app non esiste (per esempio un computer Linux). Se il dispositivo fa girare Obsidian, con Lampada hanno comunque un posto dove leggere le pubblicazioni scaricate, evidenziare, prendere appunti e prepararsi alle adunanze.
+- **Per i fratelli che hanno un dispositivo non più supportato** dagli aggiornamenti di JW Library®, o un sistema su cui l'app non esiste (per esempio un computer Linux). Se il dispositivo fa girare Obsidian, con Lampada hanno comunque un posto dove leggere le pubblicazioni scaricate, evidenziare, prendere appunti e prepararsi alle adunanze.
 - **Per chi ha un iPhone Duo** e lo apre a libro con grandi aspettative, per poi scoprire che l'app ufficiale non sa ancora cosa farsene di tutto quello spazio. 🙂 Finché non arriva l'aggiornamento, Lampada riconosce la piega e mette due pagine affiancate, come un libro vero.
 
-Lampada **non vuole sostituire** JW Library né jw.org, che restano le fonti ufficiali. È un quaderno di studio che sta accanto a loro. Dove possibile rimanda proprio lì: per esempio "Apri in JW Library" porta il versetto nell'app ufficiale.
+Lampada **non vuole sostituire** JW Library® né jw.org, che restano le fonti ufficiali. È un quaderno di studio che sta accanto a loro. Dove possibile rimanda proprio lì: per esempio "Apri in JW Library®" porta il versetto nell'app ufficiale.
 
 ## Conformità alle condizioni d'uso
 
@@ -86,7 +86,7 @@ Lampada è progettato per rispettare le [condizioni d'uso di jw.org](https://www
 | **Nessuna elusione di protezioni** | Lampada non apre file cifrati e non aggira misure tecniche di protezione. |
 | **Uso personale e locale** | Le pubblicazioni importate restano nel vault dell'utente e non vengono condivise né trasmesse. Fa eccezione solo l'assistente AI, facoltativo e disattivato per impostazione predefinita (vedi [Servizi esterni](#servizi-esterni)). |
 | **Gratuito e non commerciale** | Nessun costo, nessuna pubblicità, nessuna donazione. |
-| **Indipendente** | Lampada non è un prodotto ufficiale e non è affiliato ad alcuna organizzazione. JW Library, jw.org e i nomi delle pubblicazioni appartengono ai rispettivi titolari e sono citati solo per indicare la compatibilità. |
+| **Indipendente** | Lampada non è un prodotto ufficiale e non è affiliato ad alcuna organizzazione: non appartiene a Watch Tower Bible and Tract Society of Pennsylvania, che non lo gestisce né lo approva. JW Library®, jw.org e i nomi delle pubblicazioni appartengono ai rispettivi titolari e sono citati solo per indicare la compatibilità. |
 
 Quanto sopra riflette un'interpretazione in buona fede e non costituisce un parere legale. **I titolari dei diritti, o chiunque ritenga necessaria una modifica, possono aprire una [segnalazione](../../issues): ogni richiesta verrà valutata e, se necessario, la funzione interessata sarà corretta o rimossa tempestivamente.**
 
@@ -131,7 +131,7 @@ Articoli di approfondimento:
 - Tutte le pubblicazioni importate, divise per categoria, con evidenziazioni parola per parola anche negli articoli.
 - **Campi "La tua risposta"** sotto le domande di studio, da compilare come nell'app.
 - Riferimenti biblici cliccabili: il versetto si apre in un'anteprima senza perdere il punto.
-- Per ogni paragrafo puoi collegarlo a una scheda SCRABB, copiarlo o aprirlo in JW Library.
+- Per ogni paragrafo puoi collegarlo a una scheda SCRABB, copiarlo o aprirlo in JW Library®.
 - **Lingue affiancate**: se una pubblicazione c'è in più lingue, il pulsante a due colonne in cima al documento mostra lo stesso testo anche nell'altra lingua, in tre modi:
   - **in colonne**: ogni paragrafo accanto al suo; sul telefono e a pagine la traduzione va sotto;
   - **sotto ogni paragrafo**;
@@ -350,7 +350,7 @@ In **Impostazioni → Lampada**:
 
 - **Cartella delle tue note e dei tuoi dati** (di base `Note Bibbia`): qui finiscono le note sui versetti e, nella sottocartella `JW Library/`, evidenziazioni, segnalibri, risposte e posizione di lettura.
 - **Vista unica** e **Modalità app**: Lampada si comporta come un'app a sé, con le linguette in basso, e nasconde le barre di Obsidian mentre la usi.
-- **Importa backup JW Library**: se vuoi portare in Obsidian le note, le evidenziazioni e i segnalibri di JW Library, prima crea un backup dalle impostazioni di JW Library, poi scegli qui il file `.jwlibrary`.
+- **Importa backup JW Library®**: se vuoi portare in Obsidian le note, le evidenziazioni e i segnalibri di JW Library®, prima crea un backup dalle impostazioni di JW Library®, poi scegli qui il file `.jwlibrary`.
 - **Chiave OpenRouter**: solo se vuoi l'assistente AI di *Chiedi*. Senza chiave tutto il resto funziona lo stesso.
 
 Carattere, dimensione, tema e lettura a pagine si regolano dal pannello **Aa** del lettore, e restano diversi su ogni dispositivo.
@@ -417,6 +417,10 @@ esbuild arriva da `npx` alla prima build, quindi nel vault non serve `node_modul
 
 - Caratteri inclusi: [Atkinson Hyperlegible](https://brailleinstitute.org/freefont), [Literata](https://github.com/googlefonts/literata) e [Merriweather](https://github.com/SorkinType/Merriweather), con licenza SIL Open Font License ([testo](LICENSE-fonts.txt)).
 - [sql.js](https://github.com/sql-js/sql.js) (licenza MIT), incluso nel plugin per leggere e scrivere i backup.
+
+## Marchi
+
+JW Library® è un marchio registrato di proprietà esclusiva di Watch Tower Bible and Tract Society of Pennsylvania («Watch Tower»). È citato solo per indicare la compatibilità (backup `.jwlibrary`, «Apri in JW Library®»). Lampada non appartiene a Watch Tower, che non lo gestisce né lo approva. Tutti i diritti sui contenuti delle pubblicazioni restano ai rispettivi titolari.
 
 ## Licenza
 

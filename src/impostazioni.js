@@ -57,7 +57,7 @@ class BibleSettingTab extends PluginSettingTab {
       );
     new Setting(containerEl)
       .setName(t('Lingua delle pubblicazioni'))
-      .setDesc(t('Ogni lingua ha la sua biblioteca, con la sua Bibbia e le sue evidenziazioni (le risposte valgono in tutte, come in JW Library). Si cambia anche dalla Biblioteca e dalla pagina dei libri.'))
+      .setDesc(t('Ogni lingua ha la sua biblioteca, con la sua Bibbia e le sue evidenziazioni (le risposte valgono in tutte, come in JW Library®). Si cambia anche dalla Biblioteca e dalla pagina dei libri.'))
       .addDropdown((d) =>
         d.addOptions(Object.fromEntries(BIBLE_LANGS)).setValue(s.bibleLang || 'I').onChange(async (v) => {
           await this.plugin.setPubLang(v);
@@ -165,7 +165,7 @@ class BibleSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName(t('Riferimenti nelle note')).setHeading();
     new Setting(containerEl)
       .setName(t('Clic su un versetto in una nota'))
-      .setDesc(t('Cosa succede quando clicchi un riferimento biblico in una tua nota (es. “Efesini 4:16”). Con ⌘/Ctrl-clic si apre JW Library (o Lampada, se qui scegli JW Library).'))
+      .setDesc(t('Cosa succede quando clicchi un riferimento biblico in una tua nota (es. “Efesini 4:16”). Con ⌘/Ctrl-clic si apre JW Library® (o Lampada, se qui scegli JW Library®).'))
       .addDropdown((d) =>
         d.addOptions({
           popup: t('Mostra il versetto in un popup'),
@@ -173,7 +173,7 @@ class BibleSettingTab extends PluginSettingTab {
           tab: t('Apri in una nuova scheda'),
           left: t('Apri nella barra laterale sinistra'),
           right: t('Apri nella barra laterale destra'),
-          jwlibrary: t('Apri in JW Library'),
+          jwlibrary: t('Apri in JW Library®'),
         }).setValue(s.clickAction || 'reader').onChange(async (v) => {
           s.clickAction = v;
           await this.plugin.settingsChanged();
@@ -257,11 +257,11 @@ class BibleSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName(t('Dati e backup')).setHeading();
     text(t('Cartella delle tue note e dei tuoi dati'), t('Le note sui versetti e, in JW Library/, evidenziazioni, segnalibri, risposte e posizione di lettura.'), 'notesFolder', { clean: folder, after: () => this.plugin.settingsChanged() });
     new Setting(containerEl)
-      .setName(t('Importa backup JW Library'))
+      .setName(t('Importa backup JW Library®'))
       .setDesc(t('Note, evidenziazioni e segnalibri da un file .jwlibrary.'))
       .addButton((b) => b.setButtonText(t('Importa…')).onClick(() => new JwlImportModal(this.plugin).open()));
     new Setting(containerEl)
-      .setName(t('Esporta backup JW Library'))
+      .setName(t('Esporta backup JW Library®'))
       .setDesc(this.plugin.jwlBase ? t('Nuovo .jwlibrary con le modifiche fatte qui, partendo da «{nome}».', { nome: this.plugin.jwlBase.name }) : t('Disponibile dopo aver importato un backup.'))
       .addButton((b) => b.setButtonText(t('Esporta…')).onClick(() => new JwlExportModal(this.plugin).open()));
     new Setting(containerEl)
@@ -274,6 +274,12 @@ class BibleSettingTab extends PluginSettingTab {
           this.display();
         })
       );
+
+    /* ---------- Marchi ---------- */
+    containerEl.createEl('p', {
+      cls: 'setting-item-description lmp-legal',
+      text: t('JW Library® è un marchio registrato di proprietà esclusiva di Watch Tower Bible and Tract Society of Pennsylvania. Lampada è un progetto indipendente: non appartiene a Watch Tower, che non lo gestisce né lo approva. I contenuti delle pubblicazioni restano di proprietà dei rispettivi titolari.'),
+    });
   }
 
   /** Prompt rapidi della lampadina: un elenco da modificare, con i predefiniti già dentro. */

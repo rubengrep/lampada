@@ -114,7 +114,7 @@ const SECTION_ORDER = ['Approfondimenti', 'Note in calce', 'Riferimenti', 'Media
 // Sezioni del pannello del versetto (chiave → nome mostrato, uguale ovunque), nell'ordine predefinito; l'utente lo cambia
 // (settings.paneOrder). Le chiavi restano quelle vecchie: le usano paneOrder, ui.collapsed e ui.paneTabs.
 const PANE_SECTIONS = [
-  ['Note', 'Note JW Library'],
+  ['Note', 'Note JW Library®'],
   ['Approfondimenti', 'Approfondimenti'],
   ['Note in calce', 'Note in calce'],
   ['Riferimenti', 'Riferimenti'],

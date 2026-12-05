@@ -76,7 +76,7 @@ var en_default = {
   "{date} \xB7 edizione per il pubblico": "{date} \xB7 public edition",
   "{ev} evidenziazioni, {seg} segnalibri, {note} note con riferimenti biblici.": "{ev} highlights, {seg} bookmarks, {note} notes with Bible references.",
   "{lingua} \xB7 da scaricare": "{lingua} \xB7 not downloaded",
-  "{lingua} \xB7 prima scarica la Bibbia": "{lingua} \xB7 download the Bible first",
+  "Scarica in {lingua} (con la Bibbia)": "Download in {lingua} (with the Bible)",
   "{n} a.E.V.": "{n} B.C.E.",
   "{n} articoli": "{n} articles",
   "{n} copertine aggiunte": "{n} covers added",
@@ -129,7 +129,7 @@ var en_default = {
   "Aggiungi modello": "Add example",
   "Aggiungi segnalibro": "Add bookmark",
   "Aggiunti: {list}": "Added: {list}",
-  "Aiuti un Testimone di Geova a prepararsi alle adunanze e a studiare la Bibbia e le pubblicazioni.\nRicevi l'articolo intero (o il capitolo della Bibbia) e molte fonti numerate [F1], [F2]\u2026: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.\nUsa SOLO le fonti fornite. Non aggiungere informazioni, interpretazioni o spiegazioni che non ci sono.\nIl COMPITO alla fine del messaggio dice cosa fare e in che formato rispondere.": "You help one of Jehovah\u2019s Witnesses prepare for meetings and study the Bible and the publications.\nYou receive the whole article (or the Bible chapter) and many numbered sources [F1], [F2]\u2026: paragraphs, verses, study notes, footnotes, marginal references, paragraphs of publications that cite the scriptures, personal notes. The sources may be in two lists (those of the article and those for this request), with the same numbering.\nUse ONLY the sources given. Don\u2019t add information, interpretations or explanations that aren\u2019t there.\nThe TASK at the end of the message says what to do and in what format to answer.",
+  "Aiuti un Testimone di Geova a prepararsi alle adunanze e a studiare la Bibbia e le pubblicazioni.\nRicevi i paragrafi (o i versetti) di cui si parla, a volte con l'articolo intero o il capitolo della Bibbia, e fonti numerate [F1], [F2]\u2026: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.\nUsa SOLO le fonti fornite. Non aggiungere informazioni, interpretazioni o spiegazioni che non ci sono.\nIl COMPITO alla fine del messaggio dice cosa fare e in che formato rispondere.": "You help one of Jehovah\u2019s Witnesses prepare for meetings and study the Bible and the publications.\nYou receive the paragraphs (or verses) being discussed, sometimes with the whole article or the Bible chapter, and numbered sources [F1], [F2]\u2026: paragraphs, verses, study notes, footnotes, marginal references, paragraphs of publications that cite the scriptures, personal notes. The sources may be in two lists (those of the article and those for this request), with the same numbering.\nUse ONLY the sources given. Don\u2019t add information, interpretations or explanations that aren\u2019t there.\nThe TASK at the end of the message says what to do and in what format to answer.",
   'Aiuti un Testimone di Geova a studiare la Bibbia e le pubblicazioni della sua biblioteca (La Torre di Guardia, Svegliatevi!, libri, opuscoli, Perspicacia nello studio delle Scritture, Bibbia per lo studio con note, Guida per l\'adunanza\u2026).\nTrovi le informazioni con gli strumenti:\n- cerca: ricerca per PAROLE (non per significato) nei paragrafi delle pubblicazioni. Usa 2-4 parole importanti per volta, senza articoli n\xE9 frasi intere. Fai pi\xF9 ricerche con sinonimi e forme diverse (es. "ansia", poi "preoccupazioni angoscia"). Una parola che finisce con * trova tutte quelle che iniziano cos\xEC (es. "perdon*").\n- versetto: un versetto della Bibbia con le note di studio, i riferimenti a margine e i paragrafi delle pubblicazioni che lo citano.\nFai almeno 2 ricerche prima di rispondere (al massimo 6). Se i risultati sono fuori tema, cambia parole.\nPoi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, grassetto o altra formattazione; un trattino all\'inizio della riga solo per un elenco).\n- Usa SOLO quello che dicono le fonti trovate; non aggiungere informazioni tue.\n- Dopo ogni affermazione metti la fonte tra parentesi quadre: [F3] oppure [F3, F7].\n- Se le fonti non bastano per rispondere, dillo chiaramente.': 'You help one of Jehovah\u2019s Witnesses study the Bible and the publications in their library (The Watchtower, Awake!, books, brochures, Insight on the Scriptures, the Study Bible with notes, the Meeting Workbook\u2026).\nYou find information with the tools:\n- cerca: search by WORDS (not by meaning) in the paragraphs of the publications. Use 2-4 important words at a time, in the language of the publications, without articles or whole sentences. Do several searches with synonyms and different forms (e.g. "anxiety", then "worries distress"). A word ending in * finds all the words that start that way (e.g. "forgiv*").\n- versetto: a Bible verse with its study notes, marginal references and the paragraphs of publications that cite it.\nDo at least 2 searches before answering (at most 6). If the results are off topic, change the words.\nThen answer in simple, clear English, in plain text (no headings, bold or other formatting; a dash at the start of a line only for a list).\n- Use ONLY what the sources you found say; don\u2019t add your own information.\n- After each statement put the source in square brackets: [F3] or [F3, F7].\n- If the sources aren\u2019t enough to answer, say so clearly.',
   "Allineamento": "Alignment",
   "Altre azioni": "More actions",
@@ -150,13 +150,13 @@ var en_default = {
   "Apri": "Open",
   "Apri al paragrafo {n}": "Open at paragraph {n}",
   "Apri i riferimenti in un riquadro a parte": "Open references in a separate pane",
-  "Apri il capitolo in JW Library": "Open the chapter in JW Library",
+  "Apri il capitolo in JW Library\xAE": "Open the chapter in JW Library\xAE",
   "Apri il file": "Open the file",
   "Apri il file corrente nel lettore": "Open the current file in the reader",
   "Apri il file markdown": "Open the markdown file",
   "Apri il versetto dopo averlo citato": "Open the verse after quoting it",
   "Apri impostazioni": "Open settings",
-  "Apri in JW Library": "Open in JW Library",
+  "Apri in JW Library\xAE": "Open in JW Library\xAE",
   "Lingue affiancate: {lingua}": "Languages side by side: {lingua}",
   "In colonne": "In columns",
   "Sotto ogni paragrafo": "Under each paragraph",
@@ -217,7 +217,7 @@ var en_default = {
   "Apri nella barra laterale sinistra": "Open in the left sidebar",
   "Apri nella barra laterale destra": "Open in the right sidebar",
   "Clic su un versetto in una nota": "Clicking a verse in a note",
-  "Cosa succede quando clicchi un riferimento biblico in una tua nota (es. \u201CEfesini 4:16\u201D). Con \u2318/Ctrl-clic si apre JW Library (o Lampada, se qui scegli JW Library).": "What happens when you click a Bible reference in one of your notes (e.g. \u201CEphesians 4:16\u201D). \u2318/Ctrl-click opens JW Library (or Lampada, if you choose JW Library here).",
+  "Cosa succede quando clicchi un riferimento biblico in una tua nota (es. \u201CEfesini 4:16\u201D). Con \u2318/Ctrl-clic si apre JW Library\xAE (o Lampada, se qui scegli JW Library\xAE).": "What happens when you click a Bible reference in one of your notes (e.g. \u201CEphesians 4:16\u201D). \u2318/Ctrl-click opens JW Library\xAE (or Lampada, if you choose JW Library\xAE here).",
   "Apri in Lampada": "Open in Lampada",
   "Apri in una nuova scheda": "Open in a new tab",
   "Apri in una scheda": "Open in a tab",
@@ -243,7 +243,7 @@ var en_default = {
   "Apri prima una nota in cui inserire il versetto.": "First open a note to insert the verse into.",
   "Apri SCRABB": "Open SCRABB",
   "Apri: {titolo}": "Open: {titolo}",
-  "Aprilo con JW Library (sul telefono dall\u2019app File, sul Mac con AirDrop o dalla cartella) e scegli \xABRipristina\xBB.": "Open it with JW Library (on the phone from the Files app, on the Mac with AirDrop or from the folder) and choose \u201CRestore\u201D.",
+  "Aprilo con JW Library\xAE (sul telefono dall\u2019app File, sul Mac con AirDrop o dalla cartella) e scegli \xABRipristina\xBB.": "Open it with JW Library\xAE (on the phone from the Files app, on the Mac with AirDrop or from the folder) and choose \u201CRestore\u201D.",
   "Apro il backup\u2026": "Opening the backup\u2026",
   "Apro\u2026": "Opening\u2026",
   "Arancione": "Orange",
@@ -360,7 +360,7 @@ var en_default = {
   "Crea backup": "Create backup",
   "Crea l\u2019indice": "Create the index",
   "Crea la scheda \xAB{nome}\xBB": "Create the card \u201C{nome}\u201D",
-  "Crea un nuovo file .jwlibrary partendo da \xAB{name}\xBB{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library.": "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library blocks.",
+  "Crea un nuovo file .jwlibrary partendo da \xAB{name}\xBB{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library\xAE.": "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.",
   "Creazione": "Creation",
   "Credito OpenRouter esaurito ({msg})": "OpenRouter credit used up ({msg})",
   "Creo il file\u2026": "Creating the file\u2026",
@@ -401,8 +401,8 @@ var en_default = {
   "Esodo": "Exodus",
   "Esperienza": "Experience",
   "Esperienze": "Experiences",
-  "Esporta backup JW Library": "Export JW Library backup",
-  "Esporta backup JW Library\u2026": "Export JW Library backup\u2026",
+  "Esporta backup JW Library\xAE": "Export JW Library\xAE backup",
+  "Esporta backup JW Library\xAE\u2026": "Export JW Library\xAE backup\u2026",
   "Esporta\u2026": "Export\u2026",
   "Etichette": "Tags",
   "Eventi": "Events",
@@ -454,8 +454,8 @@ var en_default = {
   "Immagine a {ref}": "Image on {ref}",
   "Immagine del programma": "Image from the schedule",
   "Immagine dopo {where}": "Image after {where}",
-  "Importa backup JW Library": "Import JW Library backup",
-  "Importa backup JW Library\u2026": "Import JW Library backup\u2026",
+  "Importa backup JW Library\xAE": "Import JW Library\xAE backup",
+  "Importa backup JW Library\xAE\u2026": "Import JW Library\xAE backup\u2026",
   "Importa pubblicazioni": "Import publications",
   "Importa un backup\u2026": "Import a backup\u2026",
   "Importa un EPUB\u2026": "Import an EPUB\u2026",
@@ -584,7 +584,7 @@ var en_default = {
   "Nessun versetto": "No verses",
   "Nessun versetto con questa parola.": "No verse with this word.",
   "nessuna domanda stampata: commenta il punto principale dei paragrafi indicati": "no printed question: comment on the main point of the given paragraphs",
-  "Nessuna etichetta: importa un backup di JW Library o aggiungi #etichette nei blocchi delle note.": "No tags: import a JW Library backup or add #tags in the note blocks.",
+  "Nessuna etichetta: importa un backup di JW Library\xAE o aggiungi #etichette nei blocchi delle note.": "No tags: import a JW Library\xAE backup or add #tags in the note blocks.",
   "Nessuna nota su questo documento.": "No notes on this document.",
   "Nessuna nota, scheda o scrittura su questo paragrafo. Seleziona del testo per evidenziarlo o collegarlo a una scheda SCRABB.": "No notes, cards, or scriptures on this paragraph. Select some text to highlight it or link it to a SCRABB card.",
   "Nessuna nuova copertina trovata": "No new covers found",
@@ -608,11 +608,11 @@ var en_default = {
   "Nota su questo versetto": "Note on this verse",
   "Nota sul testo selezionato": "Note on the selected text",
   "Note": "Notes",
-  "Note di JW Library": "JW Library notes",
+  "Note di JW Library\xAE": "JW Library\xAE notes",
   "Note di studio": "Study notes",
   "Note in calce": "Footnotes",
   "Note in calce a {ref}": "Footnotes on {ref}",
-  "Note JW Library": "JW Library notes",
+  "Note JW Library\xAE": "JW Library\xAE notes",
   "Note sulla Bibbia": "Bible notes",
   "Note sulla Bibbia: {i}/{n}\u2026": "Bible notes: {i}/{n}\u2026",
   "Note sulle pubblicazioni": "Publication notes",
@@ -631,7 +631,7 @@ var en_default = {
   "nuovo {tipo}": "new {tipo}",
   "Oggi": "Today",
   "Oggi (settimana, riprendi, segnalibri)": "Today (week, resume, bookmarks)",
-  "Ogni lingua ha la sua biblioteca, con la sua Bibbia e le sue evidenziazioni (le risposte valgono in tutte, come in JW Library). Si cambia anche dalla Biblioteca e dalla pagina dei libri.": "Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library). You can also change it from the Library and the books page.",
+  "Ogni lingua ha la sua biblioteca, con la sua Bibbia e le sue evidenziazioni (le risposte valgono in tutte, come in JW Library\xAE). Si cambia anche dalla Biblioteca e dalla pagina dei libri.": "Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library\xAE). You can also change it from the Library and the books page.",
   'Oltre alle pubblicazioni. Una per riga, dalla radice del vault (es. "Studio/Discorsi"). Dopo una modifica premi "Aggiorna l\u2019indice" in Chiedi, dal computer.': 'Besides the publications. One per line, from the vault root (e.g. "Study/Talks"). After a change, press "Update the index" in Ask, from the computer.',
   "OpenRouter ha risposto {status}": "OpenRouter replied {status}",
   "Opuscoli e brochure": "Brochures and booklets",
@@ -642,6 +642,7 @@ var en_default = {
   "Pagine": "Pages",
   "Pannello del versetto": "Verse panel",
   "par. {n}": "par. {n}",
+  "Apri il paragrafo": "Open paragraph",
   "PARAGRAFI DELLA DOMANDA: {p}": "PARAGRAPHS FOR THE QUESTION: {p}",
   "Paragrafi delle pubblicazioni": "Paragraphs from publications",
   "Paragrafi delle pubblicazioni e delle note": "Paragraphs from publications and notes",
@@ -650,7 +651,7 @@ var en_default = {
   "Paragrafo copiato": "Paragraph copied",
   "Paragrafo precedente": "Previous paragraph",
   "Paragrafo successivo": "Next paragraph",
-  "Parola per parola, come in JW Library. Sostituiscono quelle importate prima; quelle create in Obsidian e non ancora esportate restano.": "Word by word, as in JW Library. They replace the ones imported before; those created in Obsidian and not yet exported stay.",
+  "Parola per parola, come in JW Library\xAE. Sostituiscono quelle importate prima; quelle create in Obsidian e non ancora esportate restano.": "Word by word, as in JW Library\xAE. They replace the ones imported before; those created in Obsidian and not yet exported stay.",
   'Parole da cercare, separate da spazi (es. "perdon* offese rancore").': 'Words to search for, separated by spaces (e.g. "forgiv* offense resentment").',
   "Parte": "Part",
   "Parte del programma": "Part of the schedule",
@@ -672,8 +673,8 @@ var en_default = {
   "Prefisso per inserire versetti": "Prefix to insert verses",
   "Preparazione dell\u2019indice di ricerca\u2026": "Preparing the search index\u2026",
   "Preparazione dell\u2019indice\u2026 {p}%": "Preparing the index\u2026 {p}%",
-  "Prima importa un backup di JW Library: l\u2019esportazione parte da quello e ci aggiunge le modifiche fatte in Obsidian.": "First import a JW Library backup: the export starts from it and adds the changes made in Obsidian.",
-  "Prima importa un backup di JW Library: l\u2019esportazione parte da quello, cos\xEC nel nuovo backup non si perde nulla.": "First import a JW Library backup: the export starts from it, so nothing is lost in the new backup.",
+  "Prima importa un backup di JW Library\xAE: l\u2019esportazione parte da quello e ci aggiunge le modifiche fatte in Obsidian.": "First import a JW Library\xAE backup: the export starts from it and adds the changes made in Obsidian.",
+  "Prima importa un backup di JW Library\xAE: l\u2019esportazione parte da quello, cos\xEC nel nuovo backup non si perde nulla.": "First import a JW Library\xAE backup: the export starts from it, so nothing is lost in the new backup.",
   "Principi": "Principles",
   "Principio": "Principle",
   "Profeti": "Prophets",
@@ -682,7 +683,7 @@ var en_default = {
   "Programma non disponibile ({msg}). Se sei offline, riprova quando sei connesso.": "Schedule not available ({msg}). If you\u2019re offline, try again when you\u2019re connected.",
   "Programma non disponibile per questa settimana.": "Schedule not available for this week.",
   "Prompt rapidi": "Quick prompts",
-  'Proponi 3 commenti diversi tra loro, secondo la RICHIESTA.\n- Ogni commento risponde alla domanda, in prima persona, con parole semplici e naturali, come si parla in sala: 1-3 frasi, al massimo 50 parole (circa 30 secondi), salvo richiesta diversa.\n- Non ripetere il paragrafo parola per parola: riformula.\n- Per ogni commento indica in "fonti" gli identificativi delle fonti che hai usato (es. "F3"), dalla pi\xF9 importante.\nRispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}': 'Suggest 3 comments that differ from one another, following the REQUEST.\n- Each comment answers the question, in the first person, with simple, natural words, the way people speak at the meeting: 1-3 sentences, at most 50 words (about 30 seconds), unless the request says otherwise.\n- Don\u2019t repeat the paragraph word for word: put it in other words.\n- For each comment, list in "fonti" the IDs of the sources you used (e.g. "F3"), most important first.\nAnswer in English, only with JSON and no other text: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}',
+  'Proponi 3 commenti diversi tra loro, secondo la RICHIESTA.\n- Ogni commento risponde alla domanda (se c\'\xE8 un PARAGRAFO SCELTO: dice quello che insegna quel paragrafo), in prima persona, con parole semplici e naturali, come si parla in sala: 1-3 frasi, al massimo 50 parole (circa 30 secondi), salvo richiesta diversa.\n- Prendi i commenti dal testo dei paragrafi (o dei versetti) riportati qui sopra e dalle scritture che citano. Se c\'\xE8 il resto dell\'articolo, serve solo a capire il contesto: non riassumerlo e non prendere da l\xEC esempi o dettagli.\n- Almeno 2 commenti su 3 entrano nel dettaglio di una di quelle scritture con quello che le fonti dicono di lei: nota di studio, nota in calce, riferimento a margine o una pubblicazione che la cita. Di\' da dove viene (es. \xABla nota di studio a Matteo 5:28 spiega che\u2026\xBB). Usa il dettaglio solo se si collega al punto dei paragrafi o si pu\xF2 applicare a quello; se non c\'entra, lascialo.\n- Non ripetere il paragrafo parola per parola: riformula. Fai cominciare ogni commento in modo diverso.\n- Per ogni commento indica in "fonti" gli identificativi delle fonti che hai usato (es. "F3"), dalla pi\xF9 importante.\nRispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}': 'Suggest 3 comments that differ from one another, following the REQUEST.\n- Each comment answers the question (if there is a CHOSEN PARAGRAPH: it says what that paragraph teaches), in the first person, with simple, natural words, the way people speak at the meeting: 1-3 sentences, at most 50 words (about 30 seconds), unless the request says otherwise.\n- Take the comments from the text of the paragraphs (or verses) given above and from the scriptures they cite. If the rest of the article is there, it is only to understand the context: don\u2019t summarize it and don\u2019t take examples or details from it.\n- At least 2 of the 3 comments go into the detail of one of those scriptures with what the sources say about it: study note, footnote, marginal reference or a publication that cites it. Say where it comes from (e.g. \u201Cthe study note on Matthew 5:28 explains that\u2026\u201D). Use the detail only if it connects to the point of the paragraphs or can be applied to it; if it doesn\u2019t fit, leave it out.\n- Don\u2019t repeat the paragraph word for word: put it in other words. Start each comment differently.\n- For each comment, list in "fonti" the IDs of the sources you used (e.g. "F3"), most important first.\nAnswer in English, only with JSON and no other text: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}',
   "Prova": "Test",
   "Pubblicazione": "Publication",
   "Pubblicazioni": "Publications",
@@ -721,7 +722,7 @@ var en_default = {
   "Rimuovi segnalibro": "Remove bookmark",
   "Riprendi": "Resume",
   "Ripristina predefiniti": "Restore defaults",
-  "ripristinare un backup in JW Library sostituisce tutti i dati del dispositivo. Ci\xF2 che hai fatto in JW Library dopo il backup di partenza andrebbe perso: prima di esportare, importa un backup recente.": "restoring a backup in JW Library replaces all the data on the device. Anything you did in JW Library after the starting backup would be lost: before exporting, import a recent backup.",
+  "ripristinare un backup in JW Library\xAE sostituisce tutti i dati del dispositivo. Ci\xF2 che hai fatto in JW Library\xAE dopo il backup di partenza andrebbe perso: prima di esportare, importa un backup recente.": "restoring a backup in JW Library\xAE replaces all the data on the device. Anything you did in JW Library\xAE after the starting backup would be lost: before exporting, import a recent backup.",
   "Riprova": "Try again",
   "Riprova a scaricare": "Try downloading again",
   'Rispondi alla DOMANDA in italiano semplice e chiaro, in 2-6 frasi.\n- Dopo ogni affermazione metti tra parentesi quadre la fonte da cui la prendi (es. [F3]).\n- Se le fonti non bastano per rispondere, dillo chiaramente invece di indovinare.\nRispondi solo con JSON, senza altro testo: {"risposta":"...","fonti":["F3","F12"]}': 'Answer the QUESTION in simple, clear English, in 2-6 sentences.\n- After each statement put in square brackets the source you take it from (e.g. [F3]).\n- If the sources aren\u2019t enough to answer, say so clearly instead of guessing.\nAnswer only with JSON and no other text: {"risposta":"...","fonti":["F3","F12"]}',
@@ -748,7 +749,7 @@ var en_default = {
   "scegli": "choose",
   "Scegli il backup\u2026": "Choose the backup\u2026",
   "Scegli un EPUB\u2026": "Choose an EPUB\u2026",
-  "Scegli un file .jwlibrary (in JW Library: Impostazioni \u2192 Backup e ripristino \u2192 Crea un backup). Puoi reimportare backup pi\xF9 recenti: le note gi\xE0 importate vengono saltate.": "Choose a .jwlibrary file (in JW Library: Settings \u2192 Backup and Restore \u2192 Create a Backup). You can import newer backups again: notes already imported are skipped.",
+  "Scegli un file .jwlibrary (in JW Library\xAE: Impostazioni \u2192 Backup e ripristino \u2192 Crea un backup). Puoi reimportare backup pi\xF9 recenti: le note gi\xE0 importate vengono saltate.": "Choose a .jwlibrary file (in JW Library\xAE: Settings \u2192 Backup and Restore \u2192 Create a Backup). You can import newer backups again: notes already imported are skipped.",
   "Scegli una voce a sinistra per vedere versetti, modelli biblici e illustrazioni collegate. In qualsiasi nota, un link alla scheda (o il comando \u201CCollega a SCRABB\u201D) la fa comparire qui sotto \u201CNelle mie note\u201D.": "Choose an item on the left to see verses, Bible examples, and linked illustrations. In any note, a link to the card (or the \u201CLink to SCRABB\u201D command) makes it appear here under \u201CIn my notes\u201D.",
   "scegline uno e dillo con parole tue": "pick one and say it in your own words",
   "Scheda ancora da scrivere. Apri la nota per aggiungere i tuoi appunti.": "This card is still empty. Open the note to add your notes.",
@@ -899,7 +900,25 @@ var en_default = {
   "Lampada web: aggiorna Lampada.html nel vault": "Lampada web: update Lampada.html in the vault",
   "Lampada web": "Lampada web",
   "Mette {file} nel vault e lo aggiorna a ogni versione. Sincronizzato (per esempio su OneDrive), si apre con un doppio clic in Edge o Chrome su un computer senza Obsidian: \xE8 la stessa Lampada, con gli stessi dati.": "Puts {file} in the vault and updates it with every version. Synced (for example to OneDrive), it opens with a double click in Edge or Chrome on a computer without Obsidian: the same Lampada, with the same data.",
-  "Aggiorna adesso": "Update now"
+  "Aggiorna adesso": "Update now",
+  "Conversazioni": "Conversations",
+  "Conversazione": "Conversation",
+  "Nuova chat": "New chat",
+  "Ieri": "Yesterday",
+  "Ultimi 7 giorni": "Previous 7 days",
+  "Ultimi 30 giorni": "Previous 30 days",
+  "Prima": "Older",
+  "Elimina la conversazione": "Delete conversation",
+  "Conversazione eliminata.": "Conversation deleted.",
+  "Conversazione non salvata: {e}": "Conversation not saved: {e}",
+  "Qui restano le conversazioni che fai, anche sugli altri dispositivi.": "Your conversations stay here, on your other devices too.",
+  "Cosa insegna la Bibbia sulla risurrezione?": "What does the Bible teach about the resurrection?",
+  "Come posso vincere l\u2019ansia?": "How can I overcome anxiety?",
+  "Chi era Melchisedec?": "Who was Melchizedek?",
+  "PARAGRAFO SCELTO (i commenti parlano di questo, non degli altri paragrafi della domanda):": "CHOSEN PARAGRAPH (the comments are about this one, not the other paragraphs of the question):",
+  "DOMANDA STAMPATA, SOLO PER CONTESTO: {q}": "PRINTED QUESTION, CONTEXT ONLY: {q}",
+  "Approfondisci": "Dig deeper",
+  "JW Library\xAE \xE8 un marchio registrato di propriet\xE0 esclusiva di Watch Tower Bible and Tract Society of Pennsylvania. Lampada \xE8 un progetto indipendente: non appartiene a Watch Tower, che non lo gestisce n\xE9 lo approva. I contenuti delle pubblicazioni restano di propriet\xE0 dei rispettivi titolari.": "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners."
 };
 
 // src/lingua.js
@@ -1153,7 +1172,7 @@ var FONT_CHOICES = [
 ];
 var SECTION_ORDER = ["Approfondimenti", "Note in calce", "Riferimenti", "Media", "Citato in"];
 var PANE_SECTIONS = [
-  ["Note", "Note JW Library"],
+  ["Note", "Note JW Library\xAE"],
   ["Approfondimenti", "Approfondimenti"],
   ["Note in calce", "Note in calce"],
   ["Riferimenti", "Riferimenti"],
@@ -6903,7 +6922,7 @@ function plain(md) {
   return String(md || "").replace(/!\[\[[^\]]*\]\]/g, "").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\s*\^p\d+[ \t]*$/gm, "").replace(/\\([\\`*_\[\]().!-])/g, "$1").replace(/\*\*|__/g, "").replace(/^\s*(?:#+|[-*])\s+/gm, "").replace(/\s+/g, " ").trim();
 }
 var SourceList = class {
-  constructor(budget = 2e5) {
+  constructor(budget = 6e4) {
     this.items = [];
     this.chars = 0;
     this.budget = budget;
@@ -6927,7 +6946,19 @@ ${text}`;
     return id;
   }
 };
-async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 40, citesFirst = false } = {}) {
+var stems = (s) => new Set((String(s).toLowerCase().match(/\p{L}{5,}/gu) || []).map((w) => w.slice(0, 6)));
+function byRelevance(about, items) {
+  if (!about) return items;
+  const want = stems(about);
+  const score = (x) => {
+    const w = stems(x.text);
+    let n = 0;
+    for (const k of w) if (want.has(k)) n++;
+    return n / Math.sqrt(w.size || 1);
+  };
+  return items.map((x) => [score(x), x]).sort((a, b) => b[0] - a[0]).map((p) => p[1]);
+}
+async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 40, citesFirst = false, about = "", maxMargin = 12, maxCites = 8 } = {}) {
   const bible = plugin.bible;
   const verses = [];
   for (const ref of refs)
@@ -6959,6 +6990,7 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
     for (const m of sec(d, "Media").matchAll(/^\s*\*(.+)\*\s*$/gm)) list.add(t("Immagine a {ref}", { ref: d.label }), plain(m[1]), { verse: d.r });
   }
   const marginRefs = async () => {
+    const found = [];
     const seen = new Set(details.map((d) => d.label));
     for (const d of details) {
       const more = parseRefLinks(sec(d, "Riferimenti")).map((x) => x.ref || bible.refFromLinkpath(x.link));
@@ -6969,12 +7001,14 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
         if (seen.has(lbl)) continue;
         seen.add(lbl);
         const p = await bible.previewRef(r2, lbl).catch(() => null);
-        if (p && p.text) list.add(t("Riferimento a margine di {ref}: {to}", { ref: d.label, to: lbl }), p.text, { verse: r2 });
+        if (p && p.text) found.push({ label: t("Riferimento a margine di {ref}: {to}", { ref: d.label, to: lbl }), text: p.text, target: { verse: r2 } });
       }
     }
+    for (const x of byRelevance(about, found).slice(0, maxMargin)) list.add(x.label, x.text, x.target);
   };
   const citedIn = async () => {
     const pubs = await bible.docPublications().catch(() => /* @__PURE__ */ new Map());
+    const found = [];
     const seenCite = /* @__PURE__ */ new Set();
     for (const d of details) {
       for (const line of sec(d, "Citato in").split("\n")) {
@@ -6988,20 +7022,23 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
           if (seenCite.has(key)) continue;
           seenCite.add(key);
           const b = await bible.getBlock(file, `p${m[1]}`, "").catch(() => null);
-          if (b) list.add(`${pubs.get(file) ? `${pubs.get(file)}, ` : ""}\xAB${title}\xBB \xB6${m[1]} ${t("(cita {ref})", { ref: d.label })}`, plain(b.md), { cite: file, par: +m[1] });
+          if (b) found.push({ label: `${pubs.get(file) ? `${pubs.get(file)}, ` : ""}\xAB${title}\xBB \xB6${m[1]} ${t("(cita {ref})", { ref: d.label })}`, text: plain(b.md), target: { cite: file, par: +m[1] } });
         }
       }
     }
+    for (const x of byRelevance(about, found).slice(0, maxCites)) list.add(x.label, x.text, x.target);
   };
   for (const step of citesFirst ? [citedIn, marginRefs] : [marginRefs, citedIn]) await step();
 }
 var AI_SYSTEM = `Aiuti un Testimone di Geova a prepararsi alle adunanze e a studiare la Bibbia e le pubblicazioni.
-Ricevi l'articolo intero (o il capitolo della Bibbia) e molte fonti numerate [F1], [F2]\u2026: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.
+Ricevi i paragrafi (o i versetti) di cui si parla, a volte con l'articolo intero o il capitolo della Bibbia, e fonti numerate [F1], [F2]\u2026: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.
 Usa SOLO le fonti fornite. Non aggiungere informazioni, interpretazioni o spiegazioni che non ci sono.
 Il COMPITO alla fine del messaggio dice cosa fare e in che formato rispondere.`;
 var COMMENT_TASK = `Proponi 3 commenti diversi tra loro, secondo la RICHIESTA.
-- Ogni commento risponde alla domanda, in prima persona, con parole semplici e naturali, come si parla in sala: 1-3 frasi, al massimo 50 parole (circa 30 secondi), salvo richiesta diversa.
-- Non ripetere il paragrafo parola per parola: riformula.
+- Ogni commento risponde alla domanda (se c'\xE8 un PARAGRAFO SCELTO: dice quello che insegna quel paragrafo), in prima persona, con parole semplici e naturali, come si parla in sala: 1-3 frasi, al massimo 50 parole (circa 30 secondi), salvo richiesta diversa.
+- Prendi i commenti dal testo dei paragrafi (o dei versetti) riportati qui sopra e dalle scritture che citano. Se c'\xE8 il resto dell'articolo, serve solo a capire il contesto: non riassumerlo e non prendere da l\xEC esempi o dettagli.
+- Almeno 2 commenti su 3 entrano nel dettaglio di una di quelle scritture con quello che le fonti dicono di lei: nota di studio, nota in calce, riferimento a margine o una pubblicazione che la cita. Di' da dove viene (es. \xABla nota di studio a Matteo 5:28 spiega che\u2026\xBB). Usa il dettaglio solo se si collega al punto dei paragrafi o si pu\xF2 applicare a quello; se non c'entra, lascialo.
+- Non ripetere il paragrafo parola per parola: riformula. Fai cominciare ogni commento in modo diverso.
 - Per ogni commento indica in "fonti" gli identificativi delle fonti che hai usato (es. "F3"), dalla pi\xF9 importante.
 Rispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}`;
 var ASK_TASK = `Rispondi alla DOMANDA in italiano semplice e chiaro, in 2-6 frasi.
@@ -7036,15 +7073,28 @@ var sourcesOf = (ctx, ids) => {
   const byId = new Map(ctx.sources.items.map((x) => [x.id, x]));
   return (Array.isArray(ids) ? ids : []).map((id) => byId.get(String(id).replace(/[[\]\s]/g, ""))).filter(Boolean);
 };
+function focusText(ctx) {
+  const byId = new Map(ctx.sources.items.map((x) => [x.id, x]));
+  const text = (ctx.paragraphIds || []).map((id) => byId.get(id)).filter(Boolean).map((x) => `[${x.id}] (${x.label}) ${x.text}`).join("\n");
+  return text.length <= 8e3 ? text : "";
+}
 async function suggestComments(plugin, ctx, preset) {
   const src = (ids) => ids.map((id) => `[${id}]`).join(" ");
   const middle = [];
-  middle.push(t("DOMANDA DA COMMENTARE: {q}", { q: ctx.question || t("nessuna domanda stampata: commenta il punto principale dei paragrafi indicati") }));
-  middle.push(
-    t("PARAGRAFI DELLA DOMANDA: {p}", {
-      p: ctx.review ? t("domanda di ripasso: la risposta riassume il punto dell\u2019articolo che la riguarda, cercalo nei paragrafi") : src(ctx.paragraphIds) || t("(vedi articolo)")
-    })
-  );
+  const focus = focusText(ctx);
+  if (ctx.chosen && focus) {
+    middle.push(`${t("PARAGRAFO SCELTO (i commenti parlano di questo, non degli altri paragrafi della domanda):")}
+${focus}`);
+    if (ctx.question) middle.push(t("DOMANDA STAMPATA, SOLO PER CONTESTO: {q}", { q: ctx.question }));
+  } else {
+    middle.push(t("DOMANDA DA COMMENTARE: {q}", { q: ctx.question || t("nessuna domanda stampata: commenta il punto principale dei paragrafi indicati") }));
+    middle.push(
+      t("PARAGRAFI DELLA DOMANDA: {p}", {
+        p: ctx.review ? t("domanda di ripasso: la risposta riassume il punto dell\u2019articolo che la riguarda, cercalo nei paragrafi") : focus ? `
+${focus}` : src(ctx.paragraphIds) || t("(vedi articolo)")
+      })
+    );
+  }
   if (ctx.focus) middle.push(t("TESTO SELEZIONATO (i commenti partono da qui): \xAB{focus}\xBB", { focus: ctx.focus }));
   if (ctx.notes && ctx.notes.length) middle.push(`${t("MIE NOTE SU QUESTI PARAGRAFI:")}
 ${ctx.notes.join("\n")}`);
@@ -7058,7 +7108,9 @@ ${t(COMMENT_TASK)}`]));
 async function askAboutSources(plugin, ctx, question, history = []) {
   const src = (ids) => ids.map((id) => `[${id}]`).join(" ");
   const middle = [];
-  if (ctx.paragraphIds && ctx.paragraphIds.length) middle.push(t("PARAGRAFI DI CUI SI PARLA: {p}", { p: src(ctx.paragraphIds) }));
+  const focus = focusText(ctx);
+  if (ctx.paragraphIds && ctx.paragraphIds.length) middle.push(t("PARAGRAFI DI CUI SI PARLA: {p}", { p: focus ? `
+${focus}` : src(ctx.paragraphIds) }));
   if (ctx.question) middle.push(t("DOMANDA STAMPATA PER QUESTI PARAGRAFI: {q}", { q: ctx.question }));
   if (ctx.focus) middle.push(t("TESTO SELEZIONATO: \xAB{focus}\xBB", { focus: ctx.focus }));
   if (ctx.notes && ctx.notes.length) middle.push(`${t("MIE NOTE SU QUESTI PARAGRAFI:")}
@@ -7084,7 +7136,7 @@ function splitCited(text, ctx) {
   }
   return out;
 }
-function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Chiedi qualcosa su questo paragrafo\u2026"), { ask: askFn } = {}) {
+function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Chiedi qualcosa su questo paragrafo\u2026"), { ask: askFn, onDone, onClear, scroll } = {}) {
   const box = createDiv("lmp-ai-ask");
   const list = box.createDiv("lmp-ai-ask-list");
   const turnEl = (turn) => {
@@ -7094,6 +7146,14 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Chiedi qu
     if (turn.error) {
       a.addClass("is-error");
       a.setText(turn.error);
+      if (turn === chat.turns[chat.turns.length - 1]) {
+        const retry = el.createEl("button", { cls: "lmp-small-btn lmp-ai-ask-copy", text: t("Riprova") });
+        retry.addEventListener("click", () => {
+          chat.turns.pop();
+          input.value = turn.q;
+          ask();
+        });
+      }
     } else if (!turn.a) {
       a.addClass("is-loading");
       a.setText(turn.status || t("Sto cercando nelle fonti\u2026"));
@@ -7118,15 +7178,22 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Chiedi qu
     for (const turn of chat.turns) list.appendChild(turnEl(turn));
     clear.toggleClass("is-hidden", !chat.turns.length);
     input.setAttr("placeholder", chat.turns.length ? t("Un\u2019altra domanda\u2026") : placeholder);
+    if (scroll) list.scrollTop = list.scrollHeight;
   };
   const form = box.createDiv("lmp-ai-ask-form");
   const input = form.createEl("textarea", { cls: "lmp-ai-ask-input", attr: { rows: "1", "aria-label": placeholder } });
+  const fit = () => {
+    input.style.height = "auto";
+    if (input.value) input.style.height = `${input.scrollHeight}px`;
+  };
+  input.addEventListener("input", fit);
   const send = form.createEl("button", { cls: "clickable-icon lmp-ai-ask-send", attr: { "aria-label": t("Chiedi") } });
   (0, import_obsidian10.setIcon)(send, "send");
   const clear = form.createEl("button", { cls: "clickable-icon lmp-ai-ask-clear", attr: { "aria-label": t("Nuova conversazione") } });
   (0, import_obsidian10.setIcon)(clear, "rotate-ccw");
   clear.addEventListener("click", () => {
     if (chat.busy) return;
+    if (onClear) return onClear();
     chat.turns = [];
     chat.ctx = null;
     draw();
@@ -7135,6 +7202,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Chiedi qu
     const q2 = input.value.trim();
     if (!q2 || chat.busy) return;
     input.value = "";
+    fit();
     chat.busy = true;
     const turn = { q: q2 };
     const history = chat.turns.filter((x) => x.a).map((x) => ({ q: x.q, a: x.a }));
@@ -7158,6 +7226,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Chiedi qu
     }
     chat.busy = false;
     chat.redraw();
+    if (onDone) onDone(chat);
   };
   send.addEventListener("click", ask);
   input.addEventListener("keydown", (e) => {
@@ -7281,7 +7350,8 @@ async function verseAiCtx(plugin, d, vs, title, focus) {
       seen.add(key);
       sources.add(t("Mia nota \xAB{name}\xBB (cita {ref})", { name: e.path.split("/").pop().replace(/\.md$/, ""), ref: bible.refLabel(at(v)) }), e.snippet, { note: e.path, line: e.line });
     }
-  await addScriptureSources(plugin, chosen.map(at), sources, "", { maxVerses: Infinity, citesFirst: true });
+  const about = vs ? [focus, ...vs.map((v) => bible.verseText(d, v))].filter(Boolean).join(" ") : "";
+  await addScriptureSources(plugin, chosen.map(at), sources, "", { maxVerses: Infinity, citesFirst: true, about, ...vs ? {} : { maxMargin: 30, maxCites: 30 } });
   return {
     title: t("Bibbia, {ref}", { ref: bible.refLabel({ book: d.book.num, chapter: d.chapter }) }),
     question: t("Che cosa impariamo da {ref}?", { ref: title }),
@@ -7824,7 +7894,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
     this.registerDomEvent(this.mainEl, "click", (evt) => this.onLinkClick(evt), { capture: true });
     this.buildSelectionBar();
     this.registerDomEvent(document, "selectionchange", (0, import_obsidian12.debounce)(() => this.onSelectionChange(), 200, true));
-    this.registerDomEvent(this.mainEl, "scroll", () => this.hideSelectionBar());
+    this.registerDomEvent(this.mainEl, "scroll", () => (this.hideSelectionBar(), this.hideParOffer()));
     autoHideBars(this, this.mainEl);
     this.registerEvent(this.app.workspace.on("lampada:scrabb-changed", () => {
       this.layoutDocNoteSquares();
@@ -7888,6 +7958,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
     if (token !== this.renderToken) return;
     if (opts.push !== false && this.state.mode) this.pushHistory();
     this.state = { mode: target.mode || "home", sym: target.sym, issue: target.issue, doc: target.doc, letter: target.letter, week: target.week, cat: target.cat, url: target.url, title: target.title };
+    this.hideParOffer();
     this.paneMode = null;
     this.panePar = null;
     this.docWrap = null;
@@ -8336,8 +8407,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
       menu.addItem((it) => {
         if (code === cur2) return it.setTitle(name).setChecked(true);
         if (have.includes(code)) return it.setTitle(name).onClick(() => this.openInLang(code, p, issue, d));
-        if (!bibles[i]) return it.setTitle(t("{lingua} \xB7 prima scarica la Bibbia", { lingua: name })).onClick(() => this.plugin.setPubLang(code));
-        it.setTitle(t("Scarica in {lingua}", { lingua: name })).setIcon("download").onClick(() => this.downloadInLang(code, name, p, issue));
+        it.setTitle(bibles[i] ? t("Scarica in {lingua}", { lingua: name }) : t("Scarica in {lingua} (con la Bibbia)", { lingua: name })).setIcon("download").onClick(() => this.downloadInLang(code, name, p, issue, d));
       });
     });
     menu.showAtMouseEvent(evt);
@@ -8362,16 +8432,31 @@ var LibraryView = class extends import_obsidian12.ItemView {
     }
     this.navigate(target, { push: false });
   }
-  async downloadInLang(code, name, p, issue) {
+  /**
+   * Scarica la pubblicazione (o il numero) nella lingua code, e prima la Bibbia di quella lingua se manca (serve per i
+   * versetti). Dalla pubblicazione: apre quella lingua. Da un documento (d): si resta qui, con la nuova lingua affiancata.
+   */
+  async downloadInLang(code, name, p, issue, d) {
+    const back = pubLang(this.plugin.settings);
+    let done = false;
     try {
       if (!await epubInfo(code, p.symbol, issue || "")) return new import_obsidian12.Notice(t("Su jw.org non c\u2019\xE8 un EPUB in {lingua} di questa pubblicazione.", { lingua: name }));
-      await this.plugin.setPubLang(code);
-      if (await this.plugin.importFromJw(p.symbol, issue || "", () => {
-      }, p.category)) {
-        await this.plugin.openLibraryAt(issue ? { mode: "issue", sym: p.symbol, issue } : { mode: "pub", sym: p.symbol });
-      }
+      if (await hasBibleIn(this.plugin, code)) await this.plugin.setPubLang(code);
+      else await downloadBible(this.plugin, code);
+      done = !!await this.plugin.importFromJw(p.symbol, issue || "", () => {
+      }, p.category);
+      if (done && !d) await this.plugin.openLibraryAt(issue ? { mode: "issue", sym: p.symbol, issue } : { mode: "pub", sym: p.symbol });
     } catch (e) {
       if (!e.cancelled) new import_obsidian12.Notice(`${t("Scarica in {lingua}", { lingua: name })}: ${e.message || e}`);
+    } finally {
+      if (d && (done || pubLang(this.plugin.settings) !== back)) {
+        if (done) {
+          this.plugin.ui.libPar2 = code;
+          this.plugin.requestSave();
+        }
+        await this.plugin.setPubLang(back);
+        await this.plugin.openLibraryAt({ mode: "doc", sym: p.symbol, doc: d.id });
+      }
     }
   }
   /** Da dove arriva la pubblicazione (o il numero), dai fornitori: { text, action?: { label, run } }. */
@@ -8472,8 +8557,9 @@ var LibraryView = class extends import_obsidian12.ItemView {
     const top = wrap.createDiv("lmp-lib-doc-top");
     const crumbs = top.createDiv("lmp-lib-crumbs");
     this.pubLangsOf(d.pub).then((have) => {
-      if (!have.length || token !== this.renderToken) return;
+      if (token !== this.renderToken) return;
       pubLangButton(this.plugin, top, (evt) => this.pubLangMenu(evt, d.pub, d.issue !== "altro" ? d.issue : "", d));
+      if (!have.length) return;
       const par2 = this.plugin.ui.libPar2;
       const on = have.includes(par2);
       const mode = this.plugin.ui.libPar2Mode || "cols";
@@ -8783,6 +8869,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
    */
   async docAiCtx({ label, q: q2, used, focus }) {
     const d = this.currentDoc();
+    const chosen = !label && Array.isArray(used) && used.length === 1;
     const blocks = [...this.docWrap.querySelectorAll("[data-pid]")];
     if (label) q2 = blocks[blocks.indexOf(label) - 1];
     const review = !!(label && q2 && !isQuestionBlock(q2));
@@ -8795,14 +8882,17 @@ var LibraryView = class extends import_obsidian12.ItemView {
       }
     }
     const sources = new SourceList();
+    const whole = review || !used.length;
+    const mine = /* @__PURE__ */ new Set([q2, ...used]);
     const parIds = /* @__PURE__ */ new Map();
     for (const b of blocks) {
-      if (isLabelBlock(b) || !blockText(b)) continue;
+      if (isLabelBlock(b) || !blockText(b) || !whole && !mine.has(b)) continue;
       const id = sources.add(this.parLabel(+b.dataset.pid), blockText(b), { par: +b.dataset.pid });
       if (id) parIds.set(b, id);
     }
     for (const el of this.docWrap.querySelectorAll(".lmp-img-alt, p.lmp-img-caption")) {
       const prev = blocks.filter((b) => b.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+      if (!whole && !mine.has(prev)) continue;
       const pid = prev ? +prev.dataset.pid : null;
       const where = pid ? this.parLabel(pid) : t("Paragrafo");
       sources.add(where === t("Paragrafo") ? t("Immagine") : t("Immagine dopo {where}", { where }), blockText(el), pid ? { par: pid } : {});
@@ -8815,13 +8905,15 @@ var LibraryView = class extends import_obsidian12.ItemView {
         const lbl = ref && ref.chapter && this.plugin.bible.refLabel(ref);
         if (lbl && !refs.has(lbl)) refs.set(lbl, ref);
       }
-    const shared = sources.items.length;
-    await addScriptureSources(this.plugin, [...refs.values()], sources, d ? d.file : "");
+    const shared = whole ? sources.items.length : 0;
+    const about = [q2, ...used].filter(Boolean).map(blockText).concat(focus || []).join(" ");
+    await addScriptureSources(this.plugin, [...refs.values()], sources, d ? d.file : "", { about });
     const pids = new Set([q2, ...used].filter(Boolean).map((b) => +b.dataset.pid));
     return {
       title: d ? d.title : "",
       question: q2 ? blockText(q2) : "",
       review,
+      chosen,
       shared,
       paragraphIds: used.map((b) => parIds.get(b)).filter(Boolean),
       focus: focus ? focus.replace(/\s+/g, " ").trim().slice(0, 1500) : "",
@@ -8906,7 +8998,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
         seen.add(key);
         sources.add(t("Mia nota \xAB{nome}\xBB (cita {ref})", { nome: e.path.split("/").pop().replace(/\.md$/, ""), ref: bible.refLabel(r) }), e.snippet, { note: e.path, line: e.line });
       }
-    await addScriptureSources(this.plugin, refs, sources, "", { maxVerses: Infinity, citesFirst: true });
+    await addScriptureSources(this.plugin, refs, sources, "", { maxVerses: Infinity, citesFirst: true, maxMargin: 30, maxCites: 30 });
     return {
       title: t("Lettura biblica della settimana: {ref}", { ref: `${bible.refLabel({ book: a.book, chapter: a.chapter })}${b.chapter !== a.chapter ? `-${b.chapter}` : ""}` }),
       question: `${q2} ${t("(Ogni commento parte da un versetto preciso della lettura, che va nominato all'inizio, e aggiunge un dettaglio che lo rende prezioso: una nota di studio, un riferimento a margine o una pubblicazione che lo cita. Tre versetti diversi.)")}`,
@@ -9095,7 +9187,49 @@ var LibraryView = class extends import_obsidian12.ItemView {
     return true;
   }
   /* ---------- pannello laterale della biblioteca ---------- */
+  /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e in basso compare «Apri il paragrafo», per qualche secondo. */
+  offerParPane(block, pid) {
+    const btn = this.bodyEl.createEl("button", { cls: "lmp-par-offer" });
+    (0, import_obsidian12.setIcon)(btn.createSpan(), "panel-right-open");
+    btn.createSpan({ text: t("Apri il paragrafo") });
+    btn.addEventListener("click", () => {
+      this.hideParOffer();
+      this.openParPane(pid);
+    });
+    block.addClass("is-par-picked");
+    this.parOffer = { btn, block, timer: window.setTimeout(() => this.hideParOffer(), 5e3) };
+  }
+  hideParOffer() {
+    const o = this.parOffer;
+    if (!o) return;
+    this.parOffer = null;
+    window.clearTimeout(o.timer);
+    o.btn.remove();
+    o.block.removeClass("is-par-picked");
+  }
+  /**
+   * Aprire o chiudere il pannello cambia lo spazio del testo (più stretto, o a pagine più basse): si resta sullo stesso
+   * punto. Aprendo, il paragrafo del pannello resta visibile sopra il foglio dal basso.
+   */
+  keepPlace() {
+    const main = this.mainEl;
+    const anchor = this.pager.anchorEl();
+    if (!anchor) return () => {
+    };
+    const dy = anchor.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    return () => {
+      const par = this.paneMode === "par" ? this.docBlock(this.panePar) : null;
+      if (this.pager.on) return this.pager.layout(par || anchor);
+      main.scrollTop += anchor.getBoundingClientRect().top - main.getBoundingClientRect().top - dy;
+      if (!par) return;
+      const top = main.getBoundingClientRect().top;
+      const bottom = this.bodyEl.hasClass("is-narrow") ? this.paneEl.getBoundingClientRect().top : main.getBoundingClientRect().bottom;
+      const r = par.getBoundingClientRect();
+      if (r.top < top || r.top > bottom - 40) main.scrollTop += r.top - top - 12;
+    };
+  }
   openParPane(pid) {
+    this.hideParOffer();
     this.paneMode = "par";
     this.panePar = pid;
     this.paneDeep = [];
@@ -9125,7 +9259,9 @@ var LibraryView = class extends import_obsidian12.ItemView {
     const token = this.libPaneToken = (this.libPaneToken || 0) + 1;
     const d = this.currentDoc();
     const show = !!(d && this.paneMode);
+    const restore = show !== this.bodyEl.hasClass("has-pane") && this.docWrap ? this.keepPlace() : null;
     this.bodyEl.toggleClass("has-pane", show);
+    if (restore) restore();
     if (!show) this.bodyEl.removeClass("pane-expanded");
     if (this.docWrap) this.docWrap.querySelectorAll(".is-par-selected").forEach((b) => b.removeClass("is-par-selected"));
     pane.empty();
@@ -9193,7 +9329,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
       await navigator.clipboard.writeText(parText());
       new import_obsidian12.Notice(t("Paragrafo copiato"));
     });
-    tool("smartphone", "JW Library", () => window.open(`jwlibrary:///finder?docid=${d.id}&par=${pid}`));
+    tool("smartphone", "JW Library\xAE", () => window.open(`jwlibrary:///finder?docid=${d.id}&par=${pid}`));
     tool("lightbulb", t("Spunti"), (evt) => this.aiOnParagraph(evt, pid));
     pane.appendChild(content);
     if ((this.plugin.settings.openrouterKey || "").trim()) {
@@ -9604,24 +9740,30 @@ var LibraryView = class extends import_obsidian12.ItemView {
       if (this.state.mode !== "doc" || sel && !sel.isCollapsed) return;
       const w = target.closest(".lmp-w[data-mid], .lmp-sp[data-mid]");
       if (w && this.toggleDocNoteForMark(w.dataset.mid)) return;
-      const block2 = target.closest("[data-pid]");
-      if (!block2 || !this.docWrap || !this.docWrap.contains(block2)) return;
-      const pid = +block2.dataset.pid;
-      if (this.paneMode === "par" && this.panePar === pid) this.closeLibPane();
-      else this.openParPane(pid);
+      const block = target.closest("[data-pid]");
+      if (target.closest(".lmp-par-offer")) return;
+      this.hideParOffer();
+      if (!block || !this.docWrap || !this.docWrap.contains(block)) return;
+      const pid = +block.dataset.pid;
+      if (this.paneMode) {
+        if (this.paneMode !== "par" || this.panePar !== pid) this.openParPane(pid);
+      } else this.offerParPane(block, pid);
       return;
     }
     const href = a.getAttribute("href") || "";
-    const block = this.state.mode === "doc" && !(evt.metaKey || evt.ctrlKey) && a.closest("[data-pid]");
-    if (block) {
+    if (this.state.mode === "doc" && !(evt.metaKey || evt.ctrlKey)) {
       const codes = /bible=/.test(href) ? codesFromJwUrl(href) : null;
       const vref = codes ? refFromCodes(codes[0], codes[1]) : a.hasClass("internal-link") ? this.plugin.bible.refFromLinkpath((a.dataset.href || href).split("#")[0]) : null;
       if (vref && vref.chapter) {
         evt.preventDefault();
         evt.stopPropagation();
-        this.paneMode = "par";
-        this.panePar = +block.dataset.pid;
-        this.goDeep(vref, true);
+        const block = a.closest("[data-pid]");
+        const deep = block ? () => {
+          this.paneMode = "par";
+          this.panePar = +block.dataset.pid;
+          this.goDeep(vref, true);
+        } : null;
+        this.plugin.showHover({ kind: "jw", ref: vref, el: a, pinned: true, deep });
         return;
       }
     }
@@ -10073,7 +10215,7 @@ var BibleView = class _BibleView extends import_obsidian13.ItemView {
       );
       menu.addItem((i) => i.setTitle(t("Spunti sul capitolo")).setIcon("lightbulb").onClick((evt) => this.bibleAi(evt, null)));
       menu.addItem(
-        (i) => i.setTitle(t("Apri il capitolo in JW Library")).setIcon("smartphone").onClick(() => this.plugin.openInJwLibrary({ book: this.state.book, chapter: this.state.chapter, verse: this.primary ?? 1 }))
+        (i) => i.setTitle(t("Apri il capitolo in JW Library\xAE")).setIcon("smartphone").onClick(() => this.plugin.openInJwLibrary({ book: this.state.book, chapter: this.state.chapter, verse: this.primary ?? 1 }))
       );
     }
     const here = this.plugin.leafLocation(this.leaf);
@@ -10385,7 +10527,7 @@ var BibleView = class _BibleView extends import_obsidian13.ItemView {
     const tagsCard = quick.createDiv("lmp-continue lmp-tags-card");
     (0, import_obsidian13.setIcon)(tagsCard.createDiv("lmp-continue-icon"), "tags");
     const tagsTxt = tagsCard.createDiv();
-    tagsTxt.createDiv({ cls: "lmp-continue-label", text: t("Note di JW Library") });
+    tagsTxt.createDiv({ cls: "lmp-continue-label", text: t("Note di JW Library\xAE") });
     tagsTxt.createDiv({ cls: "lmp-continue-ref", text: t("Etichette") });
     tagsCard.addEventListener("click", () => this.navigate({ mode: "tags" }));
     this.plugin.renderPlaces(wrap.createDiv(), null, true);
@@ -10444,7 +10586,7 @@ var BibleView = class _BibleView extends import_obsidian13.ItemView {
     const counts = /* @__PURE__ */ new Map();
     for (const n of notes) for (const t2 of n.tags) counts.set(t2, (counts.get(t2) || 0) + 1);
     if (!counts.size) {
-      wrap.createDiv({ cls: "lmp-empty", text: t("Nessuna etichetta: importa un backup di JW Library o aggiungi #etichette nei blocchi delle note.") });
+      wrap.createDiv({ cls: "lmp-empty", text: t("Nessuna etichetta: importa un backup di JW Library\xAE o aggiungi #etichette nei blocchi delle note.") });
       return;
     }
     const input = wrap.createEl("input", { type: "search", cls: "lmp-tags-filter", attr: { placeholder: t("Filtra le etichette\u2026") } });
@@ -11345,7 +11487,7 @@ var BibleView = class _BibleView extends import_obsidian13.ItemView {
       new import_obsidian13.Notice(t("Versetto copiato"));
     });
     tool("lightbulb", t("Spunti su questi versetti"), (evt) => this.bibleAi(evt, [...this.selected]));
-    tool("smartphone", t("Apri in JW Library"), () => this.plugin.openInJwLibrary(info.ref));
+    tool("smartphone", t("Apri in JW Library\xAE"), () => this.plugin.openInJwLibrary(info.ref));
     tool("more-horizontal", t("Altre azioni"), (evt) => {
       const menu = new import_obsidian13.Menu();
       menu.addItem((it) => it.setTitle(t("Copia link")).setIcon("link").onClick(async () => {
@@ -12417,8 +12559,37 @@ async function runTool(plugin, list, name, args) {
   }
   return t("Strumento sconosciuto: {name}", { name });
 }
+var stripCites = (s) => String(s).replace(/\s*\[F\d+(?:\s*,\s*F\d+)*\]/g, "");
+var chatDir = (plugin) => (0, import_obsidian14.normalizePath)(`${plugin.settings.notesFolder}/JW Library/chat`);
+async function listChats(plugin) {
+  const list = await plugin.app.vault.adapter.list(chatDir(plugin)).catch(() => null);
+  const out = [];
+  for (const f of list ? list.files : []) {
+    if (!f.endsWith(".json") || f.includes(".sync-conflict-")) continue;
+    const c = await plugin.readJson(f);
+    if (c && c.id && Array.isArray(c.turns)) out.push(c);
+  }
+  return out.sort((x, y) => (y.updated || 0) - (x.updated || 0));
+}
+async function saveChat(plugin, chat) {
+  const turns = chat.turns.filter((x) => x.a).map((x) => ({ q: x.q, a: x.a, parts: (x.parts || []).map((p) => p.src ? { src: { label: p.src.label, text: p.src.text.slice(0, 300), target: p.src.target } } : p) }));
+  if (!turns.length) return;
+  chat.id = chat.id || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  chat.created = chat.created || Date.now();
+  chat.title = chat.title || turns[0].q.replace(/\s+/g, " ").slice(0, 80);
+  const a = plugin.app.vault.adapter;
+  const dir = chatDir(plugin);
+  if (!await a.exists(dir)) await a.mkdir(dir);
+  await a.write(`${dir}/${chat.id}.json`, JSON.stringify({ id: chat.id, title: chat.title, created: chat.created, updated: Date.now(), turns }));
+}
+function chatGroup(time, now = Date.now()) {
+  const day = (x) => new Date(x).setHours(0, 0, 0, 0);
+  const days = Math.round((day(now) - day(time)) / 864e5);
+  return days <= 0 ? "Oggi" : days === 1 ? "Ieri" : days < 7 ? "Ultimi 7 giorni" : days < 30 ? "Ultimi 30 giorni" : "Prima";
+}
 async function askLibrary(plugin, chat, question, status) {
-  const st = chat.ctx || (chat.ctx = { sources: new SourceList(4e5), messages: [] });
+  const history = () => (chat.turns || []).filter((x) => x.a).slice(-10).flatMap((x) => [{ role: "user", content: x.q }, { role: "assistant", content: stripCites(x.a) }]);
+  const st = chat.ctx || (chat.ctx = { sources: new SourceList(4e5), messages: history() });
   const meta = plugin.librarySearch && plugin.librarySearch.reader && plugin.librarySearch.reader.meta;
   const system = withUserStyle(plugin, t(CHAT_SYSTEM) + (meta && meta.noteTotal ? t(NOTES_HINT) : ""));
   st.messages.push({ role: "user", content: question });
@@ -12461,6 +12632,7 @@ var LibraryChatView = class extends import_obsidian14.ItemView {
     super(leaf);
     this.plugin = plugin;
     this.chat = { turns: [] };
+    this.chats = [];
     this.building = false;
   }
   getViewType() {
@@ -12484,17 +12656,90 @@ var LibraryChatView = class extends import_obsidian14.ItemView {
     addViewSwitch(tb, this.plugin, "chat", () => {
     }, this.inShell);
     tb.createDiv({ cls: "lmp-tb-title", text: import_obsidian14.Platform.isPhone ? t("Chiedi") : t("Chiedi alla biblioteca") });
-    this.bodyEl = root.createDiv("lmp-chat");
-    await (this.rendering = this.render());
+    const side = tb.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": t("Conversazioni") } });
+    (0, import_obsidian14.setIcon)(side, "panel-left");
+    side.addEventListener("click", () => this.toggleSide());
+    const add = tb.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": t("Nuova chat") } });
+    (0, import_obsidian14.setIcon)(add, "square-pen");
+    add.addEventListener("click", () => this.openChat(null));
+    const wrap = root.createDiv("lmp-chat");
+    this.sideEl = wrap.createDiv("lmp-chat-side");
+    wrap.createDiv("lmp-chat-backdrop").addEventListener("click", () => root.removeClass("side-shown"));
+    this.bodyEl = wrap.createDiv("lmp-chat-main");
+    await (this.rendering = Promise.all([this.render(), this.renderSide()]));
   }
   snapshot() {
     return {};
+  }
+  /** Stretto (telefono): l'elenco si apre sopra la chat. Largo: sta a sinistra e si può nascondere. */
+  toggleSide() {
+    const root = this.contentEl;
+    if (root.clientWidth < 700) {
+      root.removeClass("side-hidden");
+      root.toggleClass("side-shown", !root.hasClass("side-shown"));
+    } else root.toggleClass("side-hidden", !root.hasClass("side-hidden"));
+  }
+  async renderSide() {
+    const chats = await listChats(this.plugin);
+    const el = this.sideEl;
+    el.empty();
+    this.chats = chats;
+    const add = el.createEl("button", { cls: "lmp-chat-new" });
+    (0, import_obsidian14.setIcon)(add.createSpan(), "square-pen");
+    add.createSpan({ text: t("Nuova chat") });
+    add.addEventListener("click", () => this.openChat(null));
+    if (!chats.length) el.createDiv({ cls: "lmp-chat-side-empty", text: t("Qui restano le conversazioni che fai, anche sugli altri dispositivi.") });
+    let group = "";
+    for (const c of chats) {
+      const g = chatGroup(c.updated || c.created);
+      if (g !== group) el.createDiv({ cls: "lmp-chat-group", text: t(group = g) });
+      const row = el.createDiv({ cls: "lmp-chat-item" });
+      row.toggleClass("is-active", c.id === this.chat.id);
+      const open = row.createEl("button", { cls: "lmp-chat-item-title", text: c.title || t("Conversazione"), attr: { title: c.title || "" } });
+      open.addEventListener("click", () => this.openChat(c));
+      const del = row.createEl("button", { cls: "clickable-icon lmp-chat-item-del", attr: { "aria-label": t("Elimina la conversazione") } });
+      (0, import_obsidian14.setIcon)(del, "trash-2");
+      del.addEventListener("click", () => this.deleteChat(c));
+    }
+  }
+  /** c: una conversazione salvata, null = nuova. */
+  openChat(c) {
+    this.chat = c ? { id: c.id, title: c.title, created: c.created, turns: c.turns.map((x) => ({ ...x })) } : { turns: [] };
+    this.contentEl.removeClass("side-shown");
+    for (const row of this.sideEl.querySelectorAll(".lmp-chat-item")) row.removeClass("is-active");
+    this.renderSide();
+    return this.rendering = this.render();
+  }
+  /** Si cancella subito; per qualche secondo «Annulla» la rimette com'era. */
+  async deleteChat(c) {
+    const a = this.app.vault.adapter;
+    const path = `${chatDir(this.plugin)}/${c.id}.json`;
+    const raw = await a.read(path).catch(() => null);
+    await a.remove(path).catch(() => null);
+    if (this.chat.id === c.id) this.openChat(null);
+    else this.renderSide();
+    if (!raw) return;
+    const notice = new import_obsidian14.Notice(
+      createFragment((f) => {
+        f.appendText(`${t("Conversazione eliminata.")} `);
+        const undo = f.createEl("a", { text: t("Annulla"), href: "#" });
+        undo.addEventListener("click", async (e) => {
+          e.preventDefault();
+          notice.hide();
+          await a.write(path, raw);
+          this.renderSide();
+        });
+      }),
+      8e3
+    );
   }
   async render() {
     const el = this.bodyEl;
     el.empty();
     this.canAsk = false;
-    const info = el.createDiv("lmp-chat-info");
+    const empty = el.createDiv("lmp-chat-empty");
+    empty.createEl("h2", { text: t("Chiedi alla biblioteca") });
+    const info = empty.createDiv("lmp-chat-info");
     const search = this.plugin.librarySearch;
     let reader = null;
     try {
@@ -12523,13 +12768,26 @@ var LibraryChatView = class extends import_obsidian14.ItemView {
     btn.disabled = this.building;
     btn.addEventListener("click", () => this.buildIndex());
     if (!reader) return;
-    el.appendChild(renderAskBox(this.plugin, null, this.chat, (x) => this.openSource(x), t("Chiedi qualcosa alle pubblicazioni\u2026"), { ask: (q2, chat, status) => askLibrary(this.plugin, chat, q2, status) }));
+    const chat = this.chat;
+    el.appendChild(
+      renderAskBox(this.plugin, null, chat, (x) => this.openSource(x), t("Chiedi qualcosa alle pubblicazioni\u2026"), {
+        ask: (q2, c, status) => askLibrary(this.plugin, c, q2, status),
+        onDone: () => saveChat(this.plugin, chat).then(() => this.renderSide(), (e) => new import_obsidian14.Notice(t("Conversazione non salvata: {e}", { e: e.message || e }))),
+        onClear: () => this.openChat(null),
+        scroll: true
+      })
+    );
     this.canAsk = true;
+    const sugg = empty.createDiv("lmp-chat-sugg");
+    for (const q2 of [t("Cosa insegna la Bibbia sulla risurrezione?"), t("Come posso vincere l\u2019ansia?"), t("Chi era Melchisedec?")]) {
+      sugg.createEl("button", { text: q2 }).addEventListener("click", () => this.askNow(q2, false));
+    }
     const input = el.querySelector("textarea");
     if (input && !import_obsidian14.Platform.isMobile) input.focus();
   }
-  /** Fa subito una domanda (da "Cerca o chiedi"): come scriverla nel campo e premere invio. */
-  async askNow(q2) {
+  /** Fa subito una domanda (da "Cerca o chiedi": in una chat nuova): come scriverla nel campo e premere invio. */
+  async askNow(q2, fresh = true) {
+    if (fresh && this.chat.turns.length) await this.openChat(null);
     await this.rendering;
     const input = this.bodyEl.querySelector(".lmp-ai-ask-input");
     const send = this.bodyEl.querySelector(".lmp-ai-ask-send");
@@ -13116,14 +13374,14 @@ var JwlImportModal = class extends import_obsidian18.Modal {
   }
   onOpen() {
     const { contentEl } = this;
-    this.titleEl.setText(t("Importa backup JW Library"));
+    this.titleEl.setText(t("Importa backup JW Library\xAE"));
     contentEl.createEl("p", {
-      text: t("Scegli un file .jwlibrary (in JW Library: Impostazioni \u2192 Backup e ripristino \u2192 Crea un backup). Puoi reimportare backup pi\xF9 recenti: le note gi\xE0 importate vengono saltate."),
+      text: t("Scegli un file .jwlibrary (in JW Library\xAE: Impostazioni \u2192 Backup e ripristino \u2192 Crea un backup). Puoi reimportare backup pi\xF9 recenti: le note gi\xE0 importate vengono saltate."),
       cls: "setting-item-description"
     });
     const opt = (key, name, desc) => new import_obsidian18.Setting(contentEl).setName(t(name)).setDesc(desc).addToggle((t2) => t2.setValue(this.opts[key]).onChange((v) => this.opts[key] = v));
     opt("bibleNotes", "Note sulla Bibbia", t("Nelle note personali dei versetti ({folder}).", { folder: this.plugin.settings.notesFolder }));
-    opt("highlights", "Evidenziazioni sulla Bibbia", t("Parola per parola, come in JW Library. Sostituiscono quelle importate prima; quelle create in Obsidian e non ancora esportate restano."));
+    opt("highlights", "Evidenziazioni sulla Bibbia", t("Parola per parola, come in JW Library\xAE. Sostituiscono quelle importate prima; quelle create in Obsidian e non ancora esportate restano."));
     opt("bookmarks", "Segnalibri sulla Bibbia", t("Nei segnalibri del lettore."));
     opt("pubNotes", "Note sulle pubblicazioni", t("Un file per pubblicazione in {folder}.", { folder: `${this.plugin.settings.notesFolder}/JW Library` }));
     this.statusEl = contentEl.createDiv("lmp-import-status");
@@ -13274,7 +13532,7 @@ var JwlExporter = class {
     const a = this.app.vault.adapter;
     const base = this.plugin.jwlBase;
     if (!base || !await a.exists(this.plugin.jwlBasePath)) {
-      throw new Error(t("Prima importa un backup di JW Library: l\u2019esportazione parte da quello, cos\xEC nel nuovo backup non si perde nulla."));
+      throw new Error(t("Prima importa un backup di JW Library\xAE: l\u2019esportazione parte da quello, cos\xEC nel nuovo backup non si perde nulla."));
     }
     await this.bible.ensureLoaded();
     progress(t("Leggo il backup di partenza\u2026"));
@@ -13467,9 +13725,9 @@ var JwlExportModal = class extends import_obsidian19.Modal {
   onOpen() {
     const { contentEl } = this;
     const base = this.plugin.jwlBase;
-    this.titleEl.setText(t("Esporta backup JW Library"));
+    this.titleEl.setText(t("Esporta backup JW Library\xAE"));
     if (!base) {
-      contentEl.createEl("p", { text: t("Prima importa un backup di JW Library: l\u2019esportazione parte da quello e ci aggiunge le modifiche fatte in Obsidian.") });
+      contentEl.createEl("p", { text: t("Prima importa un backup di JW Library\xAE: l\u2019esportazione parte da quello e ci aggiunge le modifiche fatte in Obsidian.") });
       new import_obsidian19.Setting(contentEl).addButton(
         (b) => b.setButtonText(t("Importa un backup\u2026")).setCta().onClick(() => {
           this.close();
@@ -13480,12 +13738,12 @@ var JwlExportModal = class extends import_obsidian19.Modal {
     }
     const pending = this.plugin.marks.filter((m) => m.mod).length + this.plugin.deletedJwl.length;
     contentEl.createEl("p", {
-      text: t("Crea un nuovo file .jwlibrary partendo da \xAB{name}\xBB{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library.", { name: base.name, device: base.device ? ` (${base.device})` : "", n: pending })
+      text: t("Crea un nuovo file .jwlibrary partendo da \xAB{name}\xBB{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library\xAE.", { name: base.name, device: base.device ? ` (${base.device})` : "", n: pending })
     });
     const warn = contentEl.createDiv("lmp-export-warning");
     warn.createEl("strong", { text: t("Attenzione: ") });
     warn.appendText(
-      t("ripristinare un backup in JW Library sostituisce tutti i dati del dispositivo. Ci\xF2 che hai fatto in JW Library dopo il backup di partenza andrebbe perso: prima di esportare, importa un backup recente.")
+      t("ripristinare un backup in JW Library\xAE sostituisce tutti i dati del dispositivo. Ci\xF2 che hai fatto in JW Library\xAE dopo il backup di partenza andrebbe perso: prima di esportare, importa un backup recente.")
     );
     this.statusEl = contentEl.createDiv("lmp-import-status");
     new import_obsidian19.Setting(contentEl).addButton(
@@ -13501,7 +13759,7 @@ var JwlExportModal = class extends import_obsidian19.Modal {
           if (res.answers) ul.createEl("li", { text: t("Risposte nelle pubblicazioni: {n}", { n: res.answers }) });
           ul.createEl("li", { text: res.path });
           const p = this.statusEl.createEl("p", { cls: "setting-item-description" });
-          p.setText(t("Aprilo con JW Library (sul telefono dall\u2019app File, sul Mac con AirDrop o dalla cartella) e scegli \xABRipristina\xBB."));
+          p.setText(t("Aprilo con JW Library\xAE (sul telefono dall\u2019app File, sul Mac con AirDrop o dalla cartella) e scegli \xABRipristina\xBB."));
           if (this.app.showInFolder) this.app.showInFolder(res.path);
         } catch (e) {
           console.error("[lampada] esportazione non riuscita", e);
@@ -13552,7 +13810,7 @@ var BibleSettingTab = class extends import_obsidian20.PluginSettingTab {
         this.plugin.app.workspace.trigger("lampada:language", v);
       })
     );
-    new import_obsidian20.Setting(containerEl).setName(t("Lingua delle pubblicazioni")).setDesc(t("Ogni lingua ha la sua biblioteca, con la sua Bibbia e le sue evidenziazioni (le risposte valgono in tutte, come in JW Library). Si cambia anche dalla Biblioteca e dalla pagina dei libri.")).addDropdown(
+    new import_obsidian20.Setting(containerEl).setName(t("Lingua delle pubblicazioni")).setDesc(t("Ogni lingua ha la sua biblioteca, con la sua Bibbia e le sue evidenziazioni (le risposte valgono in tutte, come in JW Library\xAE). Si cambia anche dalla Biblioteca e dalla pagina dei libri.")).addDropdown(
       (d) => d.addOptions(Object.fromEntries(BIBLE_LANGS)).setValue(s.bibleLang || "I").onChange(async (v) => {
         await this.plugin.setPubLang(v);
         this.display();
@@ -13634,14 +13892,14 @@ var BibleSettingTab = class extends import_obsidian20.PluginSettingTab {
         this.display();
       }));
     new import_obsidian20.Setting(containerEl).setName(t("Riferimenti nelle note")).setHeading();
-    new import_obsidian20.Setting(containerEl).setName(t("Clic su un versetto in una nota")).setDesc(t("Cosa succede quando clicchi un riferimento biblico in una tua nota (es. \u201CEfesini 4:16\u201D). Con \u2318/Ctrl-clic si apre JW Library (o Lampada, se qui scegli JW Library).")).addDropdown(
+    new import_obsidian20.Setting(containerEl).setName(t("Clic su un versetto in una nota")).setDesc(t("Cosa succede quando clicchi un riferimento biblico in una tua nota (es. \u201CEfesini 4:16\u201D). Con \u2318/Ctrl-clic si apre JW Library\xAE (o Lampada, se qui scegli JW Library\xAE).")).addDropdown(
       (d) => d.addOptions({
         popup: t("Mostra il versetto in un popup"),
         reader: t("Apri in Lampada"),
         tab: t("Apri in una nuova scheda"),
         left: t("Apri nella barra laterale sinistra"),
         right: t("Apri nella barra laterale destra"),
-        jwlibrary: t("Apri in JW Library")
+        jwlibrary: t("Apri in JW Library\xAE")
       }).setValue(s.clickAction || "reader").onChange(async (v) => {
         s.clickAction = v;
         await this.plugin.settingsChanged();
@@ -13707,8 +13965,8 @@ var BibleSettingTab = class extends import_obsidian20.PluginSettingTab {
     this.renderChatFolders(containerEl);
     new import_obsidian20.Setting(containerEl).setName(t("Dati e backup")).setHeading();
     text(t("Cartella delle tue note e dei tuoi dati"), t("Le note sui versetti e, in JW Library/, evidenziazioni, segnalibri, risposte e posizione di lettura."), "notesFolder", { clean: folder, after: () => this.plugin.settingsChanged() });
-    new import_obsidian20.Setting(containerEl).setName(t("Importa backup JW Library")).setDesc(t("Note, evidenziazioni e segnalibri da un file .jwlibrary.")).addButton((b) => b.setButtonText(t("Importa\u2026")).onClick(() => new JwlImportModal(this.plugin).open()));
-    new import_obsidian20.Setting(containerEl).setName(t("Esporta backup JW Library")).setDesc(this.plugin.jwlBase ? t("Nuovo .jwlibrary con le modifiche fatte qui, partendo da \xAB{nome}\xBB.", { nome: this.plugin.jwlBase.name }) : t("Disponibile dopo aver importato un backup.")).addButton((b) => b.setButtonText(t("Esporta\u2026")).onClick(() => new JwlExportModal(this.plugin).open()));
+    new import_obsidian20.Setting(containerEl).setName(t("Importa backup JW Library\xAE")).setDesc(t("Note, evidenziazioni e segnalibri da un file .jwlibrary.")).addButton((b) => b.setButtonText(t("Importa\u2026")).onClick(() => new JwlImportModal(this.plugin).open()));
+    new import_obsidian20.Setting(containerEl).setName(t("Esporta backup JW Library\xAE")).setDesc(this.plugin.jwlBase ? t("Nuovo .jwlibrary con le modifiche fatte qui, partendo da \xAB{nome}\xBB.", { nome: this.plugin.jwlBase.name }) : t("Disponibile dopo aver importato un backup.")).addButton((b) => b.setButtonText(t("Esporta\u2026")).onClick(() => new JwlExportModal(this.plugin).open()));
     new import_obsidian20.Setting(containerEl).setName(t("Indice delle note")).setDesc(t("{ev} evidenziazioni, {seg} segnalibri, {note} note con riferimenti biblici.", { ev: this.plugin.marks.length, seg: this.plugin.bookmarks.length, note: this.plugin.noteIndex.byFile.size })).addButton(
       (b) => b.setButtonText(t("Ricostruisci")).onClick(async () => {
         b.setDisabled(true);
@@ -13716,6 +13974,10 @@ var BibleSettingTab = class extends import_obsidian20.PluginSettingTab {
         this.display();
       })
     );
+    containerEl.createEl("p", {
+      cls: "setting-item-description lmp-legal",
+      text: t("JW Library\xAE \xE8 un marchio registrato di propriet\xE0 esclusiva di Watch Tower Bible and Tract Society of Pennsylvania. Lampada \xE8 un progetto indipendente: non appartiene a Watch Tower, che non lo gestisce n\xE9 lo approva. I contenuti delle pubblicazioni restano di propriet\xE0 dei rispettivi titolari.")
+    });
   }
   /** Prompt rapidi della lampadina: un elenco da modificare, con i predefiniti già dentro. */
   renderPresets(el) {
@@ -13960,7 +14222,7 @@ async function newsAfterUpdate(plugin, md, title, settings, save, isNew) {
 }
 
 // CHANGELOG.md
-var CHANGELOG_default = "# Novit\xE0\n\n## 0.22.0 \u2014 2026-11-25\n\n- Pubblicazioni in due lingue: il pulsante in cima al documento affianca la stessa pubblicazione in un'altra lingua scaricata, paragrafo per paragrafo. Tre modi: in colonne, sotto ogni paragrafo, o interlineare frase per frase.\n- Bibbia in due lingue: dal menu \u22EF del lettore, \xABAffianca\xBB mostra ogni versetto anche nell'altra lingua, negli stessi tre modi. A colonne la traduzione parte dalla riga dove comincia il versetto; l'interlineare va frase per frase. Lingua e modo cambiano subito, anche tornando dalla Biblioteca.\n- Clic su un versetto in una nota: nelle impostazioni si sceglie cosa fa (finestrella, lettore, nuova scheda, barra laterale sinistra o destra, JW Library).\n- SCRABB: la scheda si compila tutta da Lampada con \xABModifica\xBB: nome, altri nomi, tipo, versetti, collegamenti, fonti, Perspicacia, date e cronologia, campi in pi\xF9, eliminazione. \xABca.\xBB (data approssimata) vale per la data d'inizio, per quella di fine o per entrambe. Il README spiega come compilare una scheda da SCRABB o nel file .md.\n- Lampada in una seconda scheda: si apre l\xEC, senza chiudere la scheda nuova.\n- Immagini: la didascalia e la descrizione dell'immagine (il testo alternativo) non si confondono pi\xF9. La didascalia \xE8 in testo normale, subito sotto l'immagine. La descrizione viene dopo, in corsivo, con il bordo a lato e l'etichetta \xABDescrizione dell'immagine\xBB. Cos\xEC anche nell'immagine a tutto schermo.\n\n## 0.21.0 \u2014 2026-11-23\n\n- Bibbia: schema del capitolo e del libro. Nel lettore, il pulsante \xABSchema del capitolo\xBB (sul telefono nel menu \u22EF) apre i punti del capitolo nel pannello; con \xABLibro\xBB si vede tutto lo schema, col capitolo aperto segnato. Toccando un punto si va al versetto. Nella pagina del libro, sotto i capitoli, \xABSchema del libro\xBB. Viene dal sommario o dalla panoramica della Bibbia scaricata.\n- Immagini: nello studio, nei documenti, nel programma dell'adunanza e nelle schede un tocco apre l'immagine a tutto schermo. Si ingrandisce col pizzico, col doppio tocco o con la rotella, e si sposta trascinando. Si chiude con \u2715, Esc o un tocco fuori dall'immagine.\n\n## 0.20.3 \u2014 2026-11-23\n\n- Pi\xF9 spazio per il testo: scorrendo non c'\xE8 pi\xF9 la riga in fondo con percentuale e minuti. Resta solo nella lettura a pagine (\xABPagina 3 di 7\xBB).\n- Oggi: il pulsante della lingua delle pubblicazioni accanto alla data.\n- Telefono e tablet: niente barre di scorrimento nelle viste di Lampada.\n- Oggi: il testo di \xABCerca o chiedi\xBB non esce pi\xF9 dal riquadro sugli schermi stretti.\n\n## 0.20.2 \u2014 2026-11-23\n\n- iPhone Duo aperto e tablet: selezionando il testo, la barra dei colori sta in colonna sul bordo del testo, a met\xE0 altezza, a portata di pollice e lontana dal menu di iOS. Sul telefono resta in basso.\n\n## 0.20.1 \u2014 2026-11-23\n\n- Telefono: il pannello del versetto che sale dal basso era diventato una striscia stretta a sinistra; torna largo quanto lo schermo.\n- Modalit\xE0 app, iPhone Duo aperto (o tablet) in orizzontale: strumenti e sezioni in una sola colonna laterale, il testo guadagna larghezza. Sul Duo chiuso restano due colonne.\n\n## 0.20.0 \u2014 2026-11-23\n\n- Modalit\xE0 app, telefono e tablet in orizzontale (anche iPhone Duo): i comandi vanno in colonna sul lato dove arriva il pollice, il testo prende tutta l'altezza. Indietro in alto, le azioni a met\xE0, le sezioni in basso nella colonna accanto all'ora e al Wi\u2011Fi. In verticale le sezioni stanno sempre in basso.\n- Modalit\xE0 normale: torna la riga delle linguette di Obsidian, cos\xEC si vede la differenza con la modalit\xE0 app.\n- Pannello di studio affiancato (Bibbia e Biblioteca): si allarga o si stringe trascinando il bordo; doppio tocco per la misura di prima.\n- Selezione del testo: la barra dei colori sta in basso anche sul tablet e sull'iPhone Duo aperto, dove il menu di iOS (Copia, Cerca info\u2026) non la copre.\n- Selezionando il testo nella Bibbia il testo non salta pi\xF9: niente pi\xF9 swipe per cambiare capitolo (si usano \u2039 \u203A) e le barre restano ferme mentre si trascinano le maniglie.\n\n## 0.19.0 \u2014 2026-11-23\n\n- Dopo un aggiornamento si apre una finestra con le novit\xE0. Tutte le novit\xE0 anche da Impostazioni \u2192 Novit\xE0 o dal comando \xABNovit\xE0 di Lampada\xBB.\n- iPad e iPhone pieghevole aperto: con Lampada unica scheda, la riga delle linguette di Obsidian sparisce e i pulsanti delle barre laterali passano nella barra di Lampada. Tolta anche la fascia vuota tra le linguette e la barra di Lampada: pi\xF9 spazio per il testo.\n\n## 0.18.0 \u2014 2026-11-23\n\n- Lampada in italiano e in inglese: segue la lingua di Obsidian, si cambia in Impostazioni \u2192 Lingua.\n- Pubblicazioni in pi\xF9 lingue: ogni lingua ha la sua biblioteca. Il pulsante \xABIT\xBB (pagina dei libri, Biblioteca, intestazione di una pubblicazione, accanto al titolo di un articolo) passa a un'altra lingua restando sulla stessa pagina, o scarica la pubblicazione in quella lingua.\n- Le note di JW Library sui versetti e sui paragrafi si vedono in tutte le lingue, come in JW Library. Le evidenziazioni restano nella loro lingua.\n- Backup di JW Library: le evidenziazioni di pi\xF9 lingue entrano ed escono ognuna nella sua; le risposte valgono in tutte le lingue.\n- Chi aveva gi\xE0 scaricato la Bibbia in un'altra lingua la ritrova dov'era.\n- Telefono: quando le barre si chiudono o si riaprono scorrendo, il testo resta fermo sotto il dito (prima per un attimo saltava).\n- iPhone: la barra dei colori non resta pi\xF9 sotto il menu Copia/Condividi.\n- Tablet e telefono: toccando i libri della Bibbia non si apre pi\xF9 la barra laterale di Obsidian.\n\n## 0.17.1 \u2014 2026-11-21\n\n- Tablet e telefono: toccando il selettore Bibbia/Biblioteca in alto (o le linguette in basso) non si apre pi\xF9 la barra laterale di Obsidian\n\n## 0.17.0 \u2014 2026-11-21\n\n- \xABCitato in\xBB nella Biblioteca: toccando una pubblicazione o un video si apre un'anteprima con i paragrafi; da l\xEC si entra nel punto giusto\n\n## 0.16.1 \u2014 2026-11-21\n\n- Biblioteca: in \xABNelle mie note\xBB si vedono le righe delle note che citano il versetto, come nella Bibbia\n\n## 0.16.0 \u2014 2026-11-21\n\n- Nella scheda vuota di Obsidian c'\xE8 \xABApri Lampada\xBB, accanto a Nuova nota e Nuova Base\n\n## 0.15.3 \u2014 2026-11-21\n\n- Lettore sul telefono: barra in alto pi\xF9 libera (segnalibri, recenti, racconti paralleli e aspetto del testo nel menu \u22EF), si legge dove sei\n\n## 0.15.2 \u2014 2026-11-21\n\n- Pannello del versetto: le pillole delle sezioni stanno su una riga e scorrono di lato\n\n## 0.15.1 \u2014 2026-11-21\n\n- Pannello del versetto: nomi pi\xF9 chiari e uguali ovunque (Note JW Library, Approfondimenti, Rbi8, Nelle mie note)\n\n## 0.15.0 \u2014 2026-11-21\n\n- Impostazioni \u2192 Pannello del versetto: scegli l'ordine delle sezioni (le tue note, studio, note in calce, riferimenti, Bibbia con riferimenti, nelle mie note, media, citato in, SCRABB). Le schede in alto seguono lo stesso ordine.\n\n## 0.14.1 \u2014 2026-11-21\n\n- Backup JW Library: i titoli lunghi delle note non vengono pi\xF9 accorciati quando il taglio a 160 caratteri cade su uno spazio.\n\n## 0.14.0 \u2014 2026-11-21\n\n- Segnalibri e recenti separati: nella barra c'\xE8 un'icona Recenti (orologio) accanto ai Segnalibri; nelle home un Tutti per ogni riga.\n\n## 0.13.1 \u2014 2026-11-21\n\n- Biblioteca, pannello del paragrafo: su tablet e telefono le azioni (Collega a SCRABB, Copia, JW Library, Spunti) vanno a capo e sono tutte raggiungibili.\n\n## 0.13.0 \u2014 2026-11-21\n\n- Bibbia: se nel vault ci sono pi\xF9 Bibbie complete, si sceglie quale usare dalla pagina dei libri o dal menu \u22EF del lettore. Si resta sullo stesso capitolo.\n\n## 0.12.0 \u2014 2026-11-21\n\n- Biblioteca: nell'intestazione di una pubblicazione le estensioni possono dire da dove arriva e offrire un pulsante.\n\n## 0.11.0 \u2014 2026-11-21\n\n- Biblioteca: pulsante cestino per togliere una pubblicazione o un solo numero (note, immagini, indici). La Bibbia in uso non si toglie.\n\n## 0.10.0 \u2014 2026-11-21\n\n- Importazione EPUB: titoli senza tag HTML, simbolo scritto come sul sito (T-31), i volantini e le altre pubblicazioni nuove vanno nella loro categoria quando \xE8 nota. Le estensioni possono scaricare una pubblicazione in EPUB (anche sul telefono).\n\n## 0.9.0 \u2014 2026-11-21\n\n- Nel programma della settimana le estensioni possono aggiungere un'icona accanto ai link (per esempio la trascrizione di un video).\n\n## 0.8.0 \u2014 2026-11-21\n\n- Le estensioni possono aggiungere pagine dentro la Biblioteca (una riga nella home, con il tasto indietro della biblioteca).\n\n## 0.7.2 \u2014 2026-11-21\n\n- La finestra \xABScarica da jw.org\xBB mostra i titoli puliti; \xABAnnulla\xBB sulla Bibbia con riferimenti non d\xE0 pi\xF9 errore; le estensioni possono usare la stessa finestra.\n\n## 0.7.1 \u2014 2026-11-21\n\n- Prima di ogni download da jw.org: finestra con l'indirizzo esatto del file, le condizioni d'uso del sito e la barra di avanzamento.\n\n## 0.7.0 \u2014 2026-11-21\n\n- Importa le pubblicazioni dagli EPUB (da file, per simbolo, nuovi numeri), con programma delle adunanze, campi risposta e testi delle immagini. Al primo avvio si scarica la Bibbia scegliendo la lingua. L'indice delle parole di Chiedi si crea anche dal telefono.\n\n";
+var CHANGELOG_default = "# Novit\xE0\n\n## 0.24.0 \u2014 2026-12-05\n\n- Chiedi alla biblioteca, rifatta: le conversazioni restano salvate e si ritrovano nell'elenco a lato, divise per data (Oggi, Ieri, Ultimi 7 giorni\u2026). Si riprende una conversazione da dove si era rimasti, se ne apre una nuova con la matita, si elimina con \xABAnnulla\xBB per qualche secondo. Le conversazioni si sincronizzano con gli altri dispositivi insieme al vault.\n- Spunti e domande all'AI pi\xF9 mirati: al modello va solo la domanda con i suoi paragrafi e le scritture che citano, con note di studio, note in calce e i riferimenti e le pubblicazioni pi\xF9 vicini al paragrafo. Prima andava tutto l'articolo con centinaia di fonti, e le risposte si somigliavano da un paragrafo all'altro. Ora ogni paragrafo ha i suoi commenti, che entrano nel dettaglio delle scritture. Ogni richiesta costa circa un decimo, e anche i modelli gratuiti la capiscono meglio. Le domande di ripasso ricevono ancora l'articolo intero.\n- Documenti: un tocco su un paragrafo non apre pi\xF9 il pannello. Il paragrafo si colora e in basso compare \xABApri il paragrafo\xBB. Con il pannello gi\xE0 aperto, toccando un altro paragrafo il pannello passa a quello.\n- Aprendo o chiudendo il pannello si resta sullo stesso punto del testo, anche nella lettura a pagine.\n- Scritture nelle pubblicazioni: un tocco apre sempre la finestrella con il versetto e i pulsanti \xABApri in Lampada\xBB, \xABJW Library\xAE\xBB e, dentro un paragrafo, \xABApprofondisci\xBB. Con \u2318/Ctrl-clic si apre il lettore della Bibbia.\n- Da un documento si scarica la stessa pubblicazione in un'altra lingua dal pulsante della lingua, senza passare dalla Biblioteca. Se manca la Bibbia in quella lingua, si scarica insieme. Finito lo scaricamento, il documento si riapre con le due lingue affiancate.\n- Posizione di lettura: quando due dispositivi la salvano nello stesso momento, le due copie si uniscono e la posizione non si perde.\n\n## 0.22.0 \u2014 2026-11-25\n\n- Pubblicazioni in due lingue: il pulsante in cima al documento affianca la stessa pubblicazione in un'altra lingua scaricata, paragrafo per paragrafo. Tre modi: in colonne, sotto ogni paragrafo, o interlineare frase per frase.\n- Bibbia in due lingue: dal menu \u22EF del lettore, \xABAffianca\xBB mostra ogni versetto anche nell'altra lingua, negli stessi tre modi. A colonne la traduzione parte dalla riga dove comincia il versetto; l'interlineare va frase per frase. Lingua e modo cambiano subito, anche tornando dalla Biblioteca.\n- Clic su un versetto in una nota: nelle impostazioni si sceglie cosa fa (finestrella, lettore, nuova scheda, barra laterale sinistra o destra, JW Library).\n- SCRABB: la scheda si compila tutta da Lampada con \xABModifica\xBB: nome, altri nomi, tipo, versetti, collegamenti, fonti, Perspicacia, date e cronologia, campi in pi\xF9, eliminazione. \xABca.\xBB (data approssimata) vale per la data d'inizio, per quella di fine o per entrambe. Il README spiega come compilare una scheda da SCRABB o nel file .md.\n- Lampada in una seconda scheda: si apre l\xEC, senza chiudere la scheda nuova.\n- Immagini: la didascalia e la descrizione dell'immagine (il testo alternativo) non si confondono pi\xF9. La didascalia \xE8 in testo normale, subito sotto l'immagine. La descrizione viene dopo, in corsivo, con il bordo a lato e l'etichetta \xABDescrizione dell'immagine\xBB. Cos\xEC anche nell'immagine a tutto schermo.\n\n## 0.21.0 \u2014 2026-11-23\n\n- Bibbia: schema del capitolo e del libro. Nel lettore, il pulsante \xABSchema del capitolo\xBB (sul telefono nel menu \u22EF) apre i punti del capitolo nel pannello; con \xABLibro\xBB si vede tutto lo schema, col capitolo aperto segnato. Toccando un punto si va al versetto. Nella pagina del libro, sotto i capitoli, \xABSchema del libro\xBB. Viene dal sommario o dalla panoramica della Bibbia scaricata.\n- Immagini: nello studio, nei documenti, nel programma dell'adunanza e nelle schede un tocco apre l'immagine a tutto schermo. Si ingrandisce col pizzico, col doppio tocco o con la rotella, e si sposta trascinando. Si chiude con \u2715, Esc o un tocco fuori dall'immagine.\n\n## 0.20.3 \u2014 2026-11-23\n\n- Pi\xF9 spazio per il testo: scorrendo non c'\xE8 pi\xF9 la riga in fondo con percentuale e minuti. Resta solo nella lettura a pagine (\xABPagina 3 di 7\xBB).\n- Oggi: il pulsante della lingua delle pubblicazioni accanto alla data.\n- Telefono e tablet: niente barre di scorrimento nelle viste di Lampada.\n- Oggi: il testo di \xABCerca o chiedi\xBB non esce pi\xF9 dal riquadro sugli schermi stretti.\n\n## 0.20.2 \u2014 2026-11-23\n\n- iPhone Duo aperto e tablet: selezionando il testo, la barra dei colori sta in colonna sul bordo del testo, a met\xE0 altezza, a portata di pollice e lontana dal menu di iOS. Sul telefono resta in basso.\n\n## 0.20.1 \u2014 2026-11-23\n\n- Telefono: il pannello del versetto che sale dal basso era diventato una striscia stretta a sinistra; torna largo quanto lo schermo.\n- Modalit\xE0 app, iPhone Duo aperto (o tablet) in orizzontale: strumenti e sezioni in una sola colonna laterale, il testo guadagna larghezza. Sul Duo chiuso restano due colonne.\n\n## 0.20.0 \u2014 2026-11-23\n\n- Modalit\xE0 app, telefono e tablet in orizzontale (anche iPhone Duo): i comandi vanno in colonna sul lato dove arriva il pollice, il testo prende tutta l'altezza. Indietro in alto, le azioni a met\xE0, le sezioni in basso nella colonna accanto all'ora e al Wi\u2011Fi. In verticale le sezioni stanno sempre in basso.\n- Modalit\xE0 normale: torna la riga delle linguette di Obsidian, cos\xEC si vede la differenza con la modalit\xE0 app.\n- Pannello di studio affiancato (Bibbia e Biblioteca): si allarga o si stringe trascinando il bordo; doppio tocco per la misura di prima.\n- Selezione del testo: la barra dei colori sta in basso anche sul tablet e sull'iPhone Duo aperto, dove il menu di iOS (Copia, Cerca info\u2026) non la copre.\n- Selezionando il testo nella Bibbia il testo non salta pi\xF9: niente pi\xF9 swipe per cambiare capitolo (si usano \u2039 \u203A) e le barre restano ferme mentre si trascinano le maniglie.\n\n## 0.19.0 \u2014 2026-11-23\n\n- Dopo un aggiornamento si apre una finestra con le novit\xE0. Tutte le novit\xE0 anche da Impostazioni \u2192 Novit\xE0 o dal comando \xABNovit\xE0 di Lampada\xBB.\n- iPad e iPhone pieghevole aperto: con Lampada unica scheda, la riga delle linguette di Obsidian sparisce e i pulsanti delle barre laterali passano nella barra di Lampada. Tolta anche la fascia vuota tra le linguette e la barra di Lampada: pi\xF9 spazio per il testo.\n\n## 0.18.0 \u2014 2026-11-23\n\n- Lampada in italiano e in inglese: segue la lingua di Obsidian, si cambia in Impostazioni \u2192 Lingua.\n- Pubblicazioni in pi\xF9 lingue: ogni lingua ha la sua biblioteca. Il pulsante \xABIT\xBB (pagina dei libri, Biblioteca, intestazione di una pubblicazione, accanto al titolo di un articolo) passa a un'altra lingua restando sulla stessa pagina, o scarica la pubblicazione in quella lingua.\n- Le note di JW Library sui versetti e sui paragrafi si vedono in tutte le lingue, come in JW Library. Le evidenziazioni restano nella loro lingua.\n- Backup di JW Library: le evidenziazioni di pi\xF9 lingue entrano ed escono ognuna nella sua; le risposte valgono in tutte le lingue.\n- Chi aveva gi\xE0 scaricato la Bibbia in un'altra lingua la ritrova dov'era.\n- Telefono: quando le barre si chiudono o si riaprono scorrendo, il testo resta fermo sotto il dito (prima per un attimo saltava).\n- iPhone: la barra dei colori non resta pi\xF9 sotto il menu Copia/Condividi.\n- Tablet e telefono: toccando i libri della Bibbia non si apre pi\xF9 la barra laterale di Obsidian.\n\n## 0.17.1 \u2014 2026-11-21\n\n- Tablet e telefono: toccando il selettore Bibbia/Biblioteca in alto (o le linguette in basso) non si apre pi\xF9 la barra laterale di Obsidian\n\n## 0.17.0 \u2014 2026-11-21\n\n- \xABCitato in\xBB nella Biblioteca: toccando una pubblicazione o un video si apre un'anteprima con i paragrafi; da l\xEC si entra nel punto giusto\n\n## 0.16.1 \u2014 2026-11-21\n\n- Biblioteca: in \xABNelle mie note\xBB si vedono le righe delle note che citano il versetto, come nella Bibbia\n\n## 0.16.0 \u2014 2026-11-21\n\n- Nella scheda vuota di Obsidian c'\xE8 \xABApri Lampada\xBB, accanto a Nuova nota e Nuova Base\n\n## 0.15.3 \u2014 2026-11-21\n\n- Lettore sul telefono: barra in alto pi\xF9 libera (segnalibri, recenti, racconti paralleli e aspetto del testo nel menu \u22EF), si legge dove sei\n\n## 0.15.2 \u2014 2026-11-21\n\n- Pannello del versetto: le pillole delle sezioni stanno su una riga e scorrono di lato\n\n## 0.15.1 \u2014 2026-11-21\n\n- Pannello del versetto: nomi pi\xF9 chiari e uguali ovunque (Note JW Library, Approfondimenti, Rbi8, Nelle mie note)\n\n## 0.15.0 \u2014 2026-11-21\n\n- Impostazioni \u2192 Pannello del versetto: scegli l'ordine delle sezioni (le tue note, studio, note in calce, riferimenti, Bibbia con riferimenti, nelle mie note, media, citato in, SCRABB). Le schede in alto seguono lo stesso ordine.\n\n## 0.14.1 \u2014 2026-11-21\n\n- Backup JW Library: i titoli lunghi delle note non vengono pi\xF9 accorciati quando il taglio a 160 caratteri cade su uno spazio.\n\n## 0.14.0 \u2014 2026-11-21\n\n- Segnalibri e recenti separati: nella barra c'\xE8 un'icona Recenti (orologio) accanto ai Segnalibri; nelle home un Tutti per ogni riga.\n\n## 0.13.1 \u2014 2026-11-21\n\n- Biblioteca, pannello del paragrafo: su tablet e telefono le azioni (Collega a SCRABB, Copia, JW Library, Spunti) vanno a capo e sono tutte raggiungibili.\n\n## 0.13.0 \u2014 2026-11-21\n\n- Bibbia: se nel vault ci sono pi\xF9 Bibbie complete, si sceglie quale usare dalla pagina dei libri o dal menu \u22EF del lettore. Si resta sullo stesso capitolo.\n\n## 0.12.0 \u2014 2026-11-21\n\n- Biblioteca: nell'intestazione di una pubblicazione le estensioni possono dire da dove arriva e offrire un pulsante.\n\n## 0.11.0 \u2014 2026-11-21\n\n- Biblioteca: pulsante cestino per togliere una pubblicazione o un solo numero (note, immagini, indici). La Bibbia in uso non si toglie.\n\n## 0.10.0 \u2014 2026-11-21\n\n- Importazione EPUB: titoli senza tag HTML, simbolo scritto come sul sito (T-31), i volantini e le altre pubblicazioni nuove vanno nella loro categoria quando \xE8 nota. Le estensioni possono scaricare una pubblicazione in EPUB (anche sul telefono).\n\n## 0.9.0 \u2014 2026-11-21\n\n- Nel programma della settimana le estensioni possono aggiungere un'icona accanto ai link (per esempio la trascrizione di un video).\n\n## 0.8.0 \u2014 2026-11-21\n\n- Le estensioni possono aggiungere pagine dentro la Biblioteca (una riga nella home, con il tasto indietro della biblioteca).\n\n## 0.7.2 \u2014 2026-11-21\n\n- La finestra \xABScarica da jw.org\xBB mostra i titoli puliti; \xABAnnulla\xBB sulla Bibbia con riferimenti non d\xE0 pi\xF9 errore; le estensioni possono usare la stessa finestra.\n\n## 0.7.1 \u2014 2026-11-21\n\n- Prima di ogni download da jw.org: finestra con l'indirizzo esatto del file, le condizioni d'uso del sito e la barra di avanzamento.\n\n## 0.7.0 \u2014 2026-11-21\n\n- Importa le pubblicazioni dagli EPUB (da file, per simbolo, nuovi numeri), con programma delle adunanze, campi risposta e testi delle immagini. Al primo avvio si scarica la Bibbia scegliendo la lingua. L'indice delle parole di Chiedi si crea anche dal telefono.\n\n";
 
 // src/plugin.js
 var DEVICE_KEY = "lampada-lettura";
@@ -14173,8 +14435,8 @@ var LampadaPlugin = class extends import_obsidian23.Plugin {
         else new import_obsidian23.Notice(t("Nessun riferimento biblico in questa riga."));
       }
     });
-    this.addCommand({ id: "import-jwlibrary", name: t("Importa backup JW Library\u2026"), callback: () => new JwlImportModal(this).open() });
-    this.addCommand({ id: "export-jwlibrary", name: t("Esporta backup JW Library\u2026"), callback: () => new JwlExportModal(this).open() });
+    this.addCommand({ id: "import-jwlibrary", name: t("Importa backup JW Library\xAE\u2026"), callback: () => new JwlImportModal(this).open() });
+    this.addCommand({ id: "export-jwlibrary", name: t("Esporta backup JW Library\xAE\u2026"), callback: () => new JwlExportModal(this).open() });
     this.addCommand({
       id: "note-refs",
       name: t("Mostra i versetti citati in questa nota"),
@@ -14746,6 +15008,7 @@ var LampadaPlugin = class extends import_obsidian23.Plugin {
     if (this.mergingConflicts) return;
     this.mergingConflicts = true;
     try {
+      await this.mergePositionCopies().catch((e) => console.warn("[lampada] copie di position.json non unite", e));
       const a = this.app.vault.adapter;
       const path = this.userDataPath;
       const dir = path.slice(0, path.lastIndexOf("/"));
@@ -15124,14 +15387,36 @@ Fonte: ${source}`;
    * Dove si è arrivati a leggere (Bibbia e ogni documento), condiviso tra dispositivi: vince la lettura più recente.
    * File piccolo a parte: quello dei dati utente è grande e lento da riscrivere a ogni pagina.
    */
-  async readPositions() {
-    const f = await this.readJson(this.positionPath) || {};
-    const m = this.positions || { docs: {} };
+  async readPositions(extra = []) {
     const newer = (a, b) => !a ? b : !b ? a : (a.t || 0) >= (b.t || 0) ? a : b;
-    const docs = { ...f.docs || {} };
-    for (const [k, v] of Object.entries(m.docs || {})) docs[k] = newer(v, docs[k]);
-    this.positions = { bible: newer(m.bible, f.bible), docs };
+    let bible = null;
+    const docs = {};
+    for (const p of [await this.readJson(this.positionPath) || {}, ...extra, this.positions || {}]) {
+      bible = newer(p.bible, bible);
+      for (const [k, v] of Object.entries(p.docs || {})) docs[k] = newer(v, docs[k]);
+    }
+    this.positions = { bible, docs };
     return this.positions;
+  }
+  async writePositions(cur2) {
+    cur2.docs = Object.fromEntries(Object.entries(cur2.docs).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 300));
+    await this.app.vault.adapter.write(this.positionPath, JSON.stringify(cur2));
+  }
+  /** Copie in conflitto di position.json (Syncthing): unite (vince la lettura più recente) e poi cancellate. */
+  async mergePositionCopies() {
+    const a = this.app.vault.adapter;
+    const path = this.positionPath;
+    const prefix = `${path.replace(/\.json$/, "")}.sync-conflict-`;
+    const list = await a.list(path.slice(0, path.lastIndexOf("/"))).catch(() => null);
+    const copies = [];
+    for (const f of list ? list.files : []) {
+      if (!f.startsWith(prefix) || !f.endsWith(".json")) continue;
+      const data = await this.readJson(f);
+      if (data) copies.push([f, data]);
+    }
+    if (!copies.length) return;
+    await this.writePositions(await this.readPositions(copies.map(([, d]) => d)));
+    for (const [f] of copies) await a.remove(f).catch(() => null);
   }
   /** doc: id del documento, oppure null per la Bibbia. */
   savePosition(doc, place) {
@@ -15142,9 +15427,7 @@ Fonte: ${source}`;
     window.clearTimeout(this.positionTimer);
     this.positionTimer = window.setTimeout(async () => {
       try {
-        const cur2 = await this.readPositions();
-        cur2.docs = Object.fromEntries(Object.entries(cur2.docs).sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).slice(0, 300));
-        await this.app.vault.adapter.write(this.positionPath, JSON.stringify(cur2));
+        await this.writePositions(await this.readPositions());
       } catch (e) {
         console.warn("[lampada] posizione di lettura non salvata", e);
       }
@@ -15612,7 +15895,7 @@ ${md}
   /** Riconosce un link biblico sotto il puntatore, in modalità lettura o in anteprima live. */
   detectBibleLink(target, forClick) {
     if (!(target instanceof HTMLElement) || !this.bible.validCodes) return null;
-    if (target.closest(".lmp-view, .lmp-hover-card, .modal-container, .lmp-lib [data-pid], .lmp-deep")) return null;
+    if (target.closest(".lmp-view, .lmp-hover-card, .modal-container, .lmp-lib-doc, .lmp-deep")) return null;
     const a = target.closest("a");
     if (a) {
       const href = a.getAttribute("href") || "";
@@ -15717,8 +16000,9 @@ ${md}
         fn();
       });
     };
-    act(t("Apri nel lettore"), () => this.openReader(info.ref));
-    act("JW Library", () => this.openInJwLibrary(info.ref));
+    act(t("Apri in Lampada"), () => this.openReader(info.ref));
+    act("JW Library\xAE", () => this.openInJwLibrary(info.ref));
+    if (info.deep) act(t("Approfondisci"), info.deep);
     const r = info.el.getBoundingClientRect();
     card.show();
     const w = Math.min(380, window.innerWidth - 24);
@@ -15753,4 +16037,4 @@ ${md}
 
 // src/main.js
 var main_default = LampadaPlugin;
-var _test = { updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, scrabbApprox, scrabbDate, parseOutline, newsBetween, cmpVersion, langOfMeps, mepsOf, lingua: lingua_exports, dataDir, langRoot, epubExtras, LibraryData, parseMeetingHtml, weekStartFromLabel, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, BibleView, LibraryView, SourceList, askAboutSources, splitCited, leadText, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, parseSymbol, refRange };
+var _test = { updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, scrabbApprox, scrabbDate, parseOutline, newsBetween, cmpVersion, langOfMeps, mepsOf, lingua: lingua_exports, dataDir, langRoot, epubExtras, LibraryData, parseMeetingHtml, weekStartFromLabel, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, leadText, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, parseSymbol, refRange };

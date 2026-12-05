@@ -47,6 +47,17 @@ files['N/JW Library/evidenziazioni.json'] = snap([m('e', 7)]);
   console.warn = () => {};
   await pl.mergeConflictCopies();
   assert(files['N/JW Library/highlights.sync-conflict-3-Z.json'], 'non cancellata se il salvataggio fallisce');
+  // position.json: per ogni documento vince la lettura più recente, poi la copia si cancella.
+  adapter.write = async (p, t) => { files[p] = t; };
+  const POS = 'N/JW Library/position.json';
+  files[POS] = JSON.stringify({ bible: { ch: 1, t: 5 }, docs: { a: { pid: 1, t: 1 }, b: { pid: 2, t: 9 } } });
+  files['N/JW Library/position.sync-conflict-1-X.json'] = JSON.stringify({ bible: { ch: 2, t: 3 }, docs: { a: { pid: 7, t: 4 }, b: { pid: 3, t: 2 }, c: { pid: 4, t: 1 } } });
+  files['N/JW Library/position.sync-conflict-2-Y.json'] = '{"docs":'; // ancora in arrivo
+  await pl.mergeConflictCopies();
+  const pos = JSON.parse(files[POS]);
+  assert.deepStrictEqual([pos.bible.ch, pos.docs.a.pid, pos.docs.b.pid, pos.docs.c.pid], [1, 7, 2, 4], 'posizioni: vince la più recente');
+  assert(!files['N/JW Library/position.sync-conflict-1-X.json'], 'copia di position unita e cancellata');
+  assert(files['N/JW Library/position.sync-conflict-2-Y.json'], 'copia di position illeggibile lasciata');
   // Spostamento una volta: nomi in inglese, dati ricavati in .lampada/data, indici da Indici a index.
   adapter.write = async (p, t) => { files[p] = t; };
   for (const k of Object.keys(files)) delete files[k];

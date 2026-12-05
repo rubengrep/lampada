@@ -1,5 +1,15 @@
 # Novità
 
+## 0.24.0 — 2026-12-05
+
+- Chiedi alla biblioteca, rifatta: le conversazioni restano salvate e si ritrovano nell'elenco a lato, divise per data (Oggi, Ieri, Ultimi 7 giorni…). Si riprende una conversazione da dove si era rimasti, se ne apre una nuova con la matita, si elimina con «Annulla» per qualche secondo. Le conversazioni si sincronizzano con gli altri dispositivi insieme al vault.
+- Spunti e domande all'AI più mirati: al modello va solo la domanda con i suoi paragrafi e le scritture che citano, con note di studio, note in calce e i riferimenti e le pubblicazioni più vicini al paragrafo. Prima andava tutto l'articolo con centinaia di fonti, e le risposte si somigliavano da un paragrafo all'altro. Ora ogni paragrafo ha i suoi commenti, che entrano nel dettaglio delle scritture. Ogni richiesta costa circa un decimo, e anche i modelli gratuiti la capiscono meglio. Le domande di ripasso ricevono ancora l'articolo intero.
+- Documenti: un tocco su un paragrafo non apre più il pannello. Il paragrafo si colora e in basso compare «Apri il paragrafo». Con il pannello già aperto, toccando un altro paragrafo il pannello passa a quello.
+- Aprendo o chiudendo il pannello si resta sullo stesso punto del testo, anche nella lettura a pagine.
+- Scritture nelle pubblicazioni: un tocco apre sempre la finestrella con il versetto e i pulsanti «Apri in Lampada», «JW Library®» e, dentro un paragrafo, «Approfondisci». Con ⌘/Ctrl-clic si apre il lettore della Bibbia.
+- Da un documento si scarica la stessa pubblicazione in un'altra lingua dal pulsante della lingua, senza passare dalla Biblioteca. Se manca la Bibbia in quella lingua, si scarica insieme. Finito lo scaricamento, il documento si riapre con le due lingue affiancate.
+- Posizione di lettura: quando due dispositivi la salvano nello stesso momento, le due copie si uniscono e la posizione non si perde.
+
 ## 0.22.0 — 2026-11-25
 
 - Pubblicazioni in due lingue: il pulsante in cima al documento affianca la stessa pubblicazione in un'altra lingua scaricata, paragrafo per paragrafo. Tre modi: in colonne, sotto ogni paragrafo, o interlineare frase per frase.

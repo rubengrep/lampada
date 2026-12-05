@@ -143,7 +143,7 @@ class JwlExporter {
     const a = this.app.vault.adapter;
     const base = this.plugin.jwlBase;
     if (!base || !(await a.exists(this.plugin.jwlBasePath))) {
-      throw new Error(t('Prima importa un backup di JW Library: l’esportazione parte da quello, così nel nuovo backup non si perde nulla.'));
+      throw new Error(t('Prima importa un backup di JW Library®: l’esportazione parte da quello, così nel nuovo backup non si perde nulla.'));
     }
     await this.bible.ensureLoaded();
     progress(t('Leggo il backup di partenza…'));
@@ -354,9 +354,9 @@ class JwlExportModal extends Modal {
   onOpen() {
     const { contentEl } = this;
     const base = this.plugin.jwlBase;
-    this.titleEl.setText(t('Esporta backup JW Library'));
+    this.titleEl.setText(t('Esporta backup JW Library®'));
     if (!base) {
-      contentEl.createEl('p', { text: t('Prima importa un backup di JW Library: l’esportazione parte da quello e ci aggiunge le modifiche fatte in Obsidian.') });
+      contentEl.createEl('p', { text: t('Prima importa un backup di JW Library®: l’esportazione parte da quello e ci aggiunge le modifiche fatte in Obsidian.') });
       new Setting(contentEl).addButton((b) =>
         b
           .setButtonText(t('Importa un backup…'))
@@ -370,12 +370,12 @@ class JwlExportModal extends Modal {
     }
     const pending = this.plugin.marks.filter((m) => m.mod).length + this.plugin.deletedJwl.length;
     contentEl.createEl('p', {
-      text: t('Crea un nuovo file .jwlibrary partendo da «{name}»{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library.', { name: base.name, device: base.device ? ` (${base.device})` : '', n: pending }),
+      text: t('Crea un nuovo file .jwlibrary partendo da «{name}»{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library®.', { name: base.name, device: base.device ? ` (${base.device})` : '', n: pending }),
     });
     const warn = contentEl.createDiv('lmp-export-warning');
     warn.createEl('strong', { text: t('Attenzione: ') });
     warn.appendText(
-      t('ripristinare un backup in JW Library sostituisce tutti i dati del dispositivo. Ciò che hai fatto in JW Library dopo il backup di partenza andrebbe perso: prima di esportare, importa un backup recente.')
+      t('ripristinare un backup in JW Library® sostituisce tutti i dati del dispositivo. Ciò che hai fatto in JW Library® dopo il backup di partenza andrebbe perso: prima di esportare, importa un backup recente.')
     );
     this.statusEl = contentEl.createDiv('lmp-import-status');
     new Setting(contentEl).addButton((b) =>
@@ -394,7 +394,7 @@ class JwlExportModal extends Modal {
             if (res.answers) ul.createEl('li', { text: t('Risposte nelle pubblicazioni: {n}', { n: res.answers }) });
             ul.createEl('li', { text: res.path });
             const p = this.statusEl.createEl('p', { cls: 'setting-item-description' });
-            p.setText(t('Aprilo con JW Library (sul telefono dall’app File, sul Mac con AirDrop o dalla cartella) e scegli «Ripristina».'));
+            p.setText(t('Aprilo con JW Library® (sul telefono dall’app File, sul Mac con AirDrop o dalla cartella) e scegli «Ripristina».'));
             if (this.app.showInFolder) this.app.showInFolder(res.path);
           } catch (e) {
             console.error('[lampada] esportazione non riuscita', e);
