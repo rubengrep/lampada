@@ -2026,6 +2026,8 @@ button.lmp-ai-close svg { width: 14px; height: 14px; }
 .lmp-ai-ask-turn { padding: 6px 0 8px; border-bottom: 1px solid var(--background-modifier-border); }
 .lmp-ai-ask-q { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
 .lmp-ai-ask-a { font-size: 15px; line-height: 1.5; }
+/* domande, risposte e spunti dell'AI: il testo si seleziona e si copia (Obsidian di base non lo lascia selezionare) */
+.lmp-ai-ask-q, .lmp-ai-ask-a, .lmp-ai-text { -webkit-user-select: text; user-select: text; }
 .lmp-ai-ask-a.is-loading { color: var(--text-muted); animation: lmp-ai-pulse 1.2s ease-in-out infinite; }
 .lmp-ai-ask-a.is-error { color: var(--text-error); font-size: 13px; }
 button.lmp-ai-src-inline { display: inline; vertical-align: baseline; margin: 0 2px; padding: 0 6px; height: auto; line-height: 1.6; }
