@@ -774,7 +774,6 @@ export default {
   "Testo della Traduzione del Nuovo Mondo con riferimenti (1987), con i riferimenti a margine e le note, da confrontare con la Bibbia per lo studio.": "Text of the New World Translation with References (1984 edition), with marginal references and footnotes, to compare with the Study Bible.",
   "Testo inserito con \"Inserisci nella nota\". Variabili: {{link}}, {{ref}}, {{text}}.": "Text inserted with \"Insert in note\". Variables: {{link}}, {{ref}}, {{text}}.",
   "Testo non disponibile.": "Text not available.",
-  "Testo non trovato: tocca per aprire la Bibbia.": "Text not found: tap to open the Bible.",
   "Testo non trovato.": "Text not found.",
   "TESTO SELEZIONATO (i commenti partono da qui): «{focus}»": "SELECTED TEXT (the comments start from here): «{focus}»",
   "TESTO SELEZIONATO: «{focus}»": "SELECTED TEXT: «{focus}»",

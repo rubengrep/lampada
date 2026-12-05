@@ -574,10 +574,15 @@ class LibraryView extends ItemView {
         a.addEventListener('click', (evt) => {
           evt.preventDefault();
           if (seg.url) return window.open(seg.url);
+          // Scrittura: il popup col testo (Lampada, JW Library®), come nei documenti.
+          if (Array.isArray(seg)) {
+            body.querySelectorAll('.lmp-week-verse').forEach((e) => e.remove());
+            return this.plugin.showHover({ kind: 'jw', ref: refOf(seg), el: a, pinned: true });
+          }
           const doc = !Array.isArray(seg) && this.lib.byDocId.get(seg.doc);
           // Pubblicazione che non è nel vault (cantici, opuscoli…): sul sito, dal numero del documento.
           if (!Array.isArray(seg) && !doc && !seg.ex) return window.open(`https://www.jw.org/finder?wtlocale=${this.plugin.settings.bibleLang || 'I'}&docid=${seg.doc}`);
-          const key = Array.isArray(seg) ? seg[1] + seg[2] : `${seg.doc || seg.t}:${seg.a}`;
+          const key = `${seg.doc || seg.t}:${seg.a}`;
           const open = line.nextElementSibling && line.nextElementSibling.dataset.code === key;
           body.querySelectorAll('.lmp-week-verse').forEach((e) => e.remove());
           if (open) return;
@@ -589,7 +594,7 @@ class LibraryView extends ItemView {
             // Testo citato preso dall'EPUB
             card.createDiv({ cls: 'lmp-ref-label', text: seg.t });
             for (const t of seg.ex) card.createDiv({ cls: 'lmp-ref-text', text: t });
-          } else this.weekVerseCard(card, refOf(seg));
+          }
         });
       }
     }
@@ -630,15 +635,6 @@ class LibraryView extends ItemView {
     }
     if (it.cap) fig.createEl('figcaption', { cls: 'lmp-img-caption', text: it.cap });
     if (it.alt && it.alt !== it.cap) fig.createDiv({ cls: 'lmp-img-alt', text: it.alt, attr: { 'data-label': t("Descrizione dell'immagine") } });
-  }
-
-  async weekVerseCard(card, ref) {
-    const bible = this.plugin.bible;
-    card.createDiv({ cls: 'lmp-ref-label', text: bible.refLabel(ref) });
-    const txt = card.createDiv({ cls: 'lmp-ref-text', text: '…' });
-    card.addEventListener('click', () => this.plugin.openReader(ref));
-    const r = await bible.previewRef(ref, bible.refLabel(ref)).catch(() => null);
-    txt.setText(r ? r.text : t('Testo non trovato: tocca per aprire la Bibbia.'));
   }
 
   /** Rimando a una pubblicazione del vault: i paragrafi citati (al massimo 4), tocca per aprirla lì. */
@@ -1598,7 +1594,7 @@ class LibraryView extends ItemView {
 
   /* ---------- pannello laterale della biblioteca ---------- */
 
-  /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e in basso compare «Apri il paragrafo», per qualche secondo. */
+  /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e compare «Apri il paragrafo», per qualche secondo (il colore resta). */
   offerParPane(block, pid) {
     const btn = this.bodyEl.createEl('button', { cls: 'lmp-par-offer' });
     setIcon(btn.createSpan(), 'panel-right-open');
@@ -1607,8 +1603,8 @@ class LibraryView extends ItemView {
       this.hideParOffer();
       this.openParPane(pid);
     });
-    block.addClass('is-par-picked');
-    this.parOffer = { btn, block, timer: window.setTimeout(() => this.hideParOffer(), 5000) };
+    this.pickPar(block);
+    this.parOffer = { btn, timer: window.setTimeout(() => this.hideParOffer(), 5000) };
   }
 
   hideParOffer() {
@@ -1617,7 +1613,13 @@ class LibraryView extends ItemView {
     this.parOffer = null;
     window.clearTimeout(o.timer);
     o.btn.remove();
-    o.block.removeClass('is-par-picked');
+  }
+
+  /** Il paragrafo toccato resta colorato finché non ne tocchi un altro (o fuori dai paragrafi). */
+  pickPar(block) {
+    if (this.pickedPar && this.pickedPar !== block) this.pickedPar.removeClass('is-par-picked');
+    this.pickedPar = block;
+    if (block) block.addClass('is-par-picked');
   }
 
   /**
@@ -1643,6 +1645,7 @@ class LibraryView extends ItemView {
 
   openParPane(pid) {
     this.hideParOffer();
+    this.pickPar(null); // ora lo segna il pannello
     this.paneMode = 'par';
     this.panePar = pid;
     this.paneDeep = [];
@@ -2201,7 +2204,7 @@ class LibraryView extends ItemView {
       const block = target.closest('[data-pid]');
       if (target.closest('.lmp-par-offer')) return;
       this.hideParOffer();
-      if (!block || !this.docWrap || !this.docWrap.contains(block)) return;
+      if (!block || !this.docWrap || !this.docWrap.contains(block)) return this.pickPar(null);
       const pid = +block.dataset.pid;
       // Pannello già aperto: il tocco lo porta su questo paragrafo (il testo non si sposta). Chiuso: un tocco per sbaglio
       // non deve aprirlo e rimpaginare tutto, quindi si offre solo un pulsante.

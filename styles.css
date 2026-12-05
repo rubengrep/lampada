@@ -1546,7 +1546,7 @@
 .lmp-tool-labeled svg { width: 16px; height: 16px; }
 .lmp-lib-pane-par { cursor: pointer; }
 .lmp-lib-doc [data-pid] { border-radius: 4px; transition: background-color 0.2s ease; }
-.lmp-lib-doc [data-pid].is-par-picked { background: color-mix(in srgb, var(--interactive-accent) 6%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 6%, transparent); }
+.lmp-lib-doc [data-pid].is-par-picked { background: color-mix(in srgb, var(--interactive-accent) 9%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 9%, transparent); }
 /* tocco su un paragrafo col pannello chiuso: l'apertura è un secondo tocco, voluto */
 .lmp-par-offer { position: absolute; z-index: 25; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); color: var(--text-normal); font-size: var(--font-ui-small); white-space: nowrap; }
 .lmp-par-offer svg { width: 16px; height: 16px; color: var(--text-accent); }

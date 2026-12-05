@@ -832,7 +832,6 @@ var en_default = {
   "Testo della Traduzione del Nuovo Mondo con riferimenti (1987), con i riferimenti a margine e le note, da confrontare con la Bibbia per lo studio.": "Text of the New World Translation with References (1984 edition), with marginal references and footnotes, to compare with the Study Bible.",
   'Testo inserito con "Inserisci nella nota". Variabili: {{link}}, {{ref}}, {{text}}.': 'Text inserted with "Insert in note". Variables: {{link}}, {{ref}}, {{text}}.',
   "Testo non disponibile.": "Text not available.",
-  "Testo non trovato: tocca per aprire la Bibbia.": "Text not found: tap to open the Bible.",
   "Testo non trovato.": "Text not found.",
   "TESTO SELEZIONATO (i commenti partono da qui): \xAB{focus}\xBB": "SELECTED TEXT (the comments start from here): \xAB{focus}\xBB",
   "TESTO SELEZIONATO: \xAB{focus}\xBB": "SELECTED TEXT: \xAB{focus}\xBB",
@@ -8239,9 +8238,13 @@ var LibraryView = class extends import_obsidian12.ItemView {
         a.addEventListener("click", (evt) => {
           evt.preventDefault();
           if (seg.url) return window.open(seg.url);
+          if (Array.isArray(seg)) {
+            body.querySelectorAll(".lmp-week-verse").forEach((e) => e.remove());
+            return this.plugin.showHover({ kind: "jw", ref: refOf(seg), el: a, pinned: true });
+          }
           const doc = !Array.isArray(seg) && this.lib.byDocId.get(seg.doc);
           if (!Array.isArray(seg) && !doc && !seg.ex) return window.open(`https://www.jw.org/finder?wtlocale=${this.plugin.settings.bibleLang || "I"}&docid=${seg.doc}`);
-          const key = Array.isArray(seg) ? seg[1] + seg[2] : `${seg.doc || seg.t}:${seg.a}`;
+          const key = `${seg.doc || seg.t}:${seg.a}`;
           const open = line.nextElementSibling && line.nextElementSibling.dataset.code === key;
           body.querySelectorAll(".lmp-week-verse").forEach((e) => e.remove());
           if (open) return;
@@ -8252,7 +8255,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
           else if (seg.ex) {
             card.createDiv({ cls: "lmp-ref-label", text: seg.t });
             for (const t2 of seg.ex) card.createDiv({ cls: "lmp-ref-text", text: t2 });
-          } else this.weekVerseCard(card, refOf(seg));
+          }
         });
       }
     }
@@ -8291,14 +8294,6 @@ var LibraryView = class extends import_obsidian12.ItemView {
     }
     if (it.cap) fig.createEl("figcaption", { cls: "lmp-img-caption", text: it.cap });
     if (it.alt && it.alt !== it.cap) fig.createDiv({ cls: "lmp-img-alt", text: it.alt, attr: { "data-label": t("Descrizione dell'immagine") } });
-  }
-  async weekVerseCard(card, ref) {
-    const bible = this.plugin.bible;
-    card.createDiv({ cls: "lmp-ref-label", text: bible.refLabel(ref) });
-    const txt = card.createDiv({ cls: "lmp-ref-text", text: "\u2026" });
-    card.addEventListener("click", () => this.plugin.openReader(ref));
-    const r = await bible.previewRef(ref, bible.refLabel(ref)).catch(() => null);
-    txt.setText(r ? r.text : t("Testo non trovato: tocca per aprire la Bibbia."));
   }
   /** Rimando a una pubblicazione del vault: i paragrafi citati (al massimo 4), tocca per aprirla lì. */
   async weekPubCard(card, d, seg) {
@@ -9187,7 +9182,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
     return true;
   }
   /* ---------- pannello laterale della biblioteca ---------- */
-  /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e in basso compare «Apri il paragrafo», per qualche secondo. */
+  /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e compare «Apri il paragrafo», per qualche secondo (il colore resta). */
   offerParPane(block, pid) {
     const btn = this.bodyEl.createEl("button", { cls: "lmp-par-offer" });
     (0, import_obsidian12.setIcon)(btn.createSpan(), "panel-right-open");
@@ -9196,8 +9191,8 @@ var LibraryView = class extends import_obsidian12.ItemView {
       this.hideParOffer();
       this.openParPane(pid);
     });
-    block.addClass("is-par-picked");
-    this.parOffer = { btn, block, timer: window.setTimeout(() => this.hideParOffer(), 5e3) };
+    this.pickPar(block);
+    this.parOffer = { btn, timer: window.setTimeout(() => this.hideParOffer(), 5e3) };
   }
   hideParOffer() {
     const o = this.parOffer;
@@ -9205,7 +9200,12 @@ var LibraryView = class extends import_obsidian12.ItemView {
     this.parOffer = null;
     window.clearTimeout(o.timer);
     o.btn.remove();
-    o.block.removeClass("is-par-picked");
+  }
+  /** Il paragrafo toccato resta colorato finché non ne tocchi un altro (o fuori dai paragrafi). */
+  pickPar(block) {
+    if (this.pickedPar && this.pickedPar !== block) this.pickedPar.removeClass("is-par-picked");
+    this.pickedPar = block;
+    if (block) block.addClass("is-par-picked");
   }
   /**
    * Aprire o chiudere il pannello cambia lo spazio del testo (più stretto, o a pagine più basse): si resta sullo stesso
@@ -9230,6 +9230,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
   }
   openParPane(pid) {
     this.hideParOffer();
+    this.pickPar(null);
     this.paneMode = "par";
     this.panePar = pid;
     this.paneDeep = [];
@@ -9743,7 +9744,7 @@ var LibraryView = class extends import_obsidian12.ItemView {
       const block = target.closest("[data-pid]");
       if (target.closest(".lmp-par-offer")) return;
       this.hideParOffer();
-      if (!block || !this.docWrap || !this.docWrap.contains(block)) return;
+      if (!block || !this.docWrap || !this.docWrap.contains(block)) return this.pickPar(null);
       const pid = +block.dataset.pid;
       if (this.paneMode) {
         if (this.paneMode !== "par" || this.panePar !== pid) this.openParPane(pid);
