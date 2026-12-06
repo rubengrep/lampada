@@ -1,5 +1,9 @@
 # Novità
 
+## 0.25.4 — 2026-12-06
+
+- Guida alle ricerche: le sezioni («Informazioni generali», «Lezioni»…) si aprono e si chiudono come nella Guida originale, e i sottotitoli tornano evidenziati.
+
 ## 0.25.3 — 2026-12-06
 
 - Accanto alla sigla della pubblicazione, la pagina stampata del punto in cui sei (es. «w23.01 pag. 10»), per le pubblicazioni scaricate da ora in poi.

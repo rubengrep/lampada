@@ -1279,6 +1279,16 @@
 .lmp-lib-doc-body img { max-width: 100%; border-radius: 6px; }
 .lmp-lib-doc-body blockquote { border-left: 3px solid var(--interactive-accent); margin: 1em 0; padding: 0.2em 1em; color: var(--text-muted); }
 .lmp-lib-doc-body a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+/* Guida alle ricerche: sezioni a fisarmonica come nella Guida originale */
+.lmp-fold { border-top: 1px solid var(--background-modifier-border); }
+.lmp-fold:not(:has(+ .lmp-fold)) { border-bottom: 1px solid var(--background-modifier-border); margin-bottom: 1em; }
+.lmp-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 2px; font-family: var(--font-interface); font-size: 1.1em; }
+.lmp-fold > summary::-webkit-details-marker { display: none; }
+.lmp-fold > summary > span { flex: 1; }
+.lmp-fold > summary::after { content: ''; flex: none; width: 0.45em; height: 0.45em; margin: 0 4px 0.2em; border: solid var(--text-muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.15s; }
+.lmp-fold[open] > summary::after { transform: rotate(-135deg); margin-bottom: -0.2em; }
+.lmp-fold > :not(summary) { padding-inline-start: 1em; }
+.lmp-fold > .lmp-fold-sub { color: var(--color-orange); margin-top: 1.2em; }
 .is-phone .lmp-lib-doc { padding: 12px 16px 60px; }
 .is-phone .lmp-lib-home, .is-phone .lmp-lib-page { padding: 12px 12px 40px; }
 .is-phone .lmp-lib-grid { grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }

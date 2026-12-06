@@ -25,6 +25,31 @@ const blockText = (b) => (ownBlock(b).innerText || ownBlock(b).textContent).repl
 const isQuestionBlock = (b) => /^\d+(\s*[-–,]\s*\d+)*\.\s/.test(blockText(b));
 const isLabelBlock = (b) => /^(la tua risposta|le tue risposte|your answers?)$/i.test(blockText(b));
 
+/**
+ * Guida alle ricerche: nel file le sezioni a fisarmonica della Guida originale («Informazioni generali», «Lezioni»…) sono righe in
+ * grassetto senza codice di paragrafo. Tornano sezioni da aprire, chiuse come nella Guida originale (aperta se è una sola); i sottotitoli in grassetto
+ * (con il codice, es. «Per i bambini») restano dentro, segnati. Da chiamare prima di wrapDocWords (legge .lmp-pid).
+ */
+function foldSections(content, onToggle) {
+  let box = null;
+  for (const el of [...content.children]) {
+    const p = el.tagName === 'P' ? el : el.querySelector(':scope > p');
+    const bold = p && p.firstChild && p.firstChild.nodeName === 'STRONG';
+    if (bold && !p.querySelector('.lmp-pid')) {
+      box = createEl('details', { cls: 'lmp-fold' });
+      box.addEventListener('toggle', onToggle);
+      box.createEl('summary').createSpan().append(...p.childNodes);
+      el.replaceWith(box);
+    } else if (box && !/^H[12]$/.test(el.tagName) && !el.matches('.el-h1, .el-h2, .footnotes, .mod-footer')) {
+      if (bold) el.addClass('lmp-fold-sub');
+      box.appendChild(el);
+    } else box = null;
+  }
+  // Una sola sezione: chiusa nasconderebbe tutta la voce.
+  const all = content.querySelectorAll(':scope > .lmp-fold');
+  if (all.length === 1) all[0].open = true;
+}
+
 /** Testo di un elemento come lo si legge, senza numeri dei paragrafi, rimandi alle note e frasi già tradotte. */
 const SKIP_TEXT = 'sup, .lmp-fn-ref, .lmp-par2-line, .lmp-num, .lmp-ref-mark, img, svg';
 function textNodes(el) {
@@ -1006,6 +1031,7 @@ class LibraryView extends ItemView {
     content.dataset.sourcePath = file.path;
     await renderMd(this.app, body, content, file.path, this.comp);
     if (token !== this.renderToken) return;
+    if (d.pub.symbol === 'rsg') foldSections(content, () => this.pager && this.pager.layout());
     this.docBody = wrap;
     this.docWrap = wrap;
     window.setTimeout(() => token === this.renderToken && this.updatePubRef(), 400);

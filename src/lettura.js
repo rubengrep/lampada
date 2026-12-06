@@ -200,6 +200,10 @@ class Pager {
 
   /** Porta in vista un elemento: la sua pagina, oppure (scorrendo) in alto o al centro. */
   reveal(el, block = 'start') {
+    // Dentro una sezione chiusa (Guida alle ricerche): prima si apre, poi si va lì.
+    let opened = false;
+    for (let d = el.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) opened = d.open = true;
+    if (opened && this.on) this.layout(null);
     if (this.on) return this.goTo(this.pageOf(el));
     el.scrollIntoView({ block });
   }
