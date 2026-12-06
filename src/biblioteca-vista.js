@@ -28,9 +28,27 @@ const isLabelBlock = (b) => /^(la tua risposta|le tue risposte|your answers?)$/i
 /**
  * Guida alle ricerche: nel file le sezioni a fisarmonica della Guida originale («Informazioni generali», «Lezioni»…) sono righe in
  * grassetto senza codice di paragrafo. Tornano sezioni da aprire, chiuse come nella Guida originale (aperta se è una sola); i sottotitoli in grassetto
- * (con il codice, es. «Per i bambini») restano dentro, segnati. Da chiamare prima di wrapDocWords (legge .lmp-pid).
+ * (con il codice, es. «Per i bambini») restano dentro, segnati; versetti, sigle e «Vedi:» ricevono una classe per lo stile.
+ * Da chiamare prima di wrapDocWords (legge .lmp-pid).
  */
 function foldSections(content, onToggle) {
+  // Righe della Guida: versetto («1:1», un solo link), sigla sotto il titolo (solo corsivo), «Vedi:» e i suoi rimandi.
+  content.addClass('lmp-rsg');
+  let see = false;
+  for (const p of content.querySelectorAll(':scope > p')) {
+    const kids = [...p.children].filter((c) => !c.matches('.lmp-pid'));
+    const text = p.textContent.trim();
+    const one = kids.length === 1 && kids[0].textContent.trim() === text ? kids[0].tagName : '';
+    if (/^Vedi\b.*:$/.test(text)) {
+      p.addClass('lmp-rsg-see');
+      see = true;
+    } else if (see && one === 'A') p.addClass('lmp-rsg-chip');
+    else {
+      see = false;
+      if (one === 'EM') p.addClass('lmp-rsg-src');
+      else if (one === 'A' && /^\d+:\d+/.test(text)) p.addClass('lmp-rsg-verse');
+    }
+  }
   let box = null;
   for (const el of [...content.children]) {
     const p = el.tagName === 'P' ? el : el.querySelector(':scope > p');

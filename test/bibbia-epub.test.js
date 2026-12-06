@@ -42,6 +42,9 @@ const epub = {
   const d = parseChapterMarkdown(ps);
   assert.strictEqual(d.verseLines.get(1).join(' '), 'Felice l’uomo che non cammina [così].');
   assert.strictEqual(d.footnotes[1].slice(0, 8), 'O “beato');
+  const v2 = d.blocks.flatMap((b) => b.segs || []).filter((x) => x.v === 2).flatMap((x) => x.tokens);
+  assert.deepStrictEqual(v2.filter((x) => x.i).map((x) => x.s), ['piacere'], 'corsivo senza i trattini');
+  assert.ok(!d.verseLines.get(2).join(' ').includes('_'), 'i trattini non sono testo del versetto');
   const gda = out.get('nwt/Libri/Giuda/giuda_1.md');
   assert.ok(gda.includes('\n\n# LETTERA DI GIUDA\n\n'));
   assert.ok(gda.includes('[^2]: Vedi [Sal 1:2, 3](jwlibrary:///finder?bible=19001002-19001003).'), 'intervallo dal testo del link');
@@ -72,7 +75,7 @@ const epub = {
   assert.deepStrictEqual(bible.parseReference('Gda 3'), { book: 65, chapter: 1, verse: 3 });
   assert.strictEqual(bible.refLabel({ book: 19, chapter: 1, verse: 2 }), 'Salmo 1:2');
   const ch = await bible.getChapter(19, 1);
-  assert.strictEqual(bible.verseText(ch, 2), 'Ma trova _piacere_ & gioia.');
+  assert.strictEqual(bible.verseText(ch, 2), 'Ma trova piacere & gioia.');
   const det = await bible.getVerseDetails(bible.byNum.get(65), 1, 2);
   assert.deepStrictEqual(det.sections.map((s) => s.title), ['Note in calce']);
   assert.deepStrictEqual((await bible.getVerseDetails(bible.byNum.get(65), 1, 3)).sections, []);

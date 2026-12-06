@@ -1001,6 +1001,7 @@ class BibleView extends ItemView {
     titleEl.createSpan({ cls: 'lmp-chapter-title-num', text: book.chapters.length > 1 ? ` ${chapter}` : '' });
 
     const counters = new Map();
+    let refCount = 0;
     for (const block of data.blocks) {
       if (block.type === 'heading') {
         wrap.createDiv({ cls: 'lmp-book-heading', text: block.text });
@@ -1019,8 +1020,10 @@ class BibleView extends ItemView {
         }
         for (const tok of seg.tokens) {
           if (tok.t === 'ref') {
+            // Lettera del rimando (a, b, c… lungo il capitolo, soprascritta compresa): la mostra lo stile «noto».
+            const letter = String.fromCharCode(97 + (refCount++ % 26));
             if (seg.v && this.plugin.settings.showRefMarkers) {
-              span.createSpan({ cls: 'lmp-ref-mark lmp-ref-inline', text: '+', attr: { 'data-v': String(seg.v), 'data-r': String(tok.n), 'aria-label': t('Riferimenti') } });
+              span.createSpan({ cls: 'lmp-ref-mark lmp-ref-inline', text: '+', attr: { 'data-v': String(seg.v), 'data-r': String(tok.n), 'data-l': letter, 'aria-label': t('Riferimenti') } });
             }
             continue;
           }
@@ -1028,17 +1031,18 @@ class BibleView extends ItemView {
             span.createEl('sup', { cls: 'lmp-fn', text: '*', attr: { 'data-fn': tok.n, 'aria-label': t('Nota in calce') } });
             continue;
           }
+          const into = tok.i ? span.createEl('em') : span;
           if (!seg.v) {
-            span.appendText(tok.s);
+            into.appendText(tok.s);
             continue;
           }
           // Ogni parola ha il suo indice (come in JW Library), così le evidenziazioni sono parola per parola.
           for (const part of splitJwTokens(tok.s)) {
             const n = counters.get(seg.v) || 0;
             if (part.w) {
-              span.createSpan({ cls: 'lmp-w', text: part.s, attr: { 'data-t': String(n) } });
+              into.createSpan({ cls: 'lmp-w', text: part.s, attr: { 'data-t': String(n) } });
               counters.set(seg.v, n + 1);
-            } else span.createSpan({ cls: 'lmp-sp', text: part.s, attr: { 'data-a': String(n - 1) } });
+            } else into.createSpan({ cls: 'lmp-sp', text: part.s, attr: { 'data-a': String(n - 1) } });
           }
         }
       }

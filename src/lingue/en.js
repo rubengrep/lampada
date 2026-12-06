@@ -471,6 +471,7 @@ export default {
   "Lingua delle pubblicazioni: {lingua}": "Publication language: {lingua}",
   "Link copiato": "Link copied",
   "Literata (serif da libro)": "Literata (book serif)",
+  "Noto (Serif per la Bibbia, Sans per le pubblicazioni)": "Noto (Serif for the Bible, Sans for publications)",
   "Luoghi": "Places",
   "Luoghi biblici: chi ci è vissuto, cosa vi è accaduto e i versetti che li nominano.": "Bible places: who lived there, what happened there, and the verses that mention them.",
   "Luogo": "Place",

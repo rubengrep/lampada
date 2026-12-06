@@ -103,6 +103,7 @@ const HIGHLIGHTS = [
 
 const FONT_CHOICES = [
   ['atkinson', 'Atkinson Hyperlegible (massima leggibilità)'],
+  ['noto', 'Noto (Serif per la Bibbia, Sans per le pubblicazioni)'],
   ['merriweather', 'Merriweather (serif da schermo)'],
   ['literata', 'Literata (serif da libro)'],
   ['serif', 'Serif di sistema'],

@@ -51,15 +51,28 @@ function tokenizeInline(s) {
   const out = [];
   // Note in calce [^n] e segni dei riferimenti a margine [+](#rN) (N = primo riferimento del gruppo).
   const re = /\[\^(\w+)\]|\[\+\]\(#r(\d+)\)/g;
+  // Corsivo (_(Sela)_): il testo senza i trattini, segnato con i (i trattini non sono parole).
+  const text = (x) => {
+    const it = /(^|[^\w\\])_([^_]+?)_(?!\w)/g;
+    let k = 0;
+    let mi;
+    while ((mi = it.exec(x))) {
+      const a = mi.index + mi[1].length;
+      if (a > k) out.push({ t: 'text', s: cleanInline(x.slice(k, a)) });
+      out.push({ t: 'text', s: cleanInline(mi[2]), i: true });
+      k = it.lastIndex;
+    }
+    if (k < x.length) out.push({ t: 'text', s: cleanInline(x.slice(k)) });
+  };
   let last = 0;
   let m;
   while ((m = re.exec(s))) {
-    if (m.index > last) out.push({ t: 'text', s: cleanInline(s.slice(last, m.index)) });
+    if (m.index > last) text(s.slice(last, m.index));
     if (m[2]) out.push({ t: 'ref', n: +m[2] });
     else out.push({ t: 'fn', n: m[1] });
     last = re.lastIndex;
   }
-  if (last < s.length) out.push({ t: 'text', s: cleanInline(s.slice(last)) });
+  if (last < s.length) text(s.slice(last));
   return out.filter((t) => t.t !== 'text' || t.s.length);
 }
 

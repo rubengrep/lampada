@@ -1990,6 +1990,7 @@ class LampadaPlugin extends Plugin {
     head.createSpan({ cls: `lmp-suggest-dot cat-${categoryOf(info.ref.book)}`, text: this.bible.byNum.get(info.ref.book)?.abbr || '' });
     head.createSpan({ cls: 'lmp-hover-ref', text: this.bible.refLabel(info.ref) });
     const body = card.createDiv({ cls: 'lmp-hover-text', text: '…' });
+    body.toggleClass('is-noto', this.settings.fontFamily === 'noto');
     const actions = card.createDiv('lmp-hover-actions');
     const act = (label, fn) => {
       const b = actions.createEl('button', { text: label });

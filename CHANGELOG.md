@@ -1,5 +1,11 @@
 # Novità
 
+## 0.25.5 — 2026-12-06
+
+- Guida alle ricerche più leggibile: i versetti fanno da intestazione, sotto ogni titolo c’è la sigla in piccolo e i rimandi «Vedi:» sono pulsanti.
+- Bibbia impaginata meglio: rimandi a lettere (a, b, c…), paragrafi attaccati con la prima riga rientrata, rientri della poesia, soprascritta dei salmi centrata, «(Sela)» e le altre parole in corsivo.
+- Nuovo carattere «Noto» (pannello Aa): la Bibbia in Noto Serif con i numeri dei versetti in grassetto blu, le pubblicazioni in Noto Sans.
+
 ## 0.25.4 — 2026-12-06
 
 - Guida alle ricerche: le sezioni («Informazioni generali», «Lezioni»…) si aprono e si chiudono come nella Guida originale, e i sottotitoli tornano evidenziati.
