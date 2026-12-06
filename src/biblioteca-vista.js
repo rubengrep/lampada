@@ -2198,7 +2198,20 @@ class LibraryView extends ItemView {
     const a = target.closest('a');
     if (!a) {
       const sel = window.getSelection();
-      if (this.state.mode !== 'doc' || (sel && !sel.isCollapsed)) return;
+      if (this.state.mode !== 'doc') return;
+      // Doppio tocco su un paragrafo (sul telefono): apre subito il pannello. Sul computer il doppio clic resta
+      // per selezionare una parola.
+      const tapped = this.docWrap && target.closest('[data-pid]');
+      const last = this.lastParTap;
+      this.lastParTap = tapped ? { block: tapped, at: Date.now() } : null;
+      if (Platform.isMobile && tapped && last && last.block === tapped && Date.now() - last.at < 400 && this.docWrap.contains(tapped)) {
+        this.lastParTap = null;
+        if (sel) sel.removeAllRanges();
+        this.hideSelectionBar();
+        this.openParPane(+tapped.dataset.pid);
+        return;
+      }
+      if (sel && !sel.isCollapsed) return;
       const w = target.closest('.lmp-w[data-mid], .lmp-sp[data-mid]');
       if (w && this.toggleDocNoteForMark(w.dataset.mid)) return;
       const block = target.closest('[data-pid]');
