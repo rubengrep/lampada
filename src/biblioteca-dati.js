@@ -78,6 +78,22 @@ function pubRef(symbol, issue, en) {
   return `${symbol}${m[2]} ${en ? `${mm}/${dd}` : `${dd}/${mm}`}`;
 }
 
+/**
+ * Pagina stampata del paragrafo pid: pages = [[pid, pagina], ...] (solo i cambi), order = i pid nell'ordine del testo
+ * (non sempre crescenti: le didascalie hanno numeri più alti). Prima del primo cambio (es. «ARTICOLO DI STUDIO», messo
+ * in cima): la prima pagina. null se non si sa.
+ */
+function pageAt(pages, pid, order) {
+  if (!pages || !pages.length) return null;
+  const at = new Map(pages);
+  let page = pages[0][1];
+  for (const p of order) {
+    if (at.has(p)) page = at.get(p);
+    if (p === pid) return page;
+  }
+  return null;
+}
+
 const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 // Mesi inglesi: per leggere le date nel testo delle pubblicazioni inglesi.
 const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -171,7 +187,7 @@ class LibraryData {
       const symbol = idx.symbol || name.replace(/\.json$/, '');
       const docs = Object.entries(idx.docs)
         .filter(([, d]) => d && d.rel && d.title)
-        .map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...(idx.source === 'epub' && { epub: true }) }));
+        .map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...(idx.source === 'epub' && { epub: true }), ...(Array.isArray(d.pages) && d.pages.length && { pages: d.pages }) }));
       // Indici con lo stesso simbolo (w.json dell'esportatore e w.wol.json dei documenti scaricati): una sola
       // pubblicazione; se un documento è in tutti e due vale quello dell'esportatore.
       const same = pubs.find((p) => p.symbol === symbol);
@@ -482,4 +498,4 @@ function epubLink(epub, doc, link) {
   return out.length ? { t: link.textContent, ex: out } : null;
 }
 
-export { LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pubRef, LibraryData, docParagraphText, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };
+export { LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, docParagraphText, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };

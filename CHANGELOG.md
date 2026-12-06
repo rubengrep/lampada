@@ -1,5 +1,12 @@
 # Novità
 
+## 0.25.3 — 2026-12-06
+
+- Accanto alla sigla della pubblicazione, la pagina stampata del punto in cui sei (es. «w23.01 pag. 10»), per le pubblicazioni scaricate da ora in poi.
+- Documenti: toccando di nuovo il paragrafo in evidenza torna tutto normale; doppio tocco per aprire il pannello di studio; al posto della scritta «Apri il paragrafo» c'è un'icona.
+- Nella finestra delle novità, il pulsante «Vedi gli aggiornamenti precedenti».
+- Nelle risposte dell'AI le scritture citate si toccano: si apre il versetto, come negli articoli.
+
 ## 0.25.2 — 2026-12-06
 
 - Nelle pubblicazioni, in un angolo, la sigla come nei rimandi tra le pubblicazioni (es. «w23.01», «w12 1/3»).

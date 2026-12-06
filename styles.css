@@ -1551,10 +1551,10 @@
 .lmp-lib-doc:has(.is-par-picked) [data-pid]:not(.is-par-picked):not(:has(.is-par-picked)) { opacity: 0.6; }
 .lmp-lib-doc [data-pid].is-par-picked { background: color-mix(in srgb, var(--interactive-accent) 9%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 9%, transparent); }
 /* tocco su un paragrafo col pannello chiuso: l'apertura è un secondo tocco, voluto */
-.lmp-par-offer { position: absolute; z-index: 25; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); color: var(--text-normal); font-size: var(--font-ui-small); white-space: nowrap; }
-.lmp-par-offer svg { width: 16px; height: 16px; color: var(--text-accent); }
+.lmp-par-offer { position: absolute; z-index: 25; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); color: var(--text-accent); }
+.lmp-par-offer svg { width: 20px; height: 20px; }
 /* sul telefono in basso c'è la barra di Obsidian che lo copre: lo mettiamo in alto */
-body.is-mobile .lmp-par-offer { bottom: auto; top: 10px; padding: 10px 16px; }
+body.is-mobile .lmp-par-offer { bottom: auto; top: 10px; }
 .lmp-lib-doc [data-pid].is-par-selected { background: color-mix(in srgb, var(--interactive-accent) 9%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 9%, transparent); }
 .lmp-lib-doc [data-pid].is-flash { background: color-mix(in srgb, var(--interactive-accent) 22%, transparent); }
 .lmp-note-quote { font-size: 12.5px; color: var(--text-muted); font-style: italic; margin-bottom: 4px; }
@@ -2031,6 +2031,8 @@ button.lmp-ai-close svg { width: 14px; height: 14px; }
 .lmp-ai-ask-turn { padding: 6px 0 8px; border-bottom: 1px solid var(--background-modifier-border); }
 .lmp-ai-ask-q { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
 .lmp-ai-ask-a { font-size: 15px; line-height: 1.5; }
+/* scritture citate dall'AI: toccandole, il popup col versetto */
+.lmp-ai-ref { color: var(--text-accent); text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
 /* domande, risposte e spunti dell'AI: il testo si seleziona e si copia (Obsidian di base non lo lascia selezionare) */
 .lmp-ai-ask-q, .lmp-ai-ask-a, .lmp-ai-text { -webkit-user-select: text; user-select: text; }
 .lmp-ai-ask-a.is-loading { color: var(--text-muted); animation: lmp-ai-pulse 1.2s ease-in-out infinite; }
@@ -2307,6 +2309,8 @@ button.lmp-lang-btn:not(.clickable-icon):hover { background: var(--background-mo
 .lmp-news h2:first-child { margin-top: 0; }
 .lmp-news ul { padding-left: 1.2em; }
 .lmp-news li { margin-bottom: 0.4em; }
+.lmp-news-more { display: block; margin: 1em auto 0; }
+.lmp-news-older { margin-top: 1.2em; padding-top: 0.8em; border-top: 1px solid var(--background-modifier-border); color: var(--text-muted); }
 
 
 /* Telefono e tablet: niente barre di scorrimento nelle viste di Lampada (si scorre col dito; Obsidian le disegna sempre visibili) */
@@ -2412,12 +2416,12 @@ button.lmp-lang-btn.lmp-par2-btn.is-active { color: var(--text-accent); backgrou
 .lmp-video-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lmp-video-q { font-size: var(--font-ui-smaller); padding: 2px 8px; height: auto; box-shadow: none; }
 .lmp-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
-/* sul telefono in basso c'è la barra di Obsidian: il lettore sta in alto, e «Apri il paragrafo» sotto di lui */
+/* sul telefono in basso c'è la barra di Obsidian: il lettore sta in alto, e l’icona del pannello di studio sotto di lui */
 body.is-mobile .lmp-video { bottom: auto; top: 10px; }
 body.is-phone .lmp-video ~ .lmp-par-offer { top: calc((100vw - 20px) * 9 / 16 + 44px); }
 
 /* sigla della pubblicazione aperta (es. "w23.01"), come nei rimandi tra le pubblicazioni */
-.lmp-pubref { position: absolute; z-index: 5; right: 14px; bottom: 8px; pointer-events: none; font-family: var(--font-interface); font-size: 11px; color: var(--text-muted); opacity: 0.55; background: color-mix(in srgb, var(--background-primary) 70%, transparent); padding: 1px 6px; border-radius: 6px; }
+.lmp-pubref { position: absolute; z-index: 5; right: 14px; bottom: 8px; pointer-events: none; font-family: var(--font-interface); font-size: 11px; color: var(--text-faint); background: color-mix(in srgb, var(--background-primary) 88%, transparent); padding: 1px 6px; border-radius: 6px; }
 .lmp-pubref:empty { display: none; }
 .lmp-body.has-pane:not(.is-narrow) .lmp-pubref { right: calc(var(--lmp-pane-w, min(42%, 460px)) + 14px); }
 body.is-mobile .lmp-pubref { bottom: auto; top: 6px; }

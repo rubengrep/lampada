@@ -1,6 +1,7 @@
 /* Novità dopo un aggiornamento: dal CHANGELOG.md del plugin, incluso in main.js come testo (niente internet).
  * Ogni plugin passa il suo: Lampada mostra solo le sue novità, un'estensione solo le proprie. */
 import { Component, MarkdownRenderer, Modal } from 'obsidian';
+import { t } from './lingua.js';
 
 /** > 0 se la versione a ("x.y.z") è più nuova di b. */
 function cmpVersion(a, b) {
@@ -25,11 +26,28 @@ function newsBetween(md, from, to) {
     .trim();
 }
 
+/** Sezioni di all più vecchie di tutte quelle già in shown (per «Vedi gli aggiornamenti precedenti»). */
+function olderNews(all, shown) {
+  const vers = [...String(shown).matchAll(/^## (\d+(?:\.\d+)*)/gm)].map((m) => m[1]);
+  if (!all || !vers.length) return '';
+  const oldest = vers.reduce((a, b) => (cmpVersion(a, b) < 0 ? a : b));
+  return all
+    .split(/^(?=## )/m)
+    .filter((s) => {
+      const m = /^## (\d+(?:\.\d+)*)/.exec(s);
+      return m && cmpVersion(m[1], oldest) < 0;
+    })
+    .join('')
+    .trim();
+}
+
 class NewsModal extends Modal {
-  constructor(app, title, md) {
+  /** all: il CHANGELOG intero, per mostrare a richiesta le versioni prima di quelle in md. */
+  constructor(app, title, md, all = '') {
     super(app);
     this.title = title;
     this.md = md;
+    this.all = all;
   }
 
   onOpen() {
@@ -38,6 +56,13 @@ class NewsModal extends Modal {
     this.comp = new Component();
     this.comp.load();
     MarkdownRenderer.render(this.app, this.md, this.contentEl, '', this.comp);
+    const older = olderNews(this.all, this.md);
+    if (!older) return;
+    const more = this.contentEl.createEl('button', { cls: 'lmp-news-more', text: t('Vedi gli aggiornamenti precedenti') });
+    more.addEventListener('click', () => {
+      more.remove();
+      MarkdownRenderer.render(this.app, older, this.contentEl.createDiv('lmp-news-older'), '', this.comp);
+    });
   }
 
   onClose() {
@@ -58,7 +83,7 @@ async function newsAfterUpdate(plugin, md, title, settings, save, isNew) {
   await save();
   if (!seen && isNew) return;
   const news = newsBetween(md, seen, cur);
-  if (news) new NewsModal(plugin.app, title, news).open();
+  if (news) new NewsModal(plugin.app, title, news, md).open();
 }
 
-export { NewsModal, cmpVersion, newsAfterUpdate, newsBetween };
+export { NewsModal, cmpVersion, newsAfterUpdate, newsBetween, olderNews };

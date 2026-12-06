@@ -1,5 +1,5 @@
 import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform, requestUrl } from 'obsidian';
-import { LIB_VIEW_TYPE, findDocLabel, isoDate, issueLabel, mondayOf, pubRef, weekLabel } from './biblioteca-dati.js';
+import { LIB_VIEW_TYPE, findDocLabel, isoDate, issueLabel, mondayOf, pageAt, pubRef, weekLabel } from './biblioteca-dati.js';
 import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bibbia-epub.js';
 import { EpubImportModal } from './biblioteca-epub.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './costanti.js';
@@ -194,7 +194,8 @@ class LibraryView extends ItemView {
     this.registerDomEvent(this.mainEl, 'click', (evt) => this.onLinkClick(evt), { capture: true });
     this.buildSelectionBar();
     this.registerDomEvent(document, 'selectionchange', debounce(() => this.onSelectionChange(), 200, true));
-    this.registerDomEvent(this.mainEl, 'scroll', () => (this.hideSelectionBar(), this.hideParOffer()));
+    const pubRefLater = debounce(() => this.updatePubRef(), 250, true);
+    this.registerDomEvent(this.mainEl, 'scroll', () => (this.hideSelectionBar(), this.hideParOffer(), pubRefLater()));
     autoHideBars(this, this.mainEl);
     this.registerEvent(this.app.workspace.on('lampada:scrabb-changed', () => {
       this.layoutDocNoteSquares();
@@ -222,7 +223,18 @@ class LibraryView extends ItemView {
   }
 
   /** Il paragrafo in cima: riaprendo il documento (anche su un altro dispositivo) si riprende da lì. */
+  /** Sigla della pubblicazione, con la pagina stampata del paragrafo in cima quando l'indice la conosce. */
+  updatePubRef() {
+    const d = this.state.mode === 'doc' && this.lib.byDocId.get(this.state.doc);
+    if (!d) return this.pubRefEl.setText('');
+    const base = pubRef(d.pub.symbol, d.issue, pubLang(this.plugin.settings) === 'E');
+    const el = d.pages && this.docWrap && this.pager.anchorEl();
+    const page = el ? pageAt(d.pages, +el.dataset.pid, [...this.docWrap.querySelectorAll('[data-pid]')].map((b) => +b.dataset.pid)) : null;
+    this.pubRefEl.setText(base && page != null ? `${base} ${t('pag.')} ${page}` : base);
+  }
+
   savePlace() {
+    this.updatePubRef();
     const el = this.pager.anchorEl();
     if (this.state.mode === 'doc' && el) this.plugin.savePosition(this.state.doc, { par: +el.dataset.pid });
   }
@@ -917,7 +929,7 @@ class LibraryView extends ItemView {
     const file = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     const wrap = this.mainEl.createDiv('lmp-lib-doc');
     if (d.pub.symbol === 'video') wrap.addClass('is-video');
-    this.pubRefEl.setText(pubRef(d.pub.symbol, d.issue, pubLang(this.plugin.settings) === 'E'));
+    this.updatePubRef();
     const top = wrap.createDiv('lmp-lib-doc-top');
     const crumbs = top.createDiv('lmp-lib-crumbs');
     // Lingua: apre o scarica il documento in un'altra lingua; le lingue affiancate solo se c'è già in un'altra.
@@ -996,6 +1008,7 @@ class LibraryView extends ItemView {
     if (token !== this.renderToken) return;
     this.docBody = wrap;
     this.docWrap = wrap;
+    window.setTimeout(() => token === this.renderToken && this.updatePubRef(), 400);
     this.wrapDocWords(wrap);
     this.applyDocMarks();
     this.renderImageText(d, file, content, token);
@@ -1687,11 +1700,10 @@ class LibraryView extends ItemView {
 
   /* ---------- pannello laterale della biblioteca ---------- */
 
-  /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e compare «Apri il paragrafo», per qualche secondo (il colore resta). */
+  /** Tocco su un paragrafo col pannello chiuso: il paragrafo resta in evidenza e per qualche secondo compare l'icona del pannello di studio. */
   offerParPane(block, pid) {
-    const btn = this.bodyEl.createEl('button', { cls: 'lmp-par-offer' });
-    setIcon(btn.createSpan(), 'panel-right-open');
-    btn.createSpan({ text: t('Apri il paragrafo') });
+    const btn = this.bodyEl.createEl('button', { cls: 'lmp-par-offer', attr: { 'aria-label': t('Apri il pannello di studio') } });
+    setIcon(btn, Platform.isPhone ? 'panel-bottom-open' : 'panel-right-open');
     btn.addEventListener('click', () => {
       this.hideParOffer();
       this.openParPane(pid);
@@ -2320,7 +2332,8 @@ class LibraryView extends ItemView {
       // non deve aprirlo e rimpaginare tutto, quindi si offre solo un pulsante.
       if (this.paneMode) {
         if (this.paneMode !== 'par' || this.panePar !== pid) this.openParPane(pid);
-      } else this.offerParPane(block, pid);
+      } else if (this.pickedPar === block) this.pickPar(null); // di nuovo sullo stesso: torna tutto normale
+      else this.offerParPane(block, pid);
       return;
     }
     const href = a.getAttribute('href') || '';

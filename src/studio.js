@@ -606,6 +606,27 @@ function splitCited(text, ctx) {
   return out;
 }
 
+/** Testo dell'AI con i riferimenti biblici («Giovanni 3:16», «Gv 3:16») toccabili: il popup col versetto, come nei documenti. */
+function appendWithRefs(plugin, el, text) {
+  const bible = plugin.bible;
+  for (const [i, line] of String(text).split('\n').entries()) {
+    if (i) el.appendText('\n');
+    const hits = bible && bible.plainRe ? bible.scanLine(line, true).filter((h) => h.kind === 'plain') : [];
+    let at = 0;
+    for (const h of hits) {
+      if (h.start > at) el.appendText(line.slice(at, h.start));
+      const a = el.createEl('a', { cls: 'lmp-ai-ref', text: line.slice(h.start, h.end), href: '#' });
+      a.addEventListener('click', (evt) => {
+        evt.preventDefault();
+        evt.stopPropagation();
+        plugin.showHover({ kind: 'jw', ref: h.ref, el: a, pinned: true });
+      });
+      at = h.end;
+    }
+    if (at < line.length) el.appendText(line.slice(at));
+  }
+}
+
 /**
  * Domande libere all'AI su un paragrafo: le domande fatte, le risposte con le fonti toccabili e il campo per chiedere.
  * `chat` ({ turns: [] }) lo tiene chi chiama, così la conversazione resta quando il pannello si ridisegna.
@@ -634,7 +655,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qu
       a.setText(turn.status || t('Sto cercando nelle fonti…'));
     } else {
       for (const p of turn.parts) {
-        if (p.t) a.appendText(p.t);
+        if (p.t) appendWithRefs(plugin, a, p.t);
         else {
           const chip = a.createEl('button', { cls: 'lmp-ai-src lmp-ai-src-inline', text: p.src.label, attr: { 'aria-label': p.src.text.slice(0, 300) } });
           chip.addEventListener('click', () => onSource(p.src.target, turn.ctx));
@@ -791,7 +812,7 @@ async function showAiSuggestions(plugin, preset, getCtx, { btn, ta, place, onSou
     note.setText(`${preset.name} · ${t('scegline uno e dillo con parole tue')}${skipped ? ` · ${t('{n} fonti escluse perché troppo lunghe', { n: skipped })}` : ''}`);
     for (const c of list) {
       const card = box.createDiv('lmp-ai-card');
-      card.createDiv({ cls: 'lmp-ai-text', text: c.testo });
+      appendWithRefs(plugin, card.createDiv('lmp-ai-text'), c.testo);
       if (c.fonti.length) {
         const fonti = card.createDiv('lmp-ai-sources');
         for (const f of c.fonti) {
