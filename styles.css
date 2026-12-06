@@ -2410,6 +2410,7 @@ button.lmp-lang-btn.lmp-par2-btn.is-active { color: var(--text-accent); backgrou
 .lmp-video { position: absolute; z-index: 26; left: 10px; bottom: 10px; width: min(380px, calc(100% - 20px)); background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 10px; box-shadow: var(--shadow-l); overflow: hidden; }
 .lmp-video-bar { display: flex; align-items: center; gap: 6px; padding: 2px 2px 2px 10px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
 .lmp-video-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lmp-video-q { font-size: var(--font-ui-smaller); padding: 2px 8px; height: auto; box-shadow: none; }
 .lmp-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 /* sul telefono in basso c'è la barra di Obsidian: il lettore sta in alto, e «Apri il paragrafo» sotto di lui */
 body.is-mobile .lmp-video { bottom: auto; top: 10px; }

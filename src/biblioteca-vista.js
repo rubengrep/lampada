@@ -1610,25 +1610,42 @@ class LibraryView extends ItemView {
       const box = this.bodyEl.createDiv('lmp-video');
       const bar = box.createDiv('lmp-video-bar');
       bar.createSpan({ cls: 'lmp-video-title', text: d.title });
+      const quality = bar.createEl('button', { cls: 'lmp-video-q', attr: { 'aria-label': t('Qualità del video') } });
+      const full = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Schermo intero') } });
+      setIcon(full, 'maximize');
       const x = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Chiudi') } });
       setIcon(x, 'x');
       x.addEventListener('click', () => this.closeVideo());
       const video = box.createEl('video', { attr: { controls: '', playsinline: '', preload: 'metadata' } });
-      p = this.videoPlayer = { lank, doc: this.state.doc, box, video };
+      full.addEventListener('click', () => {
+        // iPhone: solo il video a schermo intero (webkitEnterFullscreen); altrove lo standard
+        if (video.requestFullscreen && !(Platform.isIosApp && video.webkitEnterFullscreen)) video.requestFullscreen().catch(() => {});
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      });
+      p = this.videoPlayer = { lank, doc: this.state.doc, box, video, quality, files: [] };
       try {
         const r = await requestUrl({ url: `https://b.jw-cdn.org/apis/mediator/v1/media-items/${encodeURIComponent(lang)}/${encodeURIComponent(lank)}?clientType=www` });
-        const files = ((r.json && r.json.media && r.json.media[0] && r.json.media[0].files) || []).filter((f) => f.progressiveDownloadURL).sort((a, b) => a.frameHeight - b.frameHeight);
-        // sul telefono la qualità più leggera che si vede bene, sul computer fino a 720p
-        const max = Platform.isPhone ? 360 : 720;
-        const f = files.filter((f) => f.frameHeight <= max).pop() || files[0];
-        if (!f) throw new Error(t('video non trovato'));
-        if (this.videoPlayer !== p) return;
-        video.src = f.progressiveDownloadURL;
+        p.files = ((r.json && r.json.media && r.json.media[0] && r.json.media[0].files) || []).filter((f) => f.progressiveDownloadURL).sort((a, b) => a.frameHeight - b.frameHeight);
+        if (!p.files.length) throw new Error(t('video non trovato'));
       } catch (e) {
         if (this.videoPlayer === p) this.closeVideo();
         new Notice(t('Non riesco ad aprire il video ({msg}). Se sei offline, riprova quando sei connesso.', { msg: e.message || e }));
         return;
       }
+      if (this.videoPlayer !== p) return;
+      quality.addEventListener('click', (evt) => {
+        const menu = new Menu();
+        for (const f of p.files)
+          menu.addItem((it) => it.setTitle(f.label).setChecked(f === p.file).onClick(() => {
+            this.plugin.ui.videoQuality = f.label;
+            this.plugin.requestSave();
+            this.setVideoFile(p, f);
+          }));
+        menu.showAtMouseEvent(evt);
+      });
+      // la qualità scelta l'ultima volta; se no sul telefono la più leggera che si vede bene, sul computer fino a 720p
+      const max = Platform.isPhone ? 360 : 720;
+      this.setVideoFile(p, p.files.find((f) => f.label === this.plugin.ui.videoQuality) || p.files.filter((f) => f.frameHeight <= max).pop() || p.files[0]);
     }
     const v = p.video;
     const go = () => {
@@ -1637,6 +1654,21 @@ class LibraryView extends ItemView {
     };
     if (v.readyState >= 1) go();
     else v.addEventListener('loadedmetadata', go, { once: true });
+  }
+
+  /** Cambia la qualità: si riprende dallo stesso punto (e si continua, se andava). */
+  setVideoFile(p, f) {
+    const v = p.video;
+    const at = v.currentTime;
+    const going = p.file && !v.paused;
+    p.file = f;
+    p.quality.setText(f.label);
+    v.src = f.progressiveDownloadURL;
+    if (!at) return;
+    v.addEventListener('loadedmetadata', () => {
+      v.currentTime = at;
+      if (going) v.play().catch(() => {});
+    }, { once: true });
   }
 
   closeVideo() {

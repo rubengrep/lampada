@@ -1,5 +1,9 @@
 # Novità
 
+## 0.25.1 — 2026-12-06
+
+- Lettore dei video: puoi scegliere la qualità (240p–720p, ricordata per le volte dopo) e metterlo a schermo intero.
+
 ## 0.25.0 — 2026-12-06
 
 - Nelle trascrizioni dei video tocca un minuto (es. `01:33`): il video parte da quel punto, in un piccolo lettore sopra il testo.
