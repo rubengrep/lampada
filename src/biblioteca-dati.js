@@ -65,6 +65,19 @@ function findDocLabel(body) {
   return null;
 }
 
+/**
+ * Sigla della pubblicazione come nei rimandi tra le pubblicazioni: "w23.01" (mensile), "w12 1/3" (quindicinale; in inglese "w12 3/1"),
+ * per i libri solo la sigla ("lfb"). Vuota per i video.
+ */
+function pubRef(symbol, issue, en) {
+  if (!symbol || symbol === 'video') return '';
+  const m = /^(\d{2})(\d{2})(\d{2})(\d{2})?$/.exec(issue || '');
+  if (!m) return symbol;
+  if (!m[4] || m[4] === '00') return `${symbol}${m[2]}.${m[3]}`;
+  const [mm, dd] = [+m[3], +m[4]];
+  return `${symbol}${m[2]} ${en ? `${mm}/${dd}` : `${dd}/${mm}`}`;
+}
+
 const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 // Mesi inglesi: per leggere le date nel testo delle pubblicazioni inglesi.
 const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -469,4 +482,4 @@ function epubLink(epub, doc, link) {
   return out.length ? { t: link.textContent, ex: out } : null;
 }
 
-export { LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, LibraryData, docParagraphText, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };
+export { LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pubRef, LibraryData, docParagraphText, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };

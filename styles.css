@@ -2415,3 +2415,9 @@ button.lmp-lang-btn.lmp-par2-btn.is-active { color: var(--text-accent); backgrou
 /* sul telefono in basso c'è la barra di Obsidian: il lettore sta in alto, e «Apri il paragrafo» sotto di lui */
 body.is-mobile .lmp-video { bottom: auto; top: 10px; }
 body.is-phone .lmp-video ~ .lmp-par-offer { top: calc((100vw - 20px) * 9 / 16 + 44px); }
+
+/* sigla della pubblicazione aperta (es. "w23.01"), come nei rimandi tra le pubblicazioni */
+.lmp-pubref { position: absolute; z-index: 5; right: 14px; bottom: 8px; pointer-events: none; font-family: var(--font-interface); font-size: 11px; color: var(--text-muted); opacity: 0.55; background: color-mix(in srgb, var(--background-primary) 70%, transparent); padding: 1px 6px; border-radius: 6px; }
+.lmp-pubref:empty { display: none; }
+.lmp-body.has-pane:not(.is-narrow) .lmp-pubref { right: calc(var(--lmp-pane-w, min(42%, 460px)) + 14px); }
+body.is-mobile .lmp-pubref { bottom: auto; top: 6px; }

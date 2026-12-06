@@ -1,5 +1,9 @@
 # Novità
 
+## 0.25.2 — 2026-12-06
+
+- Nelle pubblicazioni, in un angolo, la sigla come nei rimandi tra le pubblicazioni (es. «w23.01», «w12 1/3»).
+
 ## 0.25.1 — 2026-12-06
 
 - Lettore dei video: puoi scegliere la qualità (240p–720p, ricordata per le volte dopo) e metterlo a schermo intero.

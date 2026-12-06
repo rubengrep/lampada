@@ -1,5 +1,5 @@
 import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform, requestUrl } from 'obsidian';
-import { LIB_VIEW_TYPE, findDocLabel, isoDate, issueLabel, mondayOf, weekLabel } from './biblioteca-dati.js';
+import { LIB_VIEW_TYPE, findDocLabel, isoDate, issueLabel, mondayOf, pubRef, weekLabel } from './biblioteca-dati.js';
 import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bibbia-epub.js';
 import { EpubImportModal } from './biblioteca-epub.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './costanti.js';
@@ -144,6 +144,8 @@ class LibraryView extends ItemView {
     this.bodyEl = root.createDiv('lmp-body');
     this.mainEl = this.bodyEl.createDiv('lmp-lib-main lmp-main');
     this.paneEl = this.bodyEl.createDiv('lmp-pane lmp-lib-pane');
+    // sigla della pubblicazione aperta, piccola e trasparente in un angolo (non si tocca: il testo sotto resta cliccabile)
+    this.pubRefEl = this.bodyEl.createDiv({ cls: 'lmp-pubref', attr: { 'aria-hidden': 'true' } });
     paneResizer(this);
     this.pager = new Pager(this, this.mainEl, this.bodyEl, {
       content: () => (this.state.mode === 'doc' ? this.docWrap : null),
@@ -271,6 +273,7 @@ class LibraryView extends ItemView {
     this.state = { mode: target.mode || 'home', sym: target.sym, issue: target.issue, doc: target.doc, letter: target.letter, week: target.week, cat: target.cat, url: target.url, title: target.title };
     this.hideParOffer();
     if (this.videoPlayer && this.videoPlayer.doc !== this.state.doc) this.closeVideo();
+    this.pubRefEl.setText('');
     this.paneMode = null;
     this.panePar = null;
     this.docWrap = null;
@@ -914,6 +917,7 @@ class LibraryView extends ItemView {
     const file = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     const wrap = this.mainEl.createDiv('lmp-lib-doc');
     if (d.pub.symbol === 'video') wrap.addClass('is-video');
+    this.pubRefEl.setText(pubRef(d.pub.symbol, d.issue, pubLang(this.plugin.settings) === 'E'));
     const top = wrap.createDiv('lmp-lib-doc-top');
     const crumbs = top.createDiv('lmp-lib-crumbs');
     // Lingua: apre o scarica il documento in un'altra lingua; le lingue affiancate solo se c'è già in un'altra.
