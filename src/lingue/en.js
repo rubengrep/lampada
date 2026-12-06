@@ -260,6 +260,8 @@ export default {
   "Chiedi qualcosa su questo versetto…": "Ask something about this verse…",
   "chiudi": "close",
   "Chiudi": "Close",
+  "video non trovato": "video not found",
+  "Non riesco ad aprire il video ({msg}). Se sei offline, riprova quando sei connesso.": "Can’t open the video ({msg}). If you’re offline, try again when you’re connected.",
   "Chiudi gli spunti": "Close the suggestions",
   "Citato in": "Cited in",
   "Clic su un riferimento biblico": "Click on a Bible reference",

@@ -1,5 +1,9 @@
 # Novità
 
+## 0.25.0 — 2026-12-06
+
+- Nelle trascrizioni dei video tocca un minuto (es. `01:33`): il video parte da quel punto, in un piccolo lettore sopra il testo.
+
 ## 0.24.0 — 2026-12-05
 
 - Chiedi alla biblioteca, rifatta: le conversazioni restano salvate e si ritrovano nell'elenco a lato, divise per data (Oggi, Ieri, Ultimi 7 giorni…). Si riprende una conversazione da dove si era rimasti, se ne apre una nuova con la matita, si elimina con «Annulla» per qualche secondo. Le conversazioni si sincronizzano con gli altri dispositivi insieme al vault.

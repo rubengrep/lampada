@@ -1,4 +1,4 @@
-import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform } from 'obsidian';
+import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform, requestUrl } from 'obsidian';
 import { LIB_VIEW_TYPE, findDocLabel, isoDate, issueLabel, mondayOf, weekLabel } from './biblioteca-dati.js';
 import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bibbia-epub.js';
 import { EpubImportModal } from './biblioteca-epub.js';
@@ -202,6 +202,7 @@ class LibraryView extends ItemView {
   }
 
   async onClose() {
+    this.closeVideo();
     setBarsHidden(this, false);
     this.contentEl.empty();
   }
@@ -269,6 +270,7 @@ class LibraryView extends ItemView {
     if (opts.push !== false && this.state.mode) this.pushHistory();
     this.state = { mode: target.mode || 'home', sym: target.sym, issue: target.issue, doc: target.doc, letter: target.letter, week: target.week, cat: target.cat, url: target.url, title: target.title };
     this.hideParOffer();
+    if (this.videoPlayer && this.videoPlayer.doc !== this.state.doc) this.closeVideo();
     this.paneMode = null;
     this.panePar = null;
     this.docWrap = null;
@@ -911,6 +913,7 @@ class LibraryView extends ItemView {
     if (!d) return this.renderHome();
     const file = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     const wrap = this.mainEl.createDiv('lmp-lib-doc');
+    if (d.pub.symbol === 'video') wrap.addClass('is-video');
     const top = wrap.createDiv('lmp-lib-doc-top');
     const crumbs = top.createDiv('lmp-lib-crumbs');
     // Lingua: apre o scarica il documento in un'altra lingua; le lingue affiancate solo se c'è già in un'altra.
@@ -1592,6 +1595,60 @@ class LibraryView extends ItemView {
     return true;
   }
 
+  /* ---------- video delle trascrizioni ---------- */
+
+  /** Piccolo lettore sopra il testo, col video di jw.org (dal link «Guarda il video» della nota), da `seconds`. */
+  async playVideoAt(seconds) {
+    const d = this.lib.byDocId.get(this.state.doc);
+    if (!d) return;
+    const href = (this.docWrap && this.docWrap.querySelector('a[href*="lank="]')?.getAttribute('href')) || '';
+    const lank = decodeURIComponent((/[?&]lank=([^&#]+)/.exec(href) || [])[1] || d.id);
+    const lang = (/[?&]wtlocale=([^&#]+)/.exec(href) || [])[1] || 'I';
+    let p = this.videoPlayer;
+    if (!p || p.lank !== lank) {
+      this.closeVideo();
+      const box = this.bodyEl.createDiv('lmp-video');
+      const bar = box.createDiv('lmp-video-bar');
+      bar.createSpan({ cls: 'lmp-video-title', text: d.title });
+      const x = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Chiudi') } });
+      setIcon(x, 'x');
+      x.addEventListener('click', () => this.closeVideo());
+      const video = box.createEl('video', { attr: { controls: '', playsinline: '', preload: 'metadata' } });
+      p = this.videoPlayer = { lank, doc: this.state.doc, box, video };
+      try {
+        const r = await requestUrl({ url: `https://b.jw-cdn.org/apis/mediator/v1/media-items/${encodeURIComponent(lang)}/${encodeURIComponent(lank)}?clientType=www` });
+        const files = ((r.json && r.json.media && r.json.media[0] && r.json.media[0].files) || []).filter((f) => f.progressiveDownloadURL).sort((a, b) => a.frameHeight - b.frameHeight);
+        // sul telefono la qualità più leggera che si vede bene, sul computer fino a 720p
+        const max = Platform.isPhone ? 360 : 720;
+        const f = files.filter((f) => f.frameHeight <= max).pop() || files[0];
+        if (!f) throw new Error(t('video non trovato'));
+        if (this.videoPlayer !== p) return;
+        video.src = f.progressiveDownloadURL;
+      } catch (e) {
+        if (this.videoPlayer === p) this.closeVideo();
+        new Notice(t('Non riesco ad aprire il video ({msg}). Se sei offline, riprova quando sei connesso.', { msg: e.message || e }));
+        return;
+      }
+    }
+    const v = p.video;
+    const go = () => {
+      v.currentTime = seconds;
+      v.play().catch(() => {});
+    };
+    if (v.readyState >= 1) go();
+    else v.addEventListener('loadedmetadata', go, { once: true });
+  }
+
+  closeVideo() {
+    const p = this.videoPlayer;
+    if (!p) return;
+    this.videoPlayer = null;
+    p.video.pause();
+    p.video.removeAttribute('src');
+    p.video.load();
+    p.box.remove();
+  }
+
   /* ---------- pannello laterale della biblioteca ---------- */
 
   /** Tocco su un paragrafo col pannello chiuso: il paragrafo si colora e compare «Apri il paragrafo», per qualche secondo (il colore resta). */
@@ -2199,6 +2256,10 @@ class LibraryView extends ItemView {
     if (!a) {
       const sel = window.getSelection();
       if (this.state.mode !== 'doc') return;
+      // Minuti delle trascrizioni dei video (`03:21`): il video parte da lì.
+      const code = this.docWrap && this.docWrap.hasClass('is-video') && target.closest('code');
+      const ts = code && /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(code.textContent.trim());
+      if (ts) return this.playVideoAt(+(ts[1] || 0) * 3600 + +ts[2] * 60 + +ts[3]);
       // Doppio tocco su un paragrafo (sul telefono): apre subito il pannello. Sul computer il doppio clic resta
       // per selezionare una parola.
       const tapped = this.docWrap && target.closest('[data-pid]');
