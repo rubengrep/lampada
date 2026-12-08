@@ -22,6 +22,9 @@ const LIB_CATEGORIES = [
   ['indice', 'Indici e guide alle ricerche'],
   ['articoli', 'Articoli'],
   ['volantini', 'Volantini e inviti'],
+  ['manuali-e-istruzioni', 'Istruzioni'],
+  ['schemi', 'Schemi'],
+  ['annuari', 'Annuari'],
   ['altre', 'Altre pubblicazioni'],
 ];
 
@@ -41,6 +44,8 @@ const CITE_CATEGORIES = [
   ['indice', 'Indici e guide alle ricerche'],
   ['bibbie', 'Bibbie'],
   ['volantini', 'Volantini e inviti'],
+  ['manuali-e-istruzioni', 'Istruzioni'],
+  ['schemi', 'Schemi'],
   ['altre', 'Altre pubblicazioni'],
 ];
 const CITE_PERIODICALS = new Set(['torre-di-guardia', 'svegliatevi', 'guida-per-ladunanza', 'ministero-del-regno', 'annuari']);
@@ -205,7 +210,7 @@ class LibraryData {
         if (!fromWol) Object.assign(same, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: idx.category || same.category, folder: idx.folder || same.folder });
         continue;
       }
-      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: idx.category || 'altre', folder: idx.folder || symbol, docs, prefix });
+      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: /^yb\d*$/.test(symbol) && (idx.category || 'altre') === 'altre' ? 'annuari' : idx.category || 'altre', folder: idx.folder || symbol, docs, prefix });
     }
     // Periodici: documenti raggruppati per numero (cartella …/AAAAMMGG/)
     const issueOf = (d) => {

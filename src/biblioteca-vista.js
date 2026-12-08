@@ -1999,7 +1999,19 @@ class LibraryView extends ItemView {
             txt.setText(t('Nella biblioteca c’è solo un estratto di «{titolo}», senza il punto citato. Tocca per aprirlo su jw.org.', { titolo: x.doc.title.replace(/^[“"«]+|[”"»]+$/g, '') }));
           } else if (r.pars.length) {
             const p = await this.lib.paragraphText(x.doc, r.pars[0]).catch(() => '');
-            if (p) txt.setText(p.length > 240 ? `${p.slice(0, 240)}…` : p);
+            if (token !== this.libPaneToken) return;
+            if (p) txt.setText(p.length > 240 ? `${p.slice(0, 240).trimEnd()}…` : p);
+            // citazione lunga (o di più paragrafi): il resto qui, senza aprire la pubblicazione
+            if (p && (p.length > 240 || r.pars.length > 1)) {
+              const more = item.createEl('button', { cls: 'lmp-ref-more', text: t('Leggi di più') });
+              more.addEventListener('click', async (evt) => {
+                evt.stopPropagation();
+                const all = await Promise.all(r.pars.map((n) => this.lib.paragraphText(x.doc, n).catch(() => '')));
+                txt.setText(all.filter(Boolean).join('\n\n'));
+                txt.addClass('is-full');
+                more.remove();
+              });
+            }
           }
           Object.assign(x, { found: r.pars, missing: r.missing });
         }

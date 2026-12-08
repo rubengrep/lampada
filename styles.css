@@ -494,6 +494,10 @@
 .lmp-ref:hover { background: var(--background-modifier-hover); }
 .lmp-ref-label { font-weight: 700; color: var(--text-accent); font-size: 13px; }
 .lmp-ref-text { color: var(--text-normal); line-height: 1.45; margin-top: 2px; }
+.lmp-ref-text.is-full { white-space: pre-line; }
+.lmp-ref button.lmp-ref-more { all: unset; display: inline-block; margin-top: 4px; font-size: 13px; color: var(--text-accent); cursor: pointer; }
+.lmp-ref button.lmp-ref-more:hover { text-decoration: underline; }
+.lmp-ref button.lmp-ref-more:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; border-radius: 3px; }
 
 .lmp-media { display: flex; flex-direction: column; gap: 10px; }
 .lmp-figure { margin: 0; }

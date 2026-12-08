@@ -2826,6 +2826,8 @@ var en_default = {
   "Altre azioni": "More actions",
   "Altre opzioni": "More options",
   "Altre pubblicazioni": "Other publications",
+  "Istruzioni": "Guidelines",
+  "Schemi": "Outlines",
   "Altro": "Other",
   "Ancora niente.": "Nothing yet.",
   "Annuari": "Yearbooks",
@@ -3194,6 +3196,7 @@ var en_default = {
   "le cartelle delle note sono cambiate: aggiorna l\u2019indice": "the note folders have changed: update the index",
   "Le note sui versetti e, in JW Library/, evidenziazioni, segnalibri, risposte e posizione di lettura.": "Notes on verses and, in JW Library/, highlights, bookmarks, answers, and reading position.",
   'Le voci che compaiono toccando la lampadina nel campo "La tua risposta".': 'The items that appear when you tap the light bulb in the "Your answer" field.',
+  "Leggi di pi\xF9": "Read more",
   "Leggi tutto": "Read more",
   "Leggo {ref}\u2026": "Reading {ref}\u2026",
   "Leggo il backup di partenza\u2026": "Reading the starting backup\u2026",
@@ -4551,6 +4554,9 @@ var LIB_CATEGORIES = [
   ["indice", "Indici e guide alle ricerche"],
   ["articoli", "Articoli"],
   ["volantini", "Volantini e inviti"],
+  ["manuali-e-istruzioni", "Istruzioni"],
+  ["schemi", "Schemi"],
+  ["annuari", "Annuari"],
   ["altre", "Altre pubblicazioni"]
 ];
 var CITE_CATEGORIES = [
@@ -4568,6 +4574,8 @@ var CITE_CATEGORIES = [
   ["indice", "Indici e guide alle ricerche"],
   ["bibbie", "Bibbie"],
   ["volantini", "Volantini e inviti"],
+  ["manuali-e-istruzioni", "Istruzioni"],
+  ["schemi", "Schemi"],
   ["altre", "Altre pubblicazioni"]
 ];
 var CITE_PERIODICALS = /* @__PURE__ */ new Set(["torre-di-guardia", "svegliatevi", "guida-per-ladunanza", "ministero-del-regno", "annuari"]);
@@ -4699,7 +4707,7 @@ var LibraryData = class {
         if (!fromWol) Object.assign(same, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ""), category: idx.category || same.category, folder: idx.folder || same.folder });
         continue;
       }
-      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ""), category: idx.category || "altre", folder: idx.folder || symbol, docs, prefix });
+      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ""), category: /^yb\d*$/.test(symbol) && (idx.category || "altre") === "altre" ? "annuari" : idx.category || "altre", folder: idx.folder || symbol, docs, prefix });
     }
     const issueOf = (d) => {
       const parts = d.rel.split("/");
@@ -14457,7 +14465,18 @@ var LibraryView = class extends import_obsidian13.ItemView {
             txt.setText(t("Nella biblioteca c\u2019\xE8 solo un estratto di \xAB{titolo}\xBB, senza il punto citato. Tocca per aprirlo su jw.org.", { titolo: x.doc.title.replace(/^[“"«]+|[”"»]+$/g, "") }));
           } else if (r.pars.length) {
             const p = await this.lib.paragraphText(x.doc, r.pars[0]).catch(() => "");
-            if (p) txt.setText(p.length > 240 ? `${p.slice(0, 240)}\u2026` : p);
+            if (token !== this.libPaneToken) return;
+            if (p) txt.setText(p.length > 240 ? `${p.slice(0, 240).trimEnd()}\u2026` : p);
+            if (p && (p.length > 240 || r.pars.length > 1)) {
+              const more = item.createEl("button", { cls: "lmp-ref-more", text: t("Leggi di pi\xF9") });
+              more.addEventListener("click", async (evt) => {
+                evt.stopPropagation();
+                const all = await Promise.all(r.pars.map((n) => this.lib.paragraphText(x.doc, n).catch(() => "")));
+                txt.setText(all.filter(Boolean).join("\n\n"));
+                txt.addClass("is-full");
+                more.remove();
+              });
+            }
           }
           Object.assign(x, { found: r.pars, missing: r.missing });
         }
