@@ -1349,7 +1349,7 @@
 .lmp-view[data-font='noto'] .lmp-reader strong, .lmp-hover-text.is-noto strong { font-weight: 700; }
 .lmp-view[data-font='noto'] .lmp-reader, .lmp-lib[data-font='noto'] .lmp-lib-doc-body { --lmp-noto-blue: #4a6da7; --text-accent: var(--lmp-noto-blue); --link-color: var(--lmp-noto-blue); --link-external-color: var(--lmp-noto-blue); }
 :is(.theme-dark, .lmp-theme-night) :is(.lmp-view[data-font='noto'] .lmp-reader, .lmp-lib[data-font='noto'] .lmp-lib-doc-body) { --lmp-noto-blue: #7f9fd3; }
-/* Numeri dei versetti grandi quanto il testo, in grassetto; il capitolo grande; i «+» piccoli, in corsivo, rialzati */
+/* Con «Noto»: numeri dei versetti grandi quanto il testo, il capitolo grande; i rimandi in Noto Sans corsivo */
 .lmp-view[data-font='noto'] .lmp-vnum { font-size: 1em; vertical-align: baseline; margin: 0 0.25em 0 0.2em; }
 .lmp-view[data-font='noto'] .lmp-chnum { font-size: 1.75em; }
 .lmp-view[data-font='noto'] .lmp-ref-mark { font-family: 'Lampada Noto Sans', sans-serif; font-style: italic; font-weight: 400; font-size: 0.69em; }
@@ -1938,6 +1938,24 @@ button.lmp-par-head { font-weight: 700; color: var(--text-accent); background: n
 .lmp-word-note.is-open .lmp-word-note-head { margin-bottom: 6px; }
 .lmp-word-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 button.lmp-word-chip { font-size: 12.5px; height: auto; padding: 4px 10px; border-radius: 999px; }
+/* Luoghi del capitolo: quelli del versetto scelto in evidenza, piccola cartina sotto */
+button.lmp-word-chip.is-here { color: var(--text-on-accent); background: var(--interactive-accent); }
+/* Guida alle ricerche nel pannello di una parola */
+.lmp-guide-title { font-weight: 600; margin-bottom: 4px; cursor: pointer; }
+.lmp-guide-title:hover { color: var(--text-accent); }
+.lmp-guide-list { padding: 2px 0 6px; }
+.lmp-guide-item { padding: 5px 0 5px 10px; border-top: 1px solid var(--background-modifier-border); }
+.lmp-guide-item-head { cursor: pointer; line-height: 1.4; }
+.lmp-guide-item-head:hover .lmp-guide-item-title { color: var(--text-accent); }
+.lmp-guide-item.is-missing .lmp-guide-item-head { cursor: default; color: var(--text-muted); }
+.lmp-guide-cite { display: block; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.lmp-guide-pars { margin: 6px 0 2px; padding: 4px 10px 8px; border-radius: 6px; background: var(--background-secondary); }
+.lmp-guide-par { padding: 6px 0; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.lmp-guide-par:hover { color: var(--text-accent); }
+.lmp-guide-more { margin-top: 8px; }
+button.lmp-word-chip.is-off { opacity: .55; text-decoration: line-through; }
+.lmp-places-sum { margin: 8px 0 6px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.lmp-places-map { position: relative; z-index: 0; height: 240px; margin: 8px 0; border-radius: var(--radius-m); overflow: hidden; }
 .lmp-word-book > summary { cursor: pointer; padding: 5px 0; font-weight: 600; }
 .lmp-word-verse { padding: 4px 0 4px 10px; font-size: 14px; line-height: 1.5; cursor: pointer; }
 .lmp-word-verse .lmp-ref-label { margin-right: 6px; }
@@ -2466,6 +2484,40 @@ button.lmp-lang-btn.lmp-par2-btn.is-active { color: var(--text-accent); backgrou
 /* Impostazioni: nota sui marchi in fondo */
 .lmp-legal { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--background-modifier-border); }
 
+/* SCRABB → Cartine: elenco delle cartine, cartina con i punti segnati, luoghi della cartina */
+.scrabb-main[data-tab='cartine'] { padding: 12px 16px 24px; gap: 10px; }
+.scrabb-map-intro { color: var(--text-muted); font-size: var(--font-ui-small); max-width: 620px; }
+.scrabb-map-list { display: flex; flex-direction: column; max-width: 620px; }
+.scrabb-map-item { display: flex; align-items: center; gap: 10px; height: auto; padding: 9px 6px; background: none; box-shadow: none; border: none; border-bottom: 1px solid var(--background-modifier-border); border-radius: 0; text-align: left; cursor: pointer; }
+.scrabb-map-item:hover { background: var(--background-modifier-hover); }
+.scrabb-map-item svg { width: 16px; height: 16px; color: var(--text-faint); flex: none; }
+.scrabb-map-item-title { flex: 1; color: var(--text-normal); white-space: normal; }
+.scrabb-map-item-n { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.scrabb-map-bar { display: flex; align-items: center; gap: 4px; }
+.scrabb-map-title { flex: 1; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scrabb-map-hint { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 8px; background: color-mix(in srgb, var(--interactive-accent) 14%, transparent); font-size: var(--font-ui-small); }
+.scrabb-map-scroll { flex: none; max-height: 68vh; overflow: auto; border: 1px solid var(--background-modifier-border); border-radius: 8px; background: var(--background-secondary); }
+.scrabb-map-scroll.is-marking { cursor: crosshair; }
+.scrabb-map-stage { position: relative; min-width: 100%; }
+.scrabb-map-stage img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.scrabb-map-pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--color-red); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); cursor: pointer; }
+.scrabb-map-pin-label { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.92); color: #222; font-size: 12px; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+.scrabb-map-pin.is-selected { width: 20px; height: 20px; margin: -10px 0 0 -10px; background: var(--interactive-accent); z-index: 2; }
+.scrabb-chip.has-pin::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--color-red); }
+.scrabb-map-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; font-size: var(--font-ui-small); }
+.scrabb-map-row:hover { color: var(--text-accent); }
+.scrabb-map-row svg { width: 15px; height: 15px; color: var(--text-faint); flex: none; }
+.scrabb-map-row-text { display: flex; flex-direction: column; min-width: 0; }
+.scrabb-map-row-pub { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.scrabb-map-filter { max-width: 620px; }
+.scrabb-map-pub { margin: 14px 0 4px; padding-left: 6px; color: var(--text-muted); font-size: var(--font-ui-smaller); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.scrabb-map-pub:first-child { margin-top: 0; }
+/* Punti trovati da Lampada: anello sopra la scritta della cartina, senza etichetta finché non lo scegli o ci passi sopra */
+.scrabb-map-pin.is-auto { width: 18px; height: 18px; margin: -9px 0 0 -9px; background: transparent; border: 2px solid var(--color-red); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8); }
+.scrabb-map-pin.is-auto .scrabb-map-pin-label { display: none; }
+.scrabb-map-pin.is-auto:hover .scrabb-map-pin-label, .scrabb-map-pin.is-auto.is-selected .scrabb-map-pin-label { display: block; }
+.scrabb-map-pin.is-auto.is-selected { width: 24px; height: 24px; margin: -12px 0 0 -12px; background: transparent; border: 3px solid var(--interactive-accent); }
+
 /* minuti delle trascrizioni dei video: toccandoli il video parte da lì, nel lettore sopra il testo */
 .lmp-lib-doc.is-video code { cursor: pointer; color: var(--text-accent); }
 .lmp-lib-doc.is-video code:hover { text-decoration: underline; }
@@ -2483,3 +2535,736 @@ body.is-phone .lmp-video ~ .lmp-par-offer { top: calc((100vw - 20px) * 9 / 16 + 
 .lmp-pubref:empty { display: none; }
 .lmp-body.has-pane:not(.is-narrow) .lmp-pubref { right: calc(var(--lmp-pane-w, min(42%, 460px)) + 14px); }
 body.is-mobile .lmp-pubref { bottom: auto; top: 6px; }
+
+/* Leaflet 1.9.4 (BSD-2-Clause, src/vendor/leaflet-LICENSE.txt), per la cartina navigabile. */
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+/* SCRABB → Cartine: cartina navigabile. Pallino pieno = posizione nota, vuoto = ricavata dalle cartine; blu = c'è la scheda. */
+.scrabb-geo { container-type: inline-size; position: relative; z-index: 0; height: 70vh; min-height: 320px; margin-top: 8px; border-radius: var(--radius-m); overflow: hidden; background: var(--background-secondary); }
+:is(.scrabb-geo, .lmp-places-map) .scrabb-geo-dot { fill: var(--color-red); fill-opacity: 0.9; stroke: #fff; stroke-width: 1.5; }
+:is(.scrabb-geo, .lmp-places-map) .scrabb-geo-dot.has-card { fill: var(--interactive-accent); }
+:is(.scrabb-geo, .lmp-places-map) .scrabb-geo-dot.is-approx { fill-opacity: 0.15; stroke: var(--color-red); stroke-width: 2; }
+:is(.scrabb-geo, .lmp-places-map) .leaflet-tooltip.scrabb-geo-label { padding: 0; background: none; border: 0; box-shadow: none; color: #1d1d1d; font: 600 12px var(--font-interface); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
+:is(.scrabb-geo, .lmp-places-map) .leaflet-tooltip.scrabb-geo-label::before { display: none; }
+.scrabb-geo .leaflet-popup-content-wrapper, .scrabb-geo .leaflet-popup-tip { background: var(--background-primary); color: var(--text-normal); }
+.scrabb-geo .leaflet-popup-content { max-height: 260px; overflow-y: auto; margin: 10px 12px; font: var(--font-ui-small) var(--font-interface); }
+.scrabb-geo-popup-name { font-weight: 600; font-size: var(--font-ui-medium); margin-bottom: 4px; }
+.scrabb-geo-popup-note { color: var(--text-muted); margin-bottom: 4px; }
+.scrabb-geo-popup button { margin-top: 6px; }
+.scrabb-map-bar select.dropdown { margin-left: auto; }
+.scrabb-map-bar select.dropdown + select.dropdown { margin-left: 0; }
+.scrabb-geo .scrabb-geo-trip.is-sea { stroke-dasharray: 6 7; }
+.scrabb-map-item.scrabb-map-geo { height: auto; white-space: normal; text-align: left; }
+.scrabb-map-item.scrabb-map-geo .scrabb-map-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.scrabb-geo.is-measuring { cursor: crosshair; }
+.scrabb-map-bar .clickable-icon.is-active { color: var(--interactive-accent); background: var(--background-modifier-hover); }
+:is(.scrabb-geo, .lmp-places-map) .scrabb-geo-leg { stroke: var(--color-orange); stroke-width: 3; stroke-linecap: round; }
+:is(.scrabb-geo, .lmp-places-map) .scrabb-geo-leg.is-sea { stroke: var(--color-blue); stroke-dasharray: 6 7; }
+.scrabb-geo .scrabb-geo-stop { fill: none; stroke: var(--color-orange); stroke-width: 3; }
+.scrabb-geo-route { margin-top: 10px; }
+.scrabb-geo-route-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.scrabb-geo-route-title { flex: 1; font-weight: 600; }
+.scrabb-geo-leg-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--background-modifier-border); }
+.scrabb-geo-leg-name { flex: 1; min-width: 0; }
+.scrabb-geo-leg-km { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.scrabb-geo-route-sum { margin-top: 8px; line-height: 1.6; }
+.scrabb-geo-route-sum div:first-child { font-weight: 600; }
+.scrabb-geo-route-note { margin-top: 6px; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.scrabb-geo-climb { margin-top: 8px; }
+.scrabb-geo-climb > button { margin-top: 2px; }
+.scrabb-geo-profile { display: block; width: 100%; height: 90px; margin-top: 6px; }
+.scrabb-geo-profile polygon { fill: var(--color-orange); fill-opacity: 0.18; }
+.scrabb-geo-profile polyline { fill: none; stroke: var(--color-orange); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.scrabb-route-line { margin-bottom: 4px; line-height: 1.5; }
+
+/* Prova: nomi dei luoghi toccabili nel testo della Bibbia */
+::highlight(lmp-names) { text-decoration: underline dotted var(--color-orange); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.lmp-place-pop { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; font-size: 14px; line-height: 1.5; }
+.lmp-place-dist { font-weight: 500; }
+/* Il luogo oggi: due colonne, etichetta e valore */
+.lmp-placenow { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 4px 0 8px; font-size: var(--font-ui-small); line-height: 1.45; }
+.lmp-placenow-k { color: var(--text-muted); }
+.lmp-placenow-v { color: var(--text-normal); min-width: 0; overflow-wrap: anywhere; }
+.lmp-placenow-src { margin: 2px 0 8px; font-size: var(--font-ui-smaller); color: var(--text-muted); line-height: 1.45; }
+.lmp-placenow-src-title { font-weight: 600; }
+.lmp-placenow-src a { color: inherit; }
+
+/* Schede dei luoghi da creare: l'elenco scorre, i pulsanti restano visibili. */
+.scrabb-place-cards { max-height: 40vh; overflow-y: auto; color: var(--text-muted); font-size: var(--font-ui-small); }
+/* Luogo scelto dall'elenco sotto la cartina: anello che pulsa e nome visibile. */
+.scrabb-map-pin.is-shown { z-index: 3; width: 26px; height: 26px; margin: -13px 0 0 -13px; background: transparent; border: 3px solid var(--interactive-accent); animation: scrabb-pin-pulse 1.2s ease-out 3; }
+.scrabb-map-pin.is-shown .scrabb-map-pin-label { display: block; font-weight: 600; }
+.scrabb-chip.is-shown { outline: 2px solid var(--interactive-accent); }
+@keyframes scrabb-pin-pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--interactive-accent) 70%, transparent); } to { box-shadow: 0 0 0 18px transparent; } }
+/* Strumenti sulla cartina navigabile, sopra la cartina: ricerca a sinistra, «Misura» e icone a destra. */
+.scrabb-geo .leaflet-control { margin: 10px; }
+.scrabb-geo-search { display: flex; align-items: center; gap: 6px; width: min(260px, calc(100cqw - 150px)); min-width: 140px; height: 36px; padding: 0 10px; border-radius: 18px; background: var(--background-primary); color: var(--text-muted); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); }
+.scrabb-geo-search .svg-icon { width: 16px; height: 16px; flex: none; }
+.scrabb-geo-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: none !important; background: transparent !important; box-shadow: none !important; color: var(--text-normal); font-size: 16px; }
+.scrabb-geo-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.scrabb-geo .scrabb-geo-tool { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--background-primary); color: var(--text-normal); font-size: var(--font-ui-small); font-weight: 600; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.scrabb-geo .scrabb-geo-tool .svg-icon { width: 16px; height: 16px; }
+.scrabb-geo .scrabb-geo-tool.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.scrabb-geo-icons { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--background-primary); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); }
+.scrabb-geo .scrabb-geo-icons button { width: 36px; height: 36px; padding: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text-normal); cursor: pointer; }
+.scrabb-geo .scrabb-geo-icons button + button { border-top: 1px solid var(--background-modifier-border); }
+.scrabb-geo .scrabb-geo-icons button:hover { background: var(--background-modifier-hover); }
+.scrabb-geo .scrabb-geo-icons button.is-active { color: var(--text-accent); }
+.scrabb-geo .scrabb-geo-icons .svg-icon { width: 18px; height: 18px; }
+.scrabb-geo-tip { max-width: 160px; padding: 4px 10px; border-radius: 8px; background: var(--background-primary); color: var(--text-muted); font-size: var(--font-ui-smaller); text-align: right; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); }

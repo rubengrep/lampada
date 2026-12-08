@@ -1,8 +1,10 @@
-import { ItemView, Modal, SuggestModal, FuzzySuggestModal, EditorSuggest, Setting, Notice, setIcon, debounce, Platform } from 'obsidian';
+import { ItemView, Menu, Modal, SuggestModal, FuzzySuggestModal, EditorSuggest, Setting, Notice, setIcon, debounce, Platform } from 'obsidian';
 import { issueLabel } from './biblioteca-dati.js';
 import { renderMd } from './file.js';
 import { SCRABB_ALL_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ERAS, SCRABB_FIELD_FOR, SCRABB_INTRO, SCRABB_LANES, SCRABB_LINK_FIELDS, scrabbApprox, scrabbFonti, scrabbLinkpaths, scrabbList, scrabbNum, SCRABB_STUDY_LISTS, SCRABB_TEACHERS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_USABLE, SCRABB_VIEW_TYPE, scrabbBody, scrabbDate, scrabbFmtDate, scrabbFold, scrabbListOf, scrabbListTypes, scrabbSafeName, scrabbUsageText, scrabbYear } from './scrabb-dati.js';
 import { cleanSnippet } from './testo.js';
+import { geoPlaces, loadMaps, perspicaciaFinder, placeFold, positionText, readMapLabels, unreadMaps } from './cartine.js';
+import { climb, distanceKm, enrichWithOpenBible, fetchElevations, parsePoint, pointName, routeFromList, routePoints, routeStats, routeToList } from './cartine-geo.js';
 import { compare, t } from './lingua.js';
 import { addGoToAction, addViewSwitch, autoHideBars, setBarsHidden } from './ui.js';
 
@@ -225,12 +227,57 @@ function scrabbApproxValue(start, end) {
 }
 
 // Campi del frontmatter che la finestra «Modifica» gestisce da sé; gli altri testi semplici finiscono in "Altri campi".
-const SCRABB_KNOWN = new Set(['tipo', 'tags', 'aliases', 'versetti', 'fonti', 'perspicacia', 'categoria', 'domanda', 'ordine', 'anno', 'anno_fine', 'approssimata', 'corsia', 'data', 'position', ...SCRABB_LINK_FIELDS]);
+const SCRABB_KNOWN = new Set(['tipo', 'tags', 'aliases', 'versetti', 'fonti', 'perspicacia', 'categoria', 'domanda', 'ordine', 'anno', 'anno_fine', 'approssimata', 'corsia', 'data', 'position', 'posizioni', 'percorso', ...SCRABB_LINK_FIELDS]);
 
 /**
  * Modifica una scheda senza toccare lo YAML: tipo, versetti, collegamenti, fonti, data per la Cronologia e gli altri campi.
  * Scrive nel frontmatter solo i campi cambiati, con gli stessi nomi che si possono scrivere a mano.
  */
+/** Conferma prima di creare in una volta le schede dei luoghi delle cartine che non ne hanno una. */
+class PlaceCardsModal extends Modal {
+  constructor(view, places) {
+    super(view.app);
+    this.view = view;
+    this.places = places;
+  }
+
+  async onOpen() {
+    const { contentEl: c, view, places } = this;
+    this.titleEl.setText(t('Crea le schede dei luoghi'));
+    const lib = view.plugin.library;
+    await lib.ensureLoaded().catch(() => null);
+    const docs = ((lib.bySym && lib.bySym.get('it')?.docs) || []).filter((d) => d.file);
+    const persp = perspicaciaFinder(docs, places);
+    const plan = places.map((p) => ({ p, d: persp(p) })).sort((a, b) => a.p.name.localeCompare(b.p.name));
+    const folder = `${view.index.folder}/${SCRABB_TYPES.luogo.folder}`;
+    c.createEl('p', { text: t('Creo {n} schede «Luogo» nella cartella «{cartella}», con gli altri nomi e, se c’è, la voce di Perspicacia ({m}). Le schede che hai già non cambiano.', { n: plan.length, cartella: folder, m: plan.filter((x) => x.d).length }) });
+    const list = c.createDiv('scrabb-place-cards');
+    list.setText(plan.map((x) => x.p.name).join(', '));
+    const bar = new Setting(c);
+    bar.addButton((b) => b.setButtonText(t('Annulla')).onClick(() => this.close()));
+    bar.addButton((b) =>
+      b.setCta().setButtonText(t('Crea {n} schede', { n: plan.length })).onClick(async () => {
+        b.setDisabled(true);
+        let n = 0;
+        for (const { p, d } of plan) {
+          b.setButtonText(t('Creo… {n} di {tot}', { n: n + 1, tot: plan.length }));
+          // testo nel vault: resta in italiano
+          await view.index.create({ name: p.name, tipo: 'luogo', aliases: scrabbSafeName(p.name) === p.name ? p.aliases : [p.name, ...p.aliases], // «Timna (Giuda/Dan)»: il nome del file perde la «/»
+            extra: d ? { perspicacia: `[[${d.file}|Perspicacia · ${d.title}]]` } : {} }).catch((e) => console.error('[lampada] scheda', p.name, e));
+          n++;
+        }
+        new Notice(t('Schede create: {n}.', { n }));
+        this.close();
+        view.render();
+      }),
+    );
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
+}
+
 class ScrabbEditModal extends Modal {
   constructor(plugin, e) {
     super(plugin.app);
@@ -511,13 +558,73 @@ class ScrabbEditModal extends Modal {
 
 /* ---------------- vista SCRABB ---------------- */
 
+// Cartina navigabile: chiave al posto dell'immagine; fondi: nome → [riquadri, zoom massimo del server, attribuzione].
+const GEO = '#geo';
+/** Nomi delle tappe da mostrare: i punti qualsiasi (salvati con le coordinate) diventano «Punto 1», «Punto 2»… */
+const stopLabels = (names) => {
+  let n = 0;
+  return names.map((x) => (parsePoint(x) ? t('Punto {n}', { n: ++n }) : x));
+};
+const GEO_LAYERS = {
+  rilievo: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}', 13, 'Tiles © Esri'],
+  antico: ['https://dh.gu.se/tiles/imperium/{z}/{x}/{y}.png', 11, '<a href="https://imperium.ahlfeldt.se">DARE</a> (CC BY 4.0)'],
+  osm: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', 19, '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'],
+};
+
+export { GEO_LAYERS, renderToday };
+
+/**
+ * Il luogo oggi (p.today): città o rovine, zona, paese, continente, altitudine, Wikipedia; sotto, da dove viene ogni
+ * dato (anche la posizione, p.src). Lo usano la scheda, la cartina navigabile e la Bibbia.
+ */
+function renderToday(el, p) {
+  if (!p || (!p.today && !p.src)) return null;
+  const x = p.today || {};
+  const wrap = el.createDiv('lmp-placenow-wrap');
+  const box = wrap.createDiv('lmp-placenow');
+  const row = (label, value) => {
+    if (!value) return;
+    box.createSpan({ cls: 'lmp-placenow-k', text: label });
+    box.createSpan({ cls: 'lmp-placenow-v', text: value });
+  };
+  const oggi = { citta: t('Città moderna'), rovine: t('Rovine'), presso: t('Nei pressi di') }[x.tipo] || t('Oggi');
+  row(oggi, x.oggi);
+  row(t('Zona'), x.zona);
+  row(t('Paese'), x.paese);
+  row(t('Continente'), x.continente && t(x.continente));
+  row(t('Altitudine'), x.quota != null ? `${x.quota.toLocaleString()} m` : '');
+  if (x.wiki) {
+    box.createSpan({ cls: 'lmp-placenow-k', text: 'Wikipedia' });
+    box.createSpan('lmp-placenow-v').createEl('a', { text: decodeURIComponent(x.wiki.split('/').pop()).replace(/_/g, ' '), href: x.wiki, cls: 'external-link' });
+  }
+  if (!box.childElementCount) box.remove();
+  // Fonti: una riga per ciascuna, solo per i dati che ci sono.
+  const src = wrap.createDiv('lmp-placenow-src');
+  src.createDiv({ cls: 'lmp-placenow-src-title', text: t('Fonti') });
+  const line = (what, name, url, note) => {
+    const d = src.createDiv();
+    d.appendText(`${what}: `);
+    d.createEl('a', { text: name, href: url, cls: 'external-link' });
+    if (note) d.appendText(` ${note}`);
+  };
+  const OB = ['OpenBible.info', 'https://www.openbible.info/geo/'];
+  if (p.src === 'o') line(t('Posizione'), ...OB, t('(confermata dalle cartine)'));
+  else if (p.src === 'v') line(t('Posizione'), ...OB, t('(dai versetti in cui compare il nome)'));
+  else if (p.src === 'c') src.createDiv({ text: t('Posizione: ricavata dalle cartine delle pubblicazioni (approssimativa)') });
+  if (x.oggi) line(t('Luogo di oggi'), ...OB);
+  if (x.paese) line(t('Paese e continente'), 'Natural Earth', 'https://www.naturalearthdata.com', t('(confini attuali di fatto)'));
+  const wd = [x.zona && t('zona'), x.quota != null && t('altitudine'), x.wiki && 'Wikipedia'].filter(Boolean);
+  if (wd.length) line(wd.join(', ').replace(/^./, (c) => c.toUpperCase()), 'Wikidata', 'https://www.wikidata.org');
+  return wrap;
+}
+
 class ScrabbView extends ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
     this.index = plugin.scrabb;
     const saved = plugin.ui.scrabb || {};
-    this.state = { tab: saved.tab || 'principi', list: saved.list || 'principio', sel: saved.sel || null, focus: saved.focus || null, study: saved.study || null, depth: saved.depth || 1, ppy: saved.ppy || 0, hidden: saved.hidden || [] };
+    this.state = { tab: saved.tab || 'principi', list: saved.list || 'principio', sel: saved.sel || null, focus: saved.focus || null, study: saved.study || null, depth: saved.depth || 1, ppy: saved.ppy || 0, hidden: saved.hidden || [], map: saved.map || null, mapZoom: saved.mapZoom || 1, geoLayer: saved.geoLayer || 'rilievo' };
     this.cardToken = 0;
   }
 
@@ -538,14 +645,20 @@ class ScrabbView extends ItemView {
   }
 
   async setState(state, result) {
+    // percorso da mostrare sulla cartina navigabile (dal pannello del versetto): una volta sola, non resta nello stato
+    if (state && state.route) {
+      this.pendingRoute = routeFromList(state.route);
+      state = { ...state };
+      delete state.route;
+    }
     if (state) Object.assign(this.state, state);
     if (this.rootEl) this.render();
     return super.setState(state, result);
   }
 
   saveState() {
-    const { tab, list, sel, focus, study, depth, ppy, hidden } = this.state;
-    this.plugin.ui.scrabb = { tab, list, sel, focus, study, depth, ppy, hidden };
+    const { tab, list, sel, focus, study, depth, ppy, hidden, map, mapZoom, geoLayer } = this.state;
+    this.plugin.ui.scrabb = { tab, list, sel, focus, study, depth, ppy, hidden, map, mapZoom, geoLayer };
     this.plugin.requestSave();
   }
 
@@ -569,7 +682,7 @@ class ScrabbView extends ItemView {
     addViewSwitch(head, this.plugin, 'scrabb', home, this.inShell);
     if (Platform.isPhone && this.addAction && !this.inShell) addGoToAction(this, 'scrabb', home);
     this.tabsEl = head.createDiv('scrabb-tabs');
-    for (const [id, label, icon] of [['principi', t('Schede'), 'gem'], ['cronologia', t('Cronologia'), 'calendar-range'], ['mappa', t('Mappa'), 'waypoints']]) {
+    for (const [id, label, icon] of [['principi', t('Schede'), 'gem'], ['cronologia', t('Cronologia'), 'calendar-range'], ['mappa', t('Mappa'), 'waypoints'], ['cartine', t('Cartine'), 'map']]) {
       const b = this.tabsEl.createEl('button', { cls: 'scrabb-tab', attr: { 'data-tab': id } });
       setIcon(b.createSpan(), icon);
       b.createSpan({ text: label });
@@ -627,6 +740,7 @@ class ScrabbView extends ItemView {
     this.mainEl.dataset.tab = this.state.tab;
     if (this.state.tab === 'cronologia') this.renderTimeline(this.mainEl);
     else if (this.state.tab === 'mappa') this.renderGraph(this.mainEl);
+    else if (this.state.tab === 'cartine') this.renderMaps(this.mainEl);
     else this.renderStudy(this.mainEl);
     this.renderCard();
   }
@@ -734,6 +848,12 @@ class ScrabbView extends ItemView {
     if (e.perspicacia) {
       act('library-big', t('Perspicacia'), () => this.plugin.openPerspicacia(e));
     }
+    const map = e.tipo === 'luogo' && this.state.tab === 'cartine' && this.state.map !== GEO && this.state.map;
+    if (map) {
+      const pinned = e.posizioni.some((p) => p.img === map);
+      act('map-pin', pinned ? t('Sposta il punto') : t('Segna sulla cartina'), () => this.startMarking(e.path));
+      if (pinned) act('map-pin-off', t('Togli il punto'), () => this.removePin(e, map));
+    }
     act('link', t('Collega'), () =>
       new ScrabbPickModal(this.plugin, { placeholder: t('Collega «{nome}» a…', { nome: e.name }), allowCreate: true }, async (x) => {
         if (x.create) {
@@ -760,6 +880,48 @@ class ScrabbView extends ItemView {
       await renderMd(this.app, body, md, e.path, this);
     } else if (!opts.hideEmpty) {
       el.createDiv({ cls: 'scrabb-empty', text: t('Scheda ancora da scrivere. Apri la nota per aggiungere i tuoi appunti.') });
+    }
+
+    if (e.tipo === 'luogo') {
+      const maps = (await loadMaps(this.plugin).catch(() => [])).filter((m) => this.placeOnMap(e, m));
+      if (!isCurrent()) return;
+      const geo = maps.flatMap((m) => m.places).find((p) => p.lat != null && this.placeCard(p) === e);
+      const today = maps.flatMap((m) => m.places).find((p) => p.today && this.placeCard(p) === e) || (geo && geo.src ? geo : null);
+      if (today) renderToday(this.sec(el, t('Oggi')), today);
+      if (maps.length) {
+        const sec = this.sec(el, t('Cartine'), maps.length);
+        if (geo) {
+          const row = sec.createDiv('scrabb-map-row');
+          setIcon(row.createSpan(), 'globe');
+          const txt = row.createSpan('scrabb-map-row-text');
+          txt.createSpan({ text: t('Cartina navigabile') });
+          txt.createSpan({ cls: 'scrabb-map-row-pub', text: geo.approx ? t('Posizione approssimativa, ricavata dalle cartine') : `${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}` });
+          row.addEventListener('click', () => this.openMap(GEO, e.path));
+        }
+        for (const m of maps) {
+          const row = sec.createDiv('scrabb-map-row');
+          const auto = m.places.find((p) => p.x != null && this.placeCard(p) === e);
+          setIcon(row.createSpan(), auto || e.posizioni.some((p) => p.img === m.key) ? 'map-pin' : 'map');
+          const txt = row.createSpan('scrabb-map-row-text');
+          txt.createSpan({ text: m.title });
+          txt.createSpan({ cls: 'scrabb-map-row-pub', text: m.pub });
+          row.addEventListener('click', () => this.openMap(m.key, e.path));
+        }
+      }
+    }
+
+    const saved = scrabbList((this.app.metadataCache.getFileCache(e.file) || {}).frontmatter?.percorso).map(String);
+    if (saved.length > 1) {
+      const { names, sea } = routeFromList(saved);
+      const sec = this.sec(el, t('Percorso'), names.length);
+      sec.createDiv({ cls: 'scrabb-route-line', text: stopLabels(names).map((n, i) => (i ? `${sea[i - 1] ? ' ⇢ ' : ' → '}${n}` : n)).join('') });
+      const row = sec.createDiv('scrabb-map-row');
+      setIcon(row.createSpan(), 'globe');
+      row.createSpan({ cls: 'scrabb-map-row-text', text: t('Apri sulla cartina navigabile') });
+      row.addEventListener('click', () => {
+        this.pendingRoute = { names, sea };
+        this.openMap(GEO, e.path);
+      });
     }
 
     if (e.refs.length) {
@@ -1271,6 +1433,704 @@ class ScrabbView extends ItemView {
       } else this.scrollTimelineToYear(e.anno, true);
       const it = this.mainEl.querySelector(`.scrabb-tl-item[data-path="${CSS.escape(e.path)}"]`);
       if (it) it.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
+
+  /* ---------- Cartine ---------- */
+
+  /** Il luogo è su questa cartina: ha un punto segnato, o uno dei suoi nomi è tra i luoghi della cartina. */
+  placeOnMap(e, m) {
+    if (e.posizioni.some((p) => p.img === m.key)) return true;
+    const names = new Set([e.name, ...e.aliases].map(placeFold));
+    return m.places.some((p) => [p.name, ...p.aliases].some((n) => names.has(placeFold(n))));
+  }
+
+  /** Le cartine di Perspicacia: l'elenco, oppure la cartina aperta con i punti segnati e i suoi luoghi. */
+  async renderMaps(el) {
+    const token = (this.mapsToken = (this.mapsToken || 0) + 1);
+    el.createDiv({ cls: 'scrabb-empty', text: t('Caricamento delle cartine…') });
+    const maps = await loadMaps(this.plugin).catch(() => []);
+    if (token !== this.mapsToken || this.state.tab !== 'cartine') return;
+    el.empty();
+    const world = geoPlaces(maps);
+    if (this.state.map === GEO && world.length) return this.renderGeo(el, world, maps);
+    const m = maps.find((x) => x.key === this.state.map);
+    if (m) return this.renderMap(el, m);
+    if (!maps.length) {
+      el.createDiv({ cls: 'scrabb-intro', text: t('Nessuna cartina. Le cartine vengono da «Perspicacia nello studio delle Scritture» (con il suo «Indice delle cartine»), da «Vedete il buon paese» e dalle appendici della Bibbia per lo studio: quando ci sono nella Biblioteca, compaiono qui.') });
+      return;
+    }
+    el.createDiv({ cls: 'scrabb-map-intro', text: t('Le cartine della biblioteca con i luoghi che mostrano. I punti li trova Lampada dove può; puoi segnarli o spostarli tu: il punto resta nella scheda del luogo.') });
+    const filter = el.createEl('input', { cls: 'scrabb-filter scrabb-map-filter', attr: { type: 'search', placeholder: t('Cerca una cartina o un luogo…') } });
+    filter.value = this.state.mapFilter || '';
+    const list = el.createDiv('scrabb-map-list');
+    const draw = () => {
+      list.empty();
+      const q = placeFold(filter.value);
+      const hit = (x) => !q || placeFold(x.title).includes(q) || x.places.some((p) => [p.name, ...p.aliases].some((n) => placeFold(n).includes(q)));
+      let pub = null;
+      let n = 0;
+      const wq = world.filter((p) => !q || [p.name, ...p.aliases].some((x) => placeFold(x).includes(q)));
+      if (world.length && wq.length) {
+        const b = list.createEl('button', { cls: 'scrabb-map-item scrabb-map-geo' });
+        setIcon(b.createSpan(), 'globe');
+        b.createSpan({ cls: 'scrabb-map-item-title', text: t('Cartina navigabile') });
+        b.createSpan({ cls: 'scrabb-map-item-n', text: t('{n} luoghi', { n: world.length }) });
+        const p = q && (wq.find((x) => [x.name, ...x.aliases].some((y) => placeFold(y) === q)) || wq[0]);
+        const e = p && this.placeCard(p);
+        b.addEventListener('click', () => {
+          this.geoFocus = p || null;
+          this.openMap(GEO, e ? e.path : null);
+        });
+        n++;
+      } else if (!world.length && !q) {
+        // Le coordinate non ci sono: si calcolano solo se l'utente lo chiede (scarica i dati di OpenBible.info).
+        const b = list.createEl('button', { cls: 'scrabb-map-item scrabb-map-geo' });
+        setIcon(b.createSpan(), 'globe');
+        const txt = b.createSpan('scrabb-map-row-text');
+        txt.createSpan({ cls: 'scrabb-map-item-title', text: t('Cartina navigabile: aggiungi le coordinate') });
+        const note = txt.createSpan({ cls: 'scrabb-map-row-pub' });
+        const text = (x) => note.setText(x || t('Dai dati aperti di OpenBible.info (circa 12 MB da scaricare), confrontati con la Bibbia e con queste cartine.'));
+        text();
+        b.addEventListener('click', () => this.enrichGeo(maps, text));
+      }
+      if (!q) this.mapTools(list.createDiv(), maps);
+      for (const x of maps.filter(hit)) {
+        if (x.pub !== pub) list.createDiv({ cls: 'scrabb-map-pub', text: (pub = x.pub) });
+        const b = list.createEl('button', { cls: 'scrabb-map-item' });
+        setIcon(b.createSpan(), 'map');
+        b.createSpan({ cls: 'scrabb-map-item-title', text: x.title });
+        b.createSpan({ cls: 'scrabb-map-item-n', text: x.places.length === 1 ? t('1 luogo') : t('{n} luoghi', { n: x.places.length }) });
+        b.addEventListener('click', () => this.openMap(x.key, q ? this.placePathOn(x, q) : null));
+        n++;
+      }
+      if (!n) list.createDiv({ cls: 'scrabb-empty', text: t('Nessuna cartina con «{testo}».', { testo: filter.value.trim() }) });
+    };
+    filter.addEventListener('input', () => {
+      this.state.mapFilter = filter.value;
+      this.saveState();
+      draw();
+    });
+    draw();
+  }
+
+  /** Scheda del luogo cercato su questa cartina (per evidenziarlo aprendola), o null. */
+  placePathOn(m, q) {
+    const p = m.places.find((x) => [x.name, ...x.aliases].some((n) => placeFold(n) === q)) || m.places.find((x) => [x.name, ...x.aliases].some((n) => placeFold(n).includes(q)));
+    const e = p && this.placeCard(p);
+    return e ? e.path : null;
+  }
+
+  /** Scheda di un luogo della cartina, per nome o altro nome. */
+  placeCard(p) {
+    if (!this.placeNames || this.placeNames.index !== this.index || this.placeNames.n !== this.index.all(['luogo']).length) {
+      const names = new Map();
+      for (const e of this.index.all(['luogo'])) for (const n of [e.name, ...e.aliases]) if (!names.has(placeFold(n))) names.set(placeFold(n), e);
+      this.placeNames = { index: this.index, n: this.index.all(['luogo']).length, names };
+    }
+    return [p.name, ...p.aliases].map((n) => this.placeNames.names.get(placeFold(n))).find(Boolean) || null;
+  }
+
+  openMap(key, path) {
+    if (this.inShell) this.inShell.push(this, this.snapshot());
+    Object.assign(this.state, { tab: 'cartine', map: key, sel: path || this.state.sel });
+    this.marking = null;
+    this.mapScroll = null;
+    this.saveState();
+    this.render();
+    if (path) this.revealPin = path;
+  }
+
+  renderMap(el, m) {
+    const bar = el.createDiv('scrabb-map-bar');
+    const btn = (icon, label, fn) => {
+      const b = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': label } });
+      setIcon(b, icon);
+      b.addEventListener('click', fn);
+      return b;
+    };
+    btn('arrow-left', t('Tutte le cartine'), () => {
+      this.state.map = null;
+      this.marking = null;
+      this.saveState();
+      this.render();
+    });
+    bar.createDiv({ cls: 'scrabb-map-title', text: m.title });
+    const zoom = (z) => {
+      const sc = this.mapScrollEl;
+      const cx = sc ? (sc.scrollLeft + sc.clientWidth / 2) / sc.scrollWidth : 0.5;
+      const cy = sc ? (sc.scrollTop + sc.clientHeight / 2) / sc.scrollHeight : 0.5;
+      this.state.mapZoom = Math.max(1, Math.min(8, z));
+      this.saveState();
+      stage.style.width = `${this.state.mapZoom * 100}%`;
+      sc.scrollLeft = cx * sc.scrollWidth - sc.clientWidth / 2;
+      sc.scrollTop = cy * sc.scrollHeight - sc.clientHeight / 2;
+    };
+    btn('zoom-out', t('Riduci'), () => zoom(this.state.mapZoom / 1.5));
+    btn('zoom-in', t('Ingrandisci'), () => zoom(this.state.mapZoom * 1.5));
+    btn('file-text', t('Apri l’articolo'), () => this.plugin.openLibraryDoc(m.doc));
+
+    if (this.marking) {
+      const e = this.index.get(this.marking);
+      const hint = el.createDiv('scrabb-map-hint');
+      hint.createSpan({ text: t('Tocca la cartina dove si trova «{nome}».', { nome: e ? e.name : '' }) });
+      if (this.markShow) window.requestAnimationFrame(() => hint.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      this.markShow = false;
+      const no = hint.createEl('button', { text: t('Annulla') });
+      no.addEventListener('click', () => {
+        this.marking = null;
+        this.render();
+      });
+    }
+
+    const scroll = (this.mapScrollEl = el.createDiv('scrabb-map-scroll'));
+    scroll.toggleClass('is-marking', !!this.marking);
+    const stage = scroll.createDiv('scrabb-map-stage');
+    stage.style.width = `${this.state.mapZoom * 100}%`;
+    const img = stage.createEl('img', { attr: { src: m.src, alt: m.title, draggable: 'false' } });
+    const reveal = this.revealPin;
+    this.revealPin = null;
+    let revealEl = null;
+    const manual = new Set();
+    const pins = new Map(); // scheda → punto sulla cartina
+    const pinAt = (x, y, name, e, cls) => {
+      const pin = stage.createDiv({ cls: `scrabb-map-pin ${cls}`, attr: { 'aria-label': name, ...(e ? { 'data-path': e.path } : {}) } });
+      if (e) pins.set(e.path, pin);
+      pin.style.left = `${x}%`;
+      pin.style.top = `${y}%`;
+      pin.createSpan({ cls: 'scrabb-map-pin-label', text: name });
+      if (e && e.path === this.state.sel) pin.addClass('is-selected');
+      if (e && e.path === reveal) revealEl = pin;
+      pin.addEventListener('click', (evt) => {
+        evt.stopPropagation();
+        if (e) this.select(e.path);
+        else new ScrabbNewModal(this.plugin, { name, tipo: 'luogo' }, (f) => this.selectWhenIndexed(f.path)).open();
+      });
+    };
+    for (const e of this.index.all(['luogo']))
+      for (const p of e.posizioni) {
+        if (p.img !== m.key) continue;
+        manual.add(e.path);
+        pinAt(p.x, p.y, e.name, e, 'is-manual');
+      }
+    // Punti trovati da Lampada: solo dove la scheda non ne ha uno suo; il nome si vede sulla cartina, l'etichetta solo se scelto.
+    for (const p of m.places) {
+      if (p.x == null) continue;
+      const e = this.placeCard(p);
+      if (e && manual.has(e.path)) continue;
+      pinAt(p.x, p.y, e ? e.name : p.name, e, 'is-auto');
+    }
+    stage.addEventListener('click', (evt) => {
+      if (!this.marking) return;
+      const r = img.getBoundingClientRect();
+      const x = ((evt.clientX - r.left) / r.width) * 100;
+      const y = ((evt.clientY - r.top) / r.height) * 100;
+      if (x >= 0 && x <= 100 && y >= 0 && y <= 100) this.placePin(this.marking, m.key, x, y);
+    });
+    // Dopo aver segnato un punto la vista si ridisegna: si resta dove si era sulla cartina.
+    const keep = this.mapScroll && this.mapScroll.key === m.key ? this.mapScroll : null;
+    img.addEventListener('load', () => {
+      if (revealEl) revealEl.scrollIntoView({ block: 'center', inline: 'center' });
+      else if (keep) scroll.scrollTo(keep.left, keep.top);
+    });
+    scroll.addEventListener('scroll', () => (this.mapScroll = { key: m.key, left: scroll.scrollLeft, top: scroll.scrollTop }), { passive: true });
+
+    const sec = this.sec(el, t('Luoghi su questa cartina'), m.places.length);
+    const chips = sec.createDiv('scrabb-chips');
+    for (const p of [...m.places].sort((a, b) => compare(a.name, b.name))) {
+      const e = this.placeCard(p);
+      if (!e) {
+        const c = chips.createSpan({ cls: 'scrabb-chip scrabb-chip-missing', text: `+ ${p.name}` });
+        c.addEventListener('click', () => new ScrabbNewModal(this.plugin, { name: p.name, tipo: 'luogo' }, (f) => this.selectWhenIndexed(f.path)).open());
+        continue;
+      }
+      // Un tocco mostra il luogo sulla cartina (sul telefono la scheda la coprirebbe); il secondo apre la scheda.
+      const c = this.chip(chips, e, { static: true });
+      const pin = pins.get(e.path);
+      if (pin) c.addClass('has-pin');
+      c.addEventListener('click', () => {
+        if (!pin) return this.startMarking(e.path, true);
+        if (pin.hasClass('is-shown')) return this.select(e.path);
+        stage.querySelectorAll('.is-shown').forEach((x) => x.removeClass('is-shown'));
+        chips.querySelectorAll('.is-shown').forEach((x) => x.removeClass('is-shown'));
+        pin.addClass('is-shown');
+        c.addClass('is-shown');
+        pin.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+      });
+    }
+  }
+
+  /** Cartina navigabile: i luoghi con le coordinate su un fondo a riquadri; un tocco apre la scheda e le cartine dove compare. */
+  /** Calcola le coordinate dei luoghi (cartine-geo.js) e apre la cartina navigabile. text(testo) mostra a che punto è. */
+  /** Nell'elenco delle cartine: leggere le scritte (solo sul Mac) e creare le schede dei luoghi che mancano. */
+  async mapTools(el, maps) {
+    const row = (icon, title, sub, run) => {
+      const b = el.createEl('button', { cls: 'scrabb-map-item scrabb-map-geo' });
+      setIcon(b.createSpan(), icon);
+      const txt = b.createSpan('scrabb-map-row-text');
+      txt.createSpan({ cls: 'scrabb-map-item-title', text: title });
+      const note = txt.createSpan({ cls: 'scrabb-map-row-pub', text: sub });
+      b.addEventListener('click', () => run((x) => note.setText(x || sub)));
+    };
+    if (Platform.isDesktopApp && Platform.isMacOS) {
+      const todo = await unreadMaps(this.plugin).catch(() => []);
+      if (todo.length)
+        row('scan-text', t('Leggi i nomi sulle cartine'), todo.length === 1 ? t('1 cartina da leggere, con il riconoscimento del testo del Mac: serve a trovare dove sono i luoghi.') : t('{n} cartine da leggere, con il riconoscimento del testo del Mac: serve a trovare dove sono i luoghi.', { n: todo.length }), (text) => this.readLabels(text, geoPlaces(maps).length > 0));
+    }
+    // «Ermon» sull'atlante, «Monte Ermon» in Perspicacia: la scheda c'è già.
+    // ponytail: parole italiane; nelle altre lingue conta solo il nome uguale.
+    const missing = geoPlaces(maps, true).filter((p) => !this.placeCard(p) && !['Monte', 'Monti', 'Fiume', 'Mar', 'Lago'].some((g) => this.placeCard({ name: `${g} ${p.name}`, aliases: [] })));
+    if (missing.length)
+      row('file-plus', t('Crea le schede dei luoghi'), missing.length === 1 ? t('1 luogo delle cartine non ha ancora una scheda.') : t('{n} luoghi delle cartine non hanno ancora una scheda.', { n: missing.length }), () => new PlaceCardsModal(this, missing).open());
+  }
+
+  async readLabels(text, hasGeo) {
+    if (this.reading) return;
+    this.reading = true;
+    try {
+      const n = await readMapLabels(this.plugin, (i, tot) => text(t('Leggo le cartine… {n} di {tot}', { n: i, tot })));
+      const done = n === 1 ? t('Letta 1 cartina.') : t('Lette {n} cartine.', { n });
+      new Notice(hasGeo ? `${done} ${t('Ricalcola le coordinate per usarle anche sulla cartina navigabile.')}` : done);
+      this.render();
+    } catch (e) {
+      console.error('[lampada] scritte delle cartine', e);
+      new Notice(t('Cartine non lette: {errore}', { errore: e.message || String(e) }));
+      text(null);
+    } finally {
+      this.reading = false;
+    }
+  }
+
+  async enrichGeo(maps, text) {
+    if (this.enriching) return;
+    this.enriching = true;
+    const steps = { download: t('Scarico i luoghi da OpenBible.info…'), bible: t('Leggo la Bibbia…'), match: t('Confronto i luoghi con le cartine…'), modern: t('Cerco i luoghi di oggi (OpenBible.info, Wikidata)…') };
+    try {
+      const n = await enrichWithOpenBible(this.plugin, maps, (s) => text(steps[s]));
+      new Notice(t('Coordinate per {n} luoghi.', { n }));
+      this.geoView = null;
+      this.state.map = GEO;
+      this.saveState();
+      this.render();
+    } catch (e) {
+      console.error('[lampada] coordinate da OpenBible.info', e);
+      new Notice(t('Coordinate non aggiunte: {errore}', { errore: e.message || String(e) }));
+      text(null);
+    } finally {
+      this.enriching = false;
+    }
+  }
+
+  renderGeo(el, world, maps) {
+    const bar = el.createDiv('scrabb-map-bar');
+    const back = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Tutte le cartine') } });
+    setIcon(back, 'arrow-left');
+    back.addEventListener('click', () => {
+      this.state.map = null;
+      this.geoHideDots = false;
+      this.saveState();
+      this.render();
+    });
+    bar.createDiv({ cls: 'scrabb-map-title', text: t('Cartina navigabile') });
+    const again = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Ricalcola le coordinate da OpenBible.info') } });
+    setIcon(again, 'refresh-cw');
+    again.addEventListener('click', () => this.enrichGeo(maps, (x) => x && new Notice(x, 2000)));
+    // Percorsi salvati nelle schede di eventi e periodi, in ordine di data: uno, o tutti insieme (colore = epoca).
+    const trips = this.index.all(['evento', 'periodo']).filter((e) => e.percorso.length > 1)
+      .sort((a, b) => (a.anno ?? Infinity) - (b.anno ?? Infinity) || compare(a.name, b.name));
+    const box = el.createDiv('scrabb-geo');
+
+    const L = require('./vendor/leaflet.js'); // al primo uso: Leaflet tocca il DOM appena caricato
+    if (this.geoMap) this.geoMap.remove();
+    const map = (this.geoMap = L.map(box, { worldCopyJump: true, zoomSnap: 0.5, zoomControl: false }));
+    map.attributionControl.setPrefix(`<a href="https://leafletjs.com">Leaflet</a> · ${t('Luoghi')}: <a href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0)`);
+    L.control.zoom({ position: 'bottomright', zoomInTitle: t('Ingrandisci'), zoomOutTitle: t('Riduci') }).addTo(map);
+    let tiles = null;
+    const layer = (k) => {
+      const [url, max, attribution] = GEO_LAYERS[k];
+      if (tiles) tiles.remove();
+      tiles = L.tileLayer(url, { maxNativeZoom: max, maxZoom: 16, attribution }).addTo(map);
+    };
+    if (!GEO_LAYERS[this.state.geoLayer]) this.state.geoLayer = 'rilievo';
+    layer(this.state.geoLayer);
+
+    // Sulla cartina (si vedono e si raggiungono anche sul telefono): in alto a sinistra la ricerca, in alto a destra
+    // «Misura» e sotto, solo icone, fondo della cartina, percorsi salvati, luoghi sì/no.
+    const control = (position, cls, fill) => {
+      const c = L.control({ position });
+      c.onAdd = () => {
+        const d = L.DomUtil.create('div', cls);
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.disableScrollPropagation(d);
+        fill(d);
+        return d;
+      };
+      c.addTo(map);
+    };
+    let find = null;
+    control('topleft', 'scrabb-geo-search', (d) => {
+      setIcon(d.createSpan('scrabb-geo-search-icon'), 'search');
+      find = d.createEl('input', { attr: { type: 'search', placeholder: t('Cerca un luogo…'), enterkeyhint: 'search' } });
+    });
+    let ruler = null;
+    let dotsBtn = null;
+    let tipEl = null;
+    control('topright', 'scrabb-geo-tools', (d) => {
+      ruler = d.createEl('button', { cls: 'scrabb-geo-tool', attr: { 'aria-label': t('Misura un percorso: tocca i luoghi o un punto qualsiasi') } });
+      setIcon(ruler.createSpan(), 'ruler');
+      ruler.createSpan({ text: t('Misura') });
+      const group = d.createDiv('scrabb-geo-icons');
+      const icon = (name, label, fn) => {
+        const b = group.createEl('button', { attr: { 'aria-label': label } });
+        setIcon(b, name);
+        b.addEventListener('click', fn);
+        return b;
+      };
+      icon('layers', t('Fondo della cartina'), (evt) => {
+        const menu = new Menu();
+        for (const [k, label] of [['rilievo', t('Rilievo')], ['antico', t('Mondo romano')], ['osm', 'OpenStreetMap']])
+          menu.addItem((it) => it.setTitle(label).setChecked(this.state.geoLayer === k).onClick(() => {
+            this.state.geoLayer = k;
+            this.saveState();
+            layer(k);
+          }));
+        menu.showAtMouseEvent(evt);
+      });
+      if (trips.length)
+        icon('route', t('Percorsi salvati'), (evt) => {
+          const go = (fn) => () => {
+            fn();
+            this.geoRoute = null;
+            this.render();
+          };
+          const menu = new Menu();
+          menu.addItem((it) => it.setTitle(t('Tutti, per data')).setChecked(!!this.geoTrips).onClick(go(() => (this.geoTrips = !this.geoTrips))));
+          menu.addSeparator();
+          for (const e of trips)
+            menu.addItem((it) => it.setTitle(scrabbDate(e) ? `${e.name} (${scrabbDate(e)})` : e.name).onClick(go(() => {
+              this.geoTrips = false;
+              this.pendingRoute = routeFromList(e.percorso);
+              this.state.sel = e.path;
+            })));
+          menu.showAtMouseEvent(evt);
+        });
+      dotsBtn = icon('eye-off', '', () => {
+        this.geoHideDots = !this.geoHideDots;
+        showDots();
+      });
+      tipEl = d.createDiv({ cls: 'scrabb-geo-tip', text: t('Tocca un luogo o un punto qualsiasi.') });
+    });
+
+    // Percorso misurato: tappe (luoghi) e, per ogni tratto, se si fa in nave. Resta finché la vista è aperta.
+    // Luogo di un percorso salvato, per nome (o per i nomi della sua scheda).
+    const byName = new Map();
+    for (const p of world) for (const n of [p.name, ...p.aliases]) if (!byName.has(placeFold(n))) byName.set(placeFold(n), p);
+    const card = (n) => this.index.all(['luogo']).find((e) => placeFold(e.name) === placeFold(n));
+    const findPlace = (n) => parsePoint(n) || byName.get(placeFold(n)) || (card(n) && [card(n).name, ...card(n).aliases].map((x) => byName.get(placeFold(x))).find(Boolean));
+    if (this.pendingRoute) {
+      // Percorso salvato in una scheda: i luoghi per nome; quelli senza coordinate si saltano (e si dice quali).
+      const { names, sea } = this.pendingRoute;
+      this.pendingRoute = null;
+      const find = findPlace;
+      const stops = [];
+      const legSea = [];
+      const missing = [];
+      names.forEach((n, i) => {
+        const p = find(n);
+        if (!p) return missing.push(n);
+        if (stops.length) legSea.push(!!sea[i - 1]);
+        stops.push(p);
+      });
+      if (missing.length) new Notice(t('Senza coordinate: {nomi}', { nomi: missing.join(', ') }));
+      this.geoRoute = { stops, sea: legSea };
+      this.measuring = true;
+      this.geoFitRoute = stops.length > 1;
+    }
+    const route = (this.geoRoute = this.geoRoute || { stops: [], sea: [] });
+    const routeLayer = L.layerGroup().addTo(map);
+    const panel = el.createDiv('scrabb-geo-route');
+    const nameOf = (p) => (p.free ? p : this.placeCard(p) || p).name;
+    const days = (d) => (d < 0.75 ? t('meno di un giorno') : d < 1.5 ? t('1 giorno') : t('{n} giorni', { n: Math.round(d) }));
+    const drawRoute = () => {
+      routeLayer.clearLayers();
+      panel.empty();
+      box.toggleClass('is-measuring', !!this.measuring);
+      ruler.toggleClass('is-active', !!this.measuring);
+      tipEl.toggle(!!this.measuring && route.stops.length < 2);
+      if (!this.measuring && !route.stops.length) return;
+      const head = panel.createDiv('scrabb-geo-route-head');
+      head.createSpan({ cls: 'scrabb-geo-route-title', text: route.stops.length < 2 ? t('Tocca i luoghi del percorso, o un punto qualsiasi della cartina, uno dopo l’altro.') : t('Percorso') });
+      const btn = (text, fn) => head.createEl('button', { text }).addEventListener('click', fn);
+      if (route.stops.length) {
+        btn(t('Togli l’ultima tappa'), () => {
+          route.stops.pop();
+          route.sea.length = Math.max(0, route.stops.length - 1);
+          drawRoute();
+        });
+        btn(t('Cancella'), () => {
+          Object.assign(route, { stops: [], sea: [] });
+          drawRoute();
+        });
+      }
+      if (route.stops.length > 1) btn(t('Salva nella scheda…'), () => this.saveRoute(routeToList(route.stops.map(nameOf), route.sea)));
+      const legs = [];
+      const shown = stopLabels(route.stops.map(nameOf));
+      route.stops.slice(1).forEach((b, i) => {
+        const a = route.stops[i];
+        const sea = !!route.sea[i];
+        const km = distanceKm(a, b);
+        legs.push({ km, sea });
+        L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { className: `scrabb-geo-leg${sea ? ' is-sea' : ''}`, interactive: false }).addTo(routeLayer);
+        const row = panel.createDiv('scrabb-geo-leg-row');
+        row.createSpan({ cls: 'scrabb-geo-leg-name', text: `${shown[i]} → ${shown[i + 1]}` });
+        row.createSpan({ cls: 'scrabb-geo-leg-km', text: `${Math.round(km)} km` });
+        const how = row.createEl('button', { text: sea ? t('in nave') : t('a piedi'), attr: { 'aria-label': t('Cambia: a piedi o in nave') } });
+        how.addEventListener('click', () => {
+          route.sea[i] = !sea;
+          drawRoute();
+        });
+      });
+      for (const p of route.stops) L.circleMarker([p.lat, p.lon], { radius: 8, className: 'scrabb-geo-stop', interactive: false }).addTo(routeLayer);
+      if (!legs.length) return;
+      const r = routeStats(legs);
+      const sum = panel.createDiv('scrabb-geo-route-sum');
+      sum.createDiv({ text: t('{km} km in linea d’aria', { km: Math.round(r.air) }) });
+      if (r.land) {
+        sum.createDiv({ text: t('A piedi: {giorni} (circa {km} km di cammino, 30 al giorno)', { giorni: days(r.walk), km: Math.round(r.land) }) });
+        sum.createDiv({ text: t('Con una carovana o con la famiglia: {giorni} (20 km al giorno)', { giorni: days(r.caravan) }) });
+        sum.createDiv({ text: t('Con asini o altri animali da soma: {giorni} (25 km al giorno)', { giorni: days(r.donkey) }) });
+        sum.createDiv({ text: t('Con i cammelli: {giorni} (40 km al giorno)', { giorni: days(r.camel) }) });
+      }
+      if (r.sea) {
+        const a = Math.max(1, Math.round(r.shipFast));
+        const b = Math.max(1, Math.round(r.shipSlow));
+        sum.createDiv({ text: a === b ? t('In nave: {giorni}', { giorni: days(r.shipSlow) }) : t('In nave: da {a} a {b} giorni, secondo il vento', { a, b }) });
+      }
+      this.drawClimb(panel.createDiv('scrabb-geo-climb'), route);
+      panel.createDiv({ cls: 'scrabb-geo-route-note', text: t('Stime con le velocità medie dell’epoca: a piedi circa 30 km al giorno; asini carichi 24–30; cammelli 38–48; navi a vela 4–6 nodi col vento a favore, 2–2,5 contro. Il cammino è più lungo della linea d’aria (un quarto in più per terra). Di solito da metà novembre a metà marzo non si navigava.') });
+    };
+    const measure = (p) => {
+      this.measuring = true;
+      map.closePopup();
+      if (p && route.stops[route.stops.length - 1] !== p) route.stops.push(p);
+      drawRoute();
+    };
+    ruler.addEventListener('click', () => {
+      this.measuring = !this.measuring;
+      drawRoute();
+    });
+
+    const dots = new Map();
+    const dotLayer = L.layerGroup().addTo(map);
+    // Luoghi nascosti: si vede solo la cartina; misurando, ogni tocco è un punto qualsiasi.
+    const showDots = () => {
+      const hide = !!this.geoHideDots;
+      if (hide) dotLayer.remove();
+      else dotLayer.addTo(map);
+      setIcon(dotsBtn, hide ? 'eye' : 'eye-off');
+      dotsBtn.setAttr('aria-label', hide ? t('Mostra i luoghi') : t('Nascondi i luoghi'));
+      dotsBtn.toggleClass('is-active', hide);
+      if (!hide) labels();
+    };
+    const open = (p) => {
+      const e = this.placeCard(p);
+      L.popup({ maxWidth: 280, offset: [0, -4] }).setLatLng([p.lat, p.lon]).setContent(this.geoPopup(p, e, () => measure(p))).openOn(map);
+      if (e) this.select(e.path);
+    };
+    for (const p of world) {
+      const e = this.placeCard(p);
+      const major = p.maps.length >= 6;
+      const dot = L.circleMarker([p.lat, p.lon], { radius: major ? 6 : 4.5, bubblingMouseEvents: false, className: `scrabb-geo-dot${p.approx ? ' is-approx' : ''}${e ? ' has-card' : ''}` }).addTo(dotLayer);
+      dot.bindTooltip(e ? e.name : p.name, { permanent: true, direction: 'right', offset: [5, 0], className: 'scrabb-geo-label' });
+      dot.on('click', () => (this.measuring ? measure(p) : open(p)));
+      dots.set(p, dot);
+    }
+    // Nomi senza sovrapposizioni: prima i luoghi che compaiono su più cartine, poi gli altri dove c'è spazio.
+    const order = [...dots].sort((a, b) => b[0].maps.length - a[0].maps.length);
+    const labels = () => {
+      const taken = [];
+      const size = map.getSize();
+      for (const [p, dot] of order) {
+        const tip = dot.getTooltip().getElement();
+        if (!tip) continue;
+        const at = map.latLngToContainerPoint(dot.getLatLng());
+        const w = tip.textContent.length * 7 + 6;
+        const r = [at.x, at.y - 9, at.x + w, at.y + 9];
+        const show = at.x > -w && at.x < size.x && at.y > 0 && at.y < size.y && !taken.some((o) => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3]);
+        tip.style.display = show ? '' : 'none';
+        if (show) taken.push(r);
+      }
+    };
+    map.on('zoomend moveend', labels);
+    // Tocco fuori dai pallini (piccoli per un dito): il luogo più vicino entro qualche pixel; se non c'è, misurando,
+    // una tappa nel punto toccato.
+    map.on('click', (ev) => {
+      const tol = Platform.isMobile ? 22 : 10;
+      let best = null;
+      let bd = tol;
+      if (!this.geoHideDots) for (const [p, dot] of dots) {
+        const d = map.latLngToContainerPoint(dot.getLatLng()).distanceTo(ev.containerPoint);
+        if (d < bd) [best, bd] = [p, d];
+      }
+      if (best) return this.measuring ? measure(best) : open(best);
+      if (!this.measuring) return;
+      const { lat, lng } = ev.latlng.wrap();
+      measure(parsePoint(pointName(lat, lng)));
+    });
+    map.on('moveend', () => (this.geoView = { center: map.getCenter(), zoom: map.getZoom() }));
+
+    const sel = this.state.sel && this.index.get(this.state.sel);
+    // Aperta da un altro posto (lo studio di una parola) su un luogo: state.geoPlace, una volta sola.
+    const want = this.state.geoPlace && world.find((p) => [p.name, ...p.aliases].some((n) => placeFold(n) === placeFold(this.state.geoPlace)));
+    this.state.geoPlace = null;
+    const focus = this.geoFocus || want || (sel && world.find((p) => this.placeCard(p) === sel));
+    this.geoFocus = null;
+    if (focus) map.setView([focus.lat, focus.lon], 10);
+    else if (this.geoView) map.setView(this.geoView.center, this.geoView.zoom);
+    else map.setView([31.8, 35.3], 7.5);
+    showDots();
+    labels();
+    drawRoute();
+    if (this.geoTrips) {
+      // Tutti i percorsi: dal più antico (viola) al più recente (arancione); toccane uno per misurarlo.
+      const pts = [];
+      const tripLayer = L.layerGroup().addTo(map);
+      trips.forEach((e, i) => {
+        const { names, sea } = routeFromList(e.percorso);
+        const ll = names.map(findPlace).map((p) => p && [p.lat, p.lon]);
+        const hue = trips.length > 1 ? 270 - (i / (trips.length - 1)) * 240 : 30;
+        names.slice(1).forEach((_, j) => {
+          if (!ll[j] || !ll[j + 1]) return;
+          pts.push(ll[j], ll[j + 1]);
+          const line = L.polyline([ll[j], ll[j + 1]], { bubblingMouseEvents: false, className: `scrabb-geo-trip${sea[j] ? ' is-sea' : ''}`, color: `hsl(${hue} 75% 50%)`, weight: 4 }).addTo(tripLayer);
+          line.bindTooltip(scrabbDate(e) ? `${e.name} (${scrabbDate(e)})` : e.name, { sticky: true });
+          line.on('click', () => {
+            this.geoTrips = false;
+            this.pendingRoute = routeFromList(e.percorso);
+            this.state.sel = e.path;
+            this.geoRoute = null;
+            this.render();
+          });
+        });
+      });
+      if (pts.length) map.fitBounds(pts, { padding: [40, 40] });
+      panel.createDiv({ cls: 'scrabb-geo-route-note', text: t('Colori dal più antico (viola) al più recente (arancione). Tocca un percorso per misurarlo.') });
+    }
+    if (this.geoFitRoute) map.fitBounds(route.stops.map((p) => [p.lat, p.lon]), { padding: [40, 40] });
+    this.geoFitRoute = false;
+    if (focus && !route.stops.length) open(focus);
+
+    find.addEventListener('keydown', (evt) => {
+      if (evt.key !== 'Enter') return;
+      const q = placeFold(find.value);
+      if (!q) return;
+      const names = (p) => [p.name, ...p.aliases].map(placeFold);
+      const p = world.find((x) => names(x).includes(q)) || world.find((x) => names(x).some((n) => n.includes(q)));
+      if (!p) return new Notice(t('Nessun luogo con «{testo}».', { testo: find.value.trim() }));
+      map.setView([p.lat, p.lon], Math.max(map.getZoom(), 10));
+      if (this.measuring) measure(p);
+      else open(p);
+    });
+    // La scheda a destra cambia la larghezza: Leaflet deve rimisurare.
+    new ResizeObserver(() => map.invalidateSize()).observe(box);
+  }
+
+  /** Dislivello del percorso: si chiede alla rete solo col pulsante; il risultato resta finché il percorso non cambia. */
+  drawClimb(el, route) {
+    const key = route.stops.map((p, i) => `${p.lat},${p.lon},${i ? +!!route.sea[i - 1] : ''}`).join('|');
+    const show = (points) => {
+      el.empty();
+      const c = climb(points);
+      const m = (x) => Math.round(x).toLocaleString();
+      el.createDiv({ text: t('Salita {su} m, discesa {giu} m: da {da} m a {a} m (punto più alto {max} m, più basso {min} m).', { su: m(c.up), giu: m(c.down), da: m(c.from), a: m(c.to), max: m(c.max), min: m(c.min) }) });
+      const W = 600;
+      const H = 90;
+      const total = points[points.length - 1].km || 1;
+      const span = c.max - c.min || 1;
+      const xy = points.map((p) => `${((p.km / total) * W).toFixed(1)},${(H - ((p.m - c.min) / span) * (H - 6) - 3).toFixed(1)}`);
+      const svg = el.createSvg('svg', { cls: 'scrabb-geo-profile', attr: { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none' } });
+      svg.createSvg('polygon', { attr: { points: `0,${H} ${xy.join(' ')} ${W},${H}` } });
+      svg.createSvg('polyline', { attr: { points: xy.join(' ') } });
+      el.createDiv({ cls: 'scrabb-geo-route-note', text: t('Altitudini: Open-Meteo (modello del terreno Copernicus). Sui percorsi lunghi le salite brevi non si vedono.') });
+    };
+    if (this.geoClimb && this.geoClimb.key === key) return show(this.geoClimb.points);
+    const b = el.createEl('button', { text: t('Mostra il dislivello') });
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      b.setText(t('Cerco le altitudini…'));
+      try {
+        const points = await fetchElevations(routePoints(route.stops, route.sea));
+        this.geoClimb = { key, points };
+        if (el.isConnected) show(points);
+      } catch (e) {
+        console.error('[lampada] altitudini', e);
+        new Notice(t('Altitudini non disponibili: {errore}', { errore: e.message || String(e) }));
+        b.disabled = false;
+        b.setText(t('Mostra il dislivello'));
+      }
+    });
+  }
+
+  /** Salva il percorso (campo `percorso`) in una scheda di evento, scelta o nuova. */
+  saveRoute(list) {
+    const save = async (file, name) => {
+      await this.app.fileManager.processFrontMatter(file, (fm) => {
+        fm.percorso = list;
+      });
+      new Notice(t('Percorso salvato in «{nome}».', { nome: name }));
+    };
+    new ScrabbPickModal(this.plugin, { placeholder: t('Salva il percorso nella scheda di un evento…'), types: ['evento', 'periodo'], allowCreate: true }, (x) => {
+      if (x.create) new ScrabbNewModal(this.plugin, { name: x.name, tipo: 'evento' }, (f) => save(f, x.name)).open();
+      else save(x.file, x.name);
+    }).open();
+  }
+
+  /** Riquadro di un luogo sulla cartina navigabile: nome, le cartine dove compare, la scheda da creare se manca. */
+  geoPopup(p, e, onMeasure) {
+    const el = createDiv('scrabb-geo-popup');
+    el.createDiv({ cls: 'scrabb-geo-popup-name', text: e ? e.name : p.name });
+    if (p.approx) el.createDiv({ cls: 'scrabb-geo-popup-note', text: t('Posizione approssimativa, ricavata dalle cartine') });
+    renderToday(el, p);
+    for (const m of p.maps) {
+      const row = el.createDiv('scrabb-map-row');
+      setIcon(row.createSpan(), 'map');
+      const txt = row.createSpan('scrabb-map-row-text');
+      txt.createSpan({ text: m.title });
+      txt.createSpan({ cls: 'scrabb-map-row-pub', text: m.pub });
+      row.addEventListener('click', () => this.openMap(m.key, e ? e.path : null));
+    }
+    const from = el.createEl('button', { text: t('Misura da qui') });
+    from.addEventListener('click', onMeasure);
+    if (!e) {
+      const b = el.createEl('button', { text: t('Crea la scheda') });
+      b.addEventListener('click', () => new ScrabbNewModal(this.plugin, { name: p.name, tipo: 'luogo' }, (f) => this.selectWhenIndexed(f.path)).open());
+    }
+    return el;
+  }
+
+  /** Segnare a mano dove si trova un luogo; `show`: porta la cartina in vista (dall'elenco sotto la cartina). */
+  startMarking(path, show = false) {
+    this.marking = path;
+    this.markShow = show;
+    this.render();
+  }
+
+  /** Punto del luogo su una cartina, in % dell'immagine: uno per cartina, nel campo `posizioni` della scheda. */
+  async placePin(path, img, x, y) {
+    const e = this.index.get(path);
+    this.marking = null;
+    if (!e) return this.render();
+    await this.app.fileManager.processFrontMatter(e.file, (fm) => {
+      fm.posizioni = [...scrabbList(fm.posizioni).map(String).filter((s) => !s.startsWith(`${img} `)), positionText(img, x, y)];
+    });
+    new Notice(t('«{nome}» segnato sulla cartina', { nome: e.name }));
+  }
+
+  async removePin(e, img) {
+    await this.app.fileManager.processFrontMatter(e.file, (fm) => {
+      const list = scrabbList(fm.posizioni).map(String).filter((s) => !s.startsWith(`${img} `));
+      if (list.length) fm.posizioni = list;
+      else delete fm.posizioni;
     });
   }
 

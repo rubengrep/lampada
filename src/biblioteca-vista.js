@@ -1,5 +1,5 @@
 import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform, requestUrl } from 'obsidian';
-import { LIB_VIEW_TYPE, findDocLabel, isoDate, issueLabel, mondayOf, pageAt, pubRef, weekLabel } from './biblioteca-dati.js';
+import { LIB_VIEW_TYPE, findDocLabel, jwFinderUrl, isoDate, issueLabel, mondayOf, pageAt, pubRef, weekLabel } from './biblioteca-dati.js';
 import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bibbia-epub.js';
 import { EpubImportModal } from './biblioteca-epub.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './costanti.js';
@@ -11,7 +11,7 @@ import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-vis
 import { alignSentences, codesFromJwUrl, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './testo.js';
 import { Pager, ReadingModal, pageKey, placeSelBar, showDefinition } from './lettura.js';
 import { SourceList, addScriptureSources, aiMenu, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './studio.js';
-import { CitePreviewModal, PlacesModal, addGoToAction, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, paneResizer, pubLangButton, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
+import { CitePreviewModal, PlacesModal, addGoToAction, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, paneResizer, pubLangButton, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
 
 /** Il blocco senza le frasi tradotte dell'interlineare (.lmp-par2-line): per copiare, citare, chiedere all'AI. */
 const ownBlock = (b) => {
@@ -66,6 +66,12 @@ function foldSections(content, onToggle) {
   // Una sola sezione: chiusa nasconderebbe tutta la voce.
   const all = content.querySelectorAll(':scope > .lmp-fold');
   if (all.length === 1) all[0].open = true;
+}
+
+/** Paragrafo indicato dal link stesso (#^pN), senza guardare gli altri link della riga. */
+function ownPars(href) {
+  const m = /#\^p(\d+)$/.exec(href || '');
+  return m ? [+m[1]] : [];
 }
 
 /** Testo di un elemento come lo si legge, senza numeri dei paragrafi, rimandi alle note e frasi già tradotte. */
@@ -1527,7 +1533,7 @@ class LibraryView extends ItemView {
    * l'evidenziazione collegata (del suo colore), o all'inizio del paragrafo. Toccandolo si apre il
    * pannello del paragrafo con la nota. A destra, un segno sui paragrafi usati come fonte da schede SCRABB.
    */
-  async renderDocNotes() {
+  async renderDocNotes(quiet) {
     const wrap = this.docWrap;
     if (!wrap || !wrap.isConnected || this.state.mode !== 'doc') return;
     const doc = this.state.doc;
@@ -1553,7 +1559,8 @@ class LibraryView extends ItemView {
       }
     }
     this.layoutDocNoteSquares();
-    if (this.paneMode) this.renderLibPane();
+    // quiet: il file è cambiato da sé (o dopo un salvataggio già ridisegnato): un modulo aperto non si chiude
+    if (this.paneMode && !(quiet && this.paneEl && this.paneEl.querySelector('.lmp-note-form'))) this.renderLibPane();
   }
 
   /** Blocco del paragrafo; se manca nel file esportato, il più vicino prima di lui. */
@@ -1918,15 +1925,25 @@ class LibraryView extends ItemView {
     }
     if (this.paneAi && this.paneAi.doc === this.state.doc && this.paneAi.pid === pid) content.prepend(this.paneAi.box);
 
-    // Note di JW Library
+    // Note come in JW Library®: quelle importate e quelle scritte qui, su qualsiasi paragrafo.
     const notes = (this.docNotes || []).filter((x) => x.pid === pid);
-    if (notes.length) {
-      const sec = this.libSection(content, paneLabel('Note'), notes.length);
-      const list = sec.createDiv('lmp-notes');
-      for (const x of notes) {
-        await this.renderDocNoteCard(list, x);
-        if (token !== this.libPaneToken) return;
-      }
+    const notesSec = this.libSection(content, paneLabel('Note'), notes.length);
+    const noteList = notesSec.createDiv('lmp-notes');
+    for (const x of notes) {
+      await this.renderDocNoteCard(noteList, x);
+      if (token !== this.libPaneToken) return;
+    }
+    const noteActions = notesSec.createDiv('lmp-note-actions');
+    const newNote = (extra) => {
+      noteActions.hide();
+      this.docNoteForm(noteList, { tags: [], par: pid, ...extra }, pid, () => noteActions.show());
+    };
+    noteActions.createEl('button', { cls: 'mod-cta lmp-add-note', text: t('+ Aggiungi nota') }).addEventListener('click', () => newNote());
+    if (this.pendingNote && this.pendingNote.pid === pid) {
+      const { title, mark } = this.pendingNote;
+      this.pendingNote = null;
+      newNote({ title, mark });
+      notesSec.parentElement.scrollIntoView({ block: 'start' });
     }
     // Schede SCRABB che usano il paragrafo come fonte
     const fonti = this.docFonti(pid);
@@ -1964,9 +1981,113 @@ class LibraryView extends ItemView {
         item.addEventListener('click', () => this.goDeep(r.ref));
       }
     }
-    if (!notes.length && !fonti.length && !refs.length)
+    // Altre pubblicazioni citate nel paragrafo (rimandi della biblioteca o di JW Library®)
+    const pubs = block ? this.citedPubs(block) : [];
+    if (pubs.length) {
+      const sec = this.libSection(content, t('Pubblicazioni'), pubs.length);
+      for (const x of pubs) {
+        const item = sec.createDiv('lmp-ref');
+        item.createDiv({ cls: 'lmp-ref-label', text: x.label || (x.doc ? x.doc.title : '') });
+        const txt = item.createDiv({ cls: 'lmp-ref-text' });
+        if (!x.doc) txt.setText(t('Non è nella biblioteca: si apre in JW Library®.'));
+        else {
+          txt.setText(`${x.doc.pub.title} · ${x.doc.title}`);
+          const r = await this.lib.citedIn(x.doc, x.pars, x.label);
+          if (token !== this.libPaneToken) return;
+          if (r.missing) {
+            item.addClass('is-missing');
+            txt.setText(t('Nella biblioteca c’è solo un estratto di «{titolo}», senza il punto citato. Tocca per aprirlo su jw.org.', { titolo: x.doc.title.replace(/^[“"«]+|[”"»]+$/g, '') }));
+          } else if (r.pars.length) {
+            const p = await this.lib.paragraphText(x.doc, r.pars[0]).catch(() => '');
+            if (p) txt.setText(p.length > 240 ? `${p.slice(0, 240)}…` : p);
+          }
+          Object.assign(x, { found: r.pars, missing: r.missing });
+        }
+        item.addEventListener('click', (evt) => {
+          if (!x.doc) return window.open(x.href);
+          if (x.missing) return window.open(jwFinderUrl(this.plugin.settings, x.doc.id, x.pars[0]));
+          const go = (par) => this.navigate({ mode: 'doc', sym: x.doc.pub.symbol, doc: x.doc.id, par: par || undefined });
+          if (x.found.length && !(evt.metaKey || evt.ctrlKey)) new CitePreviewModal(this.plugin, x.doc, x.found, go).open();
+          else go(x.found[0]);
+        });
+      }
+    }
+    if (!notes.length && !fonti.length && !refs.length && !pubs.length)
       content.createDiv({ cls: 'lmp-empty', text: t('Nessuna nota, scheda o scrittura su questo paragrafo. Seleziona del testo per evidenziarlo o collegarlo a una scheda SCRABB.') });
     this.layoutDocNoteSquares();
+  }
+
+  /**
+   * Link di un paragrafo ad altre pubblicazioni: documenti della biblioteca ([[file#^pN]] o jwlibrary:…docid=) con i
+   * paragrafi citati, e link di JW Library® a documenti che non ci sono. Niente versetti.
+   */
+  citedPubs(block) {
+    const out = [];
+    for (const a of block.querySelectorAll('a')) {
+      const href = a.dataset.href || a.getAttribute('href') || '';
+      if (/bible=/.test(href)) continue;
+      const id = /^jwlibrary:.*[?&]docid=(\d+)/.exec(href);
+      let doc = null;
+      let pars = [];
+      if (id) {
+        doc = this.lib.byDocId.get(id[1]) || null;
+        const p = /[?&]par=(\d+)/.exec(href);
+        if (p) pars = [+p[1]];
+      } else if (a.hasClass('internal-link')) {
+        const link = href.split('#')[0];
+        if (this.plugin.bible.refFromLinkpath(link)) continue;
+        doc = this.lib.byFile.get(link.split('/').pop().replace(/\.md$/, ''));
+        if (!doc) continue;
+        pars = ownPars(href);
+      } else continue;
+      const key = doc ? `${doc.id}:${pars.join(',')}` : href;
+      if (!out.some((x) => x.key === key)) out.push({ key, doc, pars, href, label: a.textContent.replace(/\s+/g, ' ').trim() });
+    }
+    return out;
+  }
+
+  /** Modulo per scrivere o modificare una nota sul paragrafo pid (vedi noteForm in ui.js). */
+  docNoteForm(list, initial, pid, onCancel, before) {
+    const d = this.currentDoc();
+    const marks = this.plugin.marksForDoc(this.state.doc).filter((m) => m.ranges.some((r) => r.v === pid));
+    return noteForm(this.plugin, list, initial, {
+      marks,
+      markText: (m) => this.docMarkText(m),
+      onCancel,
+      before,
+      onSave: async (note) => {
+        await this.plugin.savePubNote(d, note);
+        await this.renderDocNotes();
+      },
+    });
+  }
+
+  /** Testo evidenziato di un'evidenziazione del documento aperto. */
+  docMarkText(m) {
+    return [...(this.docWrap ? this.docWrap.querySelectorAll(`.lmp-w[data-mid="${m.id}"], .lmp-sp[data-mid="${m.id}"]`) : [])]
+      .map((e) => e.textContent)
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /** Come nella Bibbia: evidenzia la selezione e apre una nota sul paragrafo con il testo evidenziato come titolo. */
+  noteFromSelection() {
+    const info = this.selInfo;
+    if (!info || this.state.mode !== 'doc') return;
+    const doc = this.state.doc;
+    const same = (m) => m.ranges.length === info.ranges.length && m.ranges.every((r, i) => r.v === info.ranges[i].v && r.s === info.ranges[i].s && r.e === info.ranges[i].e);
+    let mark = this.plugin.marksForDoc(doc).find(same);
+    if (!mark) {
+      this.plugin.cutDocMarks(doc, info.ranges);
+      mark = this.plugin.addDocMark(doc, this.plugin.ui.lastColor || 'yellow', info.ranges);
+    }
+    window.getSelection().removeAllRanges();
+    this.hideSelectionBar();
+    this.applyDocMarks();
+    const pid = info.ranges[0].v;
+    this.pendingNote = { pid, title: info.text.replace(/\s+/g, ' ').trim(), mark: mark.id };
+    this.openParPane(pid);
   }
 
   /* ---------- approfondire un versetto senza lasciare la pubblicazione ---------- */
@@ -2205,13 +2326,19 @@ class LibraryView extends ItemView {
     const card = list.createDiv('lmp-note-card lmp-doc-note-card');
     if (mark) {
       card.dataset.hl = mark.color;
-      const quote = [...(this.docWrap ? this.docWrap.querySelectorAll(`.lmp-w[data-mid="${mark.id}"], .lmp-sp[data-mid="${mark.id}"]`) : [])].map((e) => e.textContent).join('').trim();
+      const quote = this.docMarkText(mark);
       if (quote && quote !== n.title) card.createDiv({ cls: 'lmp-note-quote', text: `«${quote.length > 140 ? `${quote.slice(0, 140)}…` : quote}»` });
     }
     const head = card.createDiv('lmp-note-card-head');
     head.createDiv({ cls: 'lmp-note-card-title', text: n.title && n.title !== 'Nota' ? n.title : t('Nota') });
+    const edit = head.createEl('button', { cls: 'clickable-icon lmp-note-edit', attr: { 'aria-label': t('Modifica') } });
+    setIcon(edit, 'pencil');
+    edit.addEventListener('click', () => {
+      card.hide();
+      this.docNoteForm(list, n, x.pid, () => card.show(), card);
+    });
     const open = head.createEl('button', { cls: 'clickable-icon lmp-note-edit', attr: { 'aria-label': t('Apri nel file delle note') } });
-    setIcon(open, 'pencil');
+    setIcon(open, 'file-text');
     open.addEventListener('click', () => this.plugin.openNoteAt(n.file, n.line));
     // Testo di JW Library: gli a capo sono quelli scritti nell'app.
     if (n.content) await renderMd(this.app, n.content.replace(/([^\n])\n(?!\n)/g, '$1  \n'), card.createDiv('lmp-md lmp-note-card-body'), n.file.path, this.paneComp || this.comp);
@@ -2276,6 +2403,9 @@ class LibraryView extends ItemView {
     const erase = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Rimuovi evidenziazione') } });
     setIcon(erase, 'eraser');
     erase.addEventListener('click', () => this.applySelection(null));
+    const note = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Nota sul testo selezionato') } });
+    setIcon(note, 'sticky-note');
+    note.addEventListener('click', () => this.noteFromSelection());
     const scr = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Collega a una scheda SCRABB') } });
     setIcon(scr, 'waypoints');
     scr.addEventListener('click', () => {
@@ -2405,8 +2535,8 @@ class LibraryView extends ItemView {
     if (docid && this.lib.byDocId.has(docid[1])) {
       evt.preventDefault();
       evt.stopPropagation();
-      const d = this.lib.byDocId.get(docid[1]);
-      this.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id });
+      const p = /[?&]par=(\d+)/.exec(href);
+      this.openCited(this.lib.byDocId.get(docid[1]), p ? [+p[1]] : [], a.textContent);
       return;
     }
     if (!a.hasClass('internal-link')) return;
@@ -2417,8 +2547,18 @@ class LibraryView extends ItemView {
     if (d) {
       evt.preventDefault();
       evt.stopPropagation();
-      this.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id });
+      this.openCited(d, ownPars(a.dataset.href || href), a.textContent);
     }
+  }
+
+  /** Apre un rimando al paragrafo citato; se il documento è un estratto senza quel punto, su jw.org. */
+  async openCited(d, pars, label) {
+    const r = await this.lib.citedIn(d, pars, label);
+    if (r.missing) {
+      new Notice(t('Nella biblioteca c’è solo un estratto di «{titolo}», senza il punto citato: lo apro su jw.org.', { titolo: d.title.replace(/^[“"«]+|[”"»]+$/g, '') }));
+      return window.open(jwFinderUrl(this.plugin.settings, d.id, pars[0]));
+    }
+    this.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id, par: r.pars[0] || undefined });
   }
 }
 

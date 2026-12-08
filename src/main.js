@@ -7,23 +7,25 @@ import { JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle } from './j
 import { unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, langOfMeps, mepsOf } from './jwl-formati.js';
 import { BibleData } from './bibbia-dati.js';
 import { convertBibleEpub } from './bibbia-epub.js';
-import { LibraryData, pageAt, parseMeetingHtml, pubRef, weekStartFromLabel } from './biblioteca-dati.js';
+import { LibraryData, citedParsIn, pageAt, parseMeetingHtml, pubRef, weekStartFromLabel } from './biblioteca-dati.js';
 import { epubExtras } from './epub-extra.js';
 import { convertPubEpub, parseSymbol, refRange } from './biblioteca-epub.js';
 
 export default LampadaPlugin;
 // Per le prove automatiche (test/).
-import { SourceList, askAboutSources, leadText, parsePresets, splitCited, suggestComments } from './studio.js';
+import { SourceList, askAboutSources, guidePars, leadText, parseGuide, parsePresets, splitCited, suggestComments } from './studio.js';
 import { BibleView } from './bibbia-vista.js';
 import { IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms } from './ricerca.js';
 import { LibrarySearch, askLibrary, chatGroup, listChats, saveChat } from './chat-biblioteca.js';
 import { LampadaView } from './guscio.js';
 import { ScrabbEditModal } from './scrabb-vista.js';
 import { scrabbApprox, scrabbDate } from './scrabb-dati.js';
+import { perspicaciaFinder, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps } from './cartine.js';
+import { parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra } from './cartine-geo.js';
 import { LibraryView } from './biblioteca-vista.js';
 import { fileAt, fileMeta, fileSrc, folderFiles, linkDest, mdFiles, readFile, scanHidden, subfolders } from './file.js';
 import * as lingua from './lingua.js';
 import { dataDir, langRoot } from './costanti.js';
 import { cmpVersion, newsBetween, olderNews } from './novita.js';
 import { updateWebViewer } from './web.js';
-export const _test = { olderNews, pageAt, pubRef, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, scrabbApprox, scrabbDate, parseOutline, newsBetween, cmpVersion, langOfMeps, mepsOf, lingua, dataDir, langRoot, epubExtras, LibraryData, parseMeetingHtml, weekStartFromLabel, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, leadText, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, parseSymbol, refRange };
+export const _test = { citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, scrabbApprox, scrabbDate, parseOutline, newsBetween, cmpVersion, langOfMeps, mepsOf, lingua, dataDir, langRoot, epubExtras, LibraryData, parseMeetingHtml, weekStartFromLabel, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, parseSymbol, refRange };

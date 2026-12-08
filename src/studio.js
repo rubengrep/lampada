@@ -64,7 +64,7 @@ function titleIndex(plugin) {
     // Nelle cartelle nascoste il frontmatter non è in memoria: il titolo viene dall'indice della biblioteca.
     await plugin.library.ensureLoaded().catch(() => null);
     const byFile = plugin.library.byFile;
-    for (const [k, folder] of [['glossario', 'nwtstg'], ['perspicacia', 'it']]) {
+    for (const [k, folder] of [['glossario', 'nwtstg'], ['perspicacia', 'it'], ['guida', 'rsg']]) {
       out[k] = filesIn(plugin, folder).map((file) => ({ file, title: fileMeta(plugin.app, file)?.frontmatter?.title || byFile?.get(file.basename)?.title || file.basename }));
     }
     return out;
@@ -100,7 +100,7 @@ const bestTitles = (key, list) =>
 function leadText(md) {
   const lines = stripFrontmatter(md)
     .split('\n')
-    .map((l) => l.replace(/\s*\^[\w-]+\s*$/, '').replace(/!?\[\[[^\]|]*\|?([^\]]*)\]\]/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_]/g, '').trim())
+    .map((l) => l.replace(/\\([[\]()])/g, '$1').replace(/\s*\^[\w-]+\s*$/, '').replace(/!?\[\[[^\]|]*\|?([^\]]*)\]\]/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_]/g, '').trim())
     .filter((l) => l && !/^(#|!|>|\||---)/.test(l));
   const t = lines.find((l) => l.length > 60) || lines[0] || '';
   return t.length > 240 ? `${t.slice(0, 240).replace(/\s+\S*$/, '')}…` : t;
@@ -127,8 +127,67 @@ async function wordStudy(plugin, word) {
     key,
     glossario: byTitle(titles.glossario, 4),
     perspicacia: byTitle(titles.perspicacia, 12),
+    guida: byTitle(titles.guida || [], 6),
     notes: notes.filter((n) => matches(key, n.head)).sort((a, b) => a.ref.book - b.ref.book || a.ref.chapter - b.ref.chapter || (a.ref.verse || 0) - (b.ref.verse || 0)),
   };
+}
+
+/**
+ * Voce della Guida alle ricerche → { groups: [{ title, items: [{ title, file, par, url, cite }] }] }.
+ * Argomenti = righe in grassetto (quelle con ^pN stanno sotto l'ultimo senza: «Aiuto dagli altri · Anziani»);
+ * «Vedi:» = gruppo dei rimandi ad altre voci. Riferimento = [[file#^pN|titolo]] o [titolo](url), poi _citazione_.
+ */
+function parseGuide(md) {
+  const groups = [];
+  let top = '';
+  let group = null;
+  let last = null;
+  for (const raw of stripFrontmatter(md).split('\n')) {
+    const line = raw.replace(/\s*\^p\d+\s*$/, '').trim();
+    if (!line || line.startsWith('# ')) continue;
+    const head = /^\*\*(.+)\*\*$/.exec(line);
+    if (head || /^Vedi( anche)?:$/i.test(line)) {
+      const title = head ? head[1] : line.replace(/:$/, '');
+      if (head && !/\^p\d+\s*$/.test(raw)) top = title;
+      group = { title: head && top && top !== title ? `${top} · ${title}` : title, items: [] };
+      groups.push(group);
+      last = null;
+      continue;
+    }
+    const cite = /^_(.+)_$/.exec(line);
+    if (cite && last) {
+      last.cite = cite[1];
+      continue;
+    }
+    const wiki = /^\[\[([^\]|#]+)(?:#\^p(\d+))?(?:\|([^\]]*))?\]\]$/.exec(line);
+    const ext = !wiki && /^\[([^\]]+)\]\((https?:[^)]+)\)$/.exec(line);
+    if (!wiki && !ext) continue;
+    if (!group) groups.push((group = { title: '', items: [] }));
+    last = wiki ? { title: wiki[3] || wiki[1], file: wiki[1].trim(), par: wiki[2] ? +wiki[2] : 0 } : { title: ext[1], url: ext[2] };
+    group.items.push(last);
+  }
+  return { groups: groups.filter((g) => g.items.length) };
+}
+
+/**
+ * Paragrafi (^pN) di un riferimento della Guida: i numeri della citazione («parr. 18-21», «par. 15», «parr. 4, 6»)
+ * cercati nel documento (righe che iniziano con <sup>numero</sup>); se non ci sono, quello del link. Al massimo 8.
+ */
+function guidePars(md, cite, anchor) {
+  const want = new Set();
+  const m = /\bparr?\.\s*([\d,\s-]+)/.exec(cite || '');
+  for (const part of m ? m[1].split(',') : []) {
+    const [a, b] = part.split('-').map((x) => parseInt(x, 10));
+    for (let n = a; n <= (b || a) && want.size < 8; n++) want.add(n);
+  }
+  const out = [];
+  if (want.size)
+    for (const l of String(md).split('\n')) {
+      const p = /^(?:\*\*)?<sup>(\d+)<\/sup>.*\^p(\d+)\s*$/.exec(l);
+      if (p && want.has(+p[1])) out.push(+p[2]);
+    }
+  if (!out.length && anchor) out.push(anchor);
+  return out;
 }
 
 /* ---------------- racconti paralleli (appendice A7) ---------------- */
@@ -934,4 +993,4 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh }) {
   }
 }
 
-export { AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };
+export { guidePars, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };

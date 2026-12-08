@@ -393,6 +393,9 @@ Lampada si collega a internet solo in questi casi:
 | jw.org (`b.jw-cdn.org`, `cfp2.jw-cdn.org`) | solo quando chiedi di scaricare un EPUB o di cercare i nuovi numeri | il simbolo e il numero della pubblicazione, come il pulsante "Scarica" del sito |
 | GitHub (`github.com/rubengrep/lampada-web`) | solo se accendi *Lampada web*, una volta per versione | niente: scarica `Lampada.html` |
 | [OpenRouter](https://openrouter.ai) | solo se attivi l'assistente AI con una tua chiave | la domanda e i paragrafi necessari per rispondere |
+| Fondi della cartina navigabile: [Esri](https://www.esri.com) (rilievo), [DARE](https://imperium.ahlfeldt.se) (mondo romano), [OpenStreetMap](https://www.openstreetmap.org) | solo quando apri la cartina navigabile | la zona e lo zoom che stai guardando, come ogni sito con una cartina |
+| GitHub (dati di [OpenBible.info](https://www.openbible.info/geo/) e [Natural Earth](https://www.naturalearthdata.com)), [Wikidata](https://www.wikidata.org) | solo quando premi *Ricalcola le coordinate* | niente di tuo: scarica i luoghi e i confini; a Wikidata chiede i dati dei luoghi trovati |
+| [Open-Meteo](https://open-meteo.com) | solo quando premi *Mostra il dislivello* su un percorso | le coordinate dei punti del percorso |
 
 Prima di ogni download da jw.org una finestra mostra il nome e l'indirizzo esatto di ogni file, il peso e il rimando alle [condizioni d'uso di jw.org](https://www.jw.org/it/condizioni-uso/): il download parte solo con la conferma, con una barra di avanzamento.
 
@@ -417,6 +420,9 @@ esbuild arriva da `npx` alla prima build, quindi nel vault non serve `node_modul
 
 - Caratteri inclusi: [Atkinson Hyperlegible](https://brailleinstitute.org/freefont), [Literata](https://github.com/googlefonts/literata) e [Merriweather](https://github.com/SorkinType/Merriweather), con licenza SIL Open Font License ([testo](LICENSE-fonts.txt)).
 - [sql.js](https://github.com/sql-js/sql.js) (licenza MIT), incluso nel plugin per leggere e scrivere i backup.
+- [Leaflet](https://leafletjs.com) (licenza BSD 2-Clause, [testo](src/vendor/leaflet-LICENSE.txt)), incluso nel plugin per la cartina navigabile.
+- Luoghi e coordinate: [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) (CC BY 4.0). Luogo di oggi, zona e Wikipedia: [Wikidata](https://www.wikidata.org) (CC0). Paesi e continenti: [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio). Altitudini: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), dal modello del terreno Copernicus.
+- Fondi della cartina: rilievo © [Esri](https://www.esri.com); mondo romano: [Digital Atlas of the Roman Empire](https://imperium.ahlfeldt.se) (DARE, CC BY 4.0); © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Ogni fonte è citata anche nell'angolo della cartina e, per ogni luogo, sotto «Fonti» nella sua scheda.
 
 ## Marchi
 

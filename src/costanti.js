@@ -123,6 +123,7 @@ const PANE_SECTIONS = [
   ['Nelle mie note', 'Nelle mie note'],
   ['Media', 'Media'],
   ['Citato in', 'Citato in'],
+  ['Luoghi', 'Luoghi del capitolo'],
   ['SCRABB', 'SCRABB'],
 ];
 const PANE_LABELS = new Map(PANE_SECTIONS);

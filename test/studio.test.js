@@ -1,7 +1,7 @@
 // Spunti per il commento: prompt rapidi, tetto delle fonti, risposta del modello → spunti con le fonti.
 const assert = require('assert');
 const { carica, obsidian } = require('./obsidian-finto');
-const { BibleView, LibraryView, SourceList, askAboutSources, splitCited, leadText, parsePresets, suggestComments, parseOutline } = carica(process.argv[2])._test;
+const { BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, parseOutline } = carica(process.argv[2])._test;
 
 // Schema del libro: punti dell'elenco col primo link biblico; i numeri soli sono i capitoli (Sommario).
 const schema = parseOutline(['---', 'title: x', '---', '# SOMMARIO', '-   [3](jwlibrary:///finder?bible=43003001-43003036) ^p11', '',
@@ -115,3 +115,22 @@ obsidian.requestUrl = async (o) => {
   console.error(e);
   process.exit(1);
 });
+
+// Guida alle ricerche: argomenti (anche sotto-argomenti), rimandi «Vedi:», riferimenti con ¶ e citazione, video.
+{
+  const g = parseGuide(['---', 'title: "Preghiera"', '---', '', '# Preghiera', '', 'Vedi: ^p2', '', '[[rsg_lodare_1|Lodare Geova]] ^p4', '',
+    '**Aiuto dagli altri**', '', '**Anziani** ^p8', '', '[[w1995_geova_1995884#^p21|Geova dà allo stanco potenza]] ^p11', '', '_w95 1/12 pp. 18-19_ ^p12', '',
+    '**Dare aiuto**', '', '[Preghiamo](https://www.jw.org/finder?lank=x) ^p20', '', '_jwb-099-9.v_ ^p21', '', '[[w2022_la_2022486|La preghiera]] ^p22'].join('\n'));
+  assert.deepStrictEqual(g.groups.map((x) => [x.title, x.items.length]), [['Vedi', 1], ['Aiuto dagli altri · Anziani', 1], ['Dare aiuto', 2]]);
+  assert.deepStrictEqual(g.groups[1].items[0], { title: 'Geova dà allo stanco potenza', file: 'w1995_geova_1995884', par: 21, cite: 'w95 1/12 pp. 18-19' });
+  assert.deepStrictEqual(g.groups[2].items.map((x) => [x.url || x.file, x.par || 0, x.cite || '']), [['https://www.jw.org/finder?lank=x', 0, 'jwb-099-9.v'], ['w2022_la_2022486', 0, '']]);
+}
+
+// Paragrafi di un riferimento della Guida: dai numeri della citazione, altrimenti dal link.
+{
+  const doc = ['**Titolo** ^p1', '', 'Primo. ^p2', '', '<sup>2</sup> Due. ^p3', '', '**<sup>3</sup>** Tre. ^p4', '', '<sup>4</sup> Quattro. ^p6'].join('\n');
+  assert.deepStrictEqual(guidePars(doc, 'w97 15/11 pp. 22-24 parr. 2-3', 0), [3, 4]);
+  assert.deepStrictEqual(guidePars(doc, 'w97 p. 8 parr. 2, 4', 0), [3, 6]);
+  assert.deepStrictEqual(guidePars(doc, 'w93 15/5 pp. 15-17', 21), [21]);
+  assert.deepStrictEqual(guidePars(doc, 'w93 par. 9', 0), []);
+}

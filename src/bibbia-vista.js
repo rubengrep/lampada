@@ -5,14 +5,15 @@ import { BIBLE_LANGS, renderBibleDownload } from './bibbia-epub.js';
 import { LIB_VIEW_TYPE } from './biblioteca-dati.js';
 import { interline } from './biblioteca-vista.js';
 import { CATEGORIES, HIGHLIGHTS, SECTION_ORDER, VIEW_TYPE, paneOrder, paneLabel, pubLang } from './costanti.js';
-import { fileMeta, fileSrc, readFile, renderMd } from './file.js';
-import { jwlTag } from './jwl-formati.js';
+import { geoPlaces, loadMaps, placeFold } from './cartine.js';
+import { fileAt, fileMeta, fileSrc, readFile, renderMd } from './file.js';
 import { SCRABB_TYPES } from './scrabb-dati.js';
-import { linkVerseToScrabb } from './scrabb-vista.js';
-import { categoryOf, codesFromJwUrl, parseRefLinks, compressVerses, extractBlock, jwTokenText, newGuid, norm, noteFreeText, parseNoteFile, refFromCodes, splitJwTokens, stripFrontmatter, verseCode } from './testo.js';
+import { GEO_LAYERS, linkVerseToScrabb, renderToday } from './scrabb-vista.js';
+import { BY_SEA_RE, distanceKm, nameMatcher, placesInText, routeStats, routeToList } from './cartine-geo.js';
+import { categoryOf, codesFromJwUrl, parseRefLinks, compressVerses, extractBlock, jwTokenText, norm, noteFreeText, parseNoteFile, refFromCodes, splitJwTokens, stripFrontmatter, verseCode } from './testo.js';
 import { Pager, ReadingModal, pageKey, placeSelBar, showDefinition } from './lettura.js';
-import { GOSPELS, ParallelModal, aiMenu, highlightParts, parallelsInChapter, renderRbi8Verse, showAiSuggestions, verseAiCtx, wordStudy } from './studio.js';
-import { PlacesModal, addGoToAction, addViewSwitch, autoHideBars, citedPars, fillCitePreview, hasBibleIn, langName, paneResizer, renderCitedIn, renderNoteCites, pubLangButton, setBarsHidden, viewKeys } from './ui.js';
+import { GOSPELS, ParallelModal, aiMenu, guidePars, quickDefinition, highlightParts, parallelsInChapter, parseGuide, renderRbi8Verse, showAiSuggestions, verseAiCtx, wordStudy } from './studio.js';
+import { PlacesModal, addGoToAction, noteForm, addViewSwitch, autoHideBars, citedPars, fillCitePreview, hasBibleIn, langName, paneResizer, renderCitedIn, renderNoteCites, pubLangButton, setBarsHidden, viewKeys } from './ui.js';
 
 /* ------------------------------------------------------------------ */
 /* Vista lettore                                                       */
@@ -137,6 +138,7 @@ class BibleView extends ItemView {
       this.redrawLinksSoon();
     }, { passive: true });
     this.registerDomEvent(this.paneEl, 'click', (evt) => this.onLinkClick(evt));
+    this.registerDomEvent(this.mainEl, 'click', (evt) => this.onNameClick(evt), { capture: true });
     this.registerDomEvent(this.paneEl, 'mouseover', (evt) => this.onLinkHover(evt));
 
     // Niente swipe per cambiare capitolo: scattava selezionando il testo. Si cambia con ‹ › (o girando pagina a pagine).
@@ -414,6 +416,17 @@ class BibleView extends ItemView {
               this.plugin.requestSave();
             })
         );
+      menu.addItem((i) =>
+        i
+          .setTitle(t('Nomi dei luoghi toccabili (prova)'))
+          .setIcon('map-pin')
+          .setChecked(!!this.plugin.ui.nameLinks)
+          .onClick(() => {
+            this.plugin.ui.nameLinks = !this.plugin.ui.nameLinks;
+            this.plugin.requestSave();
+            this.markNames();
+          })
+      );
       if (this.isGospel())
         menu.addItem((i) => i.setTitle(t('Racconti paralleli')).setIcon('columns-3').setChecked(!!this.plugin.ui.parallels).onClick(() => this.toggleParallels()));
       menu.addItem((i) =>
@@ -1326,6 +1339,7 @@ class BibleView extends ItemView {
       lastSpan.set(v, el);
     });
     this.applyMarks();
+    this.markNames();
 
     const showStudy = this.plugin.settings.showStudyMarkers;
     const showCites = this.plugin.settings.showCiteMarkers;
@@ -1359,6 +1373,104 @@ class BibleView extends ItemView {
         el.createSpan({ cls: 'lmp-ref-mark', text: '+', attr: { 'data-v': String(v), 'aria-label': t('Riferimenti') } });
       }
     }
+  }
+
+  /**
+   * Prova: nomi dei luoghi delle cartine sottolineati nel testo (CSS Custom Highlight: il testo non cambia, quindi
+   * evidenziazioni e selezione restano come sono). Il tocco lo riconosce onNameClick dalla posizione.
+   */
+  async markNames() {
+    const d = this.chapterData;
+    const clear = () => {
+      this.nameRanges = [];
+      if (window.CSS && CSS.highlights) CSS.highlights.delete('lmp-names');
+    };
+    if (!this.plugin.ui.nameLinks || !d || !this.mainEl || !(window.CSS && CSS.highlights && window.Highlight)) return clear();
+    if (this.nameRanges && this.nameRanges.length && this.nameRanges.chapter === d && this.nameRanges[0].range.startContainer.isConnected) return;
+    const maps = await loadMaps(this.plugin).catch(() => []);
+    if (d !== this.chapterData) return;
+    if (!this.nameMatch || this.nameMatch.maps !== maps) this.nameMatch = Object.assign(nameMatcher(geoPlaces(maps, true)), { maps });
+    const ranges = [];
+    for (const el of this.mainEl.querySelectorAll('.lmp-verse[data-v]')) {
+      // testo del versetto senza numero, note in calce e segni dei riferimenti; ogni pezzo sa da quale nodo viene
+      const parts = [];
+      let text = '';
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('.lmp-num, .lmp-fn, .lmp-ref-mark, .lmp-note-mark') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        parts.push({ n, at: text.length });
+        text += n.data;
+      }
+      const at = (i) => {
+        let k = parts.length - 1;
+        while (k > 0 && parts[k].at > i) k--;
+        return [parts[k].n, i - parts[k].at];
+      };
+      for (const h of this.nameMatch(text)) {
+        const r = document.createRange();
+        r.setStart(...at(h.index));
+        r.setEnd(...at(h.end - 1));
+        r.setEnd(r.endContainer, r.endOffset + 1);
+        ranges.push({ range: r, place: h.place, v: +el.dataset.v });
+      }
+    }
+    this.nameRanges = Object.assign(ranges, { chapter: d });
+    CSS.highlights.set('lmp-names', new Highlight(...ranges.map((x) => x.range)));
+  }
+
+  /** Tocco su un nome sottolineato: riquadro del luogo (e niente selezione del versetto). */
+  onNameClick(evt) {
+    if (!this.nameRanges || !this.nameRanges.length || evt.button) return;
+    const pos = document.caretRangeFromPoint && document.caretRangeFromPoint(evt.clientX, evt.clientY);
+    if (!pos) return;
+    const hit = this.nameRanges.find((x) => x.range.isPointInRange(pos.startContainer, pos.startOffset) && !(pos.startContainer === x.range.endContainer && pos.startOffset === x.range.endOffset));
+    if (!hit) return;
+    evt.preventDefault();
+    evt.stopPropagation();
+    this.showPlacePopover(hit);
+  }
+
+  async showPlacePopover({ range, place: p, v }) {
+    const d = this.chapterData;
+    const pop = this.popoverEl;
+    const label = p.name.replace(/\s*\([^)]*\)/g, '');
+    pop.empty();
+    pop.createDiv({ cls: 'lmp-pop-title', text: label });
+    const body = pop.createDiv('lmp-place-pop');
+    if (p.approx) body.createDiv({ cls: 'lmp-small lmp-muted', text: t('Posizione approssimativa, ricavata dalle cartine') });
+    const def = body.createDiv({ cls: 'lmp-place-def', text: t('Caricamento…') });
+    // Da dove si arriva: l'ultimo luogo (città, con le coordinate) nominato prima nel capitolo.
+    const before = this.nameRanges.filter((x) => x.range.compareBoundaryPoints(Range.START_TO_START, range) < 0 && x.place !== p && x.place.lat != null && !x.place.region).pop();
+    if (before && p.lat != null && !p.region) {
+      const km = distanceKm(before.place, p);
+      const sea = BY_SEA_RE.test(this.bible.verseText(d, v));
+      const r = routeStats([{ km, sea }]);
+      const x = { luogo: before.place.name.replace(/\s*\([^)]*\)/g, ''), v: before.v, km: Math.round(km), giorni: Math.max(1, Math.round(r.walk)), a: Math.max(1, Math.round(r.shipFast)), b: Math.max(1, Math.round(r.shipSlow)) };
+      const ship = x.a === x.b ? t('Da {luogo} (v. {v}): {km} km in linea d’aria, {giorni} in nave.', { ...x, giorni: x.a === 1 ? t('1 giorno') : t('{n} giorni', { n: x.a }) }) : t('Da {luogo} (v. {v}): {km} km in linea d’aria, da {a} a {b} giorni in nave.', x);
+      body.createDiv({ cls: 'lmp-place-dist', text: sea ? ship : t('Da {luogo} (v. {v}): {km} km in linea d’aria, circa {giorni} giorni a piedi.', x) });
+    }
+    renderToday(body, p);
+    if (p.maps && p.maps.length) body.createDiv({ cls: 'lmp-small lmp-muted', text: p.maps.length === 1 ? t('Su 1 cartina') : t('Su {n} cartine', { n: p.maps.length }) });
+    const bar = pop.createDiv('lmp-cite-pop-actions');
+    if (p.lat != null)
+      bar.createEl('button', { cls: 'mod-cta', text: t('Cartina navigabile') }).addEventListener('click', () => {
+        this.hidePopover();
+        this.plugin.openScrabb({ tab: 'cartine', map: '#geo', geoPlace: p.name });
+      });
+    bar.createEl('button', { text: t('Studia la parola') }).addEventListener('click', () => {
+      this.hidePopover();
+      this.peek = false;
+      this.paneVisible = true;
+      this.selectVerses([v], v);
+      this.paneStack.push({ word: label });
+      this.renderPane();
+      this.updateToolbar();
+    });
+    this.positionPopover(range, 380);
+    const q = await quickDefinition(this.plugin, label).catch(() => null);
+    if (!def.isConnected) return;
+    if (q) def.setText(q.text);
+    else def.remove();
+    this.positionPopover(range, 380);
   }
 
   /** Colora le parole evidenziate (intervalli di parole per versetto, come in JW Library). */
@@ -1919,6 +2031,8 @@ class BibleView extends ItemView {
     if (token !== this.paneToken) return;
     renderMine();
     this.renderScrabbSection(content, book, c, v);
+    await this.renderPlacesSection(content, book, c, v, token);
+    if (token !== this.paneToken) return;
     if (!sections.length && !(parsedNote && parsedNote.blocks.length) && !cites.length)
       content.createDiv({ cls: 'lmp-empty', text: t('Nessun approfondimento per questo versetto.') });
 
@@ -2012,6 +2126,109 @@ class BibleView extends ItemView {
     }
     const btn = sec.createEl('button', { cls: 'lmp-small-btn', text: t('+ Collega a un\'altra scheda') });
     btn.addEventListener('click', () => this.linkToScrabb(book, c, v));
+  }
+
+  /**
+   * Luoghi del capitolo: i luoghi delle cartine nominati nel capitolo, nell'ordine del racconto, su una piccola cartina
+   * (se ci sono le coordinate) e uniti in un percorso misurato, da aprire sulla cartina navigabile. Un nome toccato esce
+   * dal percorso (o ci rientra): un luogo solo nominato, o una persona con lo stesso nome; la scelta resta per il capitolo.
+   */
+  async renderPlacesSection(content, book, c, v, token) {
+    const maps = await loadMaps(this.plugin).catch(() => []);
+    if (token !== this.paneToken || !maps.length) return;
+    const d = this.chapterData;
+    const key = `${book.num}:${c}:${this.bible.prefix}`;
+    if (!this.chapterPlaces || this.chapterPlaces.key !== key || this.chapterPlaces.maps !== maps) {
+      const verses = [...d.verseLines.keys()].map((n) => [n, this.bible.verseText(d, n)]);
+      this.chapterPlaces = { key, maps, ...placesInText(verses, geoPlaces(maps, true)) };
+    }
+    const { places, seq, seqVerses } = this.chapterPlaces;
+    if (!places.length) return;
+    const sec = this.section(content, 'Luoghi', String(places.length));
+    const ui = this.plugin.ui;
+    const offKey = `${book.num}:${c}`;
+    const off = () => new Set((ui.placesOff || {})[offKey] || []);
+    const geo = (p) => p.lat != null;
+    const label = (p) => p.name.replace(/\s*\([^)]*\)/g, '');
+    const openPlace = (p) => this.plugin.openScrabb(geo(p) ? { tab: 'cartine', map: '#geo', geoPlace: p.name } : { tab: 'cartine', map: p.maps[0].key });
+    if (this.placesMap) this.placesMap.remove();
+    this.placesMap = null;
+    const draw = () => {
+      sec.empty();
+      if (this.placesMap) this.placesMap.remove();
+      this.placesMap = null;
+      const no = off();
+      const onMap = [...new Set(seq.filter(geo))];
+      // Tappe: le città, non le regioni (Macedonia, Asia) né i nomi tolti. Percorso solo se sono poche: un elenco di
+      // città (Giosuè 15, un centinaio) non è un viaggio.
+      const keep = seq.map((p, i) => [p, seqVerses[i]]).filter(([p]) => geo(p) && !p.region && !no.has(p.name)).filter(([p], i, a) => !a[i - 1] || p !== a[i - 1][0]);
+      const stops = keep.map(([p]) => p);
+      // in nave: il versetto in cui si arriva parla di navigare (Atti 16:11 «salpammo da Troas… verso Samotracia»)
+      const sea = keep.slice(1).map(([, at]) => BY_SEA_RE.test(this.bible.verseText(d, at)));
+      const route = stops.length > 1 && new Set(stops).size <= 25;
+      const chips = sec.createDiv('lmp-word-chips');
+      for (const { place: p, verses } of places) {
+        const out = no.has(p.name);
+        const tip = t('Versetti: {v}', { v: compressVerses(verses) });
+        const chip = chips.createEl('button', {
+          cls: `lmp-word-chip${verses.includes(v) ? ' is-here' : ''}${out ? ' is-off' : ''}`,
+          text: label(p),
+          attr: { 'aria-label': geo(p) && !p.region ? `${tip} · ${out ? t('Tocca per rimetterlo nel percorso') : t('Tocca per toglierlo dal percorso')}` : tip },
+        });
+        chip.addEventListener('click', () => {
+          if (!geo(p) || p.region) return openPlace(p);
+          const set = off();
+          if (set.has(p.name)) set.delete(p.name);
+          else set.add(p.name);
+          ui.placesOff = { ...(ui.placesOff || {}), [offKey]: [...set] };
+          if (!set.size) delete ui.placesOff[offKey];
+          this.plugin.requestSave();
+          draw();
+        });
+      }
+      if (!onMap.length) {
+        const b = sec.createEl('button', { cls: 'lmp-small-btn', text: t('Cartina navigabile: aggiungi le coordinate') });
+        b.addEventListener('click', () => this.plugin.openScrabb({ tab: 'cartine', map: null }));
+        return;
+      }
+      if (route) {
+        const r = routeStats(stops.slice(1).map((b, i) => ({ km: distanceKm(stops[i], b), sea: sea[i] })));
+        const n = { n: stops.length, km: Math.round(r.air), giorni: Math.max(1, Math.round(r.walk)) };
+        const ship = { a: Math.max(1, Math.round(r.shipFast)), b: Math.max(1, Math.round(r.shipSlow)) };
+        sec.createDiv({
+          cls: 'lmp-places-sum',
+          text: !r.sea ? t('Nel racconto: {n} tappe, {km} km in linea d’aria; a piedi circa {giorni} giorni.', n)
+            : !r.land ? t('Nel racconto: {n} tappe, {km} km in linea d’aria; in nave da {a} a {b} giorni.', { ...n, ...ship })
+            : t('Nel racconto: {n} tappe, {km} km in linea d’aria; a piedi circa {giorni} giorni, più da {a} a {b} giorni in nave.', { ...n, ...ship }),
+        });
+      }
+      const box = sec.createDiv('lmp-places-map');
+      const L = require('./vendor/leaflet.js');
+      const map = (this.placesMap = L.map(box, { zoomControl: false, scrollWheelZoom: false, attributionControl: false }));
+      const layer = GEO_LAYERS[(ui.scrabb || {}).geoLayer] || GEO_LAYERS.rilievo;
+      L.tileLayer(layer[0], { maxNativeZoom: layer[1], maxZoom: 16 }).addTo(map);
+      if (route) stops.slice(1).forEach((b, i) => L.polyline([[stops[i].lat, stops[i].lon], [b.lat, b.lon]], { className: `scrabb-geo-leg${sea[i] ? ' is-sea' : ''}`, interactive: false }).addTo(map));
+      const named = new Set(stops.length <= 12 ? stops : []);
+      for (const p of onMap) {
+        const here = places.find((x) => x.place === p).verses.includes(v);
+        const dim = p.approx || p.region || no.has(p.name);
+        const dot = L.circleMarker([p.lat, p.lon], { radius: here ? 7 : 5, className: `scrabb-geo-dot${dim ? ' is-approx' : ''}${here ? ' has-card' : ''}` }).addTo(map);
+        dot.bindTooltip(label(p), { permanent: named.has(p), direction: 'right', offset: [5, 0], className: 'scrabb-geo-label' });
+        dot.on('click', () => openPlace(p));
+      }
+      // La sezione può essere nascosta (pillola spenta): si inquadra quando ha una misura.
+      const fit = () => {
+        if (!box.clientWidth) return;
+        map.invalidateSize();
+        map.fitBounds((stops.length ? stops : onMap).map((p) => [p.lat, p.lon]), { padding: [30, 30], maxZoom: 9 });
+      };
+      new ResizeObserver(fit).observe(box);
+      if (route) {
+        const b = sec.createEl('button', { cls: 'lmp-small-btn', text: t('Apri sulla cartina navigabile') });
+        b.addEventListener('click', () => this.plugin.openScrabb({ tab: 'cartine', map: '#geo', route: routeToList(stops.map((p) => p.name), sea) }));
+      }
+    };
+    draw();
   }
 
   linkToScrabb(book, c, v) {
@@ -2116,120 +2333,23 @@ class BibleView extends ItemView {
     });
   }
 
-  /** Modulo per scrivere o modificare una nota (titolo, testo, etichette). */
-  async noteForm(container, initial, ctx, onCancel, before) {
-    await this.plugin.loadTagNames();
-    const form = createDiv('lmp-note-form');
-    if (before) container.insertBefore(form, before);
-    else container.appendChild(form);
-    let mark = initial.mark || '';
-    // Evidenziazioni del versetto: toccandone una, la nota si collega a quella e ne prende il testo come titolo.
+  /** Modulo per scrivere o modificare una nota sul versetto (vedi noteForm in ui.js). */
+  noteForm(container, initial, ctx, onCancel, before) {
     const d = this.chapterData;
     const marks = d ? this.plugin.marksFor(d.book.num, d.chapter).filter((m) => m.ranges.some((r) => r.v === ctx.v)) : [];
-    let pickRow = null;
-    if (marks.length) {
-      pickRow = form.createDiv('lmp-note-marks');
-      pickRow.createSpan({ cls: 'lmp-note-marks-label', text: t('Collega a:') });
-    }
-    const title = form.createEl('input', { type: 'text', cls: 'lmp-note-title-input', attr: { placeholder: t('Titolo') } });
-    title.value = initial.title && initial.title !== 'Nota' ? initial.title : '';
-    const drawPicks = () => {
-      if (!pickRow) return;
-      pickRow.querySelectorAll('.lmp-note-mark-pick').forEach((e) => e.remove());
-      for (const m of marks) {
-        const text = this.markText(m);
-        const pick = pickRow.createSpan({ cls: `lmp-note-mark-pick${m.id === mark ? ' is-active' : ''}`, text: text.length > 60 ? `${text.slice(0, 60)}…` : text });
-        pick.dataset.hl = m.color;
-        pick.addEventListener('click', () => {
-          const prev = marks.find((x) => x.id === mark);
-          mark = mark === m.id ? '' : m.id;
-          if (mark && (!title.value.trim() || (prev && title.value.trim() === this.markText(prev)))) title.value = text;
-          drawPicks();
-        });
-      }
-    };
-    drawPicks();
-    const body = form.createEl('textarea', { cls: 'lmp-note-body-input', attr: { placeholder: t('Scrivi la nota…'), rows: '5' } });
-    body.value = initial.content || '';
-    const grow = () => {
-      body.style.height = 'auto';
-      body.style.height = `${Math.min(body.scrollHeight + 2, 420)}px`;
-    };
-    body.addEventListener('input', grow);
-
-    const tags = [...(initial.tags || [])];
-    const tagsRow = form.createDiv('lmp-note-tags');
-    const chips = tagsRow.createDiv('lmp-tag-chips');
-    const listId = `lmp-tags-${Date.now()}`;
-    const tagInput = tagsRow.createEl('input', { type: 'text', cls: 'lmp-note-tag-input', attr: { placeholder: t('+ Etichetta'), list: listId } });
-    const datalist = tagsRow.createEl('datalist', { attr: { id: listId } });
-    for (const label of [...new Set(Object.values(this.plugin.tagNames || {}))].sort((a, b) => compare(a, b))) datalist.createEl('option', { attr: { value: label } });
-    const drawChips = () => {
-      chips.empty();
-      for (const t of tags) {
-        const chip = chips.createSpan({ cls: 'lmp-tag-chip', text: `${this.plugin.tagLabel(t)} ×` });
-        chip.addEventListener('click', () => {
-          tags.splice(tags.indexOf(t), 1);
-          drawChips();
-        });
-      }
-    };
-    const addTag = () => {
-      const label = tagInput.value.trim();
-      if (!label) return;
-      const key = jwlTag(label);
-      if (key && !tags.includes(key)) {
-        tags.push(key);
-        if (!this.plugin.tagNames) this.plugin.tagNames = {};
-        if (!this.plugin.tagNames[key]) this.plugin.tagNames[key] = label;
-      }
-      tagInput.value = '';
-      drawChips();
-    };
-    tagInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ',') {
-        e.preventDefault();
-        addTag();
-      }
-    });
-    tagInput.addEventListener('change', addTag);
-    drawChips();
-
-    const buttons = form.createDiv('lmp-note-form-buttons');
-    const cancel = buttons.createEl('button', { text: t('Annulla') });
-    const save = buttons.createEl('button', { cls: 'mod-cta', text: t('Salva') });
-    cancel.addEventListener('click', () => {
-      form.remove();
-      onCancel && onCancel();
-    });
-    save.addEventListener('click', async () => {
-      addTag();
-      if (!title.value.trim() && !body.value.trim()) {
-        new Notice(t('Scrivi un titolo o un testo'));
-        return;
-      }
-      save.disabled = true;
-      try {
-        await this.plugin.saveJwlNote(ctx, {
-          ...initial,
-          mark,
-          guid: initial.guid || newGuid(),
-          title: title.value.trim(),
-          content: body.value.replace(/\r\n/g, '\n').trim(),
-          tags,
-        });
+    return noteForm(this.plugin, container, initial, {
+      marks,
+      markText: (m) => this.markText(m),
+      onCancel,
+      before,
+      onSave: async (note) => {
+        await this.plugin.saveJwlNote(ctx, note);
         if (this.chapterData) this.chapterNotes = await this.loadChapterNotes(this.chapterData.book, this.chapterData.chapter);
         this.decorateVerses();
         this.layoutMarginNotes();
         this.renderPane();
-      } catch (e) {
-        console.error('[lampada] salvataggio della nota non riuscito', e);
-        new Notice(t('Nota non salvata: {errore}', { errore: e.message }));
-        save.disabled = false;
-      }
+      },
     });
-    (initial.guid ? body : title).focus();
-    grow();
   }
 
   /** Sezione "Bibbia con riferimenti" del versetto (vedi renderRbi8Verse). */
@@ -2555,6 +2675,33 @@ class BibleView extends ItemView {
       }
     }
 
+    if (res.guida.length) {
+      await this.renderGuide(content, res.guida);
+      if (token !== this.paneToken) return;
+    }
+
+    // Un luogo: le cartine dove compare e la cartina navigabile (si aprono in SCRABB → Cartine).
+    const maps = await loadMaps(this.plugin).catch(() => []);
+    if (token !== this.paneToken) return;
+    const k = placeFold(entry.word);
+    const isPlace = (p) => [p.name, ...p.aliases].some((n) => placeFold(n) === k);
+    const onMaps = maps.filter((m) => m.places.some(isPlace));
+    if (onMaps.length) {
+      const sec = this.section(content, 'Cartine', String(onMaps.length));
+      const row = (icon, title, sub, state) => {
+        const r = sec.createDiv('scrabb-map-row');
+        setIcon(r.createSpan(), icon);
+        const txt = r.createSpan('scrabb-map-row-text');
+        txt.createSpan({ text: title });
+        txt.createSpan({ cls: 'scrabb-map-row-pub', text: sub });
+        r.addEventListener('click', () => this.plugin.openScrabb({ tab: 'cartine', ...state }));
+      };
+      const geo = geoPlaces(maps).find(isPlace);
+      if (geo) renderToday(sec, geo);
+      if (geo) row('globe', t('Cartina navigabile'), geo.approx ? t('Posizione approssimativa, ricavata dalle cartine') : `${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}`, { map: '#geo', geoPlace: geo.name });
+      for (const m of onMaps) row('map', m.title, m.pub, { map: m.key });
+    }
+
     // Concordanza: tutti i versetti con la parola (o una parola con la stessa radice), libro per libro.
     const sec = this.section(content, 'Nella Bibbia');
     const status = sec.createDiv({ cls: 'lmp-empty lmp-small', text: t('Cerco nei versetti…') });
@@ -2586,6 +2733,79 @@ class BibleView extends ItemView {
           row.addEventListener('click', () => this.navigate({ book: h.book, chapter: h.chapter, verse: h.verse }));
         }
       });
+    }
+  }
+
+  /**
+   * Guida alle ricerche: la voce più vicina aperta qui, per argomenti; un riferimento della biblioteca toccato mostra il suo
+   * paragrafo (con «Apri»), una voce della Guida si apre, un video va su jw.org. Le altre voci in pillole.
+   */
+  async renderGuide(content, entries) {
+    const [main, ...rest] = entries;
+    const lib = this.plugin.library;
+    await lib.ensureLoaded().catch(() => null);
+    const g = parseGuide(await readFile(this.app, main.file).catch(() => ''));
+    const n = g.groups.reduce((s, x) => s + x.items.length, 0);
+    const sec = this.section(content, 'Guida per le ricerche', n ? String(n) : '');
+    const openEntry = (file) => this.plugin.openPerspicacia({ perspicacia: file, path: main.file.path });
+    const head = sec.createDiv({ cls: 'lmp-guide-title', text: main.title, attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri la voce') } });
+    head.addEventListener('click', () => openEntry(main.file.basename));
+    const item = (list, x) => {
+      const row = list.createDiv('lmp-guide-item');
+      const top = row.createDiv('lmp-guide-item-head');
+      top.createSpan({ cls: 'lmp-guide-item-title', text: x.title });
+      if (x.cite) top.createSpan({ cls: 'lmp-guide-cite', text: x.cite });
+      const d = x.file && lib.byFile && lib.byFile.get(x.file);
+      let run = null;
+      if (x.file && x.file.startsWith('rsg_')) run = () => openEntry(x.file);
+      else if (d) {
+        // i paragrafi citati qui sotto (tocca per aprire lì); senza paragrafi si apre il documento
+        let box = null;
+        run = async () => {
+          if (box) return box.remove(), (box = null);
+          box = row.createDiv({ cls: 'lmp-guide-pars', text: t('Caricamento…') });
+          const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+          const pars = guidePars(f ? await readFile(this.app, f).catch(() => '') : '', x.cite, x.par);
+          if (!pars.length) {
+            box.remove();
+            box = null;
+            return this.plugin.openLibraryDoc(d);
+          }
+          const texts = await Promise.all(pars.map((p) => lib.paragraphText(d, p).catch(() => '')));
+          box.empty();
+          pars.forEach((p, i) => {
+            const par = box.createDiv({ cls: 'lmp-guide-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri al paragrafo {n}', { n: p }) } });
+            par.appendText((texts[i] || t('Testo del paragrafo non trovato.')).replace(/`/g, ''));
+            par.addEventListener('click', () => this.plugin.openLibraryDoc(d, p));
+          });
+          box.createEl('button', { cls: 'lmp-small-btn', text: t('Apri la pubblicazione') }).addEventListener('click', () => this.plugin.openLibraryDoc(d, pars[0]));
+        };
+      }
+      else if (x.url) run = () => window.open(x.url);
+      if (!run) return row.addClass('is-missing');
+      top.setAttr('role', 'button');
+      top.setAttr('tabindex', '0');
+      top.addEventListener('click', run);
+      top.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), run()));
+    };
+    for (const grp of g.groups) {
+      const det = sec.createEl('details', { cls: 'lmp-word-book' });
+      const sum = det.createEl('summary', { text: grp.title || main.title });
+      sum.createSpan({ cls: 'lmp-badge', text: String(grp.items.length) });
+      det.open = g.groups.length === 1;
+      const fill = () => {
+        if (det.dataset.done) return;
+        det.dataset.done = '1';
+        const list = det.createDiv('lmp-guide-list');
+        for (const x of grp.items) item(list, x);
+      };
+      if (det.open) fill();
+      det.addEventListener('toggle', () => det.open && fill());
+    }
+    if (!g.groups.length) sec.createDiv({ cls: 'lmp-empty lmp-small', text: t('Questa voce non ha riferimenti.') });
+    if (rest.length) {
+      const chips = sec.createDiv('lmp-word-chips lmp-guide-more');
+      for (const p of rest) chips.createEl('button', { cls: 'lmp-word-chip', text: p.title }).addEventListener('click', () => openEntry(p.file.basename));
     }
   }
 

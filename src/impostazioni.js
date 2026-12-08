@@ -275,6 +275,12 @@ class BibleSettingTab extends PluginSettingTab {
         })
       );
 
+    /* ---------- Crediti delle cartine ---------- */
+    containerEl.createEl('p', {
+      cls: 'setting-item-description lmp-legal',
+      text: t('Cartine e luoghi: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (pubblico dominio); Open-Meteo (CC BY 4.0); fondi Esri, DARE (CC BY 4.0) e OpenStreetMap (ODbL).'),
+    });
+
     /* ---------- Marchi ---------- */
     containerEl.createEl('p', {
       cls: 'setting-item-description lmp-legal',

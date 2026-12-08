@@ -1,5 +1,18 @@
 # Novità
 
+## 0.26.0 — 2026-12-08
+
+- Nuova sezione «Cartine» in SCRABB: le cartine della Biblioteca (Perspicacia, «Vedete il buon paese», appendici della Bibbia per lo studio) con i luoghi che mostrano. Tocca un luogo dell'elenco e lo vedi evidenziato sulla cartina; se un punto manca o è al posto sbagliato, puoi segnarlo o spostarlo tu.
+- Cartina navigabile: tutti i luoghi su una mappa, con ricerca e tre fondi (rilievo, mondo romano, OpenStreetMap). Puoi nascondere i luoghi per vedere solo la cartina e rivedere i percorsi salvati, in ordine di data.
+- «Misura»: tocca dei luoghi o dei punti qualsiasi della cartina per sapere i km in linea d'aria e quanti giorni servivano a piedi, con gli animali o in nave. Puoi vedere anche le salite e le discese, e salvare il percorso nella scheda di un evento.
+- Scheda di un luogo: il luogo di oggi, il paese, la zona, l'altitudine e le cartine dove compare. «Crea le schede dei luoghi» le crea tutte insieme.
+- Bibbia: «Luoghi del capitolo» e, in prova dal menu ⋯, i nomi dei luoghi toccabili, con la distanza dal luogo precedente.
+- Le coordinate vengono dai dati aperti di OpenBible.info, confrontati con le cartine. Si scaricano (circa 12 MB) solo quando premi «Ricalcola le coordinate».
+- Note su qualsiasi paragrafo delle pubblicazioni, come in JW Library®: «+ Aggiungi nota» nel pannello del paragrafo, oppure seleziona del testo e tocca la nota. Le note si modificano lì e passano nel backup che esporti per JW Library®.
+- Toccando un paragrafo, il pannello mostra anche le altre pubblicazioni che cita, con il paragrafo citato. Toccane una per leggerla.
+- Rimandi ad altre pubblicazioni: si apre il paragrafo citato. Se nella biblioteca c'è solo un estratto senza quel punto, Lampada lo dice e lo apre su jw.org.
+- Nelle impostazioni, i crediti delle fonti di cartine e luoghi.
+
 ## 0.25.5 — 2026-12-06
 
 - Guida alle ricerche più leggibile: i versetti fanno da intestazione, sotto ogni titolo c’è la sigla in piccolo e i rimandi «Vedi:» sono pulsanti.

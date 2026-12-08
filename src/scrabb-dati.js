@@ -2,6 +2,7 @@ import { TFile, debounce, normalizePath } from 'obsidian';
 import { DEFAULT_SETTINGS } from './costanti.js';
 import { verseCode } from './testo.js';
 import { compare, formatDate, t } from './lingua.js';
+import { parsePositions } from './cartine.js';
 
 /* ------------------------------------------------------------------ */
 /* SCRABB: schede di studio collegate (principi, modelli, illustrazioni, cronologia, mappa) */
@@ -242,6 +243,8 @@ class ScrabbIndex {
         versetti: scrabbList(fm.versetti).map(String),
         fonti: scrabbFonti(fm.fonti),
         perspicacia: scrabbLinkpaths(fm.perspicacia)[0] || null,
+        posizioni: parsePositions(scrabbList(fm.posizioni)),
+        percorso: scrabbList(fm.percorso).map(String),
         links: [],
         missing: [],
         refs: [],
@@ -431,7 +434,7 @@ class ScrabbIndex {
   }
 
   /** Crea una nuova scheda; `links` sono nomi di schede da collegare nel frontmatter. */
-  async create({ name, tipo, versetti = [], links = [], body = '', extra = {}, fonti = [] }) {
+  async create({ name, tipo, versetti = [], links = [], body = '', extra = {}, fonti = [], aliases = [] }) {
     name = scrabbSafeName(name);
     if (!name) throw new Error(t('Nome mancante'));
     const folder = normalizePath(`${this.folder}/${SCRABB_TYPES[tipo].folder}`);
@@ -447,6 +450,7 @@ class ScrabbIndex {
     }
     const q = (s) => JSON.stringify(String(s));
     const fm = ['---', `tipo: ${tipo}`];
+    if (aliases.length) fm.push('aliases:', ...aliases.map((v) => `  - ${q(v)}`));
     for (const [k, v] of Object.entries(extra)) fm.push(`${k}: ${typeof v === 'number' ? v : q(v)}`);
     if (versetti.length) fm.push('versetti:', ...versetti.map((v) => `  - ${q(v)}`));
     if (fonti.length) fm.push('fonti:', ...fonti.map((v) => `  - ${q(v)}`));

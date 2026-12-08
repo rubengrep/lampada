@@ -18,6 +18,17 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
   assert.ok(!sameNoteTitle('Altro titolo', long));
 }
 
+// Nota scritta in Lampada su un paragrafo: l'esportazione ne legge documento, paragrafo e lingua dalla riga del link.
+{
+  const { formatNoteBlock } = carica(process.argv[2])._test;
+  const linkLine = '**Titolo** · [¶7 in JW Library](jwlibrary:///finder?docid=2023401&par=7&wtlocale=E) · [[w_x_2023401#^p7|¶7 nel vault]]';
+  const [blk] = parseJwlBlocks(formatNoteBlock({ guid: 'ABCDEF12-3456', title: 'T', content: 'testo', tags: [], linkLine }));
+  assert.deepStrictEqual(blk.doc, { doc: '2023401', par: 7, lang: 'E' });
+  assert.strictEqual(blk.content, 'testo');
+  const [base] = parseJwlBlocks(formatNoteBlock({ guid: 'ABCDEF12-3457', title: 'T', content: '', tags: [], linkLine: '**T** · [Apri in JW Library](jwlibrary:///finder?docid=5)' }));
+  assert.deepStrictEqual(base.doc, { doc: '5', par: null, lang: undefined });
+}
+
 (async () => {
   // zip → unzip restituisce gli stessi file
   const files = [{ name: 'a.txt', data: new TextEncoder().encode('ciao '.repeat(200)) }, { name: 'b.bin', data: new Uint8Array([0, 1, 2, 255]) }];

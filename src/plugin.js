@@ -20,7 +20,7 @@ import { BibleSettingTab } from './impostazioni.js';
 import { NoteIndex } from './indice-note.js';
 import { MEASURES, READING_THEMES } from './lettura.js';
 import { JwlExportModal } from './jwl-esporta.js';
-import { jwlTag, unzipEntries } from './jwl-formati.js';
+import { formatIssue, jwlTag, safeFileName, unzipEntries } from './jwl-formati.js';
 import { JwlImportModal, JwlImporter } from './jwl-importa.js';
 import { SCRABB_ALL_LISTS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_VIEW_TYPE, ScrabbIndex, scrabbBody, scrabbFold, scrabbListOf } from './scrabb-dati.js';
 import { ScrabbNewModal, ScrabbPickModal, ScrabbSuggest, ScrabbView } from './scrabb-vista.js';
@@ -1711,7 +1711,38 @@ class LampadaPlugin extends Plugin {
 
   /** Scrive (o aggiorna) un blocco di nota JW Library nella nota del versetto. */
   async saveJwlNote(ctx, note) {
-    const file = await this.ensureNoteFile(ctx.book, ctx.c, ctx.v, ctx.verseText);
+    await this.writeNoteBlock(await this.ensureNoteFile(ctx.book, ctx.c, ctx.v, ctx.verseText), note);
+  }
+
+  /**
+   * Nota su un paragrafo (par; null = sul documento) della pubblicazione d: nel file della pubblicazione in
+   * «<note>/JW Library», lo stesso dell'importazione da JW Library®. Una nota che c'è già resta nel suo file.
+   */
+  async savePubNote(d, note) {
+    let file = note.file;
+    if (!file) {
+      const folder = normalizePath(`${this.settings.notesFolder}/JW Library`);
+      const issue = /^\d{6,8}$/.test(d.issue || '') ? formatIssue(d.issue.padEnd(8, '0')) : '';
+      const path = `${folder}/${safeFileName(`${d.pub.symbol}${issue ? ` ${issue}` : ''}`)}.md`;
+      file = this.app.vault.getAbstractFileByPath(path);
+      if (!file) {
+        if (!this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
+        const fm = ['---', `pubblicazione: "${d.pub.symbol}"`, issue ? `numero: "${issue}"` : null, 'tags: ["jw-library"]', '---'].filter(Boolean);
+        file = await this.app.vault.create(path, `${fm.join('\n')}\n# ${d.pub.title}${issue ? ` (${issue})` : ''}\n`);
+      }
+    }
+    const { par } = note;
+    const { lang } = this.langField();
+    // stessa riga dell'importazione; wtlocale = lingua del documento, se non è quella base (serve all'esportazione)
+    const linkLine =
+      note.linkLine ||
+      `**${d.title}** · [${par ? `¶${par}` : 'Apri'} in JW Library](jwlibrary:///finder?docid=${d.id}${par ? `&par=${par}` : ''}${lang ? `&wtlocale=${lang}` : ''})` +
+        (d.file ? ` · [[${d.file}${par ? `#^p${par}` : ''}|${par ? `¶${par}` : 'apri'} nel vault]]` : '');
+    await this.writeNoteBlock(file, { ...note, linkLine });
+    this.pubNoteIndex = null;
+  }
+
+  async writeNoteBlock(file, note) {
     const md = formatNoteBlock(note);
     await this.app.vault.process(file, (text) => {
       const parsed = parseNoteFile(text);
@@ -1780,7 +1811,7 @@ class LampadaPlugin extends Plugin {
     this.pubNoteIndex = null;
     window.clearTimeout(this.pubNoteTimer);
     this.pubNoteTimer = window.setTimeout(() => {
-      for (const v of this.viewsOf(LIB_VIEW_TYPE, 'lib')) if (v instanceof LibraryView) v.renderDocNotes();
+      for (const v of this.viewsOf(LIB_VIEW_TYPE, 'lib')) if (v instanceof LibraryView) v.renderDocNotes(true);
     }, 800);
   }
 

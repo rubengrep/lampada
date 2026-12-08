@@ -142,6 +142,12 @@ class LibraryData {
     return weeks;
   }
 
+  /** Paragrafi del rimando che ci sono davvero nel documento d (vedi citedParsIn). */
+  async citedIn(d, pars, label) {
+    const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+    return citedParsIn(f ? await readFile(this.app, f) : '', pars, label);
+  }
+
   async paragraphText(d, par) {
     const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     if (!f) return '';
@@ -365,6 +371,35 @@ function docParagraphText(md, par) {
     .trim();
 }
 
+/**
+ * Molti documenti della biblioteca sono estratti: solo la parte che un'altra pubblicazione cita. Un rimando può quindi
+ * portare a un paragrafo che nel file non c'è. pars: paragrafi del link (^pN); senza, i numeri stampati dell'etichetta
+ * («parr. 7-8», cercati tra i <sup>N</sup>; il primo paragrafo non ha il numero). → { pars: quelli che ci sono,
+ * missing: il punto citato non c'è }. Un documento senza numeri stampati (es. le voci di Perspicacia) non si giudica.
+ */
+function citedParsIn(md, pars, label) {
+  const have = [...md.matchAll(/\^p(\d+)[ \t]*$/gm)].map((m) => +m[1]);
+  if (pars && pars.length) {
+    const ok = pars.filter((p) => have.includes(p));
+    return { pars: ok, missing: !ok.length };
+  }
+  const m = /\bparr?\.\s*(\d+)(?:\s*[-–]\s*(\d+)(?!\d)(?!\s*parr?\.))?/.exec(label || '');
+  const byNum = new Map([...md.matchAll(/^\s*(?:\*\*)?<sup>(\d+)<\/sup>.*\^p(\d+)[ \t]*$/gm)].map((x) => [+x[1], +x[2]]));
+  if (!m || !byNum.size) return { pars: [], missing: false };
+  const out = [];
+  for (let n = +m[1]; n <= +(m[2] || m[1]); n++) {
+    let p = byNum.get(n);
+    if (p == null && n === 1 && byNum.has(2)) p = have.filter((x) => x < byNum.get(2)).pop();
+    if (p != null) out.push(p);
+  }
+  return { pars: out, missing: !out.length };
+}
+
+/** Il documento su jw.org (anche nell'app, se c'è), al paragrafo par se si sa. */
+function jwFinderUrl(settings, docid, par) {
+  return `https://www.jw.org/finder?wtlocale=${settings.bibleLang || 'I'}&docid=${docid}${par ? `&par=${par}` : ''}`;
+}
+
 /* ---------------- settimana delle adunanze ---------------- */
 
 function isoDate(d) {
@@ -498,4 +533,4 @@ function epubLink(epub, doc, link) {
   return out.length ? { t: link.textContent, ex: out } : null;
 }
 
-export { LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, docParagraphText, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };
+export { LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, docParagraphText, citedParsIn, jwFinderUrl, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };

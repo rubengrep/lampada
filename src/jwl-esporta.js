@@ -111,13 +111,19 @@ function parseJwlBlocks(text) {
     const marker = JWL_MARKER_RE.exec((lines[1] || '').trim());
     if (!head || !marker) continue;
     let body = lines.slice(2);
-    if (body.length && /^\*\*.*jwlibrary:\/\/\/finder\?docid=/.test(body[0])) body = body.slice(1);
+    let doc = null;
+    if (body.length && /^\*\*.*jwlibrary:\/\/\/finder\?docid=/.test(body[0])) {
+      // nota su una pubblicazione: documento, paragrafo e (se non è quella base) lingua
+      const m = /docid=(\d+)(?:&par=(\d+))?(?:&wtlocale=([A-Z]+))?/.exec(body[0]);
+      doc = { doc: m[1], par: m[2] ? +m[2] : null, lang: m[3] || undefined };
+      body = body.slice(1);
+    }
     const stop = body.findIndex((l) => /^(#{1,2} |---\s*$)/.test(l));
     if (stop >= 0) body = body.slice(0, stop);
     let content = body.join('\n').replace(/\r\n/g, '\n').trim();
     // Riga finale aggiunta all'importazione: tag e data.
     content = content.replace(/\n*(?:#[^\s#]+(?: #[^\s#]+)*)?(?: · )?(?:\*JW Library · \d{4}-\d{2}-\d{2}\*)?$/, '').trim();
-    out.push({ guid: marker[1], mark: marker[2] || '', title: head[1].trim(), content });
+    out.push({ guid: marker[1], mark: marker[2] || '', title: head[1].trim(), content, doc });
   }
   return out;
 }
@@ -304,6 +310,19 @@ class JwlExporter {
               blk.title,
               blk.content,
               r.verse,
+            ]);
+            res.notesAdded++;
+          } else if (blk.doc) {
+            // nota scritta in Lampada su un paragrafo (BlockType 1) o sul documento (0)
+            const um = blk.mark ? one('SELECT UserMarkId AS id FROM UserMark WHERE UserMarkGuid = ?', [blk.mark]) : null;
+            exec('INSERT INTO Note (Guid, UserMarkId, LocationId, Title, Content, BlockType, BlockIdentifier) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+              blk.guid,
+              um ? um.id : null,
+              docLocationId(blk.doc),
+              blk.title,
+              blk.content,
+              blk.doc.par ? 1 : 0,
+              blk.doc.par,
             ]);
             res.notesAdded++;
           } else res.notesSkipped++;

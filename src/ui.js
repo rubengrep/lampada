@@ -1,7 +1,9 @@
-import { Menu, Modal, Scope, setIcon, Platform, normalizePath } from 'obsidian';
-import { CITE_CATEGORIES, CITE_PERIODICALS } from './biblioteca-dati.js';
+import { Menu, Modal, Notice, Scope, setIcon, Platform, normalizePath } from 'obsidian';
+import { jwlTag } from './jwl-formati.js';
+import { newGuid } from './testo.js';
+import { CITE_CATEGORIES, CITE_PERIODICALS, jwFinderUrl } from './biblioteca-dati.js';
 import { renderMd } from './file.js';
-import { JW_LANGS, t } from './lingua.js';
+import { JW_LANGS, compare, t } from './lingua.js';
 import { BIBLE_LANGS } from './bibbia-epub.js';
 import { langRoot } from './costanti.js';
 
@@ -300,6 +302,16 @@ function citedPars(a, linktext) {
  */
 async function fillCitePreview(el, plugin, d, pars, open) {
   const MAX = 5;
+  const cited = await plugin.library.citedIn(d, pars, '');
+  if (cited.missing) {
+    el.createDiv({ cls: 'lmp-pop-title', text: d.pub.title });
+    el.createDiv({ cls: 'lmp-cite-pop-doc', text: d.title });
+    el.createDiv({ cls: 'lmp-cite-pop-par', text: t('Nella biblioteca c’è solo un estratto di questo documento, senza il punto citato.') });
+    const url = jwFinderUrl(plugin.settings, d.id, pars[0]);
+    el.createDiv('lmp-cite-pop-actions').createEl('button', { cls: 'mod-cta', text: t('Apri su jw.org') }).addEventListener('click', () => window.open(url));
+    return;
+  }
+  if (cited.pars.length) pars = cited.pars;
   const texts = await Promise.all(pars.slice(0, MAX).map((p) => plugin.library.paragraphText(d, p).catch(() => '')));
   el.createDiv({ cls: 'lmp-pop-title', text: d.pub.title });
   el.createDiv({ cls: 'lmp-cite-pop-doc', text: d.title });
@@ -495,4 +507,118 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
   return close;
 }
 
-export { imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };
+
+/**
+ * Modulo per scrivere o modificare una nota come in JW Library® (titolo, testo, etichette), per i versetti e per i
+ * paragrafi delle pubblicazioni. marks: evidenziazioni lì vicino; toccandone una la nota si collega a quella e ne prende
+ * il testo come titolo (markText). onSave(nota) la scrive; un errore lascia il modulo aperto.
+ */
+async function noteForm(plugin, container, initial, { marks = [], markText, onSave, onCancel, before }) {
+  await plugin.loadTagNames();
+  const form = createDiv('lmp-note-form');
+  if (before) container.insertBefore(form, before);
+  else container.appendChild(form);
+  let mark = initial.mark || '';
+  let pickRow = null;
+  if (marks.length) {
+    pickRow = form.createDiv('lmp-note-marks');
+    pickRow.createSpan({ cls: 'lmp-note-marks-label', text: t('Collega a:') });
+  }
+  const title = form.createEl('input', { type: 'text', cls: 'lmp-note-title-input', attr: { placeholder: t('Titolo') } });
+  title.value = initial.title && initial.title !== 'Nota' ? initial.title : '';
+  const drawPicks = () => {
+    if (!pickRow) return;
+    pickRow.querySelectorAll('.lmp-note-mark-pick').forEach((e) => e.remove());
+    for (const m of marks) {
+      const text = markText(m);
+      const pick = pickRow.createSpan({ cls: `lmp-note-mark-pick${m.id === mark ? ' is-active' : ''}`, text: text.length > 60 ? `${text.slice(0, 60)}…` : text });
+      pick.dataset.hl = m.color;
+      pick.addEventListener('click', () => {
+        const prev = marks.find((x) => x.id === mark);
+        mark = mark === m.id ? '' : m.id;
+        if (mark && (!title.value.trim() || (prev && title.value.trim() === markText(prev)))) title.value = text;
+        drawPicks();
+      });
+    }
+  };
+  drawPicks();
+  const body = form.createEl('textarea', { cls: 'lmp-note-body-input', attr: { placeholder: t('Scrivi la nota…'), rows: '5' } });
+  body.value = initial.content || '';
+  const grow = () => {
+    body.style.height = 'auto';
+    body.style.height = `${Math.min(body.scrollHeight + 2, 420)}px`;
+  };
+  body.addEventListener('input', grow);
+
+  const tags = [...(initial.tags || [])];
+  const tagsRow = form.createDiv('lmp-note-tags');
+  const chips = tagsRow.createDiv('lmp-tag-chips');
+  const listId = `lmp-tags-${Date.now()}`;
+  const tagInput = tagsRow.createEl('input', { type: 'text', cls: 'lmp-note-tag-input', attr: { placeholder: t('+ Etichetta'), list: listId } });
+  const datalist = tagsRow.createEl('datalist', { attr: { id: listId } });
+  for (const label of [...new Set(Object.values(plugin.tagNames || {}))].sort((a, b) => compare(a, b))) datalist.createEl('option', { attr: { value: label } });
+  const drawChips = () => {
+    chips.empty();
+    for (const t of tags) {
+      const chip = chips.createSpan({ cls: 'lmp-tag-chip', text: `${plugin.tagLabel(t)} ×` });
+      chip.addEventListener('click', () => {
+        tags.splice(tags.indexOf(t), 1);
+        drawChips();
+      });
+    }
+  };
+  const addTag = () => {
+    const label = tagInput.value.trim();
+    if (!label) return;
+    const key = jwlTag(label);
+    if (key && !tags.includes(key)) {
+      tags.push(key);
+      if (!plugin.tagNames) plugin.tagNames = {};
+      if (!plugin.tagNames[key]) plugin.tagNames[key] = label;
+    }
+    tagInput.value = '';
+    drawChips();
+  };
+  tagInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      addTag();
+    }
+  });
+  tagInput.addEventListener('change', addTag);
+  drawChips();
+
+  const buttons = form.createDiv('lmp-note-form-buttons');
+  const cancel = buttons.createEl('button', { text: t('Annulla') });
+  const save = buttons.createEl('button', { cls: 'mod-cta', text: t('Salva') });
+  cancel.addEventListener('click', () => {
+    form.remove();
+    onCancel && onCancel();
+  });
+  save.addEventListener('click', async () => {
+    addTag();
+    if (!title.value.trim() && !body.value.trim()) {
+      new Notice(t('Scrivi un titolo o un testo'));
+      return;
+    }
+    save.disabled = true;
+    try {
+      await onSave({
+        ...initial,
+        mark,
+        guid: initial.guid || newGuid(),
+        title: title.value.trim(),
+        content: body.value.replace(/\r\n/g, '\n').trim(),
+        tags,
+      });
+    } catch (e) {
+      console.error('[lampada] salvataggio della nota non riuscito', e);
+      new Notice(t('Nota non salvata: {errore}', { errore: e.message }));
+      save.disabled = false;
+    }
+  });
+  (initial.guid ? body : title).focus();
+  grow();
+}
+
+export { noteForm, imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };
