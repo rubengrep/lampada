@@ -1234,9 +1234,19 @@ class LampadaPlugin extends Plugin {
 
   /** Il versetto in una scheda nuova della Bibbia (le altre restano dove sono). */
   async openReaderInNewTab(ref) {
+    // Con la vista unica: una scheda di Lampada intera (Bibbia, Biblioteca…), non il lettore da solo.
+    if (this.settings.appShell) return this.openShellTab({ area: 'bible', bible: ref });
     const leaf = this.app.workspace.getLeaf('tab');
     await leaf.setViewState({ type: VIEW_TYPE, active: true, state: ref });
     await this.app.workspace.revealLeaf(leaf);
+  }
+
+  /** Una scheda di Lampada in più (state come quello del guscio: { area, bible, lib… }). */
+  async openShellTab(state) {
+    const leaf = this.app.workspace.getLeaf('tab');
+    await leaf.setViewState({ type: APP_VIEW_TYPE, active: true, state });
+    await this.app.workspace.revealLeaf(leaf);
+    this.lastShellLeaf = leaf;
   }
 
   async openLibraryDoc(d, par) {

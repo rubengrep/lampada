@@ -2213,6 +2213,8 @@ body.lmp-app .workspace-split.mod-root .workspace-tab-header-container,
 body.lmp-app .mobile-navbar,
 body.lmp-app .workspace-leaf-content[data-type='lampada-app'] > .view-header { display: none !important; }
 body.lmp-app .lmp-tabbar { padding-bottom: calc(2px + var(--safe-area-inset-bottom, 0px)); }
+/* Telefono senza modalità app: la barra di Obsidian galleggia sul fondo; le linguette stanno sopra, non sotto */
+body.is-floating-nav:not(.lmp-app) .lmp-tabbar { max-height: 200px; padding-bottom: calc(var(--navbar-height, 52px) + var(--safe-area-inset-bottom, 0px) + 6px); }
 /* Mac senza cornice: la barra di Lampada fa da barra del titolo (si trascina la finestra, spazio per i semafori) */
 body.lmp-app .lmp-area .lmp-toolbar { -webkit-app-region: drag; }
 body.lmp-app .lmp-area .lmp-toolbar > * { -webkit-app-region: no-drag; }

@@ -1,4 +1,4 @@
-import { ItemView, Scope, setIcon } from 'obsidian';
+import { ItemView, Menu, Platform, Scope, setIcon } from 'obsidian';
 import { BibleView } from './bibbia-vista.js';
 import { LibraryView } from './biblioteca-vista.js';
 import { LibraryChatView } from './chat-biblioteca.js';
@@ -218,10 +218,31 @@ class LampadaView extends ItemView {
       b.createSpan({ cls: 'lmp-tab-label', text: t(text) });
       b.addEventListener('click', () => (id === this.area ? this.home(id) : this.go(id)));
     }
+    if (Platform.isMobile) return this.buildMenuTab(bar);
     const app = bar.createEl('button', { cls: 'lmp-tab lmp-app-toggle', attr: { 'aria-label': t('Modalità app (nasconde Obsidian)') } });
     setIcon(app.createSpan('lmp-tab-icon'), 'maximize-2');
     app.createSpan({ cls: 'lmp-tab-label', text: t('App') });
     app.addEventListener('click', () => this.plugin.toggleAppMode());
+  }
+
+  /**
+   * Telefono e tablet: l'ultima linguetta apre un menu con quello che la modalità app nasconde (barra laterale, schede)
+   * e l'interruttore della modalità app. Così si arriva a Obsidian anche senza la sua barra in basso.
+   */
+  buildMenuTab(bar) {
+    const b = bar.createEl('button', { cls: 'lmp-tab lmp-tab-menu', attr: { 'aria-label': t('Menu'), 'aria-haspopup': 'menu' } });
+    setIcon(b.createSpan('lmp-tab-icon'), 'menu');
+    b.createSpan({ cls: 'lmp-tab-label', text: t('Menu') });
+    const run = (id) => this.app.commands.executeCommandById(id);
+    b.addEventListener('click', (evt) => {
+      const m = new Menu();
+      m.addItem((i) => i.setTitle(t('Barra laterale sinistra')).setIcon('panel-left').onClick(() => run('app:toggle-left-sidebar')));
+      m.addItem((i) => i.setTitle(t('Schede aperte')).setIcon('copy').onClick(() => run('app:show-tab-switcher')));
+      m.addItem((i) => i.setTitle(t('Nuova scheda di Lampada')).setIcon('plus').onClick(() => this.plugin.openShellTab(this.getState())));
+      m.addSeparator();
+      m.addItem((i) => i.setTitle(t('Modalità app')).setIcon('maximize-2').setChecked(!!this.plugin.ui.appMode).onClick(() => this.plugin.toggleAppMode()));
+      m.showAtMouseEvent(evt);
+    });
   }
 }
 

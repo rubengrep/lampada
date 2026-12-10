@@ -1,5 +1,21 @@
 # Novità
 
+## 0.26.3 — 2026-12-10
+
+### Novità
+
+- Sul telefono l'ultima linguetta in basso è «Menu»: barra laterale di Obsidian, schede aperte, nuova scheda di Lampada e modalità app, anche quando la modalità app nasconde Obsidian.
+
+### Miglioramenti
+
+- Il pannello di studio resta aperto quando togli l'evidenza dal versetto o dal paragrafo: si chiude solo con ✕, trascinandolo giù o con un doppio tocco sul versetto o paragrafo che contiene.
+- «Apri in una nuova scheda» (clic su un versetto in una nota) apre una scheda di Lampada completa, non solo il lettore della Bibbia.
+
+### Correzioni
+
+- Sul telefono le linguette di Lampada non finiscono più sotto la barra di Obsidian.
+- Se Lampada e un'estensione si aggiornano insieme, le finestre delle novità si aprono una dopo l'altra invece di sovrapporsi.
+
 ## 0.26.2 — 2026-12-10
 
 ### Correzioni

@@ -1331,12 +1331,14 @@ class BibleView extends ItemView {
     const b = d.book.num;
     const c = d.chapter;
     this.mainEl.querySelectorAll('.lmp-note-mark, .lmp-ref-mark:not(.lmp-ref-inline)').forEach((e) => e.remove());
-    this.mainEl.toggleClass('has-selection', this.selected.size > 0);
+    // Selezione nascosta (toccando di nuovo il versetto): testo normale, ma il pannello resta su quel versetto.
+    const shown = this.selHidden ? new Set() : this.selected;
+    this.mainEl.toggleClass('has-selection', shown.size > 0);
     window.requestAnimationFrame(() => this.showSelectedNoteLinks());
     const lastSpan = new Map();
     this.mainEl.querySelectorAll('.lmp-verse').forEach((el) => {
       const v = +el.dataset.v;
-      el.toggleClass('is-selected', this.selected.has(v));
+      el.toggleClass('is-selected', shown.has(v));
       lastSpan.set(v, el);
     });
     this.applyMarks();
@@ -1661,7 +1663,7 @@ class BibleView extends ItemView {
     const verseEl = target.closest('.lmp-verse');
     if (!verseEl && Platform.isMobile && this.state.mode === 'reader' && !target.closest('button, a, .lmp-margin-square, .lmp-print-refs')) {
       // Tocco fuori dal testo (margini, tra i paragrafi): toglie la selezione, oppure apre/chiude lo schermo pieno come nei lettori di libri.
-      if (this.selected.size) this.clearSelection();
+      if (this.selected.size && !this.selHidden) this.hideSelection();
       else setBarsHidden(this, !this.barsHidden);
       return;
     }
@@ -1671,6 +1673,14 @@ class BibleView extends ItemView {
     const v = +verseEl.dataset.v;
     const peek = this.peek;
     this.peek = false;
+    // Doppio tocco sul versetto già nel pannello (telefono): lo chiude. Un tocco solo non lo chiude mai.
+    const last = this.lastVerseTap;
+    this.lastVerseTap = { v, at: Date.now(), inPane: this.selected.has(v) };
+    if (Platform.isMobile && last && last.v === v && last.inPane && Date.now() - last.at < 400) {
+      this.lastVerseTap = null;
+      this.clearSelection();
+      return;
+    }
 
     if (evt.shiftKey && this.anchor != null) {
       const a = Math.min(this.anchor, v);
@@ -1684,13 +1694,16 @@ class BibleView extends ItemView {
       else set.add(v);
       this.selectVerses([...set], set.has(v) ? v : [...set][0] ?? null);
     } else if (this.selected.size === 1 && this.selected.has(v) && !peek) {
-      this.clearSelection();
+      // Stesso versetto: si nasconde o torna il colore, il pannello non si ridisegna (resta dov'eri).
+      this.selHidden = !this.selHidden;
+      this.decorateVerses();
     } else {
       this.selectVerses([v], v);
     }
   }
 
   selectVerses(list, primary, keepAnchor) {
+    this.selHidden = false;
     this.selected = new Set(list);
     this.primary = list.length ? primary ?? list[0] : null;
     if (!keepAnchor) this.anchor = this.primary;
@@ -1698,6 +1711,13 @@ class BibleView extends ItemView {
     this.decorateVerses();
     this.renderPane();
     this.app.workspace.requestSaveLayout();
+  }
+
+  /** Toglie il colore della selezione e l'opacità del resto; il pannello resta aperto (si chiude con ✕, Esc o doppio tocco). */
+  hideSelection() {
+    this.hidePopover();
+    this.selHidden = true;
+    this.decorateVerses();
   }
 
   clearSelection() {

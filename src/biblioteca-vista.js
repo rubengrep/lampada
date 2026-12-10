@@ -2494,7 +2494,7 @@ class LibraryView extends ItemView {
       const code = this.docWrap && this.docWrap.hasClass('is-video') && target.closest('code');
       const ts = code && /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(code.textContent.trim());
       if (ts) return this.playVideoAt(+(ts[1] || 0) * 3600 + +ts[2] * 60 + +ts[3]);
-      // Doppio tocco su un paragrafo (sul telefono): apre subito il pannello. Sul computer il doppio clic resta
+      // Doppio tocco su un paragrafo (sul telefono): apre subito il pannello, o lo chiude se è già su quel paragrafo. Sul computer il doppio clic resta
       // per selezionare una parola.
       const tapped = this.docWrap && target.closest('[data-pid]');
       const last = this.lastParTap;
@@ -2503,7 +2503,10 @@ class LibraryView extends ItemView {
         this.lastParTap = null;
         if (sel) sel.removeAllRanges();
         this.hideSelectionBar();
-        this.openParPane(+tapped.dataset.pid);
+        const pid = +tapped.dataset.pid;
+        // Sul paragrafo già nel pannello lo chiude (come nella Bibbia); altrimenti lo apre lì.
+        if (this.paneMode === 'par' && this.panePar === pid) this.closeLibPane();
+        else this.openParPane(pid);
         return;
       }
       if (sel && !sel.isCollapsed) return;

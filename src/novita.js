@@ -68,7 +68,18 @@ class NewsModal extends Modal {
   onClose() {
     if (this.comp) this.comp.unload();
     this.contentEl.empty();
+    if (this.onDone) this.onDone();
   }
+}
+
+/**
+ * Una finestra delle novità alla volta (es. Lampada e Olio aggiornati insieme). Ogni plugin ha la sua copia di questo
+ * modulo, quindi la coda sta sull'app. show(done): apre la finestra e chiama done() quando si chiude.
+ */
+function inTurn(app, show) {
+  const prev = app.lmpNewsQueue || Promise.resolve();
+  app.lmpNewsQueue = prev.catch(() => null).then(() => new Promise((done) => show(done)));
+  return app.lmpNewsQueue;
 }
 
 /**
@@ -83,7 +94,12 @@ async function newsAfterUpdate(plugin, md, title, settings, save, isNew) {
   await save();
   if (!seen && isNew) return;
   const news = newsBetween(md, seen, cur);
-  if (news) new NewsModal(plugin.app, title, news, md).open();
+  if (!news) return;
+  inTurn(plugin.app, (done) => {
+    const m = new NewsModal(plugin.app, title, news, md);
+    m.onDone = done;
+    m.open();
+  });
 }
 
-export { NewsModal, cmpVersion, newsAfterUpdate, newsBetween, olderNews };
+export { NewsModal, cmpVersion, inTurn, newsAfterUpdate, newsBetween, olderNews };
