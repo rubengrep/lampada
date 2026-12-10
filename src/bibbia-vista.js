@@ -183,7 +183,8 @@ class BibleView extends ItemView {
 
   onVaultChange(file) {
     const folder = normalizePath(this.plugin.settings.notesFolder || '');
-    if (this.state.mode === 'reader' && file && file.path.startsWith(folder)) {
+    // Solo le note (.md): chat, copie di Syncthing e backup nella stessa cartella riporterebbero il pannello in cima.
+    if (this.state.mode === 'reader' && file && file.extension === 'md' && file.path.startsWith(folder)) {
       this.decorateVerses();
       this.renderPane();
     }

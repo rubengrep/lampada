@@ -1807,7 +1807,8 @@ class LampadaPlugin extends Plugin {
 
   onPubNoteFileChange(f) {
     const folder = normalizePath(`${this.settings.notesFolder}/JW Library`) + '/';
-    if (!f || !f.path.startsWith(folder) || !this.pubNoteIndex) return;
+    // Solo le note (.md): position.json si riscrive mentre si legge e ridisegnare il pannello lo riporterebbe in cima.
+    if (!f || f.extension !== 'md' || !f.path.startsWith(folder) || !this.pubNoteIndex) return;
     this.pubNoteIndex = null;
     window.clearTimeout(this.pubNoteTimer);
     this.pubNoteTimer = window.setTimeout(() => {

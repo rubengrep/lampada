@@ -1,5 +1,6 @@
 import { TFile, debounce, Platform } from 'obsidian';
 import { cleanSnippet, sleep, verseCode } from './testo.js';
+import { SCRABB_TYPES } from './scrabb-dati.js';
 
 /* ------------------------------------------------------------------ */
 /* Indice dei riferimenti biblici nelle note                           */
@@ -19,8 +20,11 @@ class NoteIndex {
     this.onChange = debounce(() => this.app.workspace.trigger('lampada:index-changed'), 400, true);
   }
 
+  /** Solo le note personali: niente pubblicazioni né schede SCRABB (hanno la loro sezione nel pannello). */
   excluded(file) {
-    return !(file instanceof TFile) || file.extension !== 'md' || this.bible.isPublicationFile(file.path);
+    if (!(file instanceof TFile) || file.extension !== 'md' || this.bible.isPublicationFile(file.path)) return true;
+    const tipo = this.app.metadataCache.getFileCache(file)?.frontmatter?.tipo;
+    return !!SCRABB_TYPES[String(tipo || '').toLowerCase()];
   }
 
   get cachePath() {
@@ -141,7 +145,8 @@ class NoteIndex {
   }
 
   schedule(file) {
-    if (!this.ready || this.excluded(file)) return;
+    // excluded() si guarda in indexFile: qui le proprietà (tipo SCRABB) potrebbero non essere ancora aggiornate.
+    if (!this.ready || !(file instanceof TFile) || file.extension !== 'md') return;
     window.clearTimeout(this.pending.get(file.path));
     this.pending.set(
       file.path,

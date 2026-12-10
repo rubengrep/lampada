@@ -1,5 +1,12 @@
 # Novità
 
+## 0.26.2 — 2026-12-10
+
+### Correzioni
+
+- Il pannello di studio, nella Bibbia e nella Biblioteca, non torna più in cima e non chiude la nota aperta mentre leggi.
+- «Nelle mie note» mostra solo le tue note: le schede SCRABB non compaiono più tra le note di un versetto (restano nella loro sezione).
+
 ## 0.26.0 — 2026-12-08
 
 - Nuova sezione «Cartine» in SCRABB: le cartine della Biblioteca (Perspicacia, «Vedete il buon paese», appendici della Bibbia per lo studio) con i luoghi che mostrano. Tocca un luogo dell'elenco e lo vedi evidenziato sulla cartina; se un punto manca o è al posto sbagliato, puoi segnarlo o spostarlo tu.
