@@ -7,12 +7,14 @@ const Plugin = exp.default || exp;
 (async () => {
   let dataJson = 0;
   let userData = 0;
+  let written = null;
   const locale = new Map();
   const pl = Object.create(Plugin.prototype);
   Object.assign(pl, {
     settings: { fontSize: 16 }, last: null, ui: {},
-    app: { loadLocalStorage: (k) => locale.get(k), saveLocalStorage: (k, v) => locale.set(k, v) },
-    saveData: async () => dataJson++,
+    manifest: { dir: '.obsidian/plugins/lampada' },
+    app: { loadLocalStorage: (k) => locale.get(k), saveLocalStorage: (k, v) => locale.set(k, v), vault: { adapter: { stat: async () => null } } },
+    saveData: async (d) => ((written = d), dataJson++),
     saveUserData: async () => userData++,
   });
   await pl.saveAll(false);
@@ -31,6 +33,12 @@ const Plugin = exp.default || exp;
   await pl.loadAll();
   assert.strictEqual(pl.settings.fontSize, 16, 'dimensione del testo di questo dispositivo');
   assert.strictEqual(pl.settings.symbol, 'x', 'le altre impostazioni arrivano da data.json');
+  // In data.json non vanno le impostazioni del dispositivo (altrimenti è sempre diverso tra computer e telefono).
+  pl.ui.appMode = true;
+  await pl.saveAll(false);
+  assert.ok(!('fontSize' in written.settings) && written.settings.symbol === 'x', 'data.json senza fontSize');
+  assert.ok(!('appMode' in written.ui), 'data.json senza la modalità app');
+  assert.strictEqual(locale.get('lampada-ui-dispositivo').appMode, true, 'la modalità app resta sul dispositivo');
   console.log('OK salvataggi');
 })().catch((e) => {
   console.error(e);

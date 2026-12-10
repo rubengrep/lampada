@@ -4,6 +4,7 @@
 
 ### Novità
 
+- Scrittura del giorno in Oggi: la scrittura e l'inizio del commento di «Esaminiamo le Scritture ogni giorno», con il versetto da aprire nella Bibbia e «Continua a leggere». Se l'opuscolo dell'anno non c'è, lo scarichi da lì (circa 3 MB).
 - Sul telefono l'ultima linguetta in basso è «Menu»: barra laterale di Obsidian, schede aperte, nuova scheda di Lampada e modalità app, anche quando la modalità app nasconde Obsidian.
 
 ### Miglioramenti
@@ -13,6 +14,8 @@
 
 ### Correzioni
 
+- Le impostazioni non si sovrascrivono più tra computer e telefono: quello che cambi su uno arriva sull'altro. Carattere, dimensione del testo, larghezza del pannello e modalità app restano invece diversi per ogni dispositivo.
+- Importando un EPUB, i documenti divisi in più parti (come i mesi di «Esaminiamo le Scritture ogni giorno») arrivano interi, non solo con la prima parte.
 - Sul telefono le linguette di Lampada non finiscono più sotto la barra di Obsidian.
 - Se Lampada e un'estensione si aggiornano insieme, le finestre delle novità si aprono una dopo l'altra invece di sovrapporsi.
 

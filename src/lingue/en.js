@@ -694,6 +694,8 @@ export default {
   "Salvo… {n}%": "Saving… {n}%",
   "Sans-serif": "Sans-serif",
   "Scarica": "Download",
+  "Per leggerla qui ogni giorno serve l’opuscolo dell’anno (circa 3 MB, da jw.org).": "To read it here every day you need this year’s booklet (about 3 MB, from jw.org).",
+  "Scrittura del giorno": "Daily text",
   "Scarica ({size})": "Download ({size})",
   "Scarica (26 MB, una volta sola)": "Download (26 MB, only once)",
   "Scarica da jw.org": "Download from jw.org",

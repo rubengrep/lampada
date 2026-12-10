@@ -13,9 +13,33 @@ import { DATA_DIR, DEFAULT_SETTINGS, INDEX_MIRROR, VIEW_TYPE, baseLang, dataDir,
 import { fileSrc, linkDest, writeBinary } from './file.js';
 import { contentLang, setLang, t } from './lingua.js';
 
-// Impostazioni di lettura salvate per dispositivo (computer e telefono di solito le vogliono diverse).
+// Impostazioni salvate per dispositivo (computer e telefono di solito le vogliono diverse): stanno nel localStorage di
+// Obsidian e non in data.json, che si sincronizza. Se ci fossero, data.json sarebbe sempre diverso tra i dispositivi.
 const DEVICE_KEY = 'lampada-lettura';
-const DEVICE_SETTINGS = ['fontFamily', 'fontSize', 'lineHeight', 'margins', 'justify', 'pageMode', 'readingTheme'];
+const DEVICE_SETTINGS = ['fontFamily', 'fontSize', 'lineHeight', 'margins', 'justify', 'pageMode', 'readingTheme', 'paneWidth', 'readerLocation', 'seenVersion'];
+const DEVICE_UI_KEY = 'lampada-ui-dispositivo';
+const DEVICE_UI = ['appMode', 'recent'];
+const without = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
+
+/**
+ * data.json cambiato da un altro dispositivo: unione a tre (base = il file come l'abbiamo letto o scritto l'ultima volta).
+ * Per ogni voce di settings e ui vince chi l'ha cambiata: se qui è uguale alla base, quella dell'altro; per `last`
+ * (dove si legge nella Bibbia) la più recente.
+ */
+function mergeData(base, mine, theirs) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const merge3 = (b = {}, m = {}, o = {}) => {
+    const out = { ...o };
+    for (const k of new Set([...Object.keys(m), ...Object.keys(b)])) {
+      if (same(m[k], b[k])) continue;
+      if (k in m) out[k] = m[k];
+      else delete out[k];
+    }
+    return out;
+  };
+  const last = [mine.last, theirs.last].filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null;
+  return { settings: merge3(base.settings, mine.settings, theirs.settings), last, ui: merge3(base.ui, mine.ui, theirs.ui) };
+}
 import { BibleSettingTab } from './impostazioni.js';
 import { NoteIndex } from './indice-note.js';
 import { MEASURES, READING_THEMES } from './lettura.js';
@@ -549,7 +573,9 @@ class LampadaPlugin extends Plugin {
     Object.assign(this.settings, this.app.loadLocalStorage?.(DEVICE_KEY) || this.app.loadLocalStorage?.('jw-' + DEVICE_KEY) || {});
     setLang(this.settings.uiLang);
     this.last = d.last || null;
-    this.ui = d.ui || {};
+    this.ui = { ...(d.ui || {}), ...(this.app.loadLocalStorage?.(DEVICE_UI_KEY) || {}) };
+    this.dataBase = JSON.parse(JSON.stringify(this.fileData()));
+    this.dataSig = await this.dataFileSig();
     // Evidenziazioni, segnalibri e stato JW Library: file condiviso nel vault (vedi loadUserData).
     this.marks = [];
     this.bookmarks = [];
@@ -952,14 +978,50 @@ class LampadaPlugin extends Plugin {
     }
   }
 
+  /** Quello che va in data.json: tutto tranne le impostazioni di questo dispositivo. */
+  fileData() {
+    return { settings: without(this.settings, DEVICE_SETTINGS), last: this.last, ui: without(this.ui, DEVICE_UI) };
+  }
+
+  async dataFileSig() {
+    const st = await this.app.vault.adapter.stat(`${this.manifest.dir}/data.json`).catch(() => null);
+    return st ? `${st.mtime}:${st.size}` : null;
+  }
+
+  /**
+   * Se data.json è cambiato da quando l'abbiamo letto o scritto (Syncthing dall'altro dispositivo), le sue modifiche si
+   * uniscono alle nostre invece di essere sovrascritte. true = è cambiato qualcosa.
+   */
+  async mergeExternalData() {
+    const sig = await this.dataFileSig();
+    if (!sig || sig === this.dataSig) return false;
+    const theirs = await this.readJson(`${this.manifest.dir}/data.json`);
+    if (!theirs || !theirs.settings) return false; // a metà della sincronizzazione: si riprova al prossimo salvataggio
+    this.dataSig = sig;
+    const other = { settings: without(theirs.settings, DEVICE_SETTINGS), last: theirs.last || null, ui: without(theirs.ui, DEVICE_UI) };
+    const m = mergeData(this.dataBase || {}, this.fileData(), other);
+    const changed = JSON.stringify(m) !== JSON.stringify(this.fileData());
+    Object.assign(this.settings, m.settings);
+    this.last = m.last;
+    this.ui = { ...m.ui, ...Object.fromEntries(DEVICE_UI.filter((k) => k in this.ui).map((k) => [k, this.ui[k]])) };
+    this.dataBase = JSON.parse(JSON.stringify(other));
+    return changed;
+  }
+
+  /** Obsidian avvisa che data.json è cambiato fuori (sincronizzazione): si unisce e si aggiorna l'aspetto. */
+  async onExternalSettingsChange() {
+    if (await this.mergeExternalData()) this.restyle();
+  }
+
   /** userData = false: solo impostazioni e stato dell'interfaccia (data.json), più i dati utente se sono cambiati. */
   async saveAll(userData = true) {
-    await this.saveData({
-      settings: this.settings,
-      last: this.last,
-      ui: this.ui,
-    });
+    await this.mergeExternalData().catch((e) => console.warn('[lampada] data.json dell’altro dispositivo non unito', e));
+    const data = this.fileData();
+    await this.saveData(data);
+    this.dataBase = JSON.parse(JSON.stringify(data));
+    this.dataSig = await this.dataFileSig();
     this.app.saveLocalStorage?.(DEVICE_KEY, Object.fromEntries(DEVICE_SETTINGS.map((k) => [k, this.settings[k]])));
+    this.app.saveLocalStorage?.(DEVICE_UI_KEY, Object.fromEntries(DEVICE_UI.map((k) => [k, this.ui[k]])));
     // Convertire in testo i dati utente costa (3+ MB, lento sul telefono): solo se c'è qualcosa da salvare.
     if (!userData && !this.userDataDirty) return;
     this.userDataDirty = false;
@@ -2079,4 +2141,4 @@ class LampadaPlugin extends Plugin {
   }
 }
 
-export { LampadaPlugin };
+export { LampadaPlugin, mergeData };

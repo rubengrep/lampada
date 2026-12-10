@@ -67,14 +67,14 @@ function linkMd(link, st) {
     return `${pre}[${txt}](${jwLink(r[0], r[1])})${post}`;
   }
   if ((m = /^#footnote(\d+)$/.exec(link.href))) return `[^${m[1]}]`;
-  if ((m = /-extracted\.xhtml#pcitation(\d+)$/.exec(link.href))) {
+  if ((m = /-extracted\d*\.xhtml#pcitation(\d+)$/.exec(link.href))) {
     const pc = st.pcite.get(m[1]);
     const file = pc && st.findRef(pc.ref);
     if (!file) return pre + txt + post;
     const par = pc.par && /\bpar\./.test(`${pc.ref} ${txt}`) ? `#^p${pc.par}` : '';
     return `${pre}[[${file}${par}|${label()}]]${post}`;
   }
-  if ((m = /^(\d+)\.xhtml(?:#p(\d+))?$/.exec(link.href)) && st.fileOf.has(m[1])) return `${pre}[[${st.fileOf.get(m[1])}${m[2] ? `#^p${m[2]}` : ''}|${label()}]]${post}`;
+  if ((m = /^(\d+)(?:-split\d+)?\.xhtml(?:#p(\d+))?$/.exec(link.href)) && st.fileOf.has(m[1])) return `${pre}[[${st.fileOf.get(m[1])}${m[2] ? `#^p${m[2]}` : ''}|${label()}]]${post}`;
   if (/^https?:/.test(link.href)) return `${pre}[${txt}](${link.href})${post}`;
   return link.text;
 }
@@ -203,16 +203,25 @@ async function convertPubEpub(src, opts = {}) {
   if (!opfName) throw new Error(t('Il file non è un EPUB.'));
   const opf = texts[opfName];
   const dir = opfName.replace(/[^/]*$/, '');
-  // Documenti nell'ordine di lettura: le xhtml che hanno come nome il docId.
+  // Documenti nell'ordine di lettura: le xhtml che hanno come nome il docId. Un documento lungo (es. un mese di
+  // «Esaminiamo le Scritture») continua in <docId>-splitN.xhtml: le parti si convertono una per una e si uniscono.
   const hrefOf = new Map([...opf.matchAll(/<item\b[^>]*>/g)].map(([t]) => [attr(t, 'id'), attr(t, 'href')]));
-  const docs = [...opf.matchAll(/<itemref\b[^>]*\bidref="([^"]+)"/g)]
-    .map((m) => hrefOf.get(m[1]))
-    .filter((h) => h && /^\d+\.xhtml$/.test(h) && texts[dir + h])
-    .map((h) => {
-      const html = texts[dir + h];
-      const id = h.slice(0, -6);
-      return { id, html, title: decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || id).trim(), cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || '' };
-    });
+  const partsOf = new Map();
+  for (const m of opf.matchAll(/<itemref\b[^>]*\bidref="([^"]+)"/g)) {
+    const h = hrefOf.get(m[1]);
+    const p = h && texts[dir + h] && /^(\d+)(?:-split(\d+))?\.xhtml$/.exec(h);
+    if (!p || (p[2] && !partsOf.has(p[1]))) continue;
+    if (!partsOf.has(p[1])) partsOf.set(p[1], []);
+    partsOf.get(p[1]).push({ html: texts[dir + h], n: p[2] || '' });
+  }
+  // Titolo di un documento diviso: quello dell'indice (es. «Dicembre»), non quello della prima parte (il 1º dicembre).
+  const toc = Object.entries(texts).find(([n]) => /(^|\/)toc\.xhtml$/.test(n));
+  const tocTitle = new Map(toc ? [...toc[1].matchAll(/<a\b[^>]*href="(\d+)\.xhtml"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], decode(m[2].replace(/<[^>]*>/g, '')).trim()]) : []);
+  const docs = [...partsOf].map(([id, parts]) => {
+    const html = parts[0].html;
+    const own = decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || id).trim();
+    return { id, parts, title: (parts.length > 1 && tocTitle.get(id)) || own, cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || '' };
+  });
   if (!docs.length) throw new Error(t('Nell’EPUB non ci sono documenti da importare.'));
   const fromName = /^([a-z0-9-]+)_[a-z]+(?:_(\d{6,8}))?\.epub$/i.exec(opts.fileName || '') || [];
   // Simbolo dal sito come lo scrive lui (T-31, come le esportazioni .jwpub); ricavato dal file: minuscolo.
@@ -233,14 +242,22 @@ async function convertPubEpub(src, opts = {}) {
   const images = new Set();
   const ctx = { bible: opts.bible, fileOf: new Map(docs.map((d) => [d.id, d.file])), findRef: opts.findRef || (() => null), images, dir };
   for (const d of docs) {
-    const r = docMd(d.html, { ...ctx, extracted: texts[`${dir}${d.id}-extracted.xhtml`] });
+    const r = { body: '', anchors: [], cites: [], refs: [] };
+    for (const [i, part] of d.parts.entries()) {
+      const x = docMd(part.html, { ...ctx, extracted: texts[`${dir}${d.id}-extracted${part.n}.xhtml`] });
+      // Le note in calce ricominciano da 1 in ogni parte: [^N] diventa [^parte-N] dopo la prima.
+      r.body += (i ? '\n\n' : '') + (i ? x.body.replace(/\[\^(\d+)\]/g, `[^${i + 1}-$1]`) : x.body);
+      r.anchors.push(...x.anchors);
+      r.cites.push(...x.cites);
+      r.refs.push(...x.refs.filter((c) => !r.refs.includes(c)));
+    }
     const docClass = (/\bdocClass-(\d+)/.exec(d.cls) || [])[1];
     const fm = ['---', `title: ${q(d.title)}`, 'aliases:', `  - ${q(d.title)}`, `  - ${q(d.id)}`, 'type: "document"', `book_code: ${q(code)}`, issue && `issue: ${q(issue)}`, `publication: ${q(pubTitle)}`, docClass && `doc_class: ${q(docClass)}`, `id: ${q(d.id)}`];
     if (r.refs.length) fm.push('bible_refs:', ...r.refs.map((c) => `  - ${q(c)}`));
     d.md = `${fm.filter(Boolean).join('\n')}\n---\n\n${r.body}\n`;
     d.anchors = r.anchors;
     d.cites = r.cites;
-    delete d.html;
+    delete d.parts;
   }
   const pubMd = ['---', `title: ${q(pubTitle)}`, 'aliases:', `  - ${q(pubTitle)}`, `  - ${q(code)}`, 'type: "publication"', `book_code: ${q(code)}`, '---', '', `# ${pubTitle}`, '', '## Documenti', '', ...docs.map((d) => `- [[${d.file}|${d.title}]]`), ''];
   const files = Object.fromEntries(Object.entries(texts).filter(([n]) => n.endsWith('.xhtml')));

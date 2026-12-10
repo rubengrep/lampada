@@ -1733,6 +1733,13 @@ body.is-mobile.lmp-immersive .mobile-navbar { display: none; }
 .lmp-week-card { border: 1px solid var(--background-modifier-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
 .lmp-week-card > h3 { margin: 0 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
 .lmp-week-card > .lmp-empty { padding: 4px 0; text-align: left; }
+/* Scrittura del giorno (Oggi): la scrittura in evidenza, il commento in poche righe, poi Bibbia e «Continua a leggere» */
+.lmp-daytext { margin-top: 12px; }
+.lmp-daytext-theme { font-family: var(--font-text); font-style: italic; font-size: 18px; line-height: 1.4; font-weight: 600; margin-bottom: 8px; }
+.lmp-daytext-text { font-family: var(--font-text); font-size: 15px; line-height: 1.55; color: var(--text-normal); }
+.lmp-daytext-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.lmp-daytext-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lmp-daytext-dl { margin-top: 10px; }
 .lmp-week-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .lmp-week-chip { min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: 15px; font-weight: 600; }
 .is-mobile .lmp-week-chip { min-height: 44px; }

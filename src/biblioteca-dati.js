@@ -1,7 +1,7 @@
 import { INDEX_MIRROR, dataDir } from './costanti.js';
 import { compare, formatDate, intl, lang, t } from './lingua.js';
 import { fileAt, folderFiles, readFile, scanHidden, subfolders } from './file.js';
-import { stripFrontmatter, verseCode } from './testo.js';
+import { cleanSnippet, stripFrontmatter, verseCode } from './testo.js';
 
 /* ------------------------------------------------------------------ */
 /* Biblioteca: tutte le pubblicazioni di JWSTUDY, in stile JW Library  */
@@ -123,7 +123,54 @@ function issueLabel(key) {
   return `${+m[3] === 1 ? '1°' : +m[3]} ${month} ${m[1]}`;
 }
 
+/**
+ * Scrittura del giorno nel testo di un mese di «Esaminiamo le Scritture ogni giorno»: un titolo "## …" per giorno
+ * (es. "## Giovedì 10 dicembre", "## Thursday, December 10"), poi la scrittura e il commento.
+ * day: numero del giorno; month: nome del mese, minuscolo, nella lingua della pubblicazione.
+ * → { title, theme, codes, text, pid } (codes: codici LLCCCVVV del versetto della scrittura) o null.
+ */
+function dayTextIn(md, day, month) {
+  const lines = md.split('\n');
+  const num = new RegExp(`(^|\\D)${day}(\\D|$)`);
+  const i = lines.findIndex((l) => /^##\s/.test(l) && l.toLowerCase().includes(month) && num.test(l.slice(3)));
+  if (i < 0) return null;
+  let end = lines.findIndex((l, j) => j > i && /^#{1,2}\s/.test(l));
+  if (end < 0) end = lines.length;
+  const block = lines.slice(i + 1, end).map((l) => l.trim()).filter((l) => l && !/^\[\^[^\]]+\]:/.test(l));
+  if (!block.length) return null;
+  const clean = (l) => cleanSnippet(l.replace(/\s*\^p\d+$/, '').replace(/\[\^[^\]]+\]/g, ''));
+  const codes = /bible=(\d{8})(?:-(\d{8}))?/.exec(block[0]);
+  return {
+    title: lines[i].slice(3).trim(),
+    theme: clean(block[0]),
+    codes: codes ? [codes[1], codes[2] || ''] : null,
+    text: block.slice(1).map(clean).filter(Boolean).join('\n\n'),
+    pid: +((/\^p(\d+)$/.exec(block[0]) || [])[1] || 0) || null,
+  };
+}
+
 class LibraryData {
+  /**
+   * Scrittura del giorno dalla pubblicazione dell'anno (es26…). undefined = l'opuscolo dell'anno non c'è;
+   * null = c'è ma non trovo il giorno. locale: lingua delle pubblicazioni (contentLang), per il nome del mese.
+   */
+  async dailyText(date, locale) {
+    await this.ensureLoaded();
+    // Dall'EPUB il simbolo ha l'anno (es26); da altre fonti può essere solo "es": allora l'anno è nel titolo.
+    const year = String(date.getFullYear());
+    const pub = this.bySym.get(`es${year.slice(2)}`) || [...this.bySym.values()].find((p) => /^es\d*$/i.test(p.symbol) && String(p.title).includes(year));
+    if (!pub) return undefined;
+    const month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date).toLowerCase();
+    // Prima il documento del mese (titolo "Dicembre"), poi gli altri.
+    const docs = [...pub.docs].sort((a, b) => (b.title.toLowerCase() === month) - (a.title.toLowerCase() === month));
+    for (const d of docs) {
+      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+      const r = f && dayTextIn(await readFile(this.app, f), date.getDate(), month);
+      if (r) return { ...r, d };
+    }
+    return null;
+  }
+
   /** Articolo di studio della Torre di Guardia per settimana: lunedì → documento della biblioteca. */
   async studyArticles() {
     if (this.weeks) return this.weeks;
@@ -538,4 +585,4 @@ function epubLink(epub, doc, link) {
   return out.length ? { t: link.textContent, ex: out } : null;
 }
 
-export { LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, docParagraphText, citedParsIn, jwFinderUrl, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };
+export { dayTextIn, LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, docParagraphText, citedParsIn, jwFinderUrl, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };

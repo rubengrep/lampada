@@ -3443,6 +3443,8 @@ var en_default = {
   "Salvo\u2026 {n}%": "Saving\u2026 {n}%",
   "Sans-serif": "Sans-serif",
   "Scarica": "Download",
+  "Per leggerla qui ogni giorno serve l\u2019opuscolo dell\u2019anno (circa 3 MB, da jw.org).": "To read it here every day you need this year\u2019s booklet (about 3 MB, from jw.org).",
+  "Scrittura del giorno": "Daily text",
   "Scarica ({size})": "Download ({size})",
   "Scarica (26 MB, una volta sola)": "Download (26 MB, only once)",
   "Scarica da jw.org": "Download from jw.org",
@@ -4635,7 +4637,44 @@ function issueLabel(key) {
   if (!m[3] || m[3] === "00") return `${month} ${m[1]}`;
   return `${+m[3] === 1 ? "1\xB0" : +m[3]} ${month} ${m[1]}`;
 }
+function dayTextIn(md, day, month) {
+  const lines = md.split("\n");
+  const num = new RegExp(`(^|\\D)${day}(\\D|$)`);
+  const i = lines.findIndex((l) => /^##\s/.test(l) && l.toLowerCase().includes(month) && num.test(l.slice(3)));
+  if (i < 0) return null;
+  let end = lines.findIndex((l, j) => j > i && /^#{1,2}\s/.test(l));
+  if (end < 0) end = lines.length;
+  const block = lines.slice(i + 1, end).map((l) => l.trim()).filter((l) => l && !/^\[\^[^\]]+\]:/.test(l));
+  if (!block.length) return null;
+  const clean = (l) => cleanSnippet(l.replace(/\s*\^p\d+$/, "").replace(/\[\^[^\]]+\]/g, ""));
+  const codes = /bible=(\d{8})(?:-(\d{8}))?/.exec(block[0]);
+  return {
+    title: lines[i].slice(3).trim(),
+    theme: clean(block[0]),
+    codes: codes ? [codes[1], codes[2] || ""] : null,
+    text: block.slice(1).map(clean).filter(Boolean).join("\n\n"),
+    pid: +((/\^p(\d+)$/.exec(block[0]) || [])[1] || 0) || null
+  };
+}
 var LibraryData = class {
+  /**
+   * Scrittura del giorno dalla pubblicazione dell'anno (es26…). undefined = l'opuscolo dell'anno non c'è;
+   * null = c'è ma non trovo il giorno. locale: lingua delle pubblicazioni (contentLang), per il nome del mese.
+   */
+  async dailyText(date, locale) {
+    await this.ensureLoaded();
+    const year = String(date.getFullYear());
+    const pub = this.bySym.get(`es${year.slice(2)}`) || [...this.bySym.values()].find((p) => /^es\d*$/i.test(p.symbol) && String(p.title).includes(year));
+    if (!pub) return void 0;
+    const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(date).toLowerCase();
+    const docs = [...pub.docs].sort((a, b) => (b.title.toLowerCase() === month) - (a.title.toLowerCase() === month));
+    for (const d of docs) {
+      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+      const r = f && dayTextIn(await readFile(this.app, f), date.getDate(), month);
+      if (r) return { ...r, d };
+    }
+    return null;
+  }
   /** Articolo di studio della Torre di Guardia per settimana: lunedì → documento della biblioteca. */
   async studyArticles() {
     if (this.weeks) return this.weeks;
@@ -6305,14 +6344,14 @@ function linkMd(link, st) {
     return `${pre}[${txt}](${jwLink(r[0], r[1])})${post}`;
   }
   if (m = /^#footnote(\d+)$/.exec(link.href)) return `[^${m[1]}]`;
-  if (m = /-extracted\.xhtml#pcitation(\d+)$/.exec(link.href)) {
+  if (m = /-extracted\d*\.xhtml#pcitation(\d+)$/.exec(link.href)) {
     const pc = st.pcite.get(m[1]);
     const file = pc && st.findRef(pc.ref);
     if (!file) return pre + txt + post;
     const par = pc.par && /\bpar\./.test(`${pc.ref} ${txt}`) ? `#^p${pc.par}` : "";
     return `${pre}[[${file}${par}|${label()}]]${post}`;
   }
-  if ((m = /^(\d+)\.xhtml(?:#p(\d+))?$/.exec(link.href)) && st.fileOf.has(m[1])) return `${pre}[[${st.fileOf.get(m[1])}${m[2] ? `#^p${m[2]}` : ""}|${label()}]]${post}`;
+  if ((m = /^(\d+)(?:-split\d+)?\.xhtml(?:#p(\d+))?$/.exec(link.href)) && st.fileOf.has(m[1])) return `${pre}[[${st.fileOf.get(m[1])}${m[2] ? `#^p${m[2]}` : ""}|${label()}]]${post}`;
   if (/^https?:/.test(link.href)) return `${pre}[${txt}](${link.href})${post}`;
   return link.text;
 }
@@ -6418,10 +6457,20 @@ async function convertPubEpub(src, opts = {}) {
   const opf = texts[opfName];
   const dir = opfName.replace(/[^/]*$/, "");
   const hrefOf = new Map([...opf.matchAll(/<item\b[^>]*>/g)].map(([t2]) => [attr(t2, "id"), attr(t2, "href")]));
-  const docs = [...opf.matchAll(/<itemref\b[^>]*\bidref="([^"]+)"/g)].map((m) => hrefOf.get(m[1])).filter((h) => h && /^\d+\.xhtml$/.test(h) && texts[dir + h]).map((h) => {
-    const html = texts[dir + h];
-    const id = h.slice(0, -6);
-    return { id, html, title: decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || id).trim(), cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || "" };
+  const partsOf = /* @__PURE__ */ new Map();
+  for (const m of opf.matchAll(/<itemref\b[^>]*\bidref="([^"]+)"/g)) {
+    const h = hrefOf.get(m[1]);
+    const p = h && texts[dir + h] && /^(\d+)(?:-split(\d+))?\.xhtml$/.exec(h);
+    if (!p || p[2] && !partsOf.has(p[1])) continue;
+    if (!partsOf.has(p[1])) partsOf.set(p[1], []);
+    partsOf.get(p[1]).push({ html: texts[dir + h], n: p[2] || "" });
+  }
+  const toc = Object.entries(texts).find(([n]) => /(^|\/)toc\.xhtml$/.test(n));
+  const tocTitle = new Map(toc ? [...toc[1].matchAll(/<a\b[^>]*href="(\d+)\.xhtml"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], decode(m[2].replace(/<[^>]*>/g, "")).trim()]) : []);
+  const docs = [...partsOf].map(([id, parts]) => {
+    const html = parts[0].html;
+    const own = decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || id).trim();
+    return { id, parts, title: parts.length > 1 && tocTitle.get(id) || own, cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || "" };
   });
   if (!docs.length) throw new Error(t("Nell\u2019EPUB non ci sono documenti da importare."));
   const fromName = /^([a-z0-9-]+)_[a-z]+(?:_(\d{6,8}))?\.epub$/i.exec(opts.fileName || "") || [];
@@ -6441,7 +6490,14 @@ async function convertPubEpub(src, opts = {}) {
   const images = /* @__PURE__ */ new Set();
   const ctx = { bible: opts.bible, fileOf: new Map(docs.map((d) => [d.id, d.file])), findRef: opts.findRef || (() => null), images, dir };
   for (const d of docs) {
-    const r = docMd(d.html, { ...ctx, extracted: texts[`${dir}${d.id}-extracted.xhtml`] });
+    const r = { body: "", anchors: [], cites: [], refs: [] };
+    for (const [i, part] of d.parts.entries()) {
+      const x = docMd(part.html, { ...ctx, extracted: texts[`${dir}${d.id}-extracted${part.n}.xhtml`] });
+      r.body += (i ? "\n\n" : "") + (i ? x.body.replace(/\[\^(\d+)\]/g, `[^${i + 1}-$1]`) : x.body);
+      r.anchors.push(...x.anchors);
+      r.cites.push(...x.cites);
+      r.refs.push(...x.refs.filter((c) => !r.refs.includes(c)));
+    }
     const docClass = (/\bdocClass-(\d+)/.exec(d.cls) || [])[1];
     const fm = ["---", `title: ${q(d.title)}`, "aliases:", `  - ${q(d.title)}`, `  - ${q(d.id)}`, 'type: "document"', `book_code: ${q(code)}`, issue && `issue: ${q(issue)}`, `publication: ${q(pubTitle)}`, docClass && `doc_class: ${q(docClass)}`, `id: ${q(d.id)}`];
     if (r.refs.length) fm.push("bible_refs:", ...r.refs.map((c) => `  - ${q(c)}`));
@@ -6452,7 +6508,7 @@ ${r.body}
 `;
     d.anchors = r.anchors;
     d.cites = r.cites;
-    delete d.html;
+    delete d.parts;
   }
   const pubMd = ["---", `title: ${q(pubTitle)}`, "aliases:", `  - ${q(pubTitle)}`, `  - ${q(code)}`, 'type: "publication"', `book_code: ${q(code)}`, "---", "", `# ${pubTitle}`, "", "## Documenti", "", ...docs.map((d) => `- [[${d.file}|${d.title}]]`), ""];
   const files = Object.fromEntries(Object.entries(texts).filter(([n]) => n.endsWith(".xhtml")));
@@ -18312,6 +18368,7 @@ var TodayView = class extends import_obsidian16.ItemView {
       if (!e || !e.noBible || !dl.isConnected) return;
       renderBibleDownload(p, dl, { onDone: () => p.openReader({ book: 1, chapter: 1 }) });
     });
+    this.renderDayText(wrap.createDiv());
     const search = wrap.createEl("button", { cls: "lmp-today-search" });
     (0, import_obsidian16.setIcon)(search.createSpan("lmp-today-search-icon"), "search");
     search.createSpan({ text: t("Cerca o chiedi: un versetto, un titolo, un argomento, una domanda\u2026") });
@@ -18339,6 +18396,39 @@ var TodayView = class extends import_obsidian16.ItemView {
     }
     p.renderPlaces(wrap.createDiv(), null, true);
     if (!this.libWaited && ll && ll.mode === "doc" && !(p.library.byDocId && p.library.byDocId.size) && (this.libWaited = true)) p.library.ensureLoaded().then(() => el.isConnected && this.render()).catch(() => null);
+  }
+  /** Scrittura del giorno (da «Esaminiamo le Scritture ogni giorno» dell'anno); se l'opuscolo manca, il pulsante per scaricarlo. */
+  async renderDayText(el) {
+    const p = this.plugin;
+    const now = /* @__PURE__ */ new Date();
+    const sym = `es${String(now.getFullYear()).slice(2)}`;
+    const r = await p.library.dailyText(now, contentLang(p.settings)).catch(() => null);
+    if (!el.isConnected || r === null) return;
+    const card = el.createDiv("lmp-week-card lmp-daytext");
+    card.createEl("h3", { text: t("Scrittura del giorno") });
+    if (r === void 0) {
+      card.createDiv({ cls: "lmp-daytext-text", text: t("Per leggerla qui ogni giorno serve l\u2019opuscolo dell\u2019anno (circa 3 MB, da jw.org).") });
+      const b = card.createEl("button", { cls: "mod-cta lmp-daytext-dl", text: t("Scarica") });
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try {
+          await p.importFromJw(sym);
+        } finally {
+          if (el.isConnected) this.render();
+        }
+      });
+      return;
+    }
+    const ref = r.codes && refFromCodes(r.codes[0], r.codes[1]);
+    card.createDiv({ cls: "lmp-daytext-theme", text: r.theme });
+    card.createDiv({ cls: "lmp-daytext-text is-clamped", text: r.text });
+    const acts = card.createDiv("lmp-daytext-actions");
+    if (ref) {
+      const v = acts.createEl("button", { cls: "lmp-week-chip", text: p.bible.refLabel(ref) || r.theme });
+      v.addEventListener("click", () => p.openReader(ref));
+    }
+    const more = acts.createEl("button", { cls: "lmp-week-chip", text: t("Continua a leggere") });
+    more.addEventListener("click", () => p.openLibraryDoc(r.d, r.pid ?? void 0));
   }
 };
 
@@ -19723,11 +19813,28 @@ async function newsAfterUpdate(plugin, md, title, settings, save, isNew) {
 }
 
 // CHANGELOG.md
-var CHANGELOG_default = "# Novit\xE0\n\n## 0.26.3 \u2014 2026-12-10\n\n### Novit\xE0\n\n- Sul telefono l'ultima linguetta in basso \xE8 \xABMenu\xBB: barra laterale di Obsidian, schede aperte, nuova scheda di Lampada e modalit\xE0 app, anche quando la modalit\xE0 app nasconde Obsidian.\n\n### Miglioramenti\n\n- Il pannello di studio resta aperto quando togli l'evidenza dal versetto o dal paragrafo: si chiude solo con \u2715, trascinandolo gi\xF9 o con un doppio tocco sul versetto o paragrafo che contiene.\n- \xABApri in una nuova scheda\xBB (clic su un versetto in una nota) apre una scheda di Lampada completa, non solo il lettore della Bibbia.\n\n### Correzioni\n\n- Sul telefono le linguette di Lampada non finiscono pi\xF9 sotto la barra di Obsidian.\n- Se Lampada e un'estensione si aggiornano insieme, le finestre delle novit\xE0 si aprono una dopo l'altra invece di sovrapporsi.\n\n## 0.26.2 \u2014 2026-12-10\n\n### Correzioni\n\n- Il pannello di studio, nella Bibbia e nella Biblioteca, non torna pi\xF9 in cima e non chiude la nota aperta mentre leggi.\n- \xABNelle mie note\xBB mostra solo le tue note: le schede SCRABB non compaiono pi\xF9 tra le note di un versetto (restano nella loro sezione).\n\n## 0.26.0 \u2014 2026-12-08\n\n- Nuova sezione \xABCartine\xBB in SCRABB: le cartine della Biblioteca (Perspicacia, \xABVedete il buon paese\xBB, appendici della Bibbia per lo studio) con i luoghi che mostrano. Tocca un luogo dell'elenco e lo vedi evidenziato sulla cartina; se un punto manca o \xE8 al posto sbagliato, puoi segnarlo o spostarlo tu.\n- Cartina navigabile: tutti i luoghi su una mappa, con ricerca e tre fondi (rilievo, mondo romano, OpenStreetMap). Puoi nascondere i luoghi per vedere solo la cartina e rivedere i percorsi salvati, in ordine di data.\n- \xABMisura\xBB: tocca dei luoghi o dei punti qualsiasi della cartina per sapere i km in linea d'aria e quanti giorni servivano a piedi, con gli animali o in nave. Puoi vedere anche le salite e le discese, e salvare il percorso nella scheda di un evento.\n- Scheda di un luogo: il luogo di oggi, il paese, la zona, l'altitudine e le cartine dove compare. \xABCrea le schede dei luoghi\xBB le crea tutte insieme.\n- Bibbia: \xABLuoghi del capitolo\xBB e, in prova dal menu \u22EF, i nomi dei luoghi toccabili, con la distanza dal luogo precedente.\n- Le coordinate vengono dai dati aperti di OpenBible.info, confrontati con le cartine. Si scaricano (circa 12 MB) solo quando premi \xABRicalcola le coordinate\xBB.\n- Note su qualsiasi paragrafo delle pubblicazioni, come in JW Library\xAE: \xAB+ Aggiungi nota\xBB nel pannello del paragrafo, oppure seleziona del testo e tocca la nota. Le note si modificano l\xEC e passano nel backup che esporti per JW Library\xAE.\n- Toccando un paragrafo, il pannello mostra anche le altre pubblicazioni che cita, con il paragrafo citato. Toccane una per leggerla.\n- Rimandi ad altre pubblicazioni: si apre il paragrafo citato. Se nella biblioteca c'\xE8 solo un estratto senza quel punto, Lampada lo dice e lo apre su jw.org.\n- Nelle impostazioni, i crediti delle fonti di cartine e luoghi.\n\n## 0.25.5 \u2014 2026-12-06\n\n- Guida alle ricerche pi\xF9 leggibile: i versetti fanno da intestazione, sotto ogni titolo c\u2019\xE8 la sigla in piccolo e i rimandi \xABVedi:\xBB sono pulsanti.\n- Bibbia impaginata meglio: rimandi a lettere (a, b, c\u2026), paragrafi attaccati con la prima riga rientrata, rientri della poesia, soprascritta dei salmi centrata, \xAB(Sela)\xBB e le altre parole in corsivo.\n- Nuovo carattere \xABNoto\xBB (pannello Aa): la Bibbia in Noto Serif con i numeri dei versetti in grassetto blu, le pubblicazioni in Noto Sans.\n\n## 0.25.4 \u2014 2026-12-06\n\n- Guida alle ricerche: le sezioni (\xABInformazioni generali\xBB, \xABLezioni\xBB\u2026) si aprono e si chiudono come nella Guida originale, e i sottotitoli tornano evidenziati.\n\n## 0.25.3 \u2014 2026-12-06\n\n- Accanto alla sigla della pubblicazione, la pagina stampata del punto in cui sei (es. \xABw23.01 pag. 10\xBB), per le pubblicazioni scaricate da ora in poi.\n- Documenti: toccando di nuovo il paragrafo in evidenza torna tutto normale; doppio tocco per aprire il pannello di studio; al posto della scritta \xABApri il paragrafo\xBB c'\xE8 un'icona.\n- Nella finestra delle novit\xE0, il pulsante \xABVedi gli aggiornamenti precedenti\xBB.\n- Nelle risposte dell'AI le scritture citate si toccano: si apre il versetto, come negli articoli.\n\n## 0.25.2 \u2014 2026-12-06\n\n- Nelle pubblicazioni, in un angolo, la sigla come nei rimandi tra le pubblicazioni (es. \xABw23.01\xBB, \xABw12 1/3\xBB).\n\n## 0.25.1 \u2014 2026-12-06\n\n- Lettore dei video: puoi scegliere la qualit\xE0 (240p\u2013720p, ricordata per le volte dopo) e metterlo a schermo intero.\n\n## 0.25.0 \u2014 2026-12-06\n\n- Nelle trascrizioni dei video tocca un minuto (es. `01:33`): il video parte da quel punto, in un piccolo lettore sopra il testo.\n\n## 0.24.0 \u2014 2026-12-05\n\n- Chiedi alla biblioteca, rifatta: le conversazioni restano salvate e si ritrovano nell'elenco a lato, divise per data (Oggi, Ieri, Ultimi 7 giorni\u2026). Si riprende una conversazione da dove si era rimasti, se ne apre una nuova con la matita, si elimina con \xABAnnulla\xBB per qualche secondo. Le conversazioni si sincronizzano con gli altri dispositivi insieme al vault.\n- Spunti e domande all'AI pi\xF9 mirati: al modello va solo la domanda con i suoi paragrafi e le scritture che citano, con note di studio, note in calce e i riferimenti e le pubblicazioni pi\xF9 vicini al paragrafo. Prima andava tutto l'articolo con centinaia di fonti, e le risposte si somigliavano da un paragrafo all'altro. Ora ogni paragrafo ha i suoi commenti, che entrano nel dettaglio delle scritture. Ogni richiesta costa circa un decimo, e anche i modelli gratuiti la capiscono meglio. Le domande di ripasso ricevono ancora l'articolo intero.\n- Documenti: un tocco su un paragrafo non apre pi\xF9 il pannello. Il paragrafo si colora e in basso compare \xABApri il paragrafo\xBB. Con il pannello gi\xE0 aperto, toccando un altro paragrafo il pannello passa a quello.\n- Aprendo o chiudendo il pannello si resta sullo stesso punto del testo, anche nella lettura a pagine.\n- Scritture nelle pubblicazioni: un tocco apre sempre la finestrella con il versetto e i pulsanti \xABApri in Lampada\xBB, \xABJW Library\xAE\xBB e, dentro un paragrafo, \xABApprofondisci\xBB. Con \u2318/Ctrl-clic si apre il lettore della Bibbia.\n- Da un documento si scarica la stessa pubblicazione in un'altra lingua dal pulsante della lingua, senza passare dalla Biblioteca. Se manca la Bibbia in quella lingua, si scarica insieme. Finito lo scaricamento, il documento si riapre con le due lingue affiancate.\n- Posizione di lettura: quando due dispositivi la salvano nello stesso momento, le due copie si uniscono e la posizione non si perde.\n\n## 0.22.0 \u2014 2026-11-25\n\n- Pubblicazioni in due lingue: il pulsante in cima al documento affianca la stessa pubblicazione in un'altra lingua scaricata, paragrafo per paragrafo. Tre modi: in colonne, sotto ogni paragrafo, o interlineare frase per frase.\n- Bibbia in due lingue: dal menu \u22EF del lettore, \xABAffianca\xBB mostra ogni versetto anche nell'altra lingua, negli stessi tre modi. A colonne la traduzione parte dalla riga dove comincia il versetto; l'interlineare va frase per frase. Lingua e modo cambiano subito, anche tornando dalla Biblioteca.\n- Clic su un versetto in una nota: nelle impostazioni si sceglie cosa fa (finestrella, lettore, nuova scheda, barra laterale sinistra o destra, JW Library).\n- SCRABB: la scheda si compila tutta da Lampada con \xABModifica\xBB: nome, altri nomi, tipo, versetti, collegamenti, fonti, Perspicacia, date e cronologia, campi in pi\xF9, eliminazione. \xABca.\xBB (data approssimata) vale per la data d'inizio, per quella di fine o per entrambe. Il README spiega come compilare una scheda da SCRABB o nel file .md.\n- Lampada in una seconda scheda: si apre l\xEC, senza chiudere la scheda nuova.\n- Immagini: la didascalia e la descrizione dell'immagine (il testo alternativo) non si confondono pi\xF9. La didascalia \xE8 in testo normale, subito sotto l'immagine. La descrizione viene dopo, in corsivo, con il bordo a lato e l'etichetta \xABDescrizione dell'immagine\xBB. Cos\xEC anche nell'immagine a tutto schermo.\n\n## 0.21.0 \u2014 2026-11-23\n\n- Bibbia: schema del capitolo e del libro. Nel lettore, il pulsante \xABSchema del capitolo\xBB (sul telefono nel menu \u22EF) apre i punti del capitolo nel pannello; con \xABLibro\xBB si vede tutto lo schema, col capitolo aperto segnato. Toccando un punto si va al versetto. Nella pagina del libro, sotto i capitoli, \xABSchema del libro\xBB. Viene dal sommario o dalla panoramica della Bibbia scaricata.\n- Immagini: nello studio, nei documenti, nel programma dell'adunanza e nelle schede un tocco apre l'immagine a tutto schermo. Si ingrandisce col pizzico, col doppio tocco o con la rotella, e si sposta trascinando. Si chiude con \u2715, Esc o un tocco fuori dall'immagine.\n\n## 0.20.3 \u2014 2026-11-23\n\n- Pi\xF9 spazio per il testo: scorrendo non c'\xE8 pi\xF9 la riga in fondo con percentuale e minuti. Resta solo nella lettura a pagine (\xABPagina 3 di 7\xBB).\n- Oggi: il pulsante della lingua delle pubblicazioni accanto alla data.\n- Telefono e tablet: niente barre di scorrimento nelle viste di Lampada.\n- Oggi: il testo di \xABCerca o chiedi\xBB non esce pi\xF9 dal riquadro sugli schermi stretti.\n\n## 0.20.2 \u2014 2026-11-23\n\n- iPhone Duo aperto e tablet: selezionando il testo, la barra dei colori sta in colonna sul bordo del testo, a met\xE0 altezza, a portata di pollice e lontana dal menu di iOS. Sul telefono resta in basso.\n\n## 0.20.1 \u2014 2026-11-23\n\n- Telefono: il pannello del versetto che sale dal basso era diventato una striscia stretta a sinistra; torna largo quanto lo schermo.\n- Modalit\xE0 app, iPhone Duo aperto (o tablet) in orizzontale: strumenti e sezioni in una sola colonna laterale, il testo guadagna larghezza. Sul Duo chiuso restano due colonne.\n\n## 0.20.0 \u2014 2026-11-23\n\n- Modalit\xE0 app, telefono e tablet in orizzontale (anche iPhone Duo): i comandi vanno in colonna sul lato dove arriva il pollice, il testo prende tutta l'altezza. Indietro in alto, le azioni a met\xE0, le sezioni in basso nella colonna accanto all'ora e al Wi\u2011Fi. In verticale le sezioni stanno sempre in basso.\n- Modalit\xE0 normale: torna la riga delle linguette di Obsidian, cos\xEC si vede la differenza con la modalit\xE0 app.\n- Pannello di studio affiancato (Bibbia e Biblioteca): si allarga o si stringe trascinando il bordo; doppio tocco per la misura di prima.\n- Selezione del testo: la barra dei colori sta in basso anche sul tablet e sull'iPhone Duo aperto, dove il menu di iOS (Copia, Cerca info\u2026) non la copre.\n- Selezionando il testo nella Bibbia il testo non salta pi\xF9: niente pi\xF9 swipe per cambiare capitolo (si usano \u2039 \u203A) e le barre restano ferme mentre si trascinano le maniglie.\n\n## 0.19.0 \u2014 2026-11-23\n\n- Dopo un aggiornamento si apre una finestra con le novit\xE0. Tutte le novit\xE0 anche da Impostazioni \u2192 Novit\xE0 o dal comando \xABNovit\xE0 di Lampada\xBB.\n- iPad e iPhone pieghevole aperto: con Lampada unica scheda, la riga delle linguette di Obsidian sparisce e i pulsanti delle barre laterali passano nella barra di Lampada. Tolta anche la fascia vuota tra le linguette e la barra di Lampada: pi\xF9 spazio per il testo.\n\n## 0.18.0 \u2014 2026-11-23\n\n- Lampada in italiano e in inglese: segue la lingua di Obsidian, si cambia in Impostazioni \u2192 Lingua.\n- Pubblicazioni in pi\xF9 lingue: ogni lingua ha la sua biblioteca. Il pulsante \xABIT\xBB (pagina dei libri, Biblioteca, intestazione di una pubblicazione, accanto al titolo di un articolo) passa a un'altra lingua restando sulla stessa pagina, o scarica la pubblicazione in quella lingua.\n- Le note di JW Library sui versetti e sui paragrafi si vedono in tutte le lingue, come in JW Library. Le evidenziazioni restano nella loro lingua.\n- Backup di JW Library: le evidenziazioni di pi\xF9 lingue entrano ed escono ognuna nella sua; le risposte valgono in tutte le lingue.\n- Chi aveva gi\xE0 scaricato la Bibbia in un'altra lingua la ritrova dov'era.\n- Telefono: quando le barre si chiudono o si riaprono scorrendo, il testo resta fermo sotto il dito (prima per un attimo saltava).\n- iPhone: la barra dei colori non resta pi\xF9 sotto il menu Copia/Condividi.\n- Tablet e telefono: toccando i libri della Bibbia non si apre pi\xF9 la barra laterale di Obsidian.\n\n## 0.17.1 \u2014 2026-11-21\n\n- Tablet e telefono: toccando il selettore Bibbia/Biblioteca in alto (o le linguette in basso) non si apre pi\xF9 la barra laterale di Obsidian\n\n## 0.17.0 \u2014 2026-11-21\n\n- \xABCitato in\xBB nella Biblioteca: toccando una pubblicazione o un video si apre un'anteprima con i paragrafi; da l\xEC si entra nel punto giusto\n\n## 0.16.1 \u2014 2026-11-21\n\n- Biblioteca: in \xABNelle mie note\xBB si vedono le righe delle note che citano il versetto, come nella Bibbia\n\n## 0.16.0 \u2014 2026-11-21\n\n- Nella scheda vuota di Obsidian c'\xE8 \xABApri Lampada\xBB, accanto a Nuova nota e Nuova Base\n\n## 0.15.3 \u2014 2026-11-21\n\n- Lettore sul telefono: barra in alto pi\xF9 libera (segnalibri, recenti, racconti paralleli e aspetto del testo nel menu \u22EF), si legge dove sei\n\n## 0.15.2 \u2014 2026-11-21\n\n- Pannello del versetto: le pillole delle sezioni stanno su una riga e scorrono di lato\n\n## 0.15.1 \u2014 2026-11-21\n\n- Pannello del versetto: nomi pi\xF9 chiari e uguali ovunque (Note JW Library, Approfondimenti, Rbi8, Nelle mie note)\n\n## 0.15.0 \u2014 2026-11-21\n\n- Impostazioni \u2192 Pannello del versetto: scegli l'ordine delle sezioni (le tue note, studio, note in calce, riferimenti, Bibbia con riferimenti, nelle mie note, media, citato in, SCRABB). Le schede in alto seguono lo stesso ordine.\n\n## 0.14.1 \u2014 2026-11-21\n\n- Backup JW Library: i titoli lunghi delle note non vengono pi\xF9 accorciati quando il taglio a 160 caratteri cade su uno spazio.\n\n## 0.14.0 \u2014 2026-11-21\n\n- Segnalibri e recenti separati: nella barra c'\xE8 un'icona Recenti (orologio) accanto ai Segnalibri; nelle home un Tutti per ogni riga.\n\n## 0.13.1 \u2014 2026-11-21\n\n- Biblioteca, pannello del paragrafo: su tablet e telefono le azioni (Collega a SCRABB, Copia, JW Library, Spunti) vanno a capo e sono tutte raggiungibili.\n\n## 0.13.0 \u2014 2026-11-21\n\n- Bibbia: se nel vault ci sono pi\xF9 Bibbie complete, si sceglie quale usare dalla pagina dei libri o dal menu \u22EF del lettore. Si resta sullo stesso capitolo.\n\n## 0.12.0 \u2014 2026-11-21\n\n- Biblioteca: nell'intestazione di una pubblicazione le estensioni possono dire da dove arriva e offrire un pulsante.\n\n## 0.11.0 \u2014 2026-11-21\n\n- Biblioteca: pulsante cestino per togliere una pubblicazione o un solo numero (note, immagini, indici). La Bibbia in uso non si toglie.\n\n## 0.10.0 \u2014 2026-11-21\n\n- Importazione EPUB: titoli senza tag HTML, simbolo scritto come sul sito (T-31), i volantini e le altre pubblicazioni nuove vanno nella loro categoria quando \xE8 nota. Le estensioni possono scaricare una pubblicazione in EPUB (anche sul telefono).\n\n## 0.9.0 \u2014 2026-11-21\n\n- Nel programma della settimana le estensioni possono aggiungere un'icona accanto ai link (per esempio la trascrizione di un video).\n\n## 0.8.0 \u2014 2026-11-21\n\n- Le estensioni possono aggiungere pagine dentro la Biblioteca (una riga nella home, con il tasto indietro della biblioteca).\n\n## 0.7.2 \u2014 2026-11-21\n\n- La finestra \xABScarica da jw.org\xBB mostra i titoli puliti; \xABAnnulla\xBB sulla Bibbia con riferimenti non d\xE0 pi\xF9 errore; le estensioni possono usare la stessa finestra.\n\n## 0.7.1 \u2014 2026-11-21\n\n- Prima di ogni download da jw.org: finestra con l'indirizzo esatto del file, le condizioni d'uso del sito e la barra di avanzamento.\n\n## 0.7.0 \u2014 2026-11-21\n\n- Importa le pubblicazioni dagli EPUB (da file, per simbolo, nuovi numeri), con programma delle adunanze, campi risposta e testi delle immagini. Al primo avvio si scarica la Bibbia scegliendo la lingua. L'indice delle parole di Chiedi si crea anche dal telefono.\n\n";
+var CHANGELOG_default = "# Novit\xE0\n\n## 0.26.3 \u2014 2026-12-10\n\n### Novit\xE0\n\n- Scrittura del giorno in Oggi: la scrittura e l'inizio del commento di \xABEsaminiamo le Scritture ogni giorno\xBB, con il versetto da aprire nella Bibbia e \xABContinua a leggere\xBB. Se l'opuscolo dell'anno non c'\xE8, lo scarichi da l\xEC (circa 3 MB).\n- Sul telefono l'ultima linguetta in basso \xE8 \xABMenu\xBB: barra laterale di Obsidian, schede aperte, nuova scheda di Lampada e modalit\xE0 app, anche quando la modalit\xE0 app nasconde Obsidian.\n\n### Miglioramenti\n\n- Il pannello di studio resta aperto quando togli l'evidenza dal versetto o dal paragrafo: si chiude solo con \u2715, trascinandolo gi\xF9 o con un doppio tocco sul versetto o paragrafo che contiene.\n- \xABApri in una nuova scheda\xBB (clic su un versetto in una nota) apre una scheda di Lampada completa, non solo il lettore della Bibbia.\n\n### Correzioni\n\n- Le impostazioni non si sovrascrivono pi\xF9 tra computer e telefono: quello che cambi su uno arriva sull'altro. Carattere, dimensione del testo, larghezza del pannello e modalit\xE0 app restano invece diversi per ogni dispositivo.\n- Importando un EPUB, i documenti divisi in pi\xF9 parti (come i mesi di \xABEsaminiamo le Scritture ogni giorno\xBB) arrivano interi, non solo con la prima parte.\n- Sul telefono le linguette di Lampada non finiscono pi\xF9 sotto la barra di Obsidian.\n- Se Lampada e un'estensione si aggiornano insieme, le finestre delle novit\xE0 si aprono una dopo l'altra invece di sovrapporsi.\n\n## 0.26.2 \u2014 2026-12-10\n\n### Correzioni\n\n- Il pannello di studio, nella Bibbia e nella Biblioteca, non torna pi\xF9 in cima e non chiude la nota aperta mentre leggi.\n- \xABNelle mie note\xBB mostra solo le tue note: le schede SCRABB non compaiono pi\xF9 tra le note di un versetto (restano nella loro sezione).\n\n## 0.26.0 \u2014 2026-12-08\n\n- Nuova sezione \xABCartine\xBB in SCRABB: le cartine della Biblioteca (Perspicacia, \xABVedete il buon paese\xBB, appendici della Bibbia per lo studio) con i luoghi che mostrano. Tocca un luogo dell'elenco e lo vedi evidenziato sulla cartina; se un punto manca o \xE8 al posto sbagliato, puoi segnarlo o spostarlo tu.\n- Cartina navigabile: tutti i luoghi su una mappa, con ricerca e tre fondi (rilievo, mondo romano, OpenStreetMap). Puoi nascondere i luoghi per vedere solo la cartina e rivedere i percorsi salvati, in ordine di data.\n- \xABMisura\xBB: tocca dei luoghi o dei punti qualsiasi della cartina per sapere i km in linea d'aria e quanti giorni servivano a piedi, con gli animali o in nave. Puoi vedere anche le salite e le discese, e salvare il percorso nella scheda di un evento.\n- Scheda di un luogo: il luogo di oggi, il paese, la zona, l'altitudine e le cartine dove compare. \xABCrea le schede dei luoghi\xBB le crea tutte insieme.\n- Bibbia: \xABLuoghi del capitolo\xBB e, in prova dal menu \u22EF, i nomi dei luoghi toccabili, con la distanza dal luogo precedente.\n- Le coordinate vengono dai dati aperti di OpenBible.info, confrontati con le cartine. Si scaricano (circa 12 MB) solo quando premi \xABRicalcola le coordinate\xBB.\n- Note su qualsiasi paragrafo delle pubblicazioni, come in JW Library\xAE: \xAB+ Aggiungi nota\xBB nel pannello del paragrafo, oppure seleziona del testo e tocca la nota. Le note si modificano l\xEC e passano nel backup che esporti per JW Library\xAE.\n- Toccando un paragrafo, il pannello mostra anche le altre pubblicazioni che cita, con il paragrafo citato. Toccane una per leggerla.\n- Rimandi ad altre pubblicazioni: si apre il paragrafo citato. Se nella biblioteca c'\xE8 solo un estratto senza quel punto, Lampada lo dice e lo apre su jw.org.\n- Nelle impostazioni, i crediti delle fonti di cartine e luoghi.\n\n## 0.25.5 \u2014 2026-12-06\n\n- Guida alle ricerche pi\xF9 leggibile: i versetti fanno da intestazione, sotto ogni titolo c\u2019\xE8 la sigla in piccolo e i rimandi \xABVedi:\xBB sono pulsanti.\n- Bibbia impaginata meglio: rimandi a lettere (a, b, c\u2026), paragrafi attaccati con la prima riga rientrata, rientri della poesia, soprascritta dei salmi centrata, \xAB(Sela)\xBB e le altre parole in corsivo.\n- Nuovo carattere \xABNoto\xBB (pannello Aa): la Bibbia in Noto Serif con i numeri dei versetti in grassetto blu, le pubblicazioni in Noto Sans.\n\n## 0.25.4 \u2014 2026-12-06\n\n- Guida alle ricerche: le sezioni (\xABInformazioni generali\xBB, \xABLezioni\xBB\u2026) si aprono e si chiudono come nella Guida originale, e i sottotitoli tornano evidenziati.\n\n## 0.25.3 \u2014 2026-12-06\n\n- Accanto alla sigla della pubblicazione, la pagina stampata del punto in cui sei (es. \xABw23.01 pag. 10\xBB), per le pubblicazioni scaricate da ora in poi.\n- Documenti: toccando di nuovo il paragrafo in evidenza torna tutto normale; doppio tocco per aprire il pannello di studio; al posto della scritta \xABApri il paragrafo\xBB c'\xE8 un'icona.\n- Nella finestra delle novit\xE0, il pulsante \xABVedi gli aggiornamenti precedenti\xBB.\n- Nelle risposte dell'AI le scritture citate si toccano: si apre il versetto, come negli articoli.\n\n## 0.25.2 \u2014 2026-12-06\n\n- Nelle pubblicazioni, in un angolo, la sigla come nei rimandi tra le pubblicazioni (es. \xABw23.01\xBB, \xABw12 1/3\xBB).\n\n## 0.25.1 \u2014 2026-12-06\n\n- Lettore dei video: puoi scegliere la qualit\xE0 (240p\u2013720p, ricordata per le volte dopo) e metterlo a schermo intero.\n\n## 0.25.0 \u2014 2026-12-06\n\n- Nelle trascrizioni dei video tocca un minuto (es. `01:33`): il video parte da quel punto, in un piccolo lettore sopra il testo.\n\n## 0.24.0 \u2014 2026-12-05\n\n- Chiedi alla biblioteca, rifatta: le conversazioni restano salvate e si ritrovano nell'elenco a lato, divise per data (Oggi, Ieri, Ultimi 7 giorni\u2026). Si riprende una conversazione da dove si era rimasti, se ne apre una nuova con la matita, si elimina con \xABAnnulla\xBB per qualche secondo. Le conversazioni si sincronizzano con gli altri dispositivi insieme al vault.\n- Spunti e domande all'AI pi\xF9 mirati: al modello va solo la domanda con i suoi paragrafi e le scritture che citano, con note di studio, note in calce e i riferimenti e le pubblicazioni pi\xF9 vicini al paragrafo. Prima andava tutto l'articolo con centinaia di fonti, e le risposte si somigliavano da un paragrafo all'altro. Ora ogni paragrafo ha i suoi commenti, che entrano nel dettaglio delle scritture. Ogni richiesta costa circa un decimo, e anche i modelli gratuiti la capiscono meglio. Le domande di ripasso ricevono ancora l'articolo intero.\n- Documenti: un tocco su un paragrafo non apre pi\xF9 il pannello. Il paragrafo si colora e in basso compare \xABApri il paragrafo\xBB. Con il pannello gi\xE0 aperto, toccando un altro paragrafo il pannello passa a quello.\n- Aprendo o chiudendo il pannello si resta sullo stesso punto del testo, anche nella lettura a pagine.\n- Scritture nelle pubblicazioni: un tocco apre sempre la finestrella con il versetto e i pulsanti \xABApri in Lampada\xBB, \xABJW Library\xAE\xBB e, dentro un paragrafo, \xABApprofondisci\xBB. Con \u2318/Ctrl-clic si apre il lettore della Bibbia.\n- Da un documento si scarica la stessa pubblicazione in un'altra lingua dal pulsante della lingua, senza passare dalla Biblioteca. Se manca la Bibbia in quella lingua, si scarica insieme. Finito lo scaricamento, il documento si riapre con le due lingue affiancate.\n- Posizione di lettura: quando due dispositivi la salvano nello stesso momento, le due copie si uniscono e la posizione non si perde.\n\n## 0.22.0 \u2014 2026-11-25\n\n- Pubblicazioni in due lingue: il pulsante in cima al documento affianca la stessa pubblicazione in un'altra lingua scaricata, paragrafo per paragrafo. Tre modi: in colonne, sotto ogni paragrafo, o interlineare frase per frase.\n- Bibbia in due lingue: dal menu \u22EF del lettore, \xABAffianca\xBB mostra ogni versetto anche nell'altra lingua, negli stessi tre modi. A colonne la traduzione parte dalla riga dove comincia il versetto; l'interlineare va frase per frase. Lingua e modo cambiano subito, anche tornando dalla Biblioteca.\n- Clic su un versetto in una nota: nelle impostazioni si sceglie cosa fa (finestrella, lettore, nuova scheda, barra laterale sinistra o destra, JW Library).\n- SCRABB: la scheda si compila tutta da Lampada con \xABModifica\xBB: nome, altri nomi, tipo, versetti, collegamenti, fonti, Perspicacia, date e cronologia, campi in pi\xF9, eliminazione. \xABca.\xBB (data approssimata) vale per la data d'inizio, per quella di fine o per entrambe. Il README spiega come compilare una scheda da SCRABB o nel file .md.\n- Lampada in una seconda scheda: si apre l\xEC, senza chiudere la scheda nuova.\n- Immagini: la didascalia e la descrizione dell'immagine (il testo alternativo) non si confondono pi\xF9. La didascalia \xE8 in testo normale, subito sotto l'immagine. La descrizione viene dopo, in corsivo, con il bordo a lato e l'etichetta \xABDescrizione dell'immagine\xBB. Cos\xEC anche nell'immagine a tutto schermo.\n\n## 0.21.0 \u2014 2026-11-23\n\n- Bibbia: schema del capitolo e del libro. Nel lettore, il pulsante \xABSchema del capitolo\xBB (sul telefono nel menu \u22EF) apre i punti del capitolo nel pannello; con \xABLibro\xBB si vede tutto lo schema, col capitolo aperto segnato. Toccando un punto si va al versetto. Nella pagina del libro, sotto i capitoli, \xABSchema del libro\xBB. Viene dal sommario o dalla panoramica della Bibbia scaricata.\n- Immagini: nello studio, nei documenti, nel programma dell'adunanza e nelle schede un tocco apre l'immagine a tutto schermo. Si ingrandisce col pizzico, col doppio tocco o con la rotella, e si sposta trascinando. Si chiude con \u2715, Esc o un tocco fuori dall'immagine.\n\n## 0.20.3 \u2014 2026-11-23\n\n- Pi\xF9 spazio per il testo: scorrendo non c'\xE8 pi\xF9 la riga in fondo con percentuale e minuti. Resta solo nella lettura a pagine (\xABPagina 3 di 7\xBB).\n- Oggi: il pulsante della lingua delle pubblicazioni accanto alla data.\n- Telefono e tablet: niente barre di scorrimento nelle viste di Lampada.\n- Oggi: il testo di \xABCerca o chiedi\xBB non esce pi\xF9 dal riquadro sugli schermi stretti.\n\n## 0.20.2 \u2014 2026-11-23\n\n- iPhone Duo aperto e tablet: selezionando il testo, la barra dei colori sta in colonna sul bordo del testo, a met\xE0 altezza, a portata di pollice e lontana dal menu di iOS. Sul telefono resta in basso.\n\n## 0.20.1 \u2014 2026-11-23\n\n- Telefono: il pannello del versetto che sale dal basso era diventato una striscia stretta a sinistra; torna largo quanto lo schermo.\n- Modalit\xE0 app, iPhone Duo aperto (o tablet) in orizzontale: strumenti e sezioni in una sola colonna laterale, il testo guadagna larghezza. Sul Duo chiuso restano due colonne.\n\n## 0.20.0 \u2014 2026-11-23\n\n- Modalit\xE0 app, telefono e tablet in orizzontale (anche iPhone Duo): i comandi vanno in colonna sul lato dove arriva il pollice, il testo prende tutta l'altezza. Indietro in alto, le azioni a met\xE0, le sezioni in basso nella colonna accanto all'ora e al Wi\u2011Fi. In verticale le sezioni stanno sempre in basso.\n- Modalit\xE0 normale: torna la riga delle linguette di Obsidian, cos\xEC si vede la differenza con la modalit\xE0 app.\n- Pannello di studio affiancato (Bibbia e Biblioteca): si allarga o si stringe trascinando il bordo; doppio tocco per la misura di prima.\n- Selezione del testo: la barra dei colori sta in basso anche sul tablet e sull'iPhone Duo aperto, dove il menu di iOS (Copia, Cerca info\u2026) non la copre.\n- Selezionando il testo nella Bibbia il testo non salta pi\xF9: niente pi\xF9 swipe per cambiare capitolo (si usano \u2039 \u203A) e le barre restano ferme mentre si trascinano le maniglie.\n\n## 0.19.0 \u2014 2026-11-23\n\n- Dopo un aggiornamento si apre una finestra con le novit\xE0. Tutte le novit\xE0 anche da Impostazioni \u2192 Novit\xE0 o dal comando \xABNovit\xE0 di Lampada\xBB.\n- iPad e iPhone pieghevole aperto: con Lampada unica scheda, la riga delle linguette di Obsidian sparisce e i pulsanti delle barre laterali passano nella barra di Lampada. Tolta anche la fascia vuota tra le linguette e la barra di Lampada: pi\xF9 spazio per il testo.\n\n## 0.18.0 \u2014 2026-11-23\n\n- Lampada in italiano e in inglese: segue la lingua di Obsidian, si cambia in Impostazioni \u2192 Lingua.\n- Pubblicazioni in pi\xF9 lingue: ogni lingua ha la sua biblioteca. Il pulsante \xABIT\xBB (pagina dei libri, Biblioteca, intestazione di una pubblicazione, accanto al titolo di un articolo) passa a un'altra lingua restando sulla stessa pagina, o scarica la pubblicazione in quella lingua.\n- Le note di JW Library sui versetti e sui paragrafi si vedono in tutte le lingue, come in JW Library. Le evidenziazioni restano nella loro lingua.\n- Backup di JW Library: le evidenziazioni di pi\xF9 lingue entrano ed escono ognuna nella sua; le risposte valgono in tutte le lingue.\n- Chi aveva gi\xE0 scaricato la Bibbia in un'altra lingua la ritrova dov'era.\n- Telefono: quando le barre si chiudono o si riaprono scorrendo, il testo resta fermo sotto il dito (prima per un attimo saltava).\n- iPhone: la barra dei colori non resta pi\xF9 sotto il menu Copia/Condividi.\n- Tablet e telefono: toccando i libri della Bibbia non si apre pi\xF9 la barra laterale di Obsidian.\n\n## 0.17.1 \u2014 2026-11-21\n\n- Tablet e telefono: toccando il selettore Bibbia/Biblioteca in alto (o le linguette in basso) non si apre pi\xF9 la barra laterale di Obsidian\n\n## 0.17.0 \u2014 2026-11-21\n\n- \xABCitato in\xBB nella Biblioteca: toccando una pubblicazione o un video si apre un'anteprima con i paragrafi; da l\xEC si entra nel punto giusto\n\n## 0.16.1 \u2014 2026-11-21\n\n- Biblioteca: in \xABNelle mie note\xBB si vedono le righe delle note che citano il versetto, come nella Bibbia\n\n## 0.16.0 \u2014 2026-11-21\n\n- Nella scheda vuota di Obsidian c'\xE8 \xABApri Lampada\xBB, accanto a Nuova nota e Nuova Base\n\n## 0.15.3 \u2014 2026-11-21\n\n- Lettore sul telefono: barra in alto pi\xF9 libera (segnalibri, recenti, racconti paralleli e aspetto del testo nel menu \u22EF), si legge dove sei\n\n## 0.15.2 \u2014 2026-11-21\n\n- Pannello del versetto: le pillole delle sezioni stanno su una riga e scorrono di lato\n\n## 0.15.1 \u2014 2026-11-21\n\n- Pannello del versetto: nomi pi\xF9 chiari e uguali ovunque (Note JW Library, Approfondimenti, Rbi8, Nelle mie note)\n\n## 0.15.0 \u2014 2026-11-21\n\n- Impostazioni \u2192 Pannello del versetto: scegli l'ordine delle sezioni (le tue note, studio, note in calce, riferimenti, Bibbia con riferimenti, nelle mie note, media, citato in, SCRABB). Le schede in alto seguono lo stesso ordine.\n\n## 0.14.1 \u2014 2026-11-21\n\n- Backup JW Library: i titoli lunghi delle note non vengono pi\xF9 accorciati quando il taglio a 160 caratteri cade su uno spazio.\n\n## 0.14.0 \u2014 2026-11-21\n\n- Segnalibri e recenti separati: nella barra c'\xE8 un'icona Recenti (orologio) accanto ai Segnalibri; nelle home un Tutti per ogni riga.\n\n## 0.13.1 \u2014 2026-11-21\n\n- Biblioteca, pannello del paragrafo: su tablet e telefono le azioni (Collega a SCRABB, Copia, JW Library, Spunti) vanno a capo e sono tutte raggiungibili.\n\n## 0.13.0 \u2014 2026-11-21\n\n- Bibbia: se nel vault ci sono pi\xF9 Bibbie complete, si sceglie quale usare dalla pagina dei libri o dal menu \u22EF del lettore. Si resta sullo stesso capitolo.\n\n## 0.12.0 \u2014 2026-11-21\n\n- Biblioteca: nell'intestazione di una pubblicazione le estensioni possono dire da dove arriva e offrire un pulsante.\n\n## 0.11.0 \u2014 2026-11-21\n\n- Biblioteca: pulsante cestino per togliere una pubblicazione o un solo numero (note, immagini, indici). La Bibbia in uso non si toglie.\n\n## 0.10.0 \u2014 2026-11-21\n\n- Importazione EPUB: titoli senza tag HTML, simbolo scritto come sul sito (T-31), i volantini e le altre pubblicazioni nuove vanno nella loro categoria quando \xE8 nota. Le estensioni possono scaricare una pubblicazione in EPUB (anche sul telefono).\n\n## 0.9.0 \u2014 2026-11-21\n\n- Nel programma della settimana le estensioni possono aggiungere un'icona accanto ai link (per esempio la trascrizione di un video).\n\n## 0.8.0 \u2014 2026-11-21\n\n- Le estensioni possono aggiungere pagine dentro la Biblioteca (una riga nella home, con il tasto indietro della biblioteca).\n\n## 0.7.2 \u2014 2026-11-21\n\n- La finestra \xABScarica da jw.org\xBB mostra i titoli puliti; \xABAnnulla\xBB sulla Bibbia con riferimenti non d\xE0 pi\xF9 errore; le estensioni possono usare la stessa finestra.\n\n## 0.7.1 \u2014 2026-11-21\n\n- Prima di ogni download da jw.org: finestra con l'indirizzo esatto del file, le condizioni d'uso del sito e la barra di avanzamento.\n\n## 0.7.0 \u2014 2026-11-21\n\n- Importa le pubblicazioni dagli EPUB (da file, per simbolo, nuovi numeri), con programma delle adunanze, campi risposta e testi delle immagini. Al primo avvio si scarica la Bibbia scegliendo la lingua. L'indice delle parole di Chiedi si crea anche dal telefono.\n\n";
 
 // src/plugin.js
 var DEVICE_KEY = "lampada-lettura";
-var DEVICE_SETTINGS = ["fontFamily", "fontSize", "lineHeight", "margins", "justify", "pageMode", "readingTheme"];
+var DEVICE_SETTINGS = ["fontFamily", "fontSize", "lineHeight", "margins", "justify", "pageMode", "readingTheme", "paneWidth", "readerLocation", "seenVersion"];
+var DEVICE_UI_KEY = "lampada-ui-dispositivo";
+var DEVICE_UI = ["appMode", "recent"];
+var without = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
+function mergeData(base, mine, theirs) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const merge3 = (b = {}, m = {}, o = {}) => {
+    const out = { ...o };
+    for (const k of /* @__PURE__ */ new Set([...Object.keys(m), ...Object.keys(b)])) {
+      if (same(m[k], b[k])) continue;
+      if (k in m) out[k] = m[k];
+      else delete out[k];
+    }
+    return out;
+  };
+  const last = [mine.last, theirs.last].filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null;
+  return { settings: merge3(base.settings, mine.settings, theirs.settings), last, ui: merge3(base.ui, mine.ui, theirs.ui) };
+}
 var LampadaPlugin = class extends import_obsidian24.Plugin {
   async onload() {
     this.providers = [];
@@ -20191,7 +20298,9 @@ var LampadaPlugin = class extends import_obsidian24.Plugin {
     Object.assign(this.settings, this.app.loadLocalStorage?.(DEVICE_KEY) || this.app.loadLocalStorage?.("jw-" + DEVICE_KEY) || {});
     setLang(this.settings.uiLang);
     this.last = d.last || null;
-    this.ui = d.ui || {};
+    this.ui = { ...d.ui || {}, ...this.app.loadLocalStorage?.(DEVICE_UI_KEY) || {} };
+    this.dataBase = JSON.parse(JSON.stringify(this.fileData()));
+    this.dataSig = await this.dataFileSig();
     this.marks = [];
     this.bookmarks = [];
     this.deletedJwl = [];
@@ -20556,14 +20665,46 @@ var LampadaPlugin = class extends import_obsidian24.Plugin {
       v.renderDocNotes();
     }
   }
+  /** Quello che va in data.json: tutto tranne le impostazioni di questo dispositivo. */
+  fileData() {
+    return { settings: without(this.settings, DEVICE_SETTINGS), last: this.last, ui: without(this.ui, DEVICE_UI) };
+  }
+  async dataFileSig() {
+    const st = await this.app.vault.adapter.stat(`${this.manifest.dir}/data.json`).catch(() => null);
+    return st ? `${st.mtime}:${st.size}` : null;
+  }
+  /**
+   * Se data.json è cambiato da quando l'abbiamo letto o scritto (Syncthing dall'altro dispositivo), le sue modifiche si
+   * uniscono alle nostre invece di essere sovrascritte. true = è cambiato qualcosa.
+   */
+  async mergeExternalData() {
+    const sig = await this.dataFileSig();
+    if (!sig || sig === this.dataSig) return false;
+    const theirs = await this.readJson(`${this.manifest.dir}/data.json`);
+    if (!theirs || !theirs.settings) return false;
+    this.dataSig = sig;
+    const other = { settings: without(theirs.settings, DEVICE_SETTINGS), last: theirs.last || null, ui: without(theirs.ui, DEVICE_UI) };
+    const m = mergeData(this.dataBase || {}, this.fileData(), other);
+    const changed = JSON.stringify(m) !== JSON.stringify(this.fileData());
+    Object.assign(this.settings, m.settings);
+    this.last = m.last;
+    this.ui = { ...m.ui, ...Object.fromEntries(DEVICE_UI.filter((k) => k in this.ui).map((k) => [k, this.ui[k]])) };
+    this.dataBase = JSON.parse(JSON.stringify(other));
+    return changed;
+  }
+  /** Obsidian avvisa che data.json è cambiato fuori (sincronizzazione): si unisce e si aggiorna l'aspetto. */
+  async onExternalSettingsChange() {
+    if (await this.mergeExternalData()) this.restyle();
+  }
   /** userData = false: solo impostazioni e stato dell'interfaccia (data.json), più i dati utente se sono cambiati. */
   async saveAll(userData = true) {
-    await this.saveData({
-      settings: this.settings,
-      last: this.last,
-      ui: this.ui
-    });
+    await this.mergeExternalData().catch((e) => console.warn("[lampada] data.json dell\u2019altro dispositivo non unito", e));
+    const data = this.fileData();
+    await this.saveData(data);
+    this.dataBase = JSON.parse(JSON.stringify(data));
+    this.dataSig = await this.dataFileSig();
     this.app.saveLocalStorage?.(DEVICE_KEY, Object.fromEntries(DEVICE_SETTINGS.map((k) => [k, this.settings[k]])));
+    this.app.saveLocalStorage?.(DEVICE_UI_KEY, Object.fromEntries(DEVICE_UI.map((k) => [k, this.ui[k]])));
     if (!userData && !this.userDataDirty) return;
     this.userDataDirty = false;
     await this.saveUserData();
@@ -21574,7 +21715,7 @@ ${md}
 
 // src/main.js
 var main_default = LampadaPlugin;
-var _test = { citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, scrabbApprox, scrabbDate, parseOutline, newsBetween, cmpVersion, inTurn, langOfMeps, mepsOf, lingua: lingua_exports, dataDir, langRoot, epubExtras, LibraryData, parseMeetingHtml, weekStartFromLabel, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, parseSymbol, refRange };
+var _test = { mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, scrabbApprox, scrabbDate, parseOutline, newsBetween, cmpVersion, inTurn, langOfMeps, mepsOf, lingua: lingua_exports, dataDir, langRoot, epubExtras, LibraryData, parseMeetingHtml, weekStartFromLabel, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, parseSymbol, refRange };
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade

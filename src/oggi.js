@@ -1,7 +1,8 @@
 import { ItemView, setIcon } from 'obsidian';
 import { renderBibleDownload } from './bibbia-epub.js';
 import { renderWeekCard } from './biblioteca-vista.js';
-import { formatDate, t } from './lingua.js';
+import { contentLang, formatDate, t } from './lingua.js';
+import { refFromCodes } from './testo.js';
 import { addViewSwitch, pubLangButton } from './ui.js';
 
 /* ------------------------------------------------------------------ */
@@ -70,6 +71,8 @@ class TodayView extends ItemView {
       renderBibleDownload(p, dl, { onDone: () => p.openReader({ book: 1, chapter: 1 }) });
     });
 
+    this.renderDayText(wrap.createDiv());
+
     // Cerca o chiedi: la stessa finestra di "Cerca ovunque", che propone anche di chiedere alla biblioteca.
     const search = wrap.createEl('button', { cls: 'lmp-today-search' });
     setIcon(search.createSpan('lmp-today-search-icon'), 'search');
@@ -103,6 +106,40 @@ class TodayView extends ItemView {
     p.renderPlaces(wrap.createDiv(), null, true);
     // La biblioteca si carica in ritardo: al primo giro "Riprendi" può non avere ancora l'ultimo documento.
     if (!this.libWaited && ll && ll.mode === 'doc' && !(p.library.byDocId && p.library.byDocId.size) && (this.libWaited = true)) p.library.ensureLoaded().then(() => el.isConnected && this.render()).catch(() => null);
+  }
+
+  /** Scrittura del giorno (da «Esaminiamo le Scritture ogni giorno» dell'anno); se l'opuscolo manca, il pulsante per scaricarlo. */
+  async renderDayText(el) {
+    const p = this.plugin;
+    const now = new Date();
+    const sym = `es${String(now.getFullYear()).slice(2)}`;
+    const r = await p.library.dailyText(now, contentLang(p.settings)).catch(() => null);
+    if (!el.isConnected || r === null) return;
+    const card = el.createDiv('lmp-week-card lmp-daytext');
+    card.createEl('h3', { text: t('Scrittura del giorno') });
+    if (r === undefined) {
+      card.createDiv({ cls: 'lmp-daytext-text', text: t('Per leggerla qui ogni giorno serve l’opuscolo dell’anno (circa 3 MB, da jw.org).') });
+      const b = card.createEl('button', { cls: 'mod-cta lmp-daytext-dl', text: t('Scarica') });
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        try {
+          await p.importFromJw(sym);
+        } finally {
+          if (el.isConnected) this.render();
+        }
+      });
+      return;
+    }
+    const ref = r.codes && refFromCodes(r.codes[0], r.codes[1]);
+    card.createDiv({ cls: 'lmp-daytext-theme', text: r.theme });
+    card.createDiv({ cls: 'lmp-daytext-text is-clamped', text: r.text });
+    const acts = card.createDiv('lmp-daytext-actions');
+    if (ref) {
+      const v = acts.createEl('button', { cls: 'lmp-week-chip', text: p.bible.refLabel(ref) || r.theme });
+      v.addEventListener('click', () => p.openReader(ref));
+    }
+    const more = acts.createEl('button', { cls: 'lmp-week-chip', text: t('Continua a leggere') });
+    more.addEventListener('click', () => p.openLibraryDoc(r.d, r.pid ?? undefined));
   }
 }
 
