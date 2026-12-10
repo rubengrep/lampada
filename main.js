@@ -3443,7 +3443,13 @@ var en_default = {
   "Salvo\u2026 {n}%": "Saving\u2026 {n}%",
   "Sans-serif": "Sans-serif",
   "Scarica": "Download",
-  "Per leggerla qui ogni giorno serve l\u2019opuscolo dell\u2019anno (circa 3 MB, da jw.org).": "To read it here every day you need this year\u2019s booklet (about 3 MB, from jw.org).",
+  "Per leggerla qui serve l\u2019opuscolo del {anno} (circa 3 MB, da jw.org).": "To read it here you need the {anno} booklet (about 3 MB, from jw.org).",
+  "Su jw.org non c\u2019\xE8 ancora l\u2019opuscolo del {anno}.": "The {anno} booklet isn\u2019t on jw.org yet.",
+  "Nessuna scrittura per questo giorno.": "No text for this day.",
+  "Giorno precedente": "Previous day",
+  "Mostra meno": "Show less",
+  "Giorno successivo": "Next day",
+  "Apri nella Biblioteca": "Open in the Library",
   "Scrittura del giorno": "Daily text",
   "Scarica ({size})": "Download ({size})",
   "Scarica (26 MB, una volta sola)": "Download (26 MB, only once)",
@@ -4374,7 +4380,7 @@ function parseOutline(md, bookNum) {
   return out;
 }
 function cleanSnippet(line) {
-  return line.replace(/\]\([^)]*\)/g, "]").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/[\[\]]/g, "").replace(/^\s*(?:[#>\-*+]|\d+\.)+\s*/, "").replace(/[*_]{1,3}/g, "").trim();
+  return line.replace(/\\\[/g, "").replace(/\\\]/g, "").replace(/\]\([^)]*\)/g, "]").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/[\[\]]/g, "").replace(/^\s*(?:[#>\-*+]|\d+\.)+\s*/, "").replace(/[*_]{1,3}/g, "").replace(/\\(.)/g, "$1").replace(/\u0001/g, "[").replace(/\u0002/g, "]").trim();
 }
 var sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
 var JW_TOKEN_RE = /[\p{L}\p{N}]+(?:[:.\-–’'][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu;
@@ -18397,38 +18403,79 @@ var TodayView = class extends import_obsidian16.ItemView {
     p.renderPlaces(wrap.createDiv(), null, true);
     if (!this.libWaited && ll && ll.mode === "doc" && !(p.library.byDocId && p.library.byDocId.size) && (this.libWaited = true)) p.library.ensureLoaded().then(() => el.isConnected && this.render()).catch(() => null);
   }
-  /** Scrittura del giorno (da «Esaminiamo le Scritture ogni giorno» dell'anno); se l'opuscolo manca, il pulsante per scaricarlo. */
+  /**
+   * Scrittura del giorno, un giorno alla volta come in JW Library®: ‹ › (o un colpo di dito) per gli altri giorni, «Oggi»
+   * per tornare. Il commento si apre nella scheda; l'icona lo apre nella Biblioteca (evidenziazioni, note).
+   * Se manca l'opuscolo di quell'anno, il pulsante per scaricarlo.
+   */
   async renderDayText(el) {
     const p = this.plugin;
-    const now = /* @__PURE__ */ new Date();
-    const sym = `es${String(now.getFullYear()).slice(2)}`;
-    const r = await p.library.dailyText(now, contentLang(p.settings)).catch(() => null);
-    if (!el.isConnected || r === null) return;
+    const today = /* @__PURE__ */ new Date();
+    const date = this.dayDate || today;
+    const isToday = date.toDateString() === today.toDateString();
+    const r = await p.library.dailyText(date, contentLang(p.settings)).catch(() => null);
+    if (!el.isConnected) return;
+    el.empty();
     const card = el.createDiv("lmp-week-card lmp-daytext");
-    card.createEl("h3", { text: t("Scrittura del giorno") });
+    card.dataset.ignoreSwipe = "true";
+    const go = (days) => {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      this.dayDate = days ? d : null;
+      this.dayOpen = false;
+      this.renderDayText(el);
+    };
+    const head = card.createDiv("lmp-daytext-head");
+    head.createEl("h3", { text: t("Scrittura del giorno") });
+    if (!isToday) head.createEl("button", { cls: "lmp-daytext-today", text: t("Oggi") }).addEventListener("click", () => go(0));
+    const nav = (icon, label2, days) => {
+      const b = head.createEl("button", { cls: "clickable-icon lmp-daytext-nav", attr: { "aria-label": label2 } });
+      (0, import_obsidian16.setIcon)(b, icon);
+      b.addEventListener("click", () => go(days));
+    };
+    nav("chevron-left", t("Giorno precedente"), -1);
+    nav("chevron-right", t("Giorno successivo"), 1);
+    let x0 = null;
+    card.addEventListener("touchstart", (e) => x0 = e.touches[0].clientX, { passive: true });
+    card.addEventListener("touchend", (e) => {
+      const dx = x0 == null ? 0 : e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 60) go(dx > 0 ? -1 : 1);
+    });
+    const label = formatDate(date, { weekday: "long", day: "numeric", month: "long" });
+    card.createDiv({ cls: "lmp-daytext-date", text: r ? r.title : label.charAt(0).toUpperCase() + label.slice(1) });
     if (r === void 0) {
-      card.createDiv({ cls: "lmp-daytext-text", text: t("Per leggerla qui ogni giorno serve l\u2019opuscolo dell\u2019anno (circa 3 MB, da jw.org).") });
+      const year = date.getFullYear();
+      card.createDiv({ cls: "lmp-daytext-text", text: t("Per leggerla qui serve l\u2019opuscolo del {anno} (circa 3 MB, da jw.org).", { anno: year }) });
       const b = card.createEl("button", { cls: "mod-cta lmp-daytext-dl", text: t("Scarica") });
       b.addEventListener("click", async () => {
         b.disabled = true;
         try {
-          await p.importFromJw(sym);
+          if (!await p.importFromJw(`es${String(year).slice(2)}`)) new import_obsidian16.Notice(t("Su jw.org non c\u2019\xE8 ancora l\u2019opuscolo del {anno}.", { anno: year }));
         } finally {
-          if (el.isConnected) this.render();
+          if (el.isConnected) this.renderDayText(el);
         }
       });
       return;
     }
+    if (r === null) {
+      card.createDiv({ cls: "lmp-daytext-text", text: t("Nessuna scrittura per questo giorno.") });
+      return;
+    }
     const ref = r.codes && refFromCodes(r.codes[0], r.codes[1]);
     card.createDiv({ cls: "lmp-daytext-theme", text: r.theme });
-    card.createDiv({ cls: "lmp-daytext-text is-clamped", text: r.text });
+    const body = card.createDiv({ cls: `lmp-daytext-text${this.dayOpen ? "" : " is-clamped"}` });
+    for (const par of r.text.split("\n\n")) body.createEl("p", { text: par });
+    if (!this.dayOpen) body.addEventListener("click", () => (this.dayOpen = true, this.renderDayText(el)));
     const acts = card.createDiv("lmp-daytext-actions");
-    if (ref) {
-      const v = acts.createEl("button", { cls: "lmp-week-chip", text: p.bible.refLabel(ref) || r.theme });
-      v.addEventListener("click", () => p.openReader(ref));
-    }
-    const more = acts.createEl("button", { cls: "lmp-week-chip", text: t("Continua a leggere") });
-    more.addEventListener("click", () => p.openLibraryDoc(r.d, r.pid ?? void 0));
+    if (ref) acts.createEl("button", { cls: "lmp-week-chip", text: p.bible.refLabel(ref) || r.theme }).addEventListener("click", () => p.openReader(ref));
+    acts.createEl("button", { cls: "lmp-week-chip", text: this.dayOpen ? t("Mostra meno") : t("Leggi tutto") }).addEventListener("click", () => {
+      this.dayOpen = !this.dayOpen;
+      this.renderDayText(el);
+    });
+    const lib = acts.createEl("button", { cls: "clickable-icon lmp-daytext-nav", attr: { "aria-label": t("Apri nella Biblioteca") } });
+    (0, import_obsidian16.setIcon)(lib, "library-big");
+    lib.addEventListener("click", () => p.openLibraryDoc(r.d, r.pid ?? void 0));
   }
 };
 

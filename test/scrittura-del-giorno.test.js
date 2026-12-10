@@ -42,6 +42,7 @@ const epub = {
   assert.strictEqual(dayTextIn(d.md, 10, 'novembre'), null, 'altro mese');
   // Inglese: "Thursday, December 10"
   assert.strictEqual(dayTextIn('## Thursday, December 10\n\n_Theme_ ^p2\n\nText.', 10, 'december').theme, 'Theme');
+  assert.strictEqual(dayTextIn('## 9 dicembre\n\n_T_ ^p2\n\nNon \\[completato\\] il giro [Matt. 10:23](x). ^p3', 9, 'dicembre').text, 'Non [completato] il giro Matt. 10:23.', 'parentesi del testo');
   console.log('OK scrittura del giorno');
 })().catch((e) => {
   console.error(e);

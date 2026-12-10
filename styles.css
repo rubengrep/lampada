@@ -1735,10 +1735,18 @@ body.is-mobile.lmp-immersive .mobile-navbar { display: none; }
 .lmp-week-card > .lmp-empty { padding: 4px 0; text-align: left; }
 /* Scrittura del giorno (Oggi): la scrittura in evidenza, il commento in poche righe, poi Bibbia e «Continua a leggere» */
 .lmp-daytext { margin-top: 12px; }
+.lmp-daytext-head { display: flex; align-items: center; gap: 4px; margin: -6px -6px 2px 0; }
+.lmp-daytext-head > h3 { flex: 1; margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.lmp-daytext-nav { width: 44px; height: 44px; justify-content: center; }
+.lmp-daytext-today { min-height: 32px; padding: 0 12px; border-radius: 16px; font-size: 13px; font-weight: 600; }
+.lmp-daytext-date { font-size: 13px; font-weight: 600; color: var(--text-accent); margin-bottom: 6px; }
+.lmp-daytext-text p { margin: 0 0 0.8em; }
+.lmp-daytext-text p:last-child { margin-bottom: 0; }
 .lmp-daytext-theme { font-family: var(--font-text); font-style: italic; font-size: 18px; line-height: 1.4; font-weight: 600; margin-bottom: 8px; }
 .lmp-daytext-text { font-family: var(--font-text); font-size: 15px; line-height: 1.55; color: var(--text-normal); }
-.lmp-daytext-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
-.lmp-daytext-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* In Oggi: due righe del commento che sfumano; un tocco le apre */
+.lmp-daytext-text.is-clamped { max-height: 3.1em; overflow: hidden; cursor: pointer; -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent); mask-image: linear-gradient(to bottom, #000 20%, transparent); }
+.lmp-daytext-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .lmp-daytext-dl { margin-top: 10px; }
 .lmp-week-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .lmp-week-chip { min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: 15px; font-weight: 600; }

@@ -289,12 +289,18 @@ function parseOutline(md, bookNum) {
 }
 
 function cleanSnippet(line) {
+  // le parentesi quadre scritte con "\" sono testo (es. «[completato]»): restano, le altre sono link
   return line
+    .replace(/\\\[/g, '\u0001')
+    .replace(/\\\]/g, '\u0002')
     .replace(/\]\([^)]*\)/g, ']')
     .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
     .replace(/[\[\]]/g, '')
     .replace(/^\s*(?:[#>\-*+]|\d+\.)+\s*/, '')
     .replace(/[*_]{1,3}/g, '')
+    .replace(/\\(.)/g, '$1')
+    .replace(/\u0001/g, '[')
+    .replace(/\u0002/g, ']')
     .trim();
 }
 
