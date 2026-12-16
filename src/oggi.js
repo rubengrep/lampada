@@ -104,8 +104,12 @@ class TodayView extends ItemView {
     }
 
     p.renderPlaces(wrap.createDiv(), null, true);
-    // La biblioteca si carica in ritardo: al primo giro "Riprendi" può non avere ancora l'ultimo documento.
-    if (!this.libWaited && ll && ll.mode === 'doc' && !(p.library.byDocId && p.library.byDocId.size) && (this.libWaited = true)) p.library.ensureLoaded().then(() => el.isConnected && this.render()).catch(() => null);
+    // All'avvio Bibbia e biblioteca si caricano dopo: al primo giro mancano nomi dei libri, «Riprendi», la Torre di Guardia.
+    // Quando sono pronte si ridisegna, una volta sola (se erano già pronte, prima che si veda).
+    if (!this.loadWaited) {
+      this.loadWaited = true;
+      Promise.all([p.bible.ensureLoaded(), p.library.ensureLoaded()]).catch(() => null).then(() => el.isConnected && this.render());
+    }
   }
 
   /**

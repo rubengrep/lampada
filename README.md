@@ -20,6 +20,7 @@ Lampada è un plugin per [Obsidian](https://obsidian.md) che riunisce in un solo
 | 🔗 **Scritture collegate in Obsidian** | "Gv 3:16" scritto in qualsiasi nota diventa un link con anteprima. Ogni versetto sa in quali tue note compare, e `@gv 3:16` lo inserisce mentre scrivi. |
 | ✍️ **Note e appunti al centro** | Note sui versetti e sui paragrafi, campi "La tua risposta", schede di studio SCRABB: tutto è un normale file di Obsidian, collegato a quello che leggi. |
 | 🔄 **Il tuo backup di JW Library®, in Markdown** | Importi un backup `.jwlibrary` e note, evidenziazioni, segnalibri, tag e risposte diventano normali note Markdown. Quando vuoi, esporti un backup con tutto quello che hai fatto in Obsidian e lo riapri in JW Library®. |
+| 🌍 **Due lingue, uno studio solo** | Lo stesso articolo e la stessa Bibbia in italiano e in inglese, in colonne o frase per frase; note valide in tutte e due le lingue; evidenziazioni copiate da una lingua all'altra, anche con l'AI. Pensato per chi serve in un campo di un'altra lingua o va alle adunanze in una lingua che non è la sua. |
 | 🔒 **Locale, offline, tuo** | Nessun server, nessun account, nessun tracciamento. Lettura, ricerca e note funzionano anche in aereo. |
 
 ## Cosa cambia nel tuo studio
@@ -38,6 +39,9 @@ Una nota non è "sul versetto 15": è su *quelle* parole, e una linea le unisce.
 
 **Prepari l'adunanza in un posto solo.**
 La settimana è già pronta: lettura biblica, programma, articolo di studio. Scrivi le risposte nei campi "La tua risposta", e se ti serve uno spunto la lampadina ne propone alcuni basati sul paragrafo e sulle scritture citate.
+
+**Studi in due lingue senza ricominciare da capo.**
+Se vai alle adunanze in inglese ma pensi in italiano, leggi l'articolo con la traduzione sotto ogni frase. Le note che hai scritto su un versetto o un paragrafo le ritrovi anche nell'altra lingua, e le evidenziazioni le porti di là con un tocco: l'AI abbina le parole per significato, così «ne diede anche a lui» diventa proprio «she also gave some to her husband».
 
 **Ritrovi quello che cerchi, anche senza ricordare dove.**
 Una domanda come *"cosa dicono le pubblicazioni sul perdonare chi non si scusa?"* in *Chiedi* restituisce i paragrafi giusti da tutta la biblioteca e dalle tue note, ognuno con il suo rimando.
@@ -132,15 +136,28 @@ Articoli di approfondimento:
 - **Campi "La tua risposta"** sotto le domande di studio, da compilare come nell'app.
 - Riferimenti biblici cliccabili: il versetto si apre in un'anteprima senza perdere il punto.
 - Per ogni paragrafo puoi collegarlo a una scheda SCRABB, copiarlo o aprirlo in JW Library®.
-- **Lingue affiancate**: se una pubblicazione c'è in più lingue, il pulsante a due colonne in cima al documento mostra lo stesso testo anche nell'altra lingua, in tre modi:
+- **Più lingue**: lo stesso documento nell'altra lingua, affiancato o frase per frase (vedi [Più lingue](#più-lingue)).
+
+![Un articolo di studio con le evidenziazioni](docs/articolo.webp)
+
+### Più lingue
+
+Per chi serve in un gruppo o in una congregazione di un'altra lingua, o va alle adunanze in una lingua che non è la sua. Le lingue sono l'italiano e l'inglese.
+
+- **Una biblioteca per lingua**: il pulsantino «IT» in cima a Oggi, alla Bibbia e alla Biblioteca passa all'altra lingua e apre la stessa pagina; da lì scarichi anche una pubblicazione o la Bibbia in quella lingua.
+- **Lingue affiancate**: se una pubblicazione c'è in tutte e due le lingue, il pulsante a due colonne in cima al documento mostra lo stesso testo anche nell'altra lingua, in tre modi:
   - **in colonne**: ogni paragrafo accanto al suo; sul telefono e a pagine la traduzione va sotto;
   - **sotto ogni paragrafo**;
   - **interlineare, frase per frase**: sotto ogni frase la sua traduzione. Le frasi si abbinano in base alla lunghezza, anche quando una lingua ne usa due dove l'altra ne usa una. Se l'abbinamento non è sicuro, quel paragrafo si mostra intero sotto l'originale.
 
-  Evidenziazioni, note e risposte restano sulla lingua principale. La scelta vale per tutti i documenti, finché non scegli «Solo questa lingua».
-- **Bibbia in due lingue**: dal menu ⋯ del lettore, «Affianca: English» mostra ogni versetto anche nell'altra lingua, negli stessi tre modi: **a colonne** (la traduzione accanto, dalla riga dove comincia il versetto; con la finestra stretta va sotto), **sotto** ogni paragrafo, o **interlineare**, frase per frase (un versetto con due frasi ha due righe tradotte). I numeri dei versetti sono gli stessi, quindi l'allineamento è esatto. Lingua e modo sono gli stessi scelti nella Biblioteca.
+  La scelta vale per tutti i documenti, finché non scegli «Solo questa lingua».
+- **Bibbia in due lingue**: dal menu ⋯ del lettore, «Affianca: English» mostra ogni versetto anche nell'altra lingua, negli stessi tre modi: **a colonne** (la traduzione accanto, dalla riga dove comincia il versetto; con la finestra stretta va sotto), **sotto** ogni paragrafo, o **interlineare**, frase per frase. I numeri dei versetti sono gli stessi, quindi l'allineamento è esatto.
+- **Note in tutte le lingue**: le note su un versetto o su un paragrafo, e le risposte nei campi «La tua risposta», si vedono in tutte e due le lingue.
+- **Copia le evidenziazioni in un'altra lingua**: dal menu ⋯ della Bibbia (per il capitolo) o dal menu della lingua di un documento. Versetti e paragrafi sono gli stessi nelle due lingue; cambiano le parole, e per trovarle scegli tu il metodo:
+  - **veloce**: allineamento statistico frase per frase (metodo di Gale e Church) con ancore lessicali comuni alle due lingue (nomi, numeri, citazioni), sul dispositivo e senza rete. Le frasi intere vengono giuste; i pezzi corti dentro una frase lunga sono approssimati;
+  - **preciso, con l'AI**: allineamento semantico con un modello linguistico, che abbina le parole per significato anche quando la traduzione cambia ordine e struttura. Ogni risultato si verifica sul testo dell'altra lingua; se non combacia, si usa il metodo veloce. Una sola richiesta per tutto il capitolo o l'articolo (serve la chiave di OpenRouter).
 
-![Un articolo di studio con le evidenziazioni](docs/articolo.webp)
+  Le copie hanno lo stesso colore, si possono modificare come le altre e le parti già evidenziate di là si saltano. Nel backup per JW Library® ogni evidenziazione esce con la sua lingua.
 
 ### Oggi e la settimana
 

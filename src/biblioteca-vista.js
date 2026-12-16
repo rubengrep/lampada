@@ -2637,7 +2637,8 @@ function renderWeekCard(plugin, parent, go) {
       r.addEventListener('click', fn);
     };
     const ownTags = (docId) => new Set(Object.values(plugin.answers).filter((a) => a.doc === String(docId) && (a.v || '').trim()).map((a) => a.tag));
-    Promise.all([plugin.meetingWeek(k, true).catch(() => null), plugin.library.studyArticles().catch(() => null)]).then(([mw, arts]) => {
+    // Anche la Bibbia: senza, «Geremia 51-52» diventerebbe «-52» (manca il nome del libro).
+    Promise.all([plugin.meetingWeek(k, true).catch(() => null), plugin.library.studyArticles().catch(() => null), plugin.bible.ensureLoaded().catch(() => null)]).then(([mw, arts]) => {
       if (!card.isConnected) return;
       if (mw) {
         const reading = mw.items.find((x) => x.k === 'h2' && !x.s && x.x.some((s) => Array.isArray(s)));
@@ -2647,7 +2648,7 @@ function renderWeekCard(plugin, parent, go) {
           const x = parseCode(link[1]);
           const y = parseCode(link[2] || link[1]);
           const lbl = plugin.bible.refLabel({ book: x.book, chapter: x.chapter });
-          row('book-open', t('Lettura biblica'), x.book === y.book && y.chapter > x.chapter ? `${lbl}-${y.chapter}` : lbl || link[0], () => plugin.openReader({ book: x.book, chapter: x.chapter }));
+          row('book-open', t('Lettura biblica'), !lbl ? link[0] : x.book === y.book && y.chapter > x.chapter ? `${lbl}-${y.chapter}` : lbl, () => plugin.openReader({ book: x.book, chapter: x.chapter }));
         }
         const tags = mw.items.filter((x) => x.k === 'f').flatMap((x) => x.f);
         const own = ownTags(mw.id);

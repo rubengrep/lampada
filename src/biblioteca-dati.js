@@ -174,6 +174,8 @@ class LibraryData {
   /** Articolo di studio della Torre di Guardia per settimana: lunedì → documento della biblioteca. */
   async studyArticles() {
     if (this.weeks) return this.weeks;
+    await this.ensureLoaded(); // prima del caricamento non ci sono numeri: niente elenco vuoto tenuto per sempre
+    if (this.weeks) return this.weeks;
     const weeks = new Map();
     // Dall'indice di ogni numero: "### Articolo di studio 2-8 novembre 2026" (in inglese "### Study article for
     // November 2-8, 2026", nel documento "Table of Contents") e il link subito sotto.

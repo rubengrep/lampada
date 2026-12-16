@@ -4,9 +4,13 @@
 
 ### Novità
 
-- Copia le evidenziazioni in un'altra lingua: dal menu ⋯ della Bibbia (per il capitolo) o dal menu della lingua di un documento. Due metodi: veloce, sul dispositivo, oppure preciso con l'AI, che abbina le parole per significato. Le copie hanno lo stesso colore e vanno anche nel backup per JW Library®.
+- Per chi serve in un campo di un'altra lingua o va alle adunanze in una lingua che non è la sua: copia le evidenziazioni in un'altra lingua, dal menu ⋯ della Bibbia (per il capitolo) o dal menu della lingua di un documento. Due metodi: allineamento statistico frase per frase, sul dispositivo e senza rete, oppure allineamento semantico con l'AI, che abbina le parole per significato e verifica ogni risultato sul testo. Le copie hanno lo stesso colore e vanno anche nel backup per JW Library®. Si aggiunge a quello che Lampada fa già con più lingue: lo stesso documento in due lingue (in colonne, sotto ogni paragrafo o frase per frase), note sui versetti e sui paragrafi valide in tutte le lingue, una biblioteca per ogni lingua.
 - Cartina navigabile: se un luogo non c'è, lo crei dalla ricerca e tocchi la cartina dove si trova; il punto resta nella sua scheda e lo ritrovi cercandolo. Con «Sposta il punto» correggi anche la posizione di un luogo che c'è già.
 - Legenda della cartina navigabile (icona ⓘ): cosa vogliono dire i colori dei luoghi.
+
+### Correzioni
+
+- Oggi non resta più a metà all'avvio: appena Bibbia e Biblioteca sono pronte compaiono la lettura biblica col nome del libro (non più «-6»), la Torre di Guardia della settimana, la scrittura del giorno e «Riprendi».
 
 ## 0.26.3 — 2026-12-10
 
