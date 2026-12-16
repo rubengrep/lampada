@@ -1,5 +1,13 @@
 # Novità
 
+## 0.27.0 — 2026-12-16
+
+### Novità
+
+- Copia le evidenziazioni in un'altra lingua: dal menu ⋯ della Bibbia (per il capitolo) o dal menu della lingua di un documento. Due metodi: veloce, sul dispositivo, oppure preciso con l'AI, che abbina le parole per significato. Le copie hanno lo stesso colore e vanno anche nel backup per JW Library®.
+- Cartina navigabile: se un luogo non c'è, lo crei dalla ricerca e tocchi la cartina dove si trova; il punto resta nella sua scheda e lo ritrovi cercandolo. Con «Sposta il punto» correggi anche la posizione di un luogo che c'è già.
+- Legenda della cartina navigabile (icona ⓘ): cosa vogliono dire i colori dei luoghi.
+
 ## 0.26.3 — 2026-12-10
 
 ### Novità

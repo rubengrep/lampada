@@ -2,6 +2,7 @@ import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizeP
 import { LIB_VIEW_TYPE, findDocLabel, jwFinderUrl, isoDate, issueLabel, mondayOf, pageAt, pubRef, weekLabel } from './biblioteca-dati.js';
 import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bibbia-epub.js';
 import { EpubImportModal } from './biblioteca-epub.js';
+import { CopyMarksModal } from './evidenziazioni-lingue.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './costanti.js';
 import { paragraphsOf } from './ricerca.js';
 import { JW_LANGS, compare, lang, t } from './lingua.js';
@@ -1006,6 +1007,8 @@ class LibraryView extends ItemView {
             this.plugin.ui.libPar2Mode = k;
             this.setPar2(on ? par2 : have[0]);
           }));
+        menu.addSeparator();
+        menu.addItem((it) => it.setTitle(t('Copia le evidenziazioni in un’altra lingua…')).setIcon('languages').onClick(() => this.copyMarksToLang(d, file, have)));
         menu.showAtMouseEvent(evt);
       });
     });
@@ -1083,6 +1086,40 @@ class LibraryView extends ItemView {
     navBtn(sib[i - 1], 'chevron-left', false);
     navBtn(sib[i + 1], 'chevron-right', true);
     this.plugin.addRecent({ doc: d.id });
+  }
+
+  /**
+   * Le evidenziazioni del documento nella stessa pagina di un'altra lingua (stesso documento, paragrafi ^pN uguali):
+   * finestra con lingua e modo. Le parole si contano come nel lettore: ogni paragrafo passa da renderMd e wrapDocWords.
+   */
+  copyMarksToLang(d, file, langs) {
+    const marks = this.plugin.marksForDoc(d.id);
+    if (!marks.length) return new Notice(t('In questo documento non ci sono evidenziazioni.'));
+    const pids = new Set(marks.flatMap((m) => m.ranges.map((r) => r.v)));
+    const parts = async (text, path) => {
+      const out = new Map();
+      for (const { pid, md } of paragraphsOf(stripFrontmatter(text))) {
+        if (!pids.has(pid)) continue;
+        const el = createDiv();
+        const body = md.replace(/<!--[\s\S]*?-->/g, '').replace(/[ \t]+\^p(\d+)[ \t]*$/, ' <span class="lmp-pid lmp-pid-$1"></span>');
+        await renderMd(this.app, body, el, path, this.comp);
+        this.wrapDocWords(el);
+        out.set(pid, [...el.querySelectorAll('.lmp-w, .lmp-sp')].map((x) => ({ w: x.hasClass('lmp-w'), s: x.textContent })));
+      }
+      return out;
+    };
+    new CopyMarksModal(this.plugin, {
+      marks,
+      where: { doc: String(d.id) },
+      label: t('in questo documento'),
+      langs,
+      source: async () => parts(await readFile(this.app, file), file.path),
+      target: async (code) => {
+        const o = await this.docInLang(code, d).catch(() => null);
+        const text = o && (await this.app.vault.adapter.read(o.path).catch(() => null));
+        return text ? parts(text, o.path) : null;
+      },
+    }).open();
   }
 
   /** Lingua da affiancare ai documenti (null = nessuna): vale per tutti i documenti che la hanno. */

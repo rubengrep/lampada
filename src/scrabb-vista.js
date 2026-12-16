@@ -227,7 +227,7 @@ function scrabbApproxValue(start, end) {
 }
 
 // Campi del frontmatter che la finestra «Modifica» gestisce da sé; gli altri testi semplici finiscono in "Altri campi".
-const SCRABB_KNOWN = new Set(['tipo', 'tags', 'aliases', 'versetti', 'fonti', 'perspicacia', 'categoria', 'domanda', 'ordine', 'anno', 'anno_fine', 'approssimata', 'corsia', 'data', 'position', 'posizioni', 'percorso', ...SCRABB_LINK_FIELDS]);
+const SCRABB_KNOWN = new Set(['tipo', 'tags', 'aliases', 'versetti', 'fonti', 'perspicacia', 'categoria', 'domanda', 'ordine', 'anno', 'anno_fine', 'approssimata', 'corsia', 'data', 'position', 'posizioni', 'coordinate', 'percorso', ...SCRABB_LINK_FIELDS]);
 
 /**
  * Modifica una scheda senza toccare lo YAML: tipo, versetti, collegamenti, fonti, data per la Cronologia e gli altri campi.
@@ -885,18 +885,26 @@ class ScrabbView extends ItemView {
     if (e.tipo === 'luogo') {
       const maps = (await loadMaps(this.plugin).catch(() => [])).filter((m) => this.placeOnMap(e, m));
       if (!isCurrent()) return;
-      const geo = maps.flatMap((m) => m.places).find((p) => p.lat != null && this.placeCard(p) === e);
-      const today = maps.flatMap((m) => m.places).find((p) => p.today && this.placeCard(p) === e) || (geo && geo.src ? geo : null);
+      const found = maps.flatMap((m) => m.places).find((p) => p.lat != null && this.placeCard(p) === e);
+      const geo = e.coordinate ? { ...e.coordinate, mine: true } : found;
+      const today = maps.flatMap((m) => m.places).find((p) => p.today && this.placeCard(p) === e) || (found && found.src ? found : null);
       if (today) renderToday(this.sec(el, t('Oggi')), today);
-      if (maps.length) {
+      {
         const sec = this.sec(el, t('Cartine'), maps.length);
         if (geo) {
           const row = sec.createDiv('scrabb-map-row');
           setIcon(row.createSpan(), 'globe');
           const txt = row.createSpan('scrabb-map-row-text');
           txt.createSpan({ text: t('Cartina navigabile') });
-          txt.createSpan({ cls: 'scrabb-map-row-pub', text: geo.approx ? t('Posizione approssimativa, ricavata dalle cartine') : `${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}` });
+          const where = `${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}`;
+          txt.createSpan({ cls: 'scrabb-map-row-pub', text: geo.mine ? `${where} · ${t('segnato da te')}` : geo.approx ? t('Posizione approssimativa, ricavata dalle cartine') : where });
           row.addEventListener('click', () => this.openMap(GEO, e.path));
+        }
+        if (!geo || geo.approx) {
+          const row = sec.createDiv('scrabb-map-row');
+          setIcon(row.createSpan(), 'map-pin');
+          row.createSpan({ cls: 'scrabb-map-row-text', text: t('Segnalo sulla cartina navigabile') });
+          row.addEventListener('click', () => this.startGeoMark(e.path, e.name));
         }
         for (const m of maps) {
           const row = sec.createDiv('scrabb-map-row');
@@ -1452,8 +1460,8 @@ class ScrabbView extends ItemView {
     const maps = await loadMaps(this.plugin).catch(() => []);
     if (token !== this.mapsToken || this.state.tab !== 'cartine') return;
     el.empty();
-    const world = geoPlaces(maps);
-    if (this.state.map === GEO && world.length) return this.renderGeo(el, world, maps);
+    const world = this.withMine(geoPlaces(maps));
+    if (this.state.map === GEO && (world.length || this.geoMarking)) return this.renderGeo(el, world, maps);
     const m = maps.find((x) => x.key === this.state.map);
     if (m) return this.renderMap(el, m);
     if (!maps.length) {
@@ -1529,6 +1537,41 @@ class ScrabbView extends ItemView {
       this.placeNames = { index: this.index, n: this.index.all(['luogo']).length, names };
     }
     return [p.name, ...p.aliases].map((n) => this.placeNames.names.get(placeFold(n))).find(Boolean) || null;
+  }
+
+  /** I luoghi segnati da te (campo `coordinate` della scheda): al posto del punto calcolato, o in più. */
+  withMine(world) {
+    const left = new Set(this.index.all(['luogo']).filter((e) => e.coordinate));
+    if (!left.size) return world;
+    for (const p of world) {
+      const e = this.placeCard(p);
+      if (e && left.has(e)) {
+        Object.assign(p, e.coordinate, { approx: false, mine: true });
+        left.delete(e);
+      }
+    }
+    for (const e of left) world.push({ name: e.name, aliases: e.aliases, ...e.coordinate, approx: false, mine: true, src: '', region: false, today: null, maps: [] });
+    return world;
+  }
+
+  /** Segnare un luogo sulla cartina navigabile: il prossimo tocco sulla cartina è il suo punto. */
+  startGeoMark(path, name) {
+    this.geoMarking = { path, name };
+    if (this.state.tab === 'cartine' && this.state.map === GEO) this.render();
+    else this.openMap(GEO, path);
+  }
+
+  async setCoord({ path }, { lat, lng }) {
+    this.geoMarking = null;
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (!file) return this.render();
+    await this.app.fileManager.processFrontMatter(file, (fm) => {
+      fm.coordinate = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    });
+    // Si resta sulla cartina, centrata sul punto appena segnato.
+    this.geoView = { center: { lat, lng }, zoom: Math.max(this.geoView ? this.geoView.zoom : 0, 9) };
+    new Notice(t('«{nome}» segnato sulla cartina', { nome: file.basename }));
+    this.render();
   }
 
   openMap(key, path) {
@@ -1772,6 +1815,34 @@ class ScrabbView extends ItemView {
       setIcon(d.createSpan('scrabb-geo-search-icon'), 'search');
       find = d.createEl('input', { attr: { type: 'search', placeholder: t('Cerca un luogo…'), enterkeyhint: 'search' } });
     });
+    // Luogo che non c'è: si crea la scheda (o si usa quella che c'è già) e si segna toccando la cartina.
+    let miss = null;
+    control('topleft', 'scrabb-geo-miss', (d) => (miss = d));
+    const marking = this.geoMarking;
+    if (marking)
+      control('topleft', 'scrabb-geo-mark', (d) => {
+        d.createSpan({ text: t('Tocca la cartina dove si trova «{nome}».', { nome: marking.name }) });
+        d.createEl('button', { text: t('Annulla') }).addEventListener('click', () => {
+          this.geoMarking = null;
+          this.render();
+        });
+      });
+    box.toggleClass('is-marking', !!marking);
+    let legend = null;
+    control('bottomleft', 'scrabb-geo-legend', (d) => {
+      legend = d;
+      d.toggleClass('is-hidden', !this.geoLegend);
+      const item = (cls, text) => {
+        const r = d.createDiv('scrabb-geo-legend-row');
+        r.createSpan(`scrabb-geo-legend-dot ${cls}`);
+        r.createSpan({ text });
+      };
+      item('', t('Luogo senza scheda'));
+      item('has-card', t('Luogo con la tua scheda'));
+      item('is-mine', t('Punto segnato da te'));
+      item('is-approx', t('Posizione approssimativa, ricavata dalle cartine'));
+      item('is-major', t('Più grande: su 6 cartine o più'));
+    });
     let ruler = null;
     let dotsBtn = null;
     let tipEl = null;
@@ -1814,6 +1885,10 @@ class ScrabbView extends ItemView {
             })));
           menu.showAtMouseEvent(evt);
         });
+      icon('info', t('Legenda'), () => {
+        this.geoLegend = !this.geoLegend;
+        legend.toggleClass('is-hidden', !this.geoLegend);
+      });
       dotsBtn = icon('eye-off', '', () => {
         this.geoHideDots = !this.geoHideDots;
         showDots();
@@ -1940,13 +2015,13 @@ class ScrabbView extends ItemView {
     for (const p of world) {
       const e = this.placeCard(p);
       const major = p.maps.length >= 6;
-      const dot = L.circleMarker([p.lat, p.lon], { radius: major ? 6 : 4.5, bubblingMouseEvents: false, className: `scrabb-geo-dot${p.approx ? ' is-approx' : ''}${e ? ' has-card' : ''}` }).addTo(dotLayer);
+      const dot = L.circleMarker([p.lat, p.lon], { radius: major ? 6 : 4.5, bubblingMouseEvents: false, className: `scrabb-geo-dot${p.approx ? ' is-approx' : ''}${e ? ' has-card' : ''}${p.mine ? ' is-mine' : ''}` }).addTo(dotLayer);
       dot.bindTooltip(e ? e.name : p.name, { permanent: true, direction: 'right', offset: [5, 0], className: 'scrabb-geo-label' });
-      dot.on('click', () => (this.measuring ? measure(p) : open(p)));
+      dot.on('click', (ev) => (marking ? this.setCoord(marking, ev.latlng.wrap()) : this.measuring ? measure(p) : open(p)));
       dots.set(p, dot);
     }
-    // Nomi senza sovrapposizioni: prima i luoghi che compaiono su più cartine, poi gli altri dove c'è spazio.
-    const order = [...dots].sort((a, b) => b[0].maps.length - a[0].maps.length);
+    // Nomi senza sovrapposizioni: prima i luoghi segnati da te, poi quelli che compaiono su più cartine, poi gli altri dove c'è spazio.
+    const order = [...dots].sort((a, b) => !!b[0].mine - !!a[0].mine || b[0].maps.length - a[0].maps.length);
     const labels = () => {
       const taken = [];
       const size = map.getSize();
@@ -1965,6 +2040,7 @@ class ScrabbView extends ItemView {
     // Tocco fuori dai pallini (piccoli per un dito): il luogo più vicino entro qualche pixel; se non c'è, misurando,
     // una tappa nel punto toccato.
     map.on('click', (ev) => {
+      if (marking) return this.setCoord(marking, ev.latlng.wrap());
       const tol = Platform.isMobile ? 22 : 10;
       let best = null;
       let bd = tol;
@@ -2026,11 +2102,23 @@ class ScrabbView extends ItemView {
       if (!q) return;
       const names = (p) => [p.name, ...p.aliases].map(placeFold);
       const p = world.find((x) => names(x).includes(q)) || world.find((x) => names(x).some((n) => n.includes(q)));
-      if (!p) return new Notice(t('Nessun luogo con «{testo}».', { testo: find.value.trim() }));
+      if (!p) {
+        const name = find.value.trim();
+        const e = this.index.all(['luogo']).find((x) => [x.name, ...x.aliases].some((n) => placeFold(n) === q));
+        miss.empty();
+        miss.createDiv({ text: e ? t('«{nome}» non ha ancora un punto sulla cartina.', { nome: e.name }) : t('Nessun luogo con «{testo}».', { testo: name }) });
+        miss.createEl('button', { cls: 'mod-cta', text: e ? t('Segnalo sulla cartina') : t('Crea il luogo e segnalo') }).addEventListener('click', () => {
+          if (e) return this.startGeoMark(e.path, e.name);
+          new ScrabbNewModal(this.plugin, { name, tipo: 'luogo' }, (f) => this.startGeoMark(f.path, f.basename)).open();
+        });
+        return;
+      }
+      miss.empty();
       map.setView([p.lat, p.lon], Math.max(map.getZoom(), 10));
       if (this.measuring) measure(p);
       else open(p);
     });
+    find.addEventListener('input', () => miss.empty());
     // La scheda a destra cambia la larghezza: Leaflet deve rimisurare.
     new ResizeObserver(() => map.invalidateSize()).observe(box);
   }
@@ -2101,6 +2189,7 @@ class ScrabbView extends ItemView {
     }
     const from = el.createEl('button', { text: t('Misura da qui') });
     from.addEventListener('click', onMeasure);
+    if (e) el.createEl('button', { text: t('Sposta il punto') }).addEventListener('click', () => this.startGeoMark(e.path, e.name));
     if (!e) {
       const b = el.createEl('button', { text: t('Crea la scheda') });
       b.addEventListener('click', () => new ScrabbNewModal(this.plugin, { name: p.name, tipo: 'luogo' }, (f) => this.selectWhenIndexed(f.path)).open());

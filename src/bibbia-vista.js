@@ -4,6 +4,7 @@ import { GotoModal } from './bibbia-modali.js';
 import { BIBLE_LANGS, renderBibleDownload } from './bibbia-epub.js';
 import { LIB_VIEW_TYPE } from './biblioteca-dati.js';
 import { interline } from './biblioteca-vista.js';
+import { CopyMarksModal } from './evidenziazioni-lingue.js';
 import { CATEGORIES, HIGHLIGHTS, SECTION_ORDER, VIEW_TYPE, paneOrder, paneLabel, pubLang } from './costanti.js';
 import { geoPlaces, loadMaps, placeFold } from './cartine.js';
 import { fileAt, fileMeta, fileSrc, readFile, renderMd } from './file.js';
@@ -428,6 +429,7 @@ class BibleView extends ItemView {
             this.markNames();
           })
       );
+      menu.addItem((i) => i.setTitle(t('Copia le evidenziazioni in un’altra lingua…')).setIcon('languages').onClick(() => this.copyMarksToLang()));
       if (this.isGospel())
         menu.addItem((i) => i.setTitle(t('Racconti paralleli')).setIcon('columns-3').setChecked(!!this.plugin.ui.parallels).onClick(() => this.toggleParallels()));
       menu.addItem((i) =>
@@ -2510,6 +2512,24 @@ class BibleView extends ItemView {
       if (caption) fig.createEl('figcaption', { text: caption });
     }
     if (fallback.length) renderMd(this.app, fallback.join('\n'), el.createDiv('lmp-md'), sourcePath, comp);
+  }
+
+  /** Le evidenziazioni del capitolo nella Bibbia di un'altra lingua (stessi versetti): finestra con lingua e modo. */
+  async copyMarksToLang() {
+    const d = this.chapterData;
+    if (!d) return;
+    const [b, c] = [d.book.num, d.chapter];
+    const marks = this.plugin.marksFor(b, c);
+    if (!marks.length) return new Notice(t('In questo capitolo non ci sono evidenziazioni.'));
+    const cur = pubLang(this.plugin.settings);
+    const others = {};
+    for (const [code] of BIBLE_LANGS) {
+      const o = code !== cur && (await this.bible.chapterInLang(code, b, c).catch(() => null));
+      if (o) others[code] = o;
+    }
+    if (!Object.keys(others).length) return new Notice(t('Non c’è la Bibbia in un’altra lingua: scaricala con «Scarica la Bibbia».'));
+    const parts = (data) => new Map([...data.verseLines.keys()].map((v) => [v, splitJwTokens(this.bible.verseText(data, v))]));
+    new CopyMarksModal(this.plugin, { marks, where: { b, c }, label: t('in questo capitolo'), langs: Object.keys(others), source: async () => parts(d), target: async (code) => parts(others[code]) }).open();
   }
 
   /* ---------------- racconti paralleli ---------------- */

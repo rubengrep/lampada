@@ -244,6 +244,7 @@ class ScrabbIndex {
         fonti: scrabbFonti(fm.fonti),
         perspicacia: scrabbLinkpaths(fm.perspicacia)[0] || null,
         posizioni: parsePositions(scrabbList(fm.posizioni)),
+        coordinate: scrabbCoord(fm.coordinate),
         percorso: scrabbList(fm.percorso).map(String),
         links: [],
         missing: [],
@@ -470,4 +471,10 @@ class ScrabbIndex {
   }
 }
 
-export { SCRABB_VIEW_TYPE, SCRABB_TYPES, SCRABB_FIELD_FOR, SCRABB_LINK_FIELDS, SCRABB_TEACHINGS, SCRABB_TEACHERS, SCRABB_USABLE, SCRABB_STUDY_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ALL_LISTS, scrabbListTypes, scrabbListOf, SCRABB_INTRO, SCRABB_BODY, SCRABB_LANES, SCRABB_ERAS, scrabbNum, scrabbList, scrabbFonti, scrabbLinkpaths, scrabbYear, scrabbApprox, scrabbDate, scrabbNoteDate, scrabbFmtDate, scrabbUsageText, scrabbFold, scrabbSafeName, scrabbBody, ScrabbIndex };
+/** «31.7683, 35.2137» → { lat, lon }: il punto di un luogo sulla cartina navigabile, segnato da chi studia. */
+function scrabbCoord(v) {
+  const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(Array.isArray(v) ? v.join(',') : String(v ?? ''));
+  return m && Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180 ? { lat: +m[1], lon: +m[2] } : null;
+}
+
+export { scrabbCoord, SCRABB_VIEW_TYPE, SCRABB_TYPES, SCRABB_FIELD_FOR, SCRABB_LINK_FIELDS, SCRABB_TEACHINGS, SCRABB_TEACHERS, SCRABB_USABLE, SCRABB_STUDY_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ALL_LISTS, scrabbListTypes, scrabbListOf, SCRABB_INTRO, SCRABB_BODY, SCRABB_LANES, SCRABB_ERAS, scrabbNum, scrabbList, scrabbFonti, scrabbLinkpaths, scrabbYear, scrabbApprox, scrabbDate, scrabbNoteDate, scrabbFmtDate, scrabbUsageText, scrabbFold, scrabbSafeName, scrabbBody, ScrabbIndex };

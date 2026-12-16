@@ -3221,6 +3221,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
 :is(.scrabb-geo, .lmp-places-map) .scrabb-geo-dot { fill: var(--color-red); fill-opacity: 0.9; stroke: #fff; stroke-width: 1.5; }
 :is(.scrabb-geo, .lmp-places-map) .scrabb-geo-dot.has-card { fill: var(--interactive-accent); }
 :is(.scrabb-geo, .lmp-places-map) .scrabb-geo-dot.is-approx { fill-opacity: 0.15; stroke: var(--color-red); stroke-width: 2; }
+:is(.scrabb-geo, .lmp-places-map) .scrabb-geo-dot.is-mine { fill: var(--color-green); fill-opacity: 0.95; stroke: #fff; }
+.scrabb-geo.is-marking, .scrabb-geo.is-marking .scrabb-geo-dot { cursor: crosshair; }
+.scrabb-geo-miss, .scrabb-geo-mark, .scrabb-geo-legend { max-width: min(280px, calc(100cqw - 24px)); padding: 8px 10px; border-radius: 10px; background: var(--background-primary); color: var(--text-normal); font-size: var(--font-ui-small); box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); }
+.scrabb-geo-miss:empty, .scrabb-geo-legend.is-hidden { display: none; }
+.scrabb-geo-miss { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.scrabb-geo-mark { display: flex; align-items: center; gap: 10px; background: color-mix(in srgb, var(--interactive-accent) 22%, var(--background-primary)); }
+.scrabb-geo-miss button, .scrabb-geo-mark button { min-height: 36px; flex: none; }
+.scrabb-geo-legend-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.scrabb-geo .leaflet-bottom .scrabb-geo-legend.leaflet-control { margin-bottom: 30px; }
+.scrabb-geo-legend-dot { width: 10px; height: 10px; margin: 0 2px; flex: none; border-radius: 50%; border: 1.5px solid #fff; background: var(--color-red); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.scrabb-geo-legend-dot.has-card { background: var(--interactive-accent); }
+.scrabb-geo-legend-dot.is-mine { background: var(--color-green); }
+.scrabb-geo-legend-dot.is-approx { background: color-mix(in srgb, var(--color-red) 15%, transparent); border: 2px solid var(--color-red); }
+.scrabb-geo-legend-dot.is-major { width: 14px; height: 14px; margin: 0; }
 :is(.scrabb-geo, .lmp-places-map) .leaflet-tooltip.scrabb-geo-label { padding: 0; background: none; border: 0; box-shadow: none; color: #1d1d1d; font: 600 12px var(--font-interface); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
 :is(.scrabb-geo, .lmp-places-map) .leaflet-tooltip.scrabb-geo-label::before { display: none; }
 .scrabb-geo .leaflet-popup-content-wrapper, .scrabb-geo .leaflet-popup-tip { background: var(--background-primary); color: var(--text-normal); }
@@ -3289,3 +3303,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .scrabb-geo .scrabb-geo-icons button.is-active { color: var(--text-accent); }
 .scrabb-geo .scrabb-geo-icons .svg-icon { width: 18px; height: 18px; }
 .scrabb-geo-tip { max-width: 160px; padding: 4px 10px; border-radius: 8px; background: var(--background-primary); color: var(--text-muted); font-size: var(--font-ui-smaller); text-align: right; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); }
+
+/* Copia le evidenziazioni in un'altra lingua */
+.lmp-copy-modes { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
+.lmp-copy-mode { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: 10px; cursor: pointer; }
+.lmp-copy-mode:has(input:checked) { border-color: var(--interactive-accent); background: color-mix(in srgb, var(--interactive-accent) 10%, transparent); }
+.lmp-copy-mode.is-disabled { opacity: 0.6; cursor: default; }
+.lmp-copy-mode input { margin-top: 3px; flex: none; }
+.lmp-copy-mode-title { font-weight: 600; }
+.lmp-copy-mode-desc { color: var(--text-muted); font-size: var(--font-ui-small); }
