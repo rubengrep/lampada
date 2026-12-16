@@ -298,7 +298,7 @@ class BibleSettingTab extends PluginSettingTab {
       await this.plugin.saveAll(false);
       if (again) this.renderPresets(el);
     };
-    new Setting(el).setName(t('Prompt rapidi')).setDesc(t('Le voci che compaiono toccando la lampadina nel campo "La tua risposta".'));
+    new Setting(el).setName(t('Prompt rapidi')).setDesc(t('Le voci che compaiono toccando la lampadina nel campo "La tua risposta". Con {risposta} nel prompt la voce lavora sul testo che hai scritto nel campo, non sull\'articolo.'));
     list.forEach((p, i) => {
       const row = new Setting(el).setClass('lmp-setting-wide').setClass('lmp-preset');
       row.addText((c) => c.setPlaceholder(t('Nome')).setValue(p.name).onChange((v) => ((p.name = v), save())));

@@ -1,5 +1,13 @@
 # Novità
 
+## 0.27.1 — 2026-12-16
+
+### Novità
+- **Traduci la tua risposta**: scrivi il commento nella lingua che ti viene più facile, poi tocca la lampadina del campo e scegli «Traduci in English» (o in italiano). L'AI riceve anche la domanda e i paragrafi nella lingua di arrivo, così nomi, termini e citazioni sono quelli della pubblicazione. Puoi sostituire il testo, tenere le due versioni una sotto l'altra o copiarlo.
+
+### Miglioramenti
+- I prompt rapidi che contengono `{risposta}` lavorano su quello che hai scritto nel campo invece che sull'articolo, per esempio «Accorcia {risposta}». Vale anche per la richiesta scritta al momento.
+
 ## 0.27.0 — 2026-12-16
 
 ### Novità

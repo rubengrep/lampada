@@ -158,6 +158,7 @@ Per chi serve in un gruppo o in una congregazione di un'altra lingua, o va alle 
   - **preciso, con l'AI**: allineamento semantico con un modello linguistico, che abbina le parole per significato anche quando la traduzione cambia ordine e struttura. Ogni risultato si verifica sul testo dell'altra lingua; se non combacia, si usa il metodo veloce. Una sola richiesta per tutto il capitolo o l'articolo (serve la chiave di OpenRouter).
 
   Le copie hanno lo stesso colore, si possono modificare come le altre e le parti già evidenziate di là si saltano. Nel backup per JW Library® ogni evidenziazione esce con la sua lingua.
+- **Traduci la tua risposta**: scrivi il commento nella lingua che ti viene più facile, poi dalla lampadina del campo «Traduci in English» (o in italiano). L'AI riceve anche la domanda e i paragrafi nella lingua di arrivo, così nomi, termini e citazioni sono quelli della pubblicazione. Puoi sostituire il testo o tenere le due versioni una sotto l'altra.
 
 ### Oggi e la settimana
 
@@ -283,7 +284,7 @@ Ogni altro campo resta tuo: Lampada non lo usa e lo mostra in «Modifica → Alt
 
 - **Ricerca nella biblioteca**: cerca un argomento in tutte le pubblicazioni importate e nelle cartelle di note che scegli. L'indice riconosce le forme delle parole italiane (perdono, perdonare, perdonò…) ed è costruito e interrogato sul dispositivo, offline.
 - **Assistente AI (facoltativo), in stile RAG**: prima cerca nell'indice locale i paragrafi pertinenti, poi risponde usando **solo** quelli, con il rimando a ogni fonte da aprire con un tocco. Se le fonti non bastano, lo dice.
-- **Spunti per i commenti**: dalla lampadina nel campo "La tua risposta", proposte brevi basate sul paragrafo, sulle scritture citate e sulle tue note. Puoi usare i prompt rapidi o scrivere la tua richiesta.
+- **Spunti per i commenti**: dalla lampadina nel campo "La tua risposta", proposte brevi basate sul paragrafo, sulle scritture citate e sulle tue note. Puoi usare i prompt rapidi o scrivere la tua richiesta. Se il prompt contiene `{risposta}`, lavora su quello che hai scritto nel campo (per esempio «Accorcia {risposta}») invece che sull'articolo.
 - L'assistente è **spento di base** e funziona solo con una tua chiave.
 
 ---

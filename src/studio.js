@@ -1,6 +1,7 @@
 import { Menu, Modal, Notice, requestUrl, setIcon } from 'obsidian';
 import { fileMeta, mdFiles, readFile } from './file.js';
 import { t } from './lingua.js';
+import { BIBLE_LANGS } from './bibbia-epub.js';
 import { codesFromJwUrl, norm, parseRefLinks, refFromCodes, stripFrontmatter } from './testo.js';
 
 /* ------------------------------------------------------------------ */
@@ -799,13 +800,105 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Chiedi qu
   return box;
 }
 
-/** Prompt rapidi (Impostazioni → Intelligenza artificiale), più una richiesta scritta al momento. */
-function aiMenu(plugin, evt, run) {
+/**
+ * Menu della lampadina: i prompt rapidi, poi la richiesta libera. answer (nei campi «La tua risposta»):
+ * { text(), run(job) } — se il campo ha del testo, in cima «Sulla tua risposta»: tradurla in una lingua della biblioteca
+ * e i prompt che contengono {risposta}, che lavorano sul testo scritto e non sull'articolo.
+ */
+function aiMenu(plugin, evt, run, answer) {
   const menu = new Menu();
-  for (const preset of parsePresets(plugin.settings.aiPresets)) menu.addItem((i) => i.setTitle(preset.name).onClick(() => run(preset)));
+  const presets = parsePresets(plugin.settings.aiPresets);
+  const onAnswer = (p) => /\{risposta\}/i.test(p.prompt);
+  const mine = answer && answer.text();
+  if (mine) {
+    menu.addItem((i) => i.setTitle(t('Sulla tua risposta')).setIsLabel(true));
+    for (const [code, name] of BIBLE_LANGS)
+      menu.addItem((i) => i.setTitle(t('Traduci in {lingua}', { lingua: name })).setIcon('languages').onClick(() => answer.run({ name: t('Traduzione in {lingua}', { lingua: name }), translate: code, langName: name })));
+    for (const p of presets.filter(onAnswer)) menu.addItem((i) => i.setTitle(p.name).setIcon('pencil-line').onClick(() => answer.run(p)));
+    menu.addSeparator();
+  }
+  for (const preset of presets.filter((p) => !answer || !onAnswer(p))) menu.addItem((i) => i.setTitle(preset.name).onClick(() => run(preset)));
   menu.addSeparator();
-  menu.addItem((i) => i.setTitle(t('Scrivi tu la richiesta…')).setIcon('pencil').onClick(() => new FreePromptModal(plugin, run).open()));
+  const free = (p) => {
+    if (!answer || !onAnswer(p)) return run(p);
+    if (!answer.text()) return new Notice(t('Scrivi prima la tua risposta nel campo.'));
+    answer.run(p);
+  };
+  menu.addItem((i) => i.setTitle(t('Scrivi tu la richiesta…')).setIcon('pencil').onClick(() => new FreePromptModal(plugin, free).open()));
   menu.showAtMouseEvent(evt);
+}
+
+const ANSWER_SYSTEM = `Lavori sul testo che una persona ha scritto per commentare a un'adunanza (campo «La tua risposta»). Esegui la richiesta solo su quel testo, senza aggiungere idee che non ci sono. Rispondi solo con il testo risultante: niente introduzioni, niente virgolette intorno, niente spiegazioni.`;
+
+/**
+ * La risposta scritta, rielaborata: job = { translate, langName } (traduzione) o un prompt con {risposta}.
+ * reference(codice): la domanda e i paragrafi nella lingua indicata, o null. → testo
+ */
+async function reworkAnswer(plugin, job, text, reference) {
+  let user;
+  if (job.translate) {
+    const ref = await reference(job.translate);
+    user = [
+      `Traduci la risposta in ${job.langName}. Tieni il senso e il tono: frasi naturali, da dire a voce.`,
+      ref ? `Per nomi, termini e citazioni bibliche usa le parole del TESTO DI RIFERIMENTO, che è la stessa domanda con i suoi paragrafi in ${job.langName}.` : '',
+      ref ? `TESTO DI RIFERIMENTO:\n${ref}` : '',
+      `RISPOSTA:\n${text}`,
+    ];
+  } else {
+    const ref = await reference(null);
+    user = [
+      `RICHIESTA: ${job.prompt.replace(/\{risposta\}/gi, 'la risposta')}`,
+      ref ? `CONTESTO (la domanda e i suoi paragrafi):\n${ref}` : '',
+      `RISPOSTA:\n${text}`,
+    ];
+  }
+  const json = await openRouter(plugin, { messages: [{ role: 'system', content: ANSWER_SYSTEM }, { role: 'user', content: user.filter(Boolean).join('\n\n') }] });
+  const out = json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
+  if (!out || !out.trim()) throw new Error(t('Risposta vuota dal modello'));
+  return out.trim().replace(/^["«“](.*)["»”]$/s, '$1');
+}
+
+/** Il risultato sotto il campo: «Sostituisci», «Aggiungi sotto» (le due versioni nello stesso campo), «Copia». */
+async function showAnswerRework(plugin, job, { btn, ta, place, reference }) {
+  if (btn && btn.disabled) return;
+  if (btn) {
+    btn.disabled = true;
+    btn.addClass('is-loading');
+  }
+  const box = createDiv('lmp-ai-box');
+  const head = box.createDiv('lmp-ai-head');
+  const note = head.createDiv({ cls: 'lmp-ai-note', text: `${job.name} · ${t('sto scrivendo…')}` });
+  const close = head.createEl('button', { cls: 'clickable-icon lmp-ai-close', attr: { 'aria-label': t('Chiudi') } });
+  setIcon(close, 'x');
+  close.addEventListener('click', () => box.remove());
+  place(box);
+  try {
+    const before = ta.value.trim();
+    const out = await reworkAnswer(plugin, job, before, reference || (async () => null));
+    note.setText(job.name);
+    const card = box.createDiv('lmp-ai-card');
+    card.createDiv({ cls: 'lmp-ai-text', text: out });
+    const acts = card.createDiv('lmp-ai-actions');
+    const put = (value) => {
+      ta.value = value;
+      ta.dispatchEvent(new Event('input'));
+      box.remove();
+    };
+    acts.createEl('button', { cls: 'lmp-small-btn', text: t('Sostituisci') }).addEventListener('click', () => put(out));
+    acts.createEl('button', { cls: 'lmp-small-btn', text: t('Aggiungi sotto') }).addEventListener('click', () => put(`${ta.value.trim()}\n\n${out}`));
+    acts.createEl('button', { cls: 'lmp-small-btn', text: t('Copia') }).addEventListener('click', async () => {
+      await navigator.clipboard.writeText(out);
+      new Notice(t('Copiato'));
+    });
+  } catch (e) {
+    note.setText(e.message || String(e));
+    note.addClass('is-error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.removeClass('is-loading');
+    }
+  }
 }
 
 /** Richiesta libera per gli spunti: l'ultima resta scritta, per correggerla e riprovare. */
@@ -993,4 +1086,4 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh }) {
   }
 }
 
-export { guidePars, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };
+export { showAnswerRework, reworkAnswer, guidePars, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };

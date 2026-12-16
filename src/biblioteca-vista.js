@@ -4,14 +4,14 @@ import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bib
 import { EpubImportModal } from './biblioteca-epub.js';
 import { CopyMarksModal } from './evidenziazioni-lingue.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './costanti.js';
-import { paragraphsOf } from './ricerca.js';
+import { mdText, paragraphsOf } from './ricerca.js';
 import { JW_LANGS, compare, lang, t } from './lingua.js';
 import { fileAt, fileMeta, fileSrc, linkDest, readFile, renderMd } from './file.js';
 import { SCRABB_TYPES } from './scrabb-dati.js';
 import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-vista.js';
 import { alignSentences, codesFromJwUrl, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './testo.js';
 import { Pager, ReadingModal, pageKey, placeSelBar, showDefinition } from './lettura.js';
-import { SourceList, addScriptureSources, aiMenu, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './studio.js';
+import { SourceList, addScriptureSources, aiMenu, showAnswerRework, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './studio.js';
 import { CitePreviewModal, PlacesModal, addGoToAction, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, paneResizer, pubLangButton, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
 
 /** Il blocco senza le frasi tradotte dell'interlineare (.lmp-par2-line): per copiare, citare, chiedere all'AI. */
@@ -1288,31 +1288,53 @@ class LibraryView extends ItemView {
       if (after === block) continue;
       block.addClass('lmp-answer-label');
       // Lampadina discreta dentro ogni campo: propone qualche spunto di commento per la domanda.
-      for (const ta of tas) this.aiField(ta, () => this.docAiCtx({ label: block }));
+      for (const ta of tas) this.aiField(ta, () => this.docAiCtx({ label: block }), undefined, this.answerRef(block));
     }
   }
 
   /** Lampadina dentro un campo di risposta: prompt rapidi, poi gli spunti sotto il campo, con "Usa" per metterli lì. */
-  aiField(ta, getCtx, qpid) {
+  aiField(ta, getCtx, qpid, reference) {
     const wrap = createDiv('lmp-answer-wrap');
     ta.before(wrap);
     wrap.appendChild(ta);
     const btn = wrap.createEl('button', { cls: 'clickable-icon lmp-ai-btn', attr: { 'aria-label': t('Spunti per il commento') } });
     setIcon(btn, 'lightbulb');
+    const place = (box) => {
+      const old = wrap.nextElementSibling;
+      if (old && old.hasClass('lmp-ai-box')) old.remove();
+      wrap.after(box);
+    };
     btn.addEventListener('click', (evt) =>
-      aiMenu(this.plugin, evt, (preset) =>
-        this.runAi(preset, getCtx, {
-          btn,
-          ta,
-          qpid,
-          place: (box) => {
-            const old = wrap.nextElementSibling;
-            if (old && old.hasClass('lmp-ai-box')) old.remove();
-            wrap.after(box);
-          },
-        })
-      )
+      aiMenu(this.plugin, evt, (preset) => this.runAi(preset, getCtx, { btn, ta, qpid, place }), {
+        text: () => ta.value.trim(),
+        run: (job) => showAnswerRework(this.plugin, job, { btn, ta, place, reference }),
+      })
     );
+  }
+
+  /**
+   * Per la risposta sotto `label`: la domanda e i suoi paragrafi (gli stessi ^pN in tutte le lingue) come testo, nella lingua
+   * `code` (null = quella che stai leggendo). Serve alla traduzione della risposta per usare le parole della pubblicazione.
+   */
+  answerRef(label) {
+    const blocks = [...this.docWrap.querySelectorAll('[data-pid]')];
+    const q = blocks[blocks.indexOf(label) - 1];
+    // Come in docAiCtx: la domanda e i paragrafi fino alla domanda dopo (una domanda di ripasso: solo lei).
+    const pids = q ? [+q.dataset.pid] : [];
+    for (let j = blocks.indexOf(q) + 1; q && isQuestionBlock(q) && j < blocks.length && pids.length < 7; j++) {
+      if (isQuestionBlock(blocks[j])) break;
+      if (!isLabelBlock(blocks[j]) && blockText(blocks[j])) pids.push(+blocks[j].dataset.pid);
+    }
+    const d = this.currentDoc();
+    return async (code) => {
+      if (!pids.length) return null;
+      if (!code || code === pubLang(this.plugin.settings)) return pids.map((pid) => blockText(blocks.find((b) => +b.dataset.pid === pid))).join('\n\n');
+      const o = d && (await this.docInLang(code, d).catch(() => null));
+      const text = o && (await this.app.vault.adapter.read(o.path).catch(() => null));
+      if (!text) return null;
+      const pars = new Map(paragraphsOf(stripFrontmatter(text)).map((x) => [x.pid, x.md]));
+      return pids.map((pid) => pars.get(pid)).filter(Boolean).map((md) => mdText(md).replace(/\s+/g, ' ').trim()).join('\n\n') || null;
+    };
   }
 
   /** Spunti su un paragrafo (o sul testo selezionato), nel pannello del paragrafo. */
