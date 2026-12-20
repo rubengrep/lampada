@@ -258,10 +258,10 @@ class LibraryData {
         const ids = new Set((fromWol ? same.docs : docs).map((d) => d.id));
         if (fromWol) same.docs.push(...docs.filter((d) => !ids.has(d.id)));
         else same.docs = [...docs, ...same.docs.filter((d) => !ids.has(d.id))];
-        if (!fromWol) Object.assign(same, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: idx.category || same.category, folder: idx.folder || same.folder });
+        if (!fromWol) Object.assign(same, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: idx.category || same.category, folder: idx.folder || same.folder, year: idx.year || same.year });
         continue;
       }
-      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: /^yb\d*$/.test(symbol) && (idx.category || 'altre') === 'altre' ? 'annuari' : idx.category || 'altre', folder: idx.folder || symbol, docs, prefix });
+      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: /^yb\d*$/.test(symbol) && (idx.category || 'altre') === 'altre' ? 'annuari' : idx.category || 'altre', folder: idx.folder || symbol, year: idx.year, docs, prefix });
     }
     // Periodici: documenti raggruppati per numero (cartella …/AAAAMMGG/)
     const issueOf = (d) => {
@@ -287,6 +287,14 @@ class LibraryData {
         byDocId.set(d.id, d);
         if (d.file) byFile.set(d.file, d);
       }
+    }
+    // Stesso titolo (es. due edizioni di Pascete): si distinguono con l'anno, se è diverso, se no col simbolo.
+    const sameTitle = new Map();
+    for (const p of pubs) sameTitle.set(p.title, [...(sameTitle.get(p.title) || []), p]);
+    for (const list of sameTitle.values()) {
+      if (list.length < 2) continue;
+      const years = new Set(list.map((p) => p.year).filter(Boolean));
+      for (const p of list) p.title += ` (${years.size === list.length ? p.year : p.symbol})`;
     }
     pubs.sort((x, y) => compare(x.title, y.title));
     // Mappe nuove a ogni caricamento: cambiando lingua non restano i documenti dell'altra.

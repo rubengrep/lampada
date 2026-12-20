@@ -1,5 +1,10 @@
 # Novità
 
+## 0.28.2 — 2026-12-21
+
+### Miglioramenti
+- Due pubblicazioni con lo stesso titolo si distinguono con l’anno dell’edizione o con il simbolo, per esempio «Famiglia felice (2014)» e «Famiglia felice (2017)».
+
 ## 0.28.1 — 2026-12-21
 
 ### Miglioramenti
