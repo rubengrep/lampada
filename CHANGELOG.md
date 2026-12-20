@@ -1,5 +1,10 @@
 # Novità
 
+## 0.28.1 — 2026-12-21
+
+### Miglioramenti
+- Nuova categoria «Materiale per le scuole» nella Biblioteca, come in JW Library®. Compare solo quando contiene qualcosa.
+
 ## 0.28.0 — 2026-12-20
 
 ### Novità

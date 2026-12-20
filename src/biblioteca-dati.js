@@ -23,6 +23,7 @@ const LIB_CATEGORIES = [
   ['articoli', 'Articoli'],
   ['volantini', 'Volantini e inviti'],
   ['manuali-e-istruzioni', 'Istruzioni'],
+  ['scuole', 'Materiale per le scuole', true],
   ['schemi', 'Schemi'],
   ['annuari', 'Annuari'],
   ['altre', 'Altre pubblicazioni'],
@@ -45,6 +46,7 @@ const CITE_CATEGORIES = [
   ['bibbie', 'Bibbie'],
   ['volantini', 'Volantini e inviti'],
   ['manuali-e-istruzioni', 'Istruzioni'],
+  ['scuole', 'Materiale per le scuole'],
   ['schemi', 'Schemi'],
   ['altre', 'Altre pubblicazioni'],
 ];
@@ -398,9 +400,10 @@ class LibraryData {
   categories(all = false) {
     const known = new Map(LIB_CATEGORIES);
     const out = [];
-    for (const [id, label] of LIB_CATEGORIES) {
+    // local = solo nel vault (materiale che non è in nessun catalogo): vuota non si mostra.
+    for (const [id, label, local] of LIB_CATEGORIES) {
       const list = this.pubs.filter((p) => p.category === id);
-      if (list.length || all) out.push({ id, label, pubs: list });
+      if (list.length || (all && !local)) out.push({ id, label, pubs: list });
     }
     const others = this.pubs.filter((p) => !known.has(p.category));
     // label in italiano come quelle di LIB_CATEGORIES: si traduce dove si mostra.

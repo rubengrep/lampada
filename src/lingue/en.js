@@ -78,6 +78,7 @@ export default {
   "Altre opzioni": "More options",
   "Altre pubblicazioni": "Other publications",
   "Istruzioni": "Guidelines",
+  "Materiale per le scuole": "School materials",
   "Schemi": "Outlines",
   "Altro": "Other",
   "Ancora niente.": "Nothing yet.",
