@@ -1,5 +1,27 @@
 # Novità
 
+## 0.28.0 — 2026-12-20
+
+### Novità
+- **Pronto per Obsidian 1.16 (versione di prova) e per iPhone Duo.** Perché: Obsidian 1.16, per ora solo in anteprima, cambia molto l'interfaccia del telefono, con barre sue, comandi in una barra laterale sugli schermi larghi e una nuova barra in basso. Senza questo aggiornamento Lampada avrebbe due barre dei comandi una sopra l'altra e le linguette sotto quelle di Obsidian. Così, quando la 1.16 sarà per tutti, Lampada è già pronto.
+  - Con la 1.16 i comandi di Lampada passano nella barra di Obsidian, con le sue icone, e la barra Oggi · Bibbia · Biblioteca diventa una pillola in basso. Lo schermo pieno nasconde anche le barre di Obsidian.
+  - iPhone Duo: Lampada si adatta chiuso, aperto in orizzontale e aperto in verticale. Da aperto Oggi si divide in due colonne; in verticale il versetto toccato sale in cima e il pannello di studio occupa meno spazio.
+  - Con le versioni attuali di Obsidian non cambia niente: barra e linguette restano come prima.
+- **Note JW Library®**: puoi eliminare una nota («Modifica» → «Elimina», poi un secondo tocco per confermare). Tocca un'evidenziazione per selezionarla e aggiungerci una nota; se ne ha già una, si apre quella.
+- **Riferimenti come nella Bibbia per lo studio**: nel pannello del versetto ogni gruppo di riferimenti ha la sua lettera e la parola a cui si riferisce; le note in calce hanno l'asterisco e la parola.
+- **Una sola finestra «Scarica pubblicazioni»**: simbolo, nuovi numeri e file dal dispositivo nello stesso posto.
+
+### Miglioramenti
+- Oggi si divide in due colonne quando c'è spazio (tablet, computer).
+- Telefono in verticale: il versetto toccato sale in cima e il pannello di studio occupa meno spazio.
+- La dimensione del testo vale anche per il pannello di studio.
+- Copertine più piccole nella Biblioteca: ne vedi di più.
+- I riquadri degli articoli si distinguono dal resto del testo.
+
+### Correzioni
+- La barra Oggi · Bibbia · Biblioteca non sparisce più quando passi a un'altra sezione dopo aver letto a schermo pieno.
+- In SCRABB e in Chiedi ci sono di nuovo Indietro, Bibbia, Cerca e Segnalibri.
+
 ## 0.27.1 — 2026-12-16
 
 ### Novità

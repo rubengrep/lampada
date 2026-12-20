@@ -12,7 +12,7 @@ import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-vis
 import { alignSentences, codesFromJwUrl, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './testo.js';
 import { Pager, ReadingModal, pageKey, placeSelBar, showDefinition } from './lettura.js';
 import { SourceList, addScriptureSources, aiMenu, showAnswerRework, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './studio.js';
-import { CitePreviewModal, PlacesModal, addGoToAction, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, paneResizer, pubLangButton, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
+import { CitePreviewModal, PlacesModal, addGoToAction, nativeChrome, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, paneResizer, pubLangButton, pubLangItems, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
 
 /** Il blocco senza le frasi tradotte dell'interlineare (.lmp-par2-line): per copiare, citare, chiedere all'AI. */
 const ownBlock = (b) => {
@@ -67,6 +67,31 @@ function foldSections(content, onToggle) {
   // Una sola sezione: chiusa nasconderebbe tutta la voce.
   const all = content.querySelectorAll(':scope > .lmp-fold');
   if (all.length === 1) all[0].open = true;
+}
+
+/**
+ * Riquadri degli articoli: nelle note sono un titolo (## o ###) seguito da un paragrafo vuoto col solo codice (^pN), poi il
+ * contenuto fino al titolo, alla domanda («8. …») o al paragrafo numerato dopo. Si raccolgono in una scheda .lmp-box con
+ * l'etichetta (label), così si vede che non fanno parte del filo dell'articolo. Da chiamare prima di wrapDocWords.
+ */
+function markBoxes(content, label) {
+  const kids = [...content.children];
+  const inner = (el, sel) => (el.matches(sel) ? el : el.querySelector(`:scope > ${sel}`));
+  for (let i = 0; i < kids.length; i++) {
+    const h = inner(kids[i], 'h2, h3');
+    const p = h && kids[i + 1] && inner(kids[i + 1], 'p');
+    if (!p || !p.querySelector('.lmp-pid') || p.textContent.trim()) continue;
+    const box = createDiv({ cls: 'lmp-box', attr: { 'data-label': label } });
+    kids[i].before(box);
+    let j = i;
+    for (; j < kids.length; j++) {
+      const el = kids[j];
+      const par = inner(el, 'p');
+      if (j > i + 1 && (inner(el, 'h1, h2') || el.matches('.footnotes, .mod-footer') || isQuestionBlock(el) || (par && par.querySelector(':scope > strong:first-child > sup')))) break;
+      box.appendChild(el);
+    }
+    i = j - 1;
+  }
 }
 
 /** Paragrafo indicato dal link stesso (#^pN), senza guardare gli altri link della riga. */
@@ -247,6 +272,7 @@ class LibraryView extends ItemView {
     const pubRefLater = debounce(() => this.updatePubRef(), 250, true);
     this.registerDomEvent(this.mainEl, 'scroll', () => (this.hideSelectionBar(), this.hideParOffer(), pubRefLater()));
     autoHideBars(this, this.mainEl);
+    this.registerEvent(this.app.workspace.on('lampada:new-issues', () => this.state.mode === 'home' && this.navigate({ mode: 'home' }, { push: false })));
     this.registerEvent(this.app.workspace.on('lampada:scrabb-changed', () => {
       this.layoutDocNoteSquares();
       if (this.paneMode === 'par') this.renderLibPane();
@@ -401,9 +427,61 @@ class LibraryView extends ItemView {
       this.weekHomeCard(sections);
       this.plugin.renderPlaces(sections.createDiv(), null, true);
     }
-    // Catalogo: un elenco corto di categorie; le copertine si vedono entrando in una categoria.
+    // Ultimi numeri: il numero più recente di ogni periodico dell'ultimo anno, con la copertina grande.
+    const ago = new Date();
+    ago.setMonth(ago.getMonth() - 14);
+    const since = `${ago.getFullYear()}${String(ago.getMonth() + 1).padStart(2, '0')}`;
+    const latest = this.lib.pubs
+      .map((p) => [p, (p.issues || []).find((x) => /^\d{6}/.test(x.key))])
+      .filter(([, is]) => is && is.key.slice(0, 6) >= since)
+      .sort((a, b) => b[1].key.localeCompare(a[1].key));
+    // in testa i numeri nuovi non ancora scaricati (controllo di ogni giorno, plugin.checkNewIssues): un tocco li scarica
+    const pending = this.plugin.pendingIssues().map((x) => [this.lib.bySym.get(x.symbol), x]).filter(([p]) => p);
+    if (latest.length || pending.length) {
+      sections.createEl('h4', { cls: 'lmp-section-title', text: t('Ultimi numeri') });
+      const row = sections.createDiv('lmp-lib-latest');
+      for (const [p, x] of pending) {
+        const name = p.title.replace(/\s*\(\d{4}\)$/, '');
+        const b = row.createEl('button', { cls: `lmp-lib-latest-item is-new cat-lib-${p.category}`, attr: { 'aria-label': t('Nuovo: {title}', { title: x.title }) } });
+        const art = b.createDiv('lmp-lib-latest-cover');
+        const cover = this.lib.pubCover(p);
+        if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), loading: 'lazy', alt: '' } });
+        else art.addClass('is-fake'), art.setText(name);
+        setIcon(art.createDiv('lmp-lib-latest-get'), 'download');
+        b.createDiv({ cls: 'lmp-lib-latest-title', text: name });
+        b.createDiv({ cls: 'lmp-lib-latest-meta', text: `${t('Nuovo')} · ${issueLabel(x.issue)}` });
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          const n = new Notice(t('Cerco…'), 0);
+          try {
+            const r = await this.plugin.downloadPub(x.symbol, x.issue, (m) => n.setMessage(m));
+            if (!r) throw new Error(t('«{sym}» non c’è: controlla il simbolo, o il numero non è ancora uscito.', { sym: x.title }));
+            this.navigate({ mode: 'issue', sym: x.symbol, issue: x.issue });
+          } catch (e) {
+            if (!(e && e.cancelled)) new Notice(e.message || String(e));
+            b.disabled = false;
+          } finally {
+            n.hide();
+          }
+        });
+      }
+      for (const [p, is] of latest) {
+        const name = p.title.replace(/\s*\(\d{4}\)$/, '');
+        const b = row.createEl('button', { cls: `lmp-lib-latest-item cat-lib-${p.category}`, attr: { 'aria-label': `${name} · ${issueLabel(is.key)}` } });
+        const art = b.createDiv('lmp-lib-latest-cover');
+        const cover = this.lib.coverOf(is.docs) || this.lib.pubCover(p);
+        if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), loading: 'lazy', alt: '' } });
+        else art.addClass('is-fake'), art.setText(name);
+        b.createDiv({ cls: 'lmp-lib-latest-title', text: name });
+        b.createDiv({ cls: 'lmp-lib-latest-meta', text: issueLabel(is.key) });
+        b.addEventListener('click', () => this.navigate({ mode: 'issue', sym: p.symbol, issue: is.key }));
+      }
+      sections.createEl('h4', { cls: 'lmp-section-title', text: t('Categorie') });
+    }
+    // Catalogo: le categorie in riquadri; le copertine di tutte le pubblicazioni si vedono entrando in una categoria.
     const cats = sections.createDiv('lmp-lib-cats');
-    for (const cat of this.lib.categories()) {
+    const catalog = this.plugin.has('libraryCatalog'); // anche le categorie vuote: dentro c'è quello da scaricare
+    for (const cat of this.lib.categories(catalog)) {
       const row = cats.createEl('button', { cls: `lmp-lib-cat cat-lib-${cat.id}` });
       const covers = row.createDiv('lmp-lib-cat-covers');
       for (const p of cat.pubs.slice(0, 3)) {
@@ -414,30 +492,15 @@ class LibraryView extends ItemView {
       }
       const tx = row.createDiv('lmp-lib-cat-text');
       tx.createDiv({ cls: 'lmp-lib-cat-title', text: t(cat.label) });
-      const one = cat.pubs.length === 1 && cat.pubs[0];
-      tx.createDiv({ cls: 'lmp-lib-cat-meta', text: one ? (one.issues ? t('{n} numeri', { n: one.issues.length }) : t('{n} documenti', { n: one.docs.length })) : t('{n} pubblicazioni', { n: cat.pubs.length }) });
+      const one = !catalog && cat.pubs.length === 1 && cat.pubs[0];
+      tx.createDiv({ cls: 'lmp-lib-cat-meta', text: !cat.pubs.length ? t('Da scaricare') : one ? (one.issues ? t('{n} numeri', { n: one.issues.length }) : t('{n} documenti', { n: one.docs.length })) : t('{n} pubblicazioni', { n: cat.pubs.length }) });
       setIcon(row.createSpan('lmp-lib-cat-go'), 'chevron-right');
       row.addEventListener('click', () => this.navigate(one ? { mode: 'pub', sym: one.symbol } : { mode: 'cat', cat: cat.id }));
     }
-    // Pagine delle estensioni (es. un catalogo da cui scaricare): una riga come le categorie.
-    for (const p of this.plugin.providers) {
-      const b = typeof p.libraryBrowse === 'function' && p.libraryBrowse();
-      if (!b) continue;
-      const row = cats.createEl('button', { cls: 'lmp-lib-cat lmp-lib-ext' });
-      setIcon(row.createDiv('lmp-lib-cat-covers'), b.icon || 'globe');
-      const tx = row.createDiv('lmp-lib-cat-text');
-      tx.createDiv({ cls: 'lmp-lib-cat-title', text: b.text });
-      if (b.meta) tx.createDiv({ cls: 'lmp-lib-cat-meta', text: b.meta });
-      setIcon(row.createSpan('lmp-lib-cat-go'), 'chevron-right');
-      row.addEventListener('click', () => this.navigate({ mode: 'ext', url: b.url, title: b.text }));
-    }
     const tools = sections.createDiv('lmp-lib-tools');
-    tools.createEl('button', { cls: 'lmp-small-btn', text: t('Importa…') }).addEventListener('click', () => new EpubImportModal(this.plugin).open());
-    // Azioni delle estensioni (fornitori).
-    for (const p of this.plugin.providers) {
-      if (typeof p.libraryActions !== 'function') continue;
-      for (const { text, run } of p.libraryActions() || []) tools.createEl('button', { cls: 'lmp-small-btn', text }).addEventListener('click', () => run());
-    }
+    // Scaricare ha un posto solo, la finestra Scarica (anche le azioni e le pagine delle estensioni); con l'interfaccia
+    // nativa il pulsante sta nella barra di Obsidian (railActions)
+    if (!(this.inShell && nativeChrome())) tools.createEl('button', { cls: 'lmp-small-btn', text: t('Scarica pubblicazioni…') }).addEventListener('click', () => new EpubImportModal(this.plugin).open());
     if (this.plugin.has('downloadCovers')) {
       const more = tools.createEl('button', { cls: 'lmp-small-btn', text: t('Cerca copertine mancanti') });
       more.addEventListener('click', async () => {
@@ -509,20 +572,87 @@ class LibraryView extends ItemView {
     }
   }
 
-  renderCat() {
-    const cat = this.lib.categories().find((c) => c.id === this.state.cat);
+  async renderCat() {
+    const token = this.renderToken;
+    const catalog = this.plugin.has('libraryCatalog');
+    const cat = this.lib.categories(catalog).find((c) => c.id === this.state.cat);
     if (!cat) return this.renderHome();
     const wrap = this.mainEl.createDiv('lmp-lib-page');
     wrap.createEl('h2', { cls: 'lmp-lib-cat-heading', text: t(cat.label) });
-    const filter = cat.pubs.length > 12 ? wrap.createEl('input', { type: 'search', cls: 'lmp-lib-search', attr: { placeholder: t('Cerca in {nome}…', { nome: lang() === 'it' ? t(cat.label).toLowerCase() : t(cat.label) }) } }) : null;
+    const filter = cat.pubs.length > 12 || catalog ? wrap.createEl('input', { type: 'search', cls: 'lmp-lib-search', attr: { placeholder: t('Cerca in {nome}…', { nome: lang() === 'it' ? t(cat.label).toLowerCase() : t(cat.label) }) } }) : null;
     const grid = wrap.createDiv('lmp-lib-grid');
+    const groupsEl = wrap.createDiv('lmp-lib-remote-groups');
+    // Catalogo dell'estensione (hook libraryCatalog): quello che non c'è ancora, dopo le pubblicazioni scaricate, con ⬇.
+    // Le voci con issues() sono gruppi (es. un anno di un periodico): si aprono e caricano i numeri solo allora.
+    let remote = [];
     const draw = () => {
       grid.empty();
       const q = filter ? norm(filter.value).trim() : '';
-      for (const p of cat.pubs) if (!q || norm(p.title).includes(q) || norm(p.symbol) === q) this.pubTile(grid, p);
+      const hit = (p) => !q || norm(p.title).includes(q) || norm(p.symbol) === q;
+      for (const p of cat.pubs) if (hit(p)) this.pubTile(grid, p);
+      for (const x of remote) if (hit(x)) this.remoteTile(grid, x, cat.id);
+      if (!grid.childElementCount) grid.createDiv({ cls: 'lmp-empty', text: catalog && !remote.length ? t('Carico…') : t('Nessun risultato.') });
     };
     if (filter) filter.addEventListener('input', draw);
     draw();
+    if (!catalog) return;
+    const list = await this.plugin.ask('libraryCatalog', cat.id).catch(() => null);
+    if (token !== this.renderToken) return;
+    const have = new Set(this.lib.pubs.map((p) => p.symbol.toLowerCase()));
+    remote = (list || []).filter((x) => x && x.symbol && !x.issues && !have.has(x.symbol.toLowerCase()));
+    draw();
+    for (const g of (list || []).filter((x) => x && typeof x.issues === 'function')) {
+      const box = groupsEl.createEl('details', { cls: 'lmp-fold' });
+      box.createEl('summary').createSpan({ text: g.title });
+      box.addEventListener('toggle', async () => {
+        if (!box.open || box.dataset.loaded) return;
+        box.dataset.loaded = '1';
+        const wait = box.createDiv({ cls: 'lmp-empty', text: t('Carico…') });
+        const items = await g.issues().catch(() => null);
+        wait.remove();
+        const list = (items || []).filter((x) => x && x.symbol);
+        if (!list.length) return box.createDiv({ cls: 'lmp-empty', text: items ? t('Niente qui.') : t('Non caricato. Riprova più tardi.') });
+        // Tutti i numeri dell'anno: quelli che hai (si aprono) e quelli da scaricare (⬇), nell'ordine del catalogo
+        const g2 = box.createDiv('lmp-lib-grid lmp-lib-grid-issues');
+        for (const x of list) {
+          const p = this.lib.pubs.find((q) => q.symbol.toLowerCase() === x.symbol.toLowerCase());
+          const iss = p && x.issue && (p.issues || []).find((i) => String(i.key).startsWith(x.issue) || x.issue.startsWith(String(i.key)));
+          const name = p ? p.title.replace(/\s*\(\d{4}\)$/, '') : '';
+          if (iss) this.issueTile(g2, p, iss, name);
+          else if (!x.issue && p) this.pubTile(g2, p);
+          else this.remoteTile(g2, { ...x, title: x.issue ? issueLabel(x.issue) : x.title, meta: name }, cat.id);
+        }
+      });
+    }
+  }
+
+  /** Pubblicazione del catalogo non ancora scaricata: copertina disegnata, tocco = scarica (formato preferito, poi gli altri). */
+  remoteTile(grid, x, category) {
+    const tile = grid.createDiv({ cls: `lmp-lib-tile is-remote cat-lib-${category}`, attr: { role: 'button', tabindex: '0', 'aria-label': t('Scarica {title}', { title: x.title }) } });
+    const art = tile.createDiv('lmp-lib-cover');
+    this.fakeCover(art, x);
+    setIcon(art.createDiv('lmp-lib-latest-get'), 'download');
+    tile.createDiv({ cls: 'lmp-lib-tile-title', text: x.title });
+    tile.createDiv({ cls: 'lmp-lib-tile-meta', text: x.meta ? `${t('Da scaricare')} · ${x.meta}` : t('Da scaricare') });
+    const go = async () => {
+      if (tile.hasClass('is-busy')) return;
+      tile.addClass('is-busy');
+      const n = new Notice(t('Cerco…'), 0);
+      try {
+        const r = await this.plugin.downloadPub(x.symbol, x.issue || '', (m) => n.setMessage(m));
+        if (!r) throw new Error(t('«{sym}» non c’è: controlla il simbolo, o il numero non è ancora uscito.', { sym: x.title }));
+        const p = this.lib.pubs.find((q) => q.symbol.toLowerCase() === x.symbol.toLowerCase());
+        const iss = p && x.issue && (p.issues || []).find((i) => String(i.key).startsWith(x.issue) || x.issue.startsWith(String(i.key)));
+        if (p) this.navigate(iss ? { mode: 'issue', sym: p.symbol, issue: iss.key } : { mode: 'pub', sym: p.symbol });
+      } catch (e) {
+        if (!(e && e.cancelled)) new Notice(e.message || String(e));
+      } finally {
+        n.hide();
+        tile.removeClass('is-busy');
+      }
+    };
+    tile.addEventListener('click', go);
+    tile.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), go()));
   }
 
   /* ---------------- settimana ---------------- */
@@ -605,6 +735,7 @@ class LibraryView extends ItemView {
     const box = el.createDiv('lmp-week-card lmp-week-meeting');
     box.createEl('h3', { text: t('Adunanza infrasettimanale') });
     const body = box.createDiv('lmp-week-body');
+    const lines = [];
     for (const [i, it] of items.entries()) {
       if (i === ri || it.k === 'h1') continue;
       if (it.k === 'img') {
@@ -627,6 +758,7 @@ class LibraryView extends ItemView {
       }
       const cls = it.k === 'h2' ? `lmp-week-sec is-${it.s || 'plain'}` : it.k === 'h3' ? `lmp-week-part is-${it.s || 'plain'}${it.song ? ' is-song' : ''}` : 'lmp-week-p';
       const line = body.createDiv(cls);
+      lines.push([line, it.x.map((seg) => (typeof seg === 'string' ? seg : Array.isArray(seg) ? seg[0] : seg.t)).join('')]);
       if (it.song) setIcon(line.createSpan('lmp-week-song'), 'music');
       for (const [si, seg] of it.x.entries()) {
         if (typeof seg === 'string') {
@@ -666,9 +798,41 @@ class LibraryView extends ItemView {
       }
     }
     if (d) {
+      this.weekParLinks(body, d, lines);
       const b = box.createEl('button', { cls: 'lmp-small-btn', text: t('Apri nella biblioteca') });
       b.addEventListener('click', () => this.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id }));
     }
+  }
+
+  /**
+   * Righe del programma → paragrafi della Guida nel vault (stesso testo, senza link e punteggiatura). Toccata una riga, come
+   * nei documenti: si colora e compare il pulsante del pannello di studio, che apre la Guida su quel paragrafo col pannello.
+   */
+  async weekParLinks(body, d, lines) {
+    const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+    const md = f ? await readFile(this.app, f).catch(() => '') : '';
+    const key = (s) => s.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\]\([^)]*\)/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').slice(0, 80);
+    const pids = new Map();
+    for (const m of md.matchAll(/^(.+?)\s\^p(\d+)\s*$/gm)) {
+      const k = key(m[1]);
+      if (k && !pids.has(k)) pids.set(k, +m[2]);
+    }
+    for (const [line, text] of lines) {
+      const pid = pids.get(key(text));
+      if (pid == null) continue;
+      line.dataset.pid = String(pid);
+      line.addClass('is-par');
+    }
+    body.addEventListener('click', (evt) => {
+      const el = evt.target;
+      if (!(el instanceof HTMLElement) || el.closest('a, .lmp-url-btn, textarea, button, .lmp-week-verse')) return;
+      const line = el.closest('.is-par');
+      const sel = window.getSelection();
+      this.hideParOffer();
+      if (!line || this.pickedPar === line || (sel && !sel.isCollapsed)) return this.pickPar(null);
+      const par = +line.dataset.pid;
+      this.offerParPane(line, par, () => this.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id, par }));
+    });
   }
 
   /** Icone delle estensioni accanto a un link (hook urlButton, es. la trascrizione di un video); dopo run() si ridisegna. */
@@ -813,9 +977,60 @@ class LibraryView extends ItemView {
    * altrimenti si passa a quella lingua e si scarica prima la Bibbia. d: il documento aperto, se c'è.
    */
   async pubLangMenu(evt, p, issue, d) {
+    const menu = new Menu();
+    await this.pubLangItemsOf(menu, p, issue, d);
+    menu.showAtMouseEvent(evt);
+  }
+
+  /** "Altre opzioni" di Obsidian con l'interfaccia nativa (guscio.js onPaneMenu). */
+  fillMenu(menu) {
+    menu.addItem((i) => i.setTitle(t('Aspetto del testo…')).setIcon('type').onClick(() => new ReadingModal(this.plugin).open()));
+  }
+
+  /** Barra verticale (guscio.js): Scarica, fuori dai documenti (lì servono precedente e successivo). */
+  railActions() {
+    if (this.state.mode === 'doc') return [];
+    return [['download', t('Scarica pubblicazioni…'), () => new EpubImportModal(this.plugin).open()]];
+  }
+
+  /** Pulsante Lingua della barra (guscio.js): la stessa pagina in un'altra lingua e, in un documento, la lingua affiancata. */
+  async langItems(menu) {
+    const st = this.state;
+    const d = st.mode === 'doc' ? this.lib.byDocId.get(st.doc) : null;
+    const p = d ? d.pub : st.sym ? this.lib.bySym.get(st.sym) : null;
+    if (!p) return pubLangItems(this.plugin, menu);
+    await this.pubLangItemsOf(menu, p, d ? (d.issue !== 'altro' ? d.issue : '') : st.issue || '', d);
+    const have = d ? await this.pubLangsOf(p) : [];
+    if (!have.length) return;
+    menu.addSeparator();
+    this.par2Items(menu, d, fileAt(this.app, `${d.pub.prefix}${d.rel}`), have);
+  }
+
+  /** Lingue affiancate di un documento: solo questa, affianca una lingua, il modo, copia le evidenziazioni. */
+  par2Items(menu, d, file, have, copy = true) {
+    const par2 = this.plugin.ui.libPar2;
+    const on = have.includes(par2);
+    const mode = this.plugin.ui.libPar2Mode || 'cols';
+    menu.addItem((it) => it.setTitle(t('Solo questa lingua')).setChecked(!on).onClick(() => this.setPar2(null)));
+    for (const code of have) menu.addItem((it) => it.setTitle(t('Affianca: {lingua}', { lingua: langName(code) })).setChecked(code === par2).onClick(() => this.setPar2(code)));
+    menu.addSeparator();
+    for (const [k, label, icon] of this.par2Modes())
+      menu.addItem((it) => it.setTitle(label).setIcon(icon).setChecked(k === mode).onClick(() => {
+        this.plugin.ui.libPar2Mode = k;
+        this.setPar2(on ? par2 : have[0]);
+      }));
+    if (!copy) return;
+    menu.addSeparator();
+    menu.addItem((it) => it.setTitle(t('Copia le evidenziazioni in un’altra lingua…')).setIcon('languages').onClick(() => this.copyMarksToLang(d, file, have)));
+  }
+
+  par2Modes() {
+    return [['cols', t('In colonne'), 'columns-2'], ['below', t('Sotto ogni paragrafo'), 'rows-2'], ['lines', t('Interlineare, frase per frase'), 'list']];
+  }
+
+  async pubLangItemsOf(menu, p, issue, d) {
     const cur = pubLang(this.plugin.settings);
     const [have, bibles] = await Promise.all([this.pubLangsOf(p), Promise.all(BIBLE_LANGS.map(([code]) => hasBibleIn(this.plugin, code)))]);
-    const menu = new Menu();
     BIBLE_LANGS.forEach(([code, name], i) => {
       menu.addItem((it) => {
         if (code === cur) return it.setTitle(name).setChecked(true);
@@ -825,7 +1040,6 @@ class LibraryView extends ItemView {
           .onClick(() => this.downloadInLang(code, name, p, issue, d));
       });
     });
-    menu.showAtMouseEvent(evt);
   }
 
   /**
@@ -895,6 +1109,18 @@ class LibraryView extends ItemView {
     });
   }
 
+  /** Numero di un periodico nella griglia: copertina, mese, una riga sotto (meta); tocco = apre il numero. */
+  issueTile(grid, p, iss, meta) {
+    const tile = grid.createDiv(`lmp-lib-tile cat-lib-${p.category}`);
+    const cover = this.lib.coverOf(iss.docs);
+    const art = tile.createDiv('lmp-lib-cover');
+    if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), loading: 'lazy', alt: '' } });
+    else this.fakeCover(art, p, issueLabel(iss.key));
+    tile.createDiv({ cls: 'lmp-lib-tile-title', text: issueLabel(iss.key) });
+    tile.createDiv({ cls: 'lmp-lib-tile-meta', text: meta });
+    tile.addEventListener('click', () => this.navigate({ mode: 'issue', sym: p.symbol, issue: iss.key }));
+  }
+
   renderPub() {
     const p = this.lib.bySym.get(this.state.sym);
     if (!p) return this.renderHome();
@@ -910,14 +1136,7 @@ class LibraryView extends ItemView {
           wrap.createEl('h4', { cls: 'lmp-section-title', text: /^\d{4}$/.test(y) ? y : t('Altro') });
           grid = wrap.createDiv('lmp-lib-grid lmp-lib-grid-issues');
         }
-        const tile = grid.createDiv('lmp-lib-tile');
-        const cover = this.lib.coverOf(iss.docs);
-        const art = tile.createDiv('lmp-lib-cover');
-        if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), loading: 'lazy', alt: '' } });
-        else this.fakeCover(art, p, issueLabel(iss.key));
-        tile.createDiv({ cls: 'lmp-lib-tile-title', text: issueLabel(iss.key) });
-        tile.createDiv({ cls: 'lmp-lib-tile-meta', text: t('{n} articoli', { n: iss.docs.length }) });
-        tile.addEventListener('click', () => this.navigate({ mode: 'issue', sym: p.symbol, issue: iss.key }));
+        this.issueTile(grid, p, iss, t('{n} articoli', { n: iss.docs.length }));
       }
       return;
     }
@@ -990,7 +1209,7 @@ class LibraryView extends ItemView {
       const par2 = this.plugin.ui.libPar2;
       const on = have.includes(par2);
       const mode = this.plugin.ui.libPar2Mode || 'cols';
-      const MODES = [['cols', t('In colonne'), 'columns-2'], ['below', t('Sotto ogni paragrafo'), 'rows-2'], ['lines', t('Interlineare, frase per frase'), 'list']];
+      const MODES = this.par2Modes();
       // Pillola come «IT», con l'icona della modalità; accesa mostra le due lingue («IT · EN»).
       const code = (c) => (JW_LANGS[c] || c).toUpperCase();
       const b = top.createEl('button', { cls: 'lmp-lang-btn lmp-par2-btn', attr: { 'aria-label': on ? t('Lingue affiancate: {lingua}', { lingua: langName(par2) }) : t('Affianca un’altra lingua') } });
@@ -999,16 +1218,8 @@ class LibraryView extends ItemView {
       if (on) b.createSpan({ text: `${code(pubLang(this.plugin.settings))} · ${code(par2)}` });
       b.addEventListener('click', (evt) => {
         const menu = new Menu();
-        menu.addItem((it) => it.setTitle(t('Solo questa lingua')).setChecked(!on).onClick(() => this.setPar2(null)));
-        for (const code of have) menu.addItem((it) => it.setTitle(t('Affianca: {lingua}', { lingua: langName(code) })).setChecked(code === par2).onClick(() => this.setPar2(code)));
-        menu.addSeparator();
-        for (const [k, label, icon] of MODES)
-          menu.addItem((it) => it.setTitle(label).setIcon(icon).setChecked(k === mode).onClick(() => {
-            this.plugin.ui.libPar2Mode = k;
-            this.setPar2(on ? par2 : have[0]);
-          }));
-        menu.addSeparator();
-        menu.addItem((it) => it.setTitle(t('Copia le evidenziazioni in un’altra lingua…')).setIcon('languages').onClick(() => this.copyMarksToLang(d, file, have)));
+        // con l'interfaccia nativa la copia delle evidenziazioni sta nel pulsante Lingua della barra
+        this.par2Items(menu, d, file, have, !(this.inShell && nativeChrome()));
         menu.showAtMouseEvent(evt);
       });
     });
@@ -1059,6 +1270,7 @@ class LibraryView extends ItemView {
     await renderMd(this.app, body, content, file.path, this.comp);
     if (token !== this.renderToken) return;
     if (d.pub.symbol === 'rsg') foldSections(content, () => this.pager && this.pager.layout());
+    else markBoxes(content, t('Riquadro'));
     this.docBody = wrap;
     this.docWrap = wrap;
     window.setTimeout(() => token === this.renderToken && this.updatePubRef(), 400);
@@ -1085,7 +1297,7 @@ class LibraryView extends ItemView {
     };
     navBtn(sib[i - 1], 'chevron-left', false);
     navBtn(sib[i + 1], 'chevron-right', true);
-    this.plugin.addRecent({ doc: d.id });
+    if (!(this.inShell && this.inShell.preloading)) this.plugin.addRecent({ doc: d.id });
   }
 
   /**
@@ -1811,12 +2023,12 @@ class LibraryView extends ItemView {
   /* ---------- pannello laterale della biblioteca ---------- */
 
   /** Tocco su un paragrafo col pannello chiuso: il paragrafo resta in evidenza e per qualche secondo compare l'icona del pannello di studio. */
-  offerParPane(block, pid) {
+  offerParPane(block, pid, open = () => this.openParPane(pid)) {
     const btn = this.bodyEl.createEl('button', { cls: 'lmp-par-offer', attr: { 'aria-label': t('Apri il pannello di studio') } });
     setIcon(btn, Platform.isPhone ? 'panel-bottom-open' : 'panel-right-open');
     btn.addEventListener('click', () => {
       this.hideParOffer();
-      this.openParPane(pid);
+      open();
     });
     this.pickPar(block);
     this.parOffer = { btn, timer: window.setTimeout(() => this.hideParOffer(), 5000) };
@@ -1856,6 +2068,16 @@ class LibraryView extends ItemView {
       const r = par.getBoundingClientRect();
       if (r.top < top || r.top > bottom - 40) main.scrollTop += r.top - top - 12;
     };
+  }
+
+  /** Pulsante della barra laterale destra di Obsidian (guscio.js): il pannello del paragrafo scelto o in cima, o lo chiude. */
+  toggleStudyPane() {
+    if (this.state.mode !== 'doc') return false;
+    if (this.paneMode) return this.closeLibPane(), true;
+    const el = this.pickedPar || this.pager.anchorEl();
+    if (el && el.dataset.pid) this.openParPane(+el.dataset.pid);
+    else this.openNotesPane();
+    return true;
   }
 
   openParPane(pid) {
@@ -2128,6 +2350,10 @@ class LibraryView extends ItemView {
       before,
       onSave: async (note) => {
         await this.plugin.savePubNote(d, note);
+        await this.renderDocNotes();
+      },
+      onDelete: async (note) => {
+        if (note.file) await this.plugin.removeNoteBlock(note.file, note.guid);
         await this.renderDocNotes();
       },
     });

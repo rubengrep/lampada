@@ -1033,7 +1033,7 @@ async function verseAiCtx(plugin, d, vs, title, focus) {
 }
 
 /** "Bibbia con riferimenti" di un versetto, dentro `sec`: testo dell'edizione 1987, riferimenti a margine e note, con la lettera e la parola. */
-async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh }) {
+async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known }) {
   const e = await plugin.rbi8Verse(ref.book, ref.chapter, ref.verse).catch(() => null);
   if (!alive()) return;
   if (e === undefined) {
@@ -1061,29 +1061,48 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh }) {
     return;
   }
   sec.createDiv({ cls: 'lmp-rbi-text', text: e.t });
+  // Riferimenti già nella sezione "Riferimenti" (Bibbia per lo studio): si possono nascondere, scelta ricordata
+  const isDup = ([a]) => !!known && known.has(String(a).padStart(8, '0'));
+  const dups = (e.r || []).reduce((n, x) => n + x[2].filter(isDup).length, 0);
+  const box = sec.createDiv();
   const row = (letter, word) => {
-    const r = sec.createDiv('lmp-rbi-row');
+    const r = box.createDiv('lmp-rbi-row');
     r.createSpan({ cls: 'lmp-rbi-letter', text: letter });
     if (word) r.createSpan({ cls: 'lmp-rbi-word', text: `${word}: ` });
     return r;
   };
-  for (const [letter, word, refs] of e.r || []) {
-    const r = row(letter, word);
-    refs.forEach(([a, b], i) => {
-      const to = refFromCodes(a, b || undefined);
-      const link = r.createEl('a', { cls: 'lmp-rbi-ref', text: plugin.bible.refLabel(to), href: '#' });
-      link.addEventListener('click', (evt) => {
-        evt.preventDefault();
-        evt.stopPropagation();
-        onRef(link, to);
+  const draw = () => {
+    box.empty();
+    const hide = dups > 0 && !!plugin.ui.rbiHideDup;
+    if (dups) {
+      const b = box.createEl('button', { cls: 'lmp-rbi-dup', text: hide ? t('Mostra i {n} già in Riferimenti', { n: dups }) : t('Nascondi i {n} già in Riferimenti', { n: dups }) });
+      b.addEventListener('click', () => {
+        plugin.ui.rbiHideDup = !hide;
+        plugin.requestSave();
+        draw();
       });
-      if (i < refs.length - 1) r.appendText('; ');
-    });
-  }
-  if (e.f && e.f.length) {
-    sec.createDiv({ cls: 'lmp-rbi-sub', text: t('Note') });
-    for (const [letter, word, text] of e.f) row(`*${letter}`, word).appendText(text);
-  }
+    }
+    for (const [letter, word, all] of e.r || []) {
+      const refs = hide ? all.filter((x) => !isDup(x)) : all;
+      if (!refs.length) continue;
+      const r = row(letter, word);
+      refs.forEach(([a, b], i) => {
+        const to = refFromCodes(a, b || undefined);
+        const link = r.createEl('a', { cls: 'lmp-rbi-ref', text: plugin.bible.refLabel(to), href: '#' });
+        link.addEventListener('click', (evt) => {
+          evt.preventDefault();
+          evt.stopPropagation();
+          onRef(link, to);
+        });
+        if (i < refs.length - 1) r.appendText('; ');
+      });
+    }
+    if (e.f && e.f.length) {
+      box.createDiv({ cls: 'lmp-rbi-sub', text: t('Note') });
+      for (const [letter, word, text] of e.f) row(`*${letter}`, word).appendText(text);
+    }
+  };
+  draw();
 }
 
 export { showAnswerRework, reworkAnswer, guidePars, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };

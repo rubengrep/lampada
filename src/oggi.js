@@ -43,6 +43,30 @@ class TodayView extends ItemView {
     this.render();
   }
 
+  /** Comandi di Lampada (prima solo nelle impostazioni o nei comandi). */
+  run(id) {
+    this.app.commands.executeCommandById(`${this.plugin.manifest.id}:${id}`);
+  }
+
+  /** Barra verticale di Obsidian con l'interfaccia nativa (guscio.js): scaricare e backup a portata di mano. */
+  railActions() {
+    return [
+      ['archive-restore', t('Importa backup JW Library®…'), () => this.run('import-jwlibrary')],
+      ['archive', t('Esporta backup JW Library®…'), () => this.run('export-jwlibrary')],
+      ['download', t('Scarica pubblicazioni…'), () => this.run('import-epub')],
+    ];
+  }
+
+  /** "Altre opzioni" con l'interfaccia nativa: il resto. */
+  fillMenu(menu) {
+    menu.addItem((i) => i.setTitle(t('Scarica la Bibbia')).setIcon('download').onClick(() => this.run('download-bible')));
+    menu.addItem((i) => i.setTitle(t('Novità di Lampada')).setIcon('sparkles').onClick(() => this.run('news')));
+    menu.addItem((i) => i.setTitle(t('Apri impostazioni')).setIcon('settings').onClick(() => {
+      this.app.setting.open();
+      this.app.setting.openTabById(this.plugin.manifest.id);
+    }));
+  }
+
   /** Il guscio la mostra di nuovo: settimana, recenti e "riprendi" possono essere cambiati. */
   onShown() {
     this.render();
@@ -71,15 +95,11 @@ class TodayView extends ItemView {
       renderBibleDownload(p, dl, { onDone: () => p.openReader({ book: 1, chapter: 1 }) });
     });
 
-    this.renderDayText(wrap.createDiv());
-
-    // Cerca o chiedi: la stessa finestra di "Cerca ovunque", che propone anche di chiedere alla biblioteca.
-    const search = wrap.createEl('button', { cls: 'lmp-today-search' });
-    setIcon(search.createSpan('lmp-today-search-icon'), 'search');
-    search.createSpan({ text: t('Cerca o chiedi: un versetto, un titolo, un argomento, una domanda…') });
-    search.addEventListener('click', () => p.openSearch());
-
-    renderWeekCard(p, wrap, (st) => p.openLibraryAt(st));
+    // Due colonne quando c'è posto (Duo aperto, computer): a sinistra Riprendi, Scrittura del giorno e Cerca, a destra la
+    // settimana, segnalibri e recenti. Da stretto una colonna, nello stesso ordine: prima quello che si usa di più.
+    const cols = wrap.createDiv('lmp-today-cols');
+    const colA = cols.createDiv('lmp-today-col');
+    const colB = cols.createDiv('lmp-today-col');
 
     // Riprendi: dove eri arrivato nella Bibbia e nell'ultima pubblicazione.
     const cont = [];
@@ -91,8 +111,8 @@ class TodayView extends ItemView {
     const d = ll && ll.mode === 'doc' && p.library.byDocId && p.library.byDocId.get(String(ll.doc));
     if (d) cont.push({ icon: 'library-big', kind: d.pub.title, title: d.title, open: () => p.openLibraryDoc(d) });
     if (cont.length) {
-      wrap.createEl('h4', { cls: 'lmp-section-title', text: t('Riprendi') });
-      const row = wrap.createDiv('lmp-today-continue');
+      colA.createEl('h4', { cls: 'lmp-section-title', text: t('Riprendi') });
+      const row = colA.createDiv('lmp-today-continue');
       for (const c of cont) {
         const b = row.createEl('button', { cls: 'lmp-today-card' });
         setIcon(b.createSpan('lmp-today-card-icon'), c.icon);
@@ -103,7 +123,17 @@ class TodayView extends ItemView {
       }
     }
 
-    p.renderPlaces(wrap.createDiv(), null, true);
+    this.renderDayText(colA.createDiv());
+
+    // Cerca o chiedi: la stessa finestra di "Cerca ovunque", che propone anche di chiedere alla biblioteca.
+    const search = colA.createEl('button', { cls: 'lmp-today-search' });
+    setIcon(search.createSpan('lmp-today-search-icon'), 'search');
+    search.createSpan({ text: t('Cerca o chiedi: un versetto, un titolo, un argomento, una domanda…') });
+    search.addEventListener('click', () => p.openSearch());
+
+    renderWeekCard(p, colB, (st) => p.openLibraryAt(st));
+
+    p.renderPlaces(colB.createDiv(), null, true);
     // All'avvio Bibbia e biblioteca si caricano dopo: al primo giro mancano nomi dei libri, «Riprendi», la Torre di Guardia.
     // Quando sono pronte si ridisegna, una volta sola (se erano già pronte, prima che si veda).
     if (!this.loadWaited) {

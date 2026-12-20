@@ -1,7 +1,7 @@
 import { Plugin, MarkdownView, Notice, TFile, setIcon, debounce, Platform, normalizePath } from 'obsidian';
 import { BibleData } from './bibbia-dati.js';
 import { BibleDownloadModal, epubInfo } from './bibbia-epub.js';
-import { EpubImportModal, importInfo, runNewIssues } from './biblioteca-epub.js';
+import { EpubImportModal, findNewIssues, importInfo, runNewIssues } from './biblioteca-epub.js';
 import { GotoModal, NoteRefsModal, RefSuggest, SearchModal } from './bibbia-modali.js';
 import { BibleView } from './bibbia-vista.js';
 import { LIB_VIEW_TYPE, LibraryData } from './biblioteca-dati.js';
@@ -49,7 +49,7 @@ import { JwlImportModal, JwlImporter } from './jwl-importa.js';
 import { SCRABB_ALL_LISTS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_VIEW_TYPE, ScrabbIndex, scrabbBody, scrabbFold, scrabbListOf } from './scrabb-dati.js';
 import { ScrabbNewModal, ScrabbPickModal, ScrabbSuggest, ScrabbView } from './scrabb-vista.js';
 import { categoryOf, cleanSnippet, codesFromJwUrl, formatNoteBlock, jwLibraryUrl, newGuid, parseCode, parseNoteFile, refFromCodes, sleep, stripFrontmatter, verseCode } from './testo.js';
-import { PlacesModal, bookmarkKey, imageTexts, openImageViewer, zoomableImage } from './ui.js';
+import { PlacesModal, bookmarkKey, imageTexts, nativeChrome, openImageViewer, zoomableImage } from './ui.js';
 import { NewsModal, newsAfterUpdate, newsBetween } from './novita.js';
 import { autoUpdateWebViewer, updateWebViewerNow } from './web.js';
 import CHANGELOG from '../CHANGELOG.md';
@@ -94,8 +94,9 @@ class LampadaPlugin extends Plugin {
     });
     this.addCommand({ id: 'download-bible', name: t('Scarica la Bibbia'), callback: () => new BibleDownloadModal(this).open() });
     this.addCommand({ id: 'news', name: t('Novità di Lampada'), callback: () => this.showNews() });
+    // ponytail: temporaneo, per adattare il layout a Obsidian 1.16 sul telefono; da togliere quando è fatto
     if (!Platform.isWeb) this.addCommand({ id: 'web-update', name: t('Lampada web: aggiorna Lampada.html nel vault'), callback: () => updateWebViewerNow(this) });
-    this.addCommand({ id: 'import-epub', name: t('Importa un EPUB…'), callback: () => new EpubImportModal(this).open() });
+    this.addCommand({ id: 'import-epub', name: t('Scarica pubblicazioni…'), callback: () => new EpubImportModal(this).open() });
     this.addCommand({ id: 'new-issues', name: t('Cerca nuovi numeri'), callback: () => runNewIssues(this) });
     this.addCommand({ id: 'open-app', name: t('Apri Lampada (Bibbia, Biblioteca, SCRABB, Chiedi)'), callback: () => this.openApp() });
     this.addCommand({ id: 'app-mode', name: t('Modalità app: nascondi Obsidian intorno a Lampada (sì/no)'), icon: 'maximize-2', callback: () => this.toggleAppMode() });
@@ -314,6 +315,9 @@ class LampadaPlugin extends Plugin {
       }
     };
     this.app.workspace.onLayoutReady(emptyTabs);
+    this.app.workspace.onLayoutReady(() => this.redirectRightSidebar());
+    // nuovi numeri: una volta al giorno, un po' dopo l'avvio (solo l'elenco, poche richieste)
+    this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.checkNewIssues().catch(() => null), Platform.isMobile ? 15000 : 8000));
     // Dopo un aggiornamento: le novità (CHANGELOG.md), una volta per versione.
     this.app.workspace.onLayoutReady(() =>
       window.setTimeout(() => newsAfterUpdate(this, CHANGELOG, t('Novità di Lampada'), this.settings, () => this.saveAll(false), this.firstRun).catch(() => null), 1500)
@@ -541,10 +545,29 @@ class LampadaPlugin extends Plugin {
    * Modalità app: barra delle icone, linguette, barre laterali e barra di stato nascoste, ma solo mentre si è nel
    * guscio. Aprendo una nota (o un'altra scheda) Obsidian torna com'è; tornando al guscio si nasconde di nuovo.
    */
+  /**
+   * Telefono con Obsidian 1.16: il pulsante della barra laterale destra (lo disegna iOS, non si può togliere) apre e chiude
+   * il pannello di studio quando Lampada è davanti, nella Bibbia o in un documento; altrove fa il suo lavoro.
+   */
+  redirectRightSidebar() {
+    const right = this.app.workspace.rightSplit;
+    if (!nativeChrome() || !right || typeof right.toggle !== 'function') return;
+    const own = Object.prototype.hasOwnProperty.call(right, 'toggle');
+    const orig = right.toggle;
+    right.toggle = (...args) => {
+      const shell = this.app.workspace.getActiveViewOfType(LampadaView);
+      const v = shell && shell.current();
+      if (v && v.toggleStudyPane && v.toggleStudyPane()) return;
+      return orig.apply(right, args);
+    };
+    this.register(() => (own ? (right.toggle = orig) : delete right.toggle));
+  }
+
   applyAppMode() {
     const ws = this.app.workspace;
     const leaf = ws.getMostRecentLeaf(ws.rootSplit);
-    const on = !!this.ui.appMode && !!this.settings.appShell && !!leaf && leaf.view instanceof LampadaView;
+    // con l'interfaccia nativa (Obsidian 1.16 sul telefono) non c'è niente da nascondere: intestazione e barra sono native
+    const on = !!this.ui.appMode && !!this.settings.appShell && !!leaf && leaf.view instanceof LampadaView && !nativeChrome();
     document.body.toggleClass('lmp-app', on);
     // Striscia di sistema (ora, Wi-Fi, fotocamera) a sinistra: la colonna dei comandi va da quel lato, come nelle app di iOS.
     const probe = document.body.createDiv({ attr: { style: 'position:fixed;visibility:hidden;padding-left:var(--safe-area-inset-left);padding-right:var(--safe-area-inset-right)' } });
@@ -1269,6 +1292,58 @@ class LampadaPlugin extends Plugin {
     if (f) this.mainAreaLeaf().openFile(f, { active: true });
   }
 
+  /** Formati per scaricare: EPUB (di Lampada) e quelli delle estensioni (hook downloadFormats). [{ id, label }] */
+  downloadFormats() {
+    const out = [{ id: 'epub', label: 'EPUB' }];
+    for (const p of this.providers) {
+      if (typeof p.downloadFormats !== 'function') continue;
+      for (const f of p.downloadFormats() || []) if (f && f.id && !out.some((x) => x.id === f.id)) out.push(f);
+    }
+    return out;
+  }
+
+  /** Formato preferito (Impostazioni → Dati e backup). Non scelto: quello dell'estensione, se c'è (più completo dell'EPUB). */
+  downloadFormat() {
+    const all = this.downloadFormats();
+    const f = this.settings.downloadFormat;
+    return all.some((x) => x.id === f) ? f : (all[1] || all[0]).id;
+  }
+
+  /**
+   * Scarica una pubblicazione o un numero: prima nel formato preferito, poi negli altri (EPUB da jw.org con la conferma,
+   * gli altri dall'estensione, hook downloadPub). { symbol, issue, title, skipped? } o null se non c'è in nessuno; gli errori salgono.
+   */
+  async downloadPub(symbol, issue = '', progress = () => {}) {
+    const pref = this.downloadFormat();
+    for (const format of [pref, ...this.downloadFormats().map((f) => f.id).filter((id) => id !== pref)]) {
+      const r = format === 'epub' ? await this.importFromJw(symbol, issue, progress) : await this.ask('downloadPub', { symbol, issue, format }, progress);
+      if (!r) continue;
+      if (format !== 'epub') await this.refresh();
+      return r;
+    }
+    return null;
+  }
+
+  /**
+   * Nuovi numeri una volta al giorno (solo l'elenco, niente download): ui.newIssues = { day, list: [{ symbol, issue,
+   * title }] }. La Biblioteca li mostra in "Ultimi numeri", la finestra Scarica in cima.
+   */
+  async checkNewIssues(force = false) {
+    const day = new Date().toDateString();
+    if (!force && this.ui.newIssues && this.ui.newIssues.day === day) return this.ui.newIssues.list;
+    const list = (await findNewIssues(this)).map(({ symbol, issue, title }) => ({ symbol, issue, title }));
+    this.ui.newIssues = { day, list };
+    this.requestSave();
+    this.app.workspace.trigger('lampada:new-issues', list);
+    return list;
+  }
+
+  /** Numeri nuovi non ancora nella biblioteca (scaricati intanto, anche da un'altra fonte, spariscono). */
+  pendingIssues() {
+    const lib = this.library;
+    return ((this.ui.newIssues && this.ui.newIssues.list) || []).filter((x) => !(lib.bySym && lib.bySym.get(x.symbol)?.issues?.some((i) => String(i.key).startsWith(x.issue))));
+  }
+
   /**
    * Per le estensioni: pubblicazione da jw.org in EPUB (finestra "Scarica da jw.org", va anche sul telefono), poi la
    * biblioteca si rilegge. null = non c'è in EPUB; { skipped: true } = c'è già da un'altra fonte. Annullato: errore con cancelled.
@@ -1368,6 +1443,8 @@ class LampadaPlugin extends Plugin {
   applyFont(el) {
     const s = this.settings;
     el.style.setProperty('--lmp-font-size', `${s.fontSize}px`);
+    // pannello di studio: tutto in proporzione alla dimensione del testo (19 = come prima)
+    el.style.setProperty('--lmp-pane-zoom', (s.fontSize / 19).toFixed(3));
     el.style.setProperty('--lmp-line-height', String(s.lineHeight));
     el.style.setProperty('--lmp-measure', `${MEASURES[s.margins] || 720}px`);
     el.dataset.font = s.fontFamily;
@@ -1700,13 +1777,22 @@ class LampadaPlugin extends Plugin {
       if (!items.length) return;
       if (compact) return strip(title, items, kind);
       el.createEl('h4', { cls: 'lmp-section-title', text: title });
-      const box = el.createDiv('lmp-places');
+      // Due colonne: Bibbia e pubblicazioni (una sotto l'altra quando non c'è posto)
+      const cols = el.createDiv('lmp-places-cols');
+      for (const [label, part] of [[t('Bibbia'), items.filter(([p]) => !p.doc)], [t('Pubblicazioni'), items.filter(([p]) => p.doc)]]) {
+        if (!part.length) continue;
+        const col = cols.createDiv('lmp-places-col');
+        col.createDiv({ cls: 'lmp-places-col-head', text: label });
+        placeRows(col.createDiv('lmp-places'), part, removable);
+      }
+    };
+    const placeRows = (box, items, removable) => {
       for (const [p, x] of items) {
         const row = box.createDiv('lmp-place');
         setIcon(row.createSpan('lmp-place-icon'), x.icon);
         const txt = row.createDiv('lmp-place-text');
         txt.createDiv({ cls: 'lmp-place-title', text: x.title });
-        txt.createDiv({ cls: 'lmp-place-sub', text: x.sub });
+        if (p.doc) txt.createDiv({ cls: 'lmp-place-sub', text: x.sub });
         row.addEventListener('click', () => {
           if (done) done();
           x.open();
@@ -1811,6 +1897,19 @@ class LampadaPlugin extends Plugin {
       `**${d.title}** · [${par ? `¶${par}` : 'Apri'} in JW Library](jwlibrary:///finder?docid=${d.id}${par ? `&par=${par}` : ''}${lang ? `&wtlocale=${lang}` : ''})` +
         (d.file ? ` · [[${d.file}${par ? `#^p${par}` : ''}|${par ? `¶${par}` : 'apri'} nel vault]]` : '');
     await this.writeNoteBlock(file, { ...note, linkLine });
+    this.pubNoteIndex = null;
+  }
+
+  /** Toglie la nota `guid` dal suo file (l'evidenziazione collegata resta, come in JW Library®). */
+  async removeNoteBlock(file, guid) {
+    await this.app.vault.process(file, (text) => {
+      const parsed = parseNoteFile(text);
+      const b = parsed.blocks.find((x) => x.guid === guid);
+      if (!b) return text;
+      const lines = parsed.lines.slice();
+      lines.splice(b.start, b.end - b.start);
+      return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+    });
     this.pubNoteIndex = null;
   }
 

@@ -394,12 +394,13 @@ class LibraryData {
     return null;
   }
 
-  categories() {
+  /** Categorie con le loro pubblicazioni; all = anche quelle vuote (c'è un catalogo da cui scaricare). */
+  categories(all = false) {
     const known = new Map(LIB_CATEGORIES);
     const out = [];
     for (const [id, label] of LIB_CATEGORIES) {
       const list = this.pubs.filter((p) => p.category === id);
-      if (list.length) out.push({ id, label, pubs: list });
+      if (list.length || all) out.push({ id, label, pubs: list });
     }
     const others = this.pubs.filter((p) => !known.has(p.category));
     // label in italiano come quelle di LIB_CATEGORIES: si traduce dove si mostra.

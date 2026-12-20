@@ -7,6 +7,10 @@ import { JW_LANGS, compare, t } from './lingua.js';
 import { BIBLE_LANGS } from './bibbia-epub.js';
 import { langRoot } from './costanti.js';
 
+/** Obsidian 1.16 sul telefono con l'interfaccia nativa: intestazione, barra e menu sono di iOS/Android (classe sul body). */
+const nativeChrome = () => Platform.isPhone && document.body.hasClass('has-native-chrome');
+
+
 /**
  * Pannello di studio affiancato: si allarga o si stringe trascinando il bordo (doppio tocco: misura di prima).
  * La larghezza vale per Bibbia e Biblioteca (settings.paneWidth, px).
@@ -84,6 +88,14 @@ function setBarsHidden(view, hidden) {
   if (tabs) tabs.toggleClass('lmp-bars-hidden', hidden);
   // anche la barra in basso di Obsidian sul telefono
   document.body.toggleClass('lmp-immersive', hidden);
+  // Lettura concentrata: anche i pulsanti di Obsidian (barra in alto, schede, ricerca, "+") si nascondono come nelle note
+  // quando si scorre. ponytail: API interna (app.mobileNavbar, la usa l'editor di Obsidian); se cambia nome, niente.
+  const nav = view.app.mobileNavbar;
+  try {
+    if (nav && Platform.isPhone) hidden ? nav.hideNavigation() : nav.restoreNavigation();
+  } catch (e) {
+    /* versione di Obsidian senza queste funzioni */
+  }
   // Le barre in alto si chiudono senza animazione e il testo resta fermo: l'area che scorre si allunga verso l'alto, si
   // toglie lo stesso tratto da scrollTop. Senza, il testo saltava su di colpo (sembrava scorrere più veloce del dito).
   if (y0 == null) return;
@@ -369,16 +381,20 @@ function pubLangButton(plugin, parent, onClick) {
     return b;
   }
   b.addEventListener('click', async (evt) => {
-    const ready = await Promise.all(BIBLE_LANGS.map(([code]) => (code === cur ? true : hasBibleIn(plugin, code))));
     const menu = new Menu();
-    BIBLE_LANGS.forEach(([code, name], i) =>
-      menu.addItem((it) =>
-        it.setTitle(ready[i] ? name : t('{lingua} · da scaricare', { lingua: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code))
-      )
-    );
+    await pubLangItems(plugin, menu);
     menu.showAtMouseEvent(evt);
   });
   return b;
+}
+
+/** Voci del menu per cambiare la lingua delle pubblicazioni (quelle senza Bibbia: "da scaricare"). */
+async function pubLangItems(plugin, menu) {
+  const cur = plugin.settings.bibleLang || 'I';
+  const ready = await Promise.all(BIBLE_LANGS.map(([code]) => (code === cur ? true : hasBibleIn(plugin, code))));
+  BIBLE_LANGS.forEach(([code, name], i) =>
+    menu.addItem((it) => it.setTitle(ready[i] ? name : t('{lingua} · da scaricare', { lingua: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)))
+  );
 }
 
 /** Immagini dei contenuti di Lampada (studio, documenti, programma, schede): un tocco le apre a tutto schermo. */
@@ -513,7 +529,7 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
  * paragrafi delle pubblicazioni. marks: evidenziazioni lì vicino; toccandone una la nota si collega a quella e ne prende
  * il testo come titolo (markText). onSave(nota) la scrive; un errore lascia il modulo aperto.
  */
-async function noteForm(plugin, container, initial, { marks = [], markText, onSave, onCancel, before }) {
+async function noteForm(plugin, container, initial, { marks = [], markText, onSave, onCancel, onDelete, before }) {
   await plugin.loadTagNames();
   const form = createDiv('lmp-note-form');
   if (before) container.insertBefore(form, before);
@@ -589,6 +605,30 @@ async function noteForm(plugin, container, initial, { marks = [], markText, onSa
   drawChips();
 
   const buttons = form.createDiv('lmp-note-form-buttons');
+  // Nota già salvata: Elimina, con un secondo tocco di conferma (niente finestra: va bene anche sul telefono)
+  if (initial.guid && onDelete) {
+    const del = buttons.createEl('button', { cls: 'mod-warning lmp-note-delete', text: t('Elimina') });
+    let armed = 0;
+    del.addEventListener('click', async () => {
+      if (!armed) {
+        del.setText(t('Tocca di nuovo per eliminare'));
+        armed = window.setTimeout(() => {
+          armed = 0;
+          del.setText(t('Elimina'));
+        }, 3000);
+        return;
+      }
+      window.clearTimeout(armed);
+      del.disabled = true;
+      try {
+        await onDelete(initial);
+      } catch (e) {
+        console.error('[lampada] eliminazione della nota non riuscita', e);
+        new Notice(t('Nota non eliminata: {errore}', { errore: e.message }));
+        del.disabled = false;
+      }
+    });
+  }
   const cancel = buttons.createEl('button', { text: t('Annulla') });
   const save = buttons.createEl('button', { cls: 'mod-cta', text: t('Salva') });
   cancel.addEventListener('click', () => {
@@ -621,4 +661,4 @@ async function noteForm(plugin, container, initial, { marks = [], markText, onSa
   grow();
 }
 
-export { noteForm, imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };
+export { nativeChrome, pubLangItems, noteForm, imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };

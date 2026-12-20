@@ -384,6 +384,29 @@ class ReadingModal extends Modal {
     choice('Allineamento', 'justify', [[false, 'A sinistra'], [true, 'Giustificato']]);
     choice('Tema', 'readingTheme', [['auto', 'Come Obsidian'], ['paper', 'Carta', 'lmp-aa-sw-paper'], ['sepia', 'Seppia', 'lmp-aa-sw-sepia'], ['night', 'Notte', 'lmp-aa-sw-night']]);
     choice('Lettura', 'pageMode', [['scroll', 'Scorrimento'], ['pages', 'Pagine'], ['spread', 'Due pagine']]);
+    // Modi di vedere la Bibbia (prima erano in Altre opzioni): si accendono e si spengono con un tocco
+    const ui = this.plugin.ui;
+    const views = () => this.plugin.views();
+    const toggles = [
+      ['Segna i versetti più citati', () => ui.citeHeat !== false, () => {
+        ui.citeHeat = ui.citeHeat === false;
+        for (const v of views()) v.layoutCiteHeat();
+      }],
+      ['Nomi dei luoghi toccabili (prova)', () => !!ui.nameLinks, () => {
+        ui.nameLinks = !ui.nameLinks;
+        for (const v of views()) v.markNames();
+      }],
+    ];
+    if (!Platform.isPhone) toggles.push(['Apri i riferimenti in un riquadro a parte', () => !!ui.splitRefs, () => (ui.splitRefs = !ui.splitRefs)]);
+    const bible = row('Nella Bibbia');
+    for (const [label, on, flip] of toggles) {
+      const b = bible.createEl('button', { cls: `lmp-aa-opt${on() ? ' is-active' : ''}`, text: t(label) });
+      b.addEventListener('click', () => {
+        flip();
+        this.plugin.requestSave();
+        this.draw();
+      });
+    }
   }
 }
 

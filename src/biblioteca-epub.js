@@ -1,10 +1,10 @@
-import { Modal, Notice, Platform, requestUrl } from 'obsidian';
+import { Modal, Notice, Platform, requestUrl, setIcon } from 'obsidian';
 import { decode, epubInfo, jwLink, mb, q, slugify } from './bibbia-epub.js';
 import { jwDownload } from './scarica-jw.js';
 import { MONTHS, issueLabel, LIB_CATEGORIES } from './biblioteca-dati.js';
 import { t } from './lingua.js';
 import { epubExtras } from './epub-extra.js';
-import { writeBinary } from './file.js';
+import { fileSrc, writeBinary } from './file.js';
 import { unzipEntries } from './jwl-formati.js';
 import { nameKey, norm, verseCode } from './testo.js';
 
@@ -369,16 +369,16 @@ const importInfo = async (plugin, info, progress) => (await importInfos(plugin, 
 const siteLang = (plugin) => plugin.settings.bibleLang || 'I';
 
 /**
- * Nuovi numeri: per ogni periodico con un numero nell'ultimo anno prova i successivi all'ultimo, con il passo dei
- * numeri che ci sono (mensile, bimestrale…). 404 = non ancora uscito: lì si ferma. Ritorna i numeri importati.
+ * Numeri nuovi dei periodici che ci sono già, senza scaricarli: per ogni periodico con un numero nell'ultimo anno prova i
+ * successivi all'ultimo, con il passo dei numeri che ci sono (mensile, bimestrale…); 404 = non ancora uscito, lì si
+ * ferma. [{ symbol, issue, title, info }]: solo richieste all'API, niente file.
  */
-async function newIssues(plugin, progress = () => {}) {
+async function findNewIssues(plugin, progress = () => {}) {
   await plugin.library.ensureLoaded();
   const months = (k) => +k.slice(0, 4) * 12 + +k.slice(4, 6) - 1;
   const key = (n) => `${Math.floor(n / 12)}${String((n % 12) + 1).padStart(2, '0')}`;
   const now = new Date();
-  const found = [];
-  const infos = [];
+  const out = [];
   for (const p of plugin.library.pubs) {
     const keys = [...new Set((p.issues || []).map((i) => i.key).filter((k) => /^\d{6}$/.test(k)))].map(months).sort((x, y) => x - y);
     if (!keys.length || keys[keys.length - 1] < now.getFullYear() * 12 + now.getMonth() - 12) continue;
@@ -388,11 +388,17 @@ async function newIssues(plugin, progress = () => {}) {
       progress(t('{title}, {issue}: cerco…', { title: p.title, issue: issueLabel(key(n)) }));
       const info = await epubInfo(siteLang(plugin), p.symbol, key(n));
       if (!info) break;
-      infos.push({ ...info, label: `${p.title}, ${issueLabel(key(n))}` });
+      out.push({ symbol: p.symbol, issue: key(n), title: `${p.title}, ${issueLabel(key(n))}`, info });
     }
   }
-  if (infos.length) found.push(...(await importInfos(plugin, infos, progress)).filter((r) => !r.skipped));
-  return found;
+  return out;
+}
+
+/** Cerca e scarica (EPUB) i numeri nuovi. */
+async function newIssues(plugin, progress = () => {}) {
+  const list = await findNewIssues(plugin, progress);
+  if (!list.length) return [];
+  return (await importInfos(plugin, list.map((x) => ({ ...x.info, label: x.title })), progress)).filter((r) => !r.skipped);
 }
 
 /** Dopo un'importazione: ricarica e apre la pubblicazione (il numero, per i periodici). */
@@ -422,7 +428,10 @@ async function runNewIssues(plugin) {
   }
 }
 
-/** Finestra "Importa…": da un file EPUB, per simbolo, nuovi numeri. */
+/**
+ * Finestra "Scarica pubblicazioni": l'unico posto per scaricare. Il formato (EPUB, o quelli delle estensioni), i nuovi
+ * numeri già cercati, per simbolo, da un file EPUB, poi le azioni e le pagine delle estensioni.
+ */
 class EpubImportModal extends Modal {
   constructor(plugin) {
     super(plugin.app);
@@ -436,47 +445,121 @@ class EpubImportModal extends Modal {
   onOpen() {
     const el = this.contentEl;
     const plugin = this.plugin;
-    this.titleEl.setText(t('Importa pubblicazioni'));
+    this.modalEl.addClass('lmp-dl-modal');
+    this.titleEl.setText(t('Scarica pubblicazioni'));
+    this.status = createDiv({ cls: 'lmp-bible-dl-status', attr: { 'aria-live': 'polite' } });
+    // Elenco raggruppato come nelle impostazioni di iOS: titoletto, scheda con le righe, nota sotto.
+    const group = (title, tail) => {
+      const head = el.createDiv('lmp-dl-head');
+      head.createSpan({ text: title });
+      if (tail) head.appendChild(tail);
+      return el.createDiv('lmp-dl-card');
+    };
+    const iconBtn = (parent, icon, label, cls = '') => {
+      const b = parent.createEl('button', { cls: `lmp-dl-icon ${cls}`, attr: { 'aria-label': label } });
+      setIcon(b, icon);
+      return b;
+    };
 
-    el.createEl('h4', { text: t('Da un file EPUB') });
-    const input = el.createEl('input', { type: 'file', attr: { accept: '.epub,application/epub+zip', style: 'display:none' } });
-    el.createEl('button', { cls: 'mod-cta', text: t('Scegli un EPUB…') }).addEventListener('click', () => input.click());
-    input.addEventListener('change', () => {
-      const f = input.files && input.files[0];
-      input.value = '';
-      // Dal Blob si leggono solo le voci che servono: va bene anche sul telefono.
-      const src = f && { size: f.size, read: async (s, e) => new Uint8Array(await f.slice(s, e).arrayBuffer()) };
-      if (f) this.run(() => importEpub(plugin, src, { fileName: f.name }, this.say));
-    });
-
-    el.createEl('h4', { text: t('Per simbolo') });
-    const row = el.createDiv('lmp-bible-dl-row');
-    const sym = row.createEl('input', { type: 'text', cls: 'lmp-epub-sym', attr: { placeholder: 'w26.01, mwb26.01, lff…', 'aria-label': t('Simbolo'), autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' } });
-    const get = row.createEl('button', { text: t('Scarica da jw.org') });
-    el.createDiv({ cls: 'setting-item-description', text: t('Come nelle citazioni: simbolo, poi anno e mese del numero.') });
+    // Per simbolo
+    const symCard = el.createDiv('lmp-dl-card');
+    const row = symCard.createDiv('lmp-dl-row lmp-dl-sym');
+    // Con un'estensione che scarica dai link (hook downloadLink) lo stesso campo accetta anche un link
+    const links = plugin.has('downloadLink');
+    const sym = row.createEl('input', { type: 'text', cls: 'lmp-epub-sym', attr: { placeholder: links ? t('w26.01, lff… o un link') : 'w26.01, mwb26.01, lff…', 'aria-label': links ? t('Simbolo o link') : t('Simbolo'), autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go' } });
+    const get = row.createEl('button', { cls: 'mod-cta', text: t('Scarica') });
+    el.createDiv({ cls: 'lmp-dl-foot', text: links ? t('Il simbolo come nelle citazioni (anno e mese per i numeri), oppure il link di un articolo.') : t('Come nelle citazioni: simbolo, poi anno e mese del numero.') });
     const go = () => {
+      const text = sym.value.trim();
+      if (links && /^https?:\/\//i.test(text))
+        return this.run(async () => {
+          this.say(t('Cerco…'));
+          const r = await plugin.ask('downloadLink', text, this.say);
+          if (!r) throw new Error(t('Da questo link non so cosa scaricare.'));
+          return r;
+        });
       const s = parseSymbol(sym.value);
       if (!s) return this.say(t('Scrivi un simbolo, ad esempio w26.01 o lff.'), true);
       this.run(async () => {
         this.say(t('Cerco…'));
-        const info = await epubInfo(siteLang(plugin), s.pub, s.issue);
-        if (!info) throw new Error(t('«{sym}» non c’è: controlla il simbolo, o il numero non è ancora uscito.', { sym: sym.value.trim() }));
-        return importInfo(plugin, info, this.say);
+        return (await plugin.downloadPub(s.pub, s.issue, this.say)) || this.missing(sym.value.trim());
       });
     };
     get.addEventListener('click', go);
     sym.addEventListener('keydown', (e) => e.key === 'Enter' && go());
 
-    el.createEl('h4', { text: t('Nuovi numeri') });
-    el.createDiv({ cls: 'setting-item-description', text: t('Cerca i numeri successivi dei periodici che hai già.') });
-    el.createEl('button', { text: t('Cerca nuovi numeri') }).addEventListener('click', () =>
-      this.run(async () => {
-        const found = await newIssues(plugin, this.say);
-        if (!found.length) return { none: true };
-        return { ...found[found.length - 1], list: found };
-      })
-    );
-    this.status = el.createDiv({ cls: 'lmp-bible-dl-status', attr: { 'aria-live': 'polite' } });
+    // Nuovi numeri: l'elenco di oggi (cercato da solo una volta al giorno); ↻ cerca di nuovo
+    const again = createEl('button', { cls: 'lmp-dl-icon lmp-dl-again', attr: { 'aria-label': t('Cerca di nuovo') } });
+    setIcon(again, 'refresh-cw');
+    const news = group(t('Nuovi numeri'), again);
+    const drawNews = (list) => {
+      news.empty();
+      if (!list.length) news.createDiv({ cls: 'lmp-dl-row is-empty', text: t('Nessun numero nuovo.') });
+      for (const x of list) {
+        const p = plugin.library.bySym && plugin.library.bySym.get(x.symbol);
+        const row = news.createDiv('lmp-dl-row');
+        const art = row.createDiv('lmp-dl-cover');
+        const cover = p && plugin.library.pubCover(p);
+        if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), alt: '', loading: 'lazy' } });
+        const txt = row.createDiv('lmp-dl-text');
+        txt.createDiv({ cls: 'lmp-dl-title', text: p ? p.title.replace(/\s*\(\d{4}\)$/, '') : x.title });
+        if (p && x.issue) txt.createDiv({ cls: 'lmp-dl-sub', text: issueLabel(x.issue) });
+        iconBtn(row, 'download', t('Scarica {title}', { title: x.title }), 'is-accent').addEventListener('click', () =>
+          this.run(() => plugin.downloadPub(x.symbol, x.issue, this.say).then((r) => r || this.missing(x.title))),
+        );
+      }
+    };
+    again.addEventListener('click', async () => {
+      again.addClass('is-busy');
+      this.say(t('Cerco nuovi numeri…'));
+      try {
+        await plugin.checkNewIssues(true);
+        this.say('');
+      } catch (e) {
+        this.say(errText(e), true);
+      }
+      again.removeClass('is-busy');
+      drawNews(plugin.pendingIssues());
+    });
+    drawNews(plugin.pendingIssues());
+    if (!plugin.ui.newIssues || plugin.ui.newIssues.day !== new Date().toDateString())
+      plugin.checkNewIssues().then(() => el.isConnected && drawNews(plugin.pendingIssues()), () => null);
+
+    // File dal dispositivo: EPUB, più i tipi delle estensioni (hook importFile). Con altri tipi niente accept: sul
+    // telefono un'estensione che iOS non conosce renderebbe il file non selezionabile; si sceglie dall'estensione del nome.
+    const types = [{ ext: 'epub', label: 'EPUB', run: (f, say) => importEpub(plugin, { size: f.size, read: async (s, e) => new Uint8Array(await f.slice(s, e).arrayBuffer()) }, { fileName: f.name }, say) }];
+    for (const p of plugin.providers) {
+      const x = typeof p.importFile === 'function' && p.importFile();
+      if (x && x.ext && typeof x.run === 'function') types.push(x);
+    }
+    const input = el.createEl('input', { type: 'file', attr: types.length > 1 ? { style: 'display:none' } : { accept: '.epub,application/epub+zip', style: 'display:none' } });
+    input.addEventListener('change', () => {
+      const f = input.files && input.files[0];
+      input.value = '';
+      if (!f) return;
+      const type = types.find((x) => f.name.toLowerCase().endsWith(`.${x.ext}`));
+      if (!type) return this.say(t('Questo file non si può importare: scegli un file {tipi}.', { tipi: types.map((x) => x.label).join(', ') }), true);
+      this.run(() => type.run(f, this.say));
+    });
+    const bottom = el.createDiv('lmp-dl-card lmp-dl-more');
+    const link = (icon, text, fn) => {
+      const r = bottom.createEl('button', { cls: 'lmp-dl-row lmp-dl-link' });
+      setIcon(r.createSpan('lmp-dl-link-icon'), icon);
+      r.createSpan({ cls: 'lmp-dl-title', text });
+      setIcon(r.createSpan('lmp-dl-chev'), 'chevron-right');
+      r.addEventListener('click', fn);
+      return r;
+    };
+    link('file-up', t('Da un file ({tipi})…', { tipi: types.map((x) => x.label).join(', ') }), () => input.click());
+
+    // Azioni delle estensioni (hook libraryActions): una riga ciascuna, sotto il file
+    for (const p of plugin.providers)
+      if (typeof p.libraryActions === 'function') for (const a of p.libraryActions() || []) link(a.icon || 'download', a.text, () => (this.close(), a.run()));
+    el.appendChild(this.status);
+  }
+
+  missing(what) {
+    throw new Error(t('«{sym}» non c’è: controlla il simbolo, o il numero non è ancora uscito.', { sym: what }));
   }
 
   async run(fn) {
@@ -484,11 +567,12 @@ class EpubImportModal extends Modal {
     ctrls.forEach((c) => (c.disabled = true));
     try {
       const r = await fn();
-      if (r.none) return this.say(t('Nessun numero nuovo.'));
       if (r.skipped) return this.say(skippedText(r));
-      new Notice(r.list ? addedText(r.list) : t('Importato: {title}', { title: r.title }));
+      new Notice(r.list ? addedText(r.list) : t('Importato: {title}', { title: r.title || r.symbol }));
       this.close();
-      await openImported(this.plugin, r);
+      if (r.open) await this.plugin.openLibraryAt(r.open);
+      else if (r.symbol) await openImported(this.plugin, r);
+      else await this.plugin.refresh(); // file di un'estensione: non sempre si sa il simbolo
     } catch (e) {
       if (e && e.cancelled) return this.say('');
       console.warn('[lampada] importazione EPUB', e);
@@ -503,4 +587,4 @@ class EpubImportModal extends Modal {
   }
 }
 
-export { EpubImportModal, convertPubEpub, importEpub, importInfo, newIssues, parseSymbol, refRange, runNewIssues };
+export { EpubImportModal, convertPubEpub, findNewIssues, importEpub, importInfo, newIssues, parseSymbol, refRange, runNewIssues };

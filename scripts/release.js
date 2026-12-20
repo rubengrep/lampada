@@ -2,7 +2,9 @@
 // da lì Obsidian (e BRAT) scaricano gli aggiornamenti. Le note della release sono la sezione della versione in CHANGELOG.md.
 // Prima: alza "version" in manifest.json, aggiungila a versions.json, scrivi "## <versione> — <data>" in CHANGELOG.md,
 // npm run build, commit.
-// Uso: npm run release (npm run release -- --senza-note per una correzione senza novità)
+// Uso: npm run release (npm run release -- --senza-note per una correzione senza novità;
+// -- --prova per una pre-release: BRAT non la installa finché non la promuovi con
+// gh release edit <versione> --prerelease=false --latest)
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +28,10 @@ if (trovata) throw new Error(`Le novità della ${version} contengono «${trovata
 if (run('git', ['status', '--porcelain'])) throw new Error('Ci sono modifiche senza commit');
 run('git', ['tag', version]);
 run('git', ['push', 'origin', 'HEAD', version]);
-console.log(run('gh', ['release', 'create', version, 'main.js', 'manifest.json', 'styles.css', '--title', version, '--notes', notes || '']));
+const prova = process.argv.includes('--prova');
+console.log(run('gh', ['release', 'create', version, 'main.js', 'manifest.json', 'styles.css', '--title', version, '--notes', notes || '', ...(prova ? ['--prerelease'] : [])]));
+// Lampada web si fa quando la release diventa normale.
+if (prova) process.exit(0);
 // Lampada web (rubengrep/lampada-web): la pagina HTML della stessa versione, che il plugin mette nel vault (src/web.js).
 // Se non parte, la fa comunque il controllo automatico di quel repo entro qualche ora.
 try {

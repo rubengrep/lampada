@@ -107,7 +107,7 @@
   box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
   z-index: 5;
 }
-.lmp-body.is-narrow.has-pane .lmp-main { padding-bottom: 58%; }
+.lmp-body.is-narrow.has-pane .lmp-main { padding-bottom: 62vh; } /* vh, non %: la % è della larghezza, in verticale troppo poco perché l'ultimo versetto salga sopra il foglio */
 
 /* home */
 .lmp-home, .lmp-chapters {
@@ -459,6 +459,8 @@
   line-height: 1.55;
 }
 .lmp-pane-content { padding: 6px 14px 30px; font-size: 14px; }
+/* la dimensione del testo vale anche qui: zoom tiene insieme le misure fisse (testi, icone, spazi) */
+.lmp-pane-content, .lmp-pane-verse { zoom: var(--lmp-pane-zoom, 1); }
 .lmp-section { margin-top: 10px; }
 .lmp-section > summary {
   font-size: 12px;
@@ -724,7 +726,9 @@
 .is-phone .lmp-tile { min-height: 84px; }
 .is-phone .lmp-chapter-grid { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
 .is-phone .lmp-body.is-narrow .lmp-pane { height: 62%; }
-.is-phone .lmp-body.is-narrow.has-pane .lmp-main { padding-bottom: 62%; }
+.is-phone .lmp-body.is-narrow.has-pane .lmp-main { padding-bottom: 66vh; }
+/* Duo aperto in verticale: schermo alto, il foglio dal basso ne prende metà e il testo resta leggibile */
+.is-phone.is-fold-open .lmp-body.is-narrow:not(.pane-expanded) .lmp-pane { height: 50%; }
 .is-phone .lmp-body.is-narrow.pane-expanded .lmp-pane { height: 92%; }
 .is-phone .lmp-actions { gap: 10px; }
 .is-phone .lmp-color-dot { width: 28px; height: 28px; min-width: 28px; }
@@ -1191,7 +1195,7 @@
 .lmp-lib-title { cursor: default; }
 .lmp-lib-home, .lmp-lib-page { max-width: 980px; margin: 0 auto; padding: 16px 18px 48px; }
 .lmp-lib-search { width: 100%; font-size: 15px; padding: 8px 12px; margin-bottom: 4px; }
-.lmp-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px 12px; }
+.lmp-lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 12px; }
 .lmp-lib-grid-issues { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .lmp-lib-tile { cursor: pointer; min-width: 0; }
 .lmp-lib-cover {
@@ -1218,7 +1222,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.lmp-lib-tile-meta { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+.lmp-lib-tile-meta { font-size: 11px; color: var(--text-faint); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lmp-lib-head { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 16px; }
 .lmp-lib-cover-big { width: 96px; flex: 0 0 auto; }
 .lmp-lib-head h2 { margin: 0 0 4px; line-height: 1.2; }
@@ -1310,7 +1314,7 @@
 .lmp-lib-doc-body.lmp-rsg .lmp-fold > p:last-child { margin-bottom: 1em; }
 .is-phone .lmp-lib-doc { padding: 12px 16px 60px; }
 .is-phone .lmp-lib-home, .is-phone .lmp-lib-page { padding: 12px 12px 40px; }
-.is-phone .lmp-lib-grid { grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
+.is-phone .lmp-lib-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 10px; }
 .is-phone .lmp-lib.lmp-native-header .lmp-toolbar { display: none; }
 
 .lmp-lib-covers-btn { margin-top: 28px; }
@@ -1610,6 +1614,8 @@
 /* paragrafo toccato: gli altri un po' più chiari, finché non tocchi altrove */
 .lmp-lib-doc [data-pid] { transition: opacity 0.15s; }
 .lmp-lib-doc:has(.is-par-picked) [data-pid]:not(.is-par-picked):not(:has(.is-par-picked)) { opacity: 0.6; }
+.lmp-week-body .is-par { cursor: pointer; border-radius: 4px; }
+.lmp-week-body .is-par.is-par-picked { background: color-mix(in srgb, var(--interactive-accent) 9%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 9%, transparent); }
 .lmp-lib-doc [data-pid].is-par-picked { background: color-mix(in srgb, var(--interactive-accent) 9%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--interactive-accent) 9%, transparent); }
 /* tocco su un paragrafo col pannello chiuso: l'apertura è un secondo tocco, voluto */
 .lmp-par-offer { position: absolute; z-index: 25; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); color: var(--text-accent); }
@@ -1685,6 +1691,8 @@ body.is-mobile.lmp-immersive .mobile-navbar { display: none; }
 
 /* segnalibri e aperti di recente (Bibbia e pubblicazioni) */
 .lmp-places { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+.lmp-places-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 4px 16px; align-items: start; }
+.lmp-places-col-head { padding: 0 8px 2px; font-size: var(--font-ui-smaller); font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .lmp-place { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
 .lmp-place:hover { background: var(--background-modifier-hover); }
 .lmp-place-icon { display: flex; color: var(--text-muted); }
@@ -2305,6 +2313,60 @@ body.lmp-app.mod-macos.is-hidden-frameless:not(.is-fullscreen) .lmp-area .lmp-to
   body.lmp-app.is-mobile.lmp-rail-left .lmp-tabbar { right: auto; left: 0; width: var(--lmp-rail); }
   body.lmp-app.is-mobile.lmp-rail-left .lmp-area > .view-content.scrabb-view { padding-right: 0 !important; padding-left: var(--lmp-rail) !important; }
 }
+/* Obsidian 1.16 (iPhone Duo, has-trailing-rail): la striscia di destra è di Obsidian (cerca, schede, +: pulsanti nativi, il CSS
+   non li nasconde) e la scheda le lascia già posto (padding-right sulla sua .workspace-leaf-content). Anche le sezioni sono
+   .workspace-leaf-content: senza questa regola il posto si lasciava due volte e restava una fascia vuota di 84px. */
+.lmp-shell .lmp-area.workspace-leaf-content { padding-inline: 0 !important; }
+/* la barra di Obsidian è nella striscia, non sul fondo: sotto le linguette basta lo spazio della riga di casa
+   (solo col Duo: sugli altri telefoni la barra nativa galleggia ancora sul fondo) */
+body.has-trailing-rail:not(.lmp-app) .lmp-tabbar { padding-bottom: calc(2px + var(--safe-area-inset-bottom, 0px)); }
+/* per lo stesso motivo il pulsante del pannello e la sigla tornano in basso: in alto coprivano il percorso e i pulsanti */
+body.is-mobile.has-trailing-rail .lmp-par-offer { top: auto; bottom: 16px; }
+body.is-mobile.has-trailing-rail .lmp-pubref { top: auto; bottom: 8px; }
+/* Interfaccia nativa (guscio.js syncNative, classe lmp-native-shell): i pulsanti della sezione stanno nell'intestazione
+   nativa di Obsidian, che galleggia sopra la pagina; le sezioni in una pillola che galleggia in basso. Niente fasce piene. */
+.is-mobile .workspace-leaf-content[data-type='lampada-app'].lmp-native-shell > .view-header { display: flex !important; }
+.lmp-native-shell .lmp-area .lmp-toolbar:not(.scrabb-header),
+.lmp-native-shell .lmp-switch,
+.lmp-native-shell .lmp-tab-menu,
+.lmp-native-shell .lmp-tab:not(.is-active) .lmp-tab-label { display: none !important; }
+/* l'intestazione è fissa (navigazione mobile o schermo intero): la pagina comincia sotto; senza, la variabile vale 0 */
+.lmp-native-shell .lmp-shell { position: relative; }
+.lmp-native-shell .lmp-shell-host { padding-top: var(--view-top-spacing, 0px); }
+/* la pillola ha la classe mod-raised di Obsidian (guscio.js): sfondo, sfocatura, ombra e bordo luminoso sono i suoi */
+.lmp-native-shell .lmp-tabbar,
+.is-mobile .lmp-native-shell .lmp-shell:has(.lmp-bars-hidden) .lmp-tabbar {
+  display: flex !important; position: absolute; z-index: 20; left: 12px; bottom: max(8px, calc(var(--safe-area-inset-bottom, 0px) - 8px));
+  max-height: 60px; padding: 4px !important; gap: 2px; border-top-width: 0.5px; border-radius: 999px; transition: opacity 0.2s ease, translate 0.2s ease;
+}
+/* Duo aperto in verticale: niente barra laterale, Obsidian mette in basso schede e ricerca a sinistra e "+" a destra
+   (pulsanti nativi): la pillola sta al centro, tra i due gruppi */
+body.has-native-chrome:not(.has-trailing-rail) .lmp-native-shell .lmp-tabbar { left: 0; right: 0; width: max-content; max-width: calc(100% - 280px); margin-inline: auto; overflow-x: auto; scrollbar-width: none; }
+.lmp-native-shell .lmp-tab { flex: 0 0 auto; width: 52px; min-height: 44px; padding: 0; justify-content: center; border-radius: 999px; }
+/* sezione attiva: una capsula con icona e nome (dice sempre dove si è), le altre solo icona */
+.lmp-native-shell .lmp-tab.is-active { width: auto; flex-direction: row; gap: 6px; padding: 0 14px 0 12px; background: var(--background-modifier-hover) !important; font-size: 13px; }
+/* Duo: le azioni stanno nella barra verticale, il titolo di Obsidian in alto coprirebbe il testo (e i tocchi passano sotto) */
+body.has-trailing-rail .lmp-native-shell > .view-header { pointer-events: none; }
+body.has-trailing-rail .lmp-native-shell > .view-header .view-header-title-container { opacity: 0; }
+body.has-trailing-rail .lmp-native-shell .lmp-shell-host { padding-top: 0; }
+/* la barra nascosta passa anche i pulsanti "da computer" (segnalibri, recenti, aspetto…): nella barra di Obsidian c'è posto */
+.is-phone .lmp-native-shell .lmp-toolbar.is-reader .lmp-desktop-only,
+.is-phone .lmp-native-shell .lmp-toolbar .lmp-desktop-only:not(.lmp-reader-only) { display: flex; }
+/* gli altri elementi che galleggiano sul testo prendono lo stesso vetro (variabili di Obsidian) */
+.is-mobile.is-floating-nav .lmp-native-shell :is(.lmp-selbar, .lmp-par-offer) {
+  background: var(--blur-background, var(--background-primary)); -webkit-backdrop-filter: var(--blur-s, none); backdrop-filter: var(--blur-s, none);
+  border-color: color-mix(in srgb, var(--text-normal) 12%, transparent);
+}
+/* lettura a schermo pieno o pannello in basso aperto: la pillola si toglie di mezzo */
+.lmp-native-shell .lmp-shell:has(.lmp-bars-hidden, .lmp-area:not([style*='none']) .lmp-body.is-narrow.has-pane) .lmp-tabbar { opacity: 0; translate: 0 24px; pointer-events: none; }
+/* il fondo delle pagine resta sopra la pillola; il pannello in basso sopra la riga di casa */
+.lmp-native-shell .lmp-area :is(.lmp-today, .lmp-home, .lmp-chapters, .lmp-lib-home, .lmp-lib-page, .lmp-tags) { padding-bottom: 96px; }
+.lmp-native-shell .lmp-area:is([data-area='chat'], [data-area='scrabb']) > .view-content { padding-bottom: 72px; }
+.lmp-native-shell .lmp-body.is-narrow .lmp-pane { padding-bottom: var(--safe-area-inset-bottom, 0px); }
+@media (orientation: landscape) {
+  /* la striscia non è più nostra: la colonna delle sezioni resta larga come quella degli strumenti */
+  body.has-trailing-rail.lmp-app.is-mobile .lmp-tabbar { width: var(--lmp-rail); }
+}
 @media (orientation: portrait) {
   body.lmp-app.is-mobile .lmp-tabbar { display: flex; }
   body.lmp-app.is-mobile .lmp-area .lmp-switch,
@@ -2326,6 +2388,32 @@ body.lmp-app.mod-macos.is-hidden-frameless:not(.is-fullscreen) .lmp-area .lmp-to
 .lmp-lib-cat-title { font-size: 15px; font-weight: 600; color: var(--text-normal); }
 .lmp-lib-cat-meta { font-size: 12px; color: var(--text-muted); }
 .lmp-lib-cat-go { margin-left: auto; display: flex; color: var(--text-faint); }
+/* home della Biblioteca: ultimi numeri (copertine grandi che scorrono di lato) e categorie in riquadri, 2 o 4 per riga */
+.lmp-lib-home { container: lmp-lib-home / inline-size; }
+.lmp-lib-latest { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.lmp-lib-latest::-webkit-scrollbar { display: none; }
+.lmp-lib-latest-item { flex: 0 0 auto; width: 104px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; height: auto !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border: none; text-align: left; scroll-snap-align: start; cursor: pointer; font-family: var(--font-interface); }
+.lmp-lib-latest-cover { width: 104px; aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; border-radius: 6px; overflow: hidden; background: var(--background-modifier-border); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); color: var(--text-muted); font-weight: 600; }
+.lmp-lib-latest-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lmp-lib-latest-item.is-new .lmp-lib-latest-cover { position: relative; }
+.lmp-lib-tile.is-remote { cursor: pointer; }
+.lmp-lib-remote-groups { margin-top: 18px; }
+.lmp-lib-remote-groups .lmp-fold > summary { font-size: var(--font-ui-medium); }
+.lmp-lib-remote-groups .lmp-fold > .lmp-lib-grid, .lmp-lib-remote-groups .lmp-fold > .lmp-empty { margin: 4px 0 14px; }
+.lmp-lib-tile.is-remote .lmp-lib-cover { position: relative; opacity: 0.8; }
+.lmp-lib-tile.is-remote.is-busy { opacity: 0.5; pointer-events: none; }
+.lmp-lib-tile.is-remote .lmp-lib-tile-meta { color: var(--text-accent); }
+.lmp-lib-latest-item.is-new .lmp-lib-latest-cover img { opacity: 0.55; }
+.lmp-lib-latest-get { position: absolute; inset: auto 6px 6px auto; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--interactive-accent); color: var(--text-on-accent); }
+.lmp-lib-latest-get svg { width: 16px; height: 16px; }
+.lmp-lib-latest-item.is-new .lmp-lib-latest-meta { color: var(--text-accent); }
+.lmp-lib-latest-title { width: 100%; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--text-normal); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lmp-lib-latest-cover.is-fake { padding: 8px; font-size: 13px; line-height: 1.25; text-align: center; background: var(--lmp-cat, var(--background-modifier-border)); color: #fff; }
+.lmp-lib-latest-meta { font-size: 12px; color: var(--text-muted); }
+.lmp-lib-home .lmp-lib-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 8px; border: none; border-radius: 0; background: none; overflow: visible; }
+.lmp-lib-home .lmp-lib-cat, .lmp-lib-home .lmp-lib-cat + .lmp-lib-cat { min-height: 60px; padding: 8px 12px !important; border: 1px solid var(--background-modifier-border); border-radius: 10px !important; background: var(--background-secondary) !important; }
+.lmp-lib-home .lmp-lib-cat-text { min-width: 0; }
+.lmp-lib-home .lmp-lib-cat-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lmp-lib-cat-heading { margin: 4px 0 12px; font-size: 22px; }
 .lmp-lib-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 
@@ -2339,7 +2427,13 @@ body.lmp-app.mod-macos.is-hidden-frameless:not(.is-fullscreen) .lmp-area .lmp-to
 .lmp-today-search:hover { border-color: var(--interactive-accent); }
 .lmp-today-search-icon { display: flex; }
 .lmp-today-search > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lmp-today-continue { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.lmp-today-continue { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+/* Oggi in due colonne quando c'è posto (Duo aperto, computer): Riprendi e Scrittura a sinistra, la settimana a destra */
+.lmp-today-body { container: lmp-today-body / inline-size; }
+@container lmp-today-body (min-width: 820px) {
+  .lmp-today { max-width: 1180px; }
+  .lmp-today-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+}
 .lmp-today-card { display: flex; align-items: center; gap: 12px; width: 100%; height: auto !important; min-height: 64px; padding: 12px 14px !important; border-radius: 10px !important; border: 1px solid var(--background-modifier-border); background: var(--background-secondary) !important; box-shadow: none !important; text-align: left; justify-content: flex-start; cursor: pointer; }
 .lmp-today-card:hover { border-color: var(--interactive-accent); }
 .lmp-today-card-icon { display: flex; color: var(--text-accent); }
@@ -2365,6 +2459,40 @@ body.lmp-app.mod-macos.is-hidden-frameless:not(.is-fullscreen) .lmp-area .lmp-to
 
 /* Importa pubblicazioni (EPUB): campo del simbolo, 16px per iOS */
 input[type='text'].lmp-epub-sym { font-size: 16px; flex: 1; min-width: 10em; }
+/* Finestra Scarica pubblicazioni: elenco raggruppato come nelle impostazioni di iOS */
+.modal.lmp-dl-modal { width: min(560px, 100vw); }
+.lmp-dl-modal .modal-content { padding-bottom: 12px; }
+.lmp-dl-seg { display: flex; padding: 2px; margin-bottom: 4px; border-radius: 9px; background: var(--background-modifier-form-field, var(--background-secondary)); }
+.lmp-dl-seg button { flex: 1; height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; box-shadow: none; font-size: var(--font-ui-small); color: var(--text-muted); }
+.lmp-dl-seg button.is-active { background: var(--background-primary); color: var(--text-normal); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+.lmp-dl-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin: 14px 4px 4px; font-size: var(--font-ui-smaller); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.lmp-dl-card { border-radius: 12px; overflow: hidden; background: var(--background-secondary); }
+.lmp-dl-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; }
+.lmp-dl-row + .lmp-dl-row { border-top: 1px solid var(--background-modifier-border); }
+.lmp-dl-row.is-empty { color: var(--text-muted); font-size: var(--font-ui-small); }
+.lmp-dl-cover { flex: none; width: 34px; aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; background: var(--background-modifier-border); }
+.lmp-dl-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lmp-dl-text { flex: 1; min-width: 0; }
+.lmp-dl-title { flex: 1; min-width: 0; text-align: left; line-height: 1.3; }
+.lmp-dl-sub { margin-top: 2px; font-size: var(--font-ui-small); color: var(--text-muted); }
+button.lmp-dl-icon { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 0; box-shadow: none; background: transparent; color: var(--text-accent); }
+button.lmp-dl-icon.is-accent { background: color-mix(in srgb, var(--interactive-accent) 16%, transparent); }
+button.lmp-dl-icon svg { width: 18px; height: 18px; }
+button.lmp-dl-again { width: 32px; height: 32px; }
+button.lmp-dl-again.is-busy svg { animation: lmp-spin 0.9s linear infinite; }
+@keyframes lmp-spin { to { transform: rotate(360deg); } }
+.lmp-dl-sym input[type='text'].lmp-epub-sym { min-width: 0; height: 36px; border: 0; background: var(--background-primary); }
+.lmp-dl-sym button.mod-cta { flex: none; height: 36px; }
+.lmp-dl-more { margin-top: 16px; }
+.lmp-dl-card > .lmp-dl-link + .lmp-dl-link { border-top: 1px solid var(--background-modifier-border); }
+.lmp-dl-foot { margin: 6px 4px 0; font-size: var(--font-ui-smaller); line-height: 1.35; color: var(--text-muted); }
+button.lmp-dl-row.lmp-dl-link { width: 100%; height: auto; border: 0; border-radius: 0; box-shadow: none; background: transparent; font-size: var(--font-ui-medium); color: var(--text-normal); justify-content: flex-start; white-space: normal; }
+button.lmp-dl-row.lmp-dl-link:hover { background: var(--background-modifier-hover); }
+.lmp-dl-link-icon, .lmp-dl-chev { display: flex; flex: none; color: var(--text-accent); }
+.lmp-dl-chev { color: var(--text-faint); }
+.lmp-dl-link-icon svg { width: 18px; height: 18px; }
+.lmp-dl-chev svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { button.lmp-dl-again.is-busy svg { animation: none; } }
 
 /* Finestra "Scarica da jw.org": da dove arriva il file, condizioni d'uso, avanzamento */
 .lmp-jw-file { margin-bottom: 10px; }
@@ -3312,3 +3440,29 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .lmp-copy-mode input { margin-top: 3px; flex: none; }
 .lmp-copy-mode-title { font-weight: 600; }
 .lmp-copy-mode-desc { color: var(--text-muted); font-size: var(--font-ui-small); }
+
+/* ---------- Ascolto del capitolo (audio.js) ---------- */
+.lmp-audio-bar { position: absolute; z-index: 21; left: 0; right: 0; bottom: 76px; width: max-content; max-width: calc(100% - 24px); margin-inline: auto; display: flex; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 999px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); }
+.lmp-audio-btn { width: 40px; height: 40px; border-radius: 50%; }
+button.lmp-audio-label, button.lmp-audio-rate { height: 40px; padding: 0 10px; background: transparent; box-shadow: none; border: 0; font-size: var(--font-ui-small); color: var(--text-normal); }
+button.lmp-audio-rate { color: var(--text-accent); font-variant-numeric: tabular-nums; }
+/* col foglio dal basso la barretta sta appena sopra (stesse altezze del foglio, in % della vista) */
+.lmp-body.is-narrow.has-pane .lmp-audio-bar { bottom: calc(58% + 8px); }
+.is-phone .lmp-body.is-narrow.has-pane .lmp-audio-bar { bottom: calc(62% + 8px); }
+.is-phone.is-fold-open .lmp-body.is-narrow.has-pane:not(.pane-expanded) .lmp-audio-bar { bottom: calc(50% + 8px); }
+.lmp-body.is-narrow.has-pane.pane-expanded .lmp-audio-bar { display: none; }
+
+/* ---------- Riquadri degli articoli (markBoxes) ---------- */
+.lmp-box { margin: 1.6em 0; padding: 0 16px 6px; border: 1px solid color-mix(in srgb, var(--interactive-accent) 35%, var(--background-modifier-border)); border-left-width: 4px; border-radius: 10px; background: var(--background-secondary); }
+.lmp-box::before { content: attr(data-label); display: block; margin-top: 12px; font-family: var(--font-interface); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-accent); }
+.lmp-box :is(h2, h3) { margin-top: 0.2em !important; font-size: 1.1em; }
+.lmp-box p:empty { margin: 0; } /* il paragrafo vuoto col codice resta (i link «Vedi il riquadro» puntano lì), senza spazio */
+
+/* Pannello: lettera e parola dei rimandi e delle note della Bibbia per lo studio; pulsante dei doppi della Rbi8 */
+.lmp-ref-group { margin-bottom: 2px; font-size: var(--font-ui-small); }
+.lmp-ref.is-group:not(:first-child) { margin-top: 10px; }
+.lmp-fn-item { list-style: none; }
+ul:has(> .lmp-fn-item) { padding-left: 0; }
+.lmp-fn-item .lmp-rbi-letter { min-width: 1em; }
+.lmp-rbi-dup { display: block; margin: 0 0 8px auto; padding: 2px 10px; height: auto; min-height: 28px; font-size: var(--font-ui-smaller); background: none; box-shadow: none; color: var(--text-accent); }
+.is-mobile .lmp-rbi-dup { min-height: 36px; }

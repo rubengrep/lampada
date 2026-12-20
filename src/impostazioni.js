@@ -256,6 +256,18 @@ class BibleSettingTab extends PluginSettingTab {
     /* ---------- Dati e backup ---------- */
     new Setting(containerEl).setName(t('Dati e backup')).setHeading();
     text(t('Cartella delle tue note e dei tuoi dati'), t('Le note sui versetti e, in JW Library/, evidenziazioni, segnalibri, risposte e posizione di lettura.'), 'notesFolder', { clean: folder, after: () => this.plugin.settingsChanged() });
+    const formats = this.plugin.downloadFormats();
+    if (formats.length > 1)
+      new Setting(containerEl)
+        .setName(t('Formato dei download'))
+        .setDesc(t('Se una pubblicazione non c’è in questo formato, Lampada prova l’altro.'))
+        .addDropdown((d) => {
+          for (const f of formats) d.addOption(f.id, f.label);
+          d.setValue(this.plugin.downloadFormat()).onChange(async (v) => {
+            this.plugin.settings.downloadFormat = v;
+            await this.plugin.saveSettings();
+          });
+        });
     new Setting(containerEl)
       .setName(t('Importa backup JW Library®'))
       .setDesc(t('Note, evidenziazioni e segnalibri da un file .jwlibrary.'))
