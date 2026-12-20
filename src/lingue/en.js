@@ -217,6 +217,7 @@ export default {
   "Cancello…": "Deleting…",
   "Cantico": "Song",
   "Capitolo": "Chapter",
+  "Appendice": "Appendix",
   "Capitolo precedente": "Previous chapter",
   "Capitolo precedente (←)": "Previous chapter (←)",
   "Capitolo successivo": "Next chapter",

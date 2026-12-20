@@ -53,9 +53,9 @@ const CITE_CATEGORIES = [
 const CITE_PERIODICALS = new Set(['torre-di-guardia', 'svegliatevi', 'guida-per-ladunanza', 'ministero-del-regno', 'annuari']);
 
 // "**CAPITOLO 23**", "**CANTICO 4**", "**LEZIONE 05**"… nelle prime righe del documento (anche in inglese: "**CHAPTER 23**")
-const DOC_LABEL_RE = /^\s*(?:\*\*|#+\s*)?(capitolo|cantico|lezione|parte|studio|domanda|sezione|chapter|song|lesson|part|study|question|section)[\s\u00a0]+(\d{1,3})(?:\*\*)?\s*(?:\^[\w-]+)?\s*$/i;
+const DOC_LABEL_RE = /^\s*(?:\*\*|#+\s*)?(capitolo|cantico|lezione|parte|studio|domanda|sezione|appendice|chapter|song|lesson|part|study|question|section|appendix)[\s\u00a0]+(\d{1,3}|[A-Z])(?:\*\*)?\s*(?:\^[\w-]+)?\s*$/i;
 // Parole inglesi → parola italiana: kind resta in italiano (chiave), si traduce dove si mostra.
-const DOC_LABEL_IT = { chapter: 'capitolo', song: 'cantico', lesson: 'lezione', part: 'parte', study: 'studio', question: 'domanda', section: 'sezione' };
+const DOC_LABEL_IT = { chapter: 'capitolo', song: 'cantico', lesson: 'lezione', part: 'parte', study: 'studio', question: 'domanda', section: 'sezione', appendix: 'appendice' };
 
 function findDocLabel(body) {
   const lines = body.split('\n');
@@ -64,9 +64,10 @@ function findDocLabel(body) {
     if (!lines[i].trim()) continue;
     seen++;
     const m = DOC_LABEL_RE.exec(lines[i]);
+    if (m && !/^\d+$/.test(m[2]) && !/^append/i.test(m[1])) continue; // lettere solo per le appendici
     if (m) {
       const k = DOC_LABEL_IT[m[1].toLowerCase()] || m[1].toLowerCase();
-      return { kind: k.charAt(0).toUpperCase() + k.slice(1), num: +m[2], line: i };
+      return { kind: k.charAt(0).toUpperCase() + k.slice(1), num: /^\d+$/.test(m[2]) ? +m[2] : m[2].toUpperCase(), line: i }; // «Appendice A»
     }
   }
   return null;
@@ -258,10 +259,10 @@ class LibraryData {
         const ids = new Set((fromWol ? same.docs : docs).map((d) => d.id));
         if (fromWol) same.docs.push(...docs.filter((d) => !ids.has(d.id)));
         else same.docs = [...docs, ...same.docs.filter((d) => !ids.has(d.id))];
-        if (!fromWol) Object.assign(same, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: idx.category || same.category, folder: idx.folder || same.folder, year: idx.year || same.year });
+        if (!fromWol) Object.assign(same, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: idx.category || same.category, folder: idx.folder || same.folder, year: idx.year || same.year, toc: idx.toc || same.toc });
         continue;
       }
-      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: /^yb\d*$/.test(symbol) && (idx.category || 'altre') === 'altre' ? 'annuari' : idx.category || 'altre', folder: idx.folder || symbol, year: idx.year, docs, prefix });
+      pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: /^yb\d*$/.test(symbol) && (idx.category || 'altre') === 'altre' ? 'annuari' : idx.category || 'altre', folder: idx.folder || symbol, year: idx.year, toc: idx.toc, docs, prefix });
     }
     // Periodici: documenti raggruppati per numero (cartella …/AAAAMMGG/)
     const issueOf = (d) => {

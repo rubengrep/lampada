@@ -1163,8 +1163,27 @@ class LibraryView extends ItemView {
       draw();
       return;
     }
-    const list = wrap.createDiv('lmp-lib-doclist');
-    for (const d of docs) this.docRow(list, d);
+    // Con l'indice della pubblicazione (toc: id dei documenti e gruppi { t, items }, come in JW Library®) i documenti
+    // seguono il suo ordine e i gruppi hanno un titolo; quelli fuori dall'indice vanno in fondo.
+    const left = new Map(docs.map((d) => [d.id, d]));
+    let list = null;
+    const walk = (items) => {
+      for (const it of items) {
+        if (typeof it !== 'string') {
+          wrap.createEl('h4', { cls: 'lmp-section-title', text: it.t });
+          list = null;
+          walk(it.items || []);
+          list = null;
+          continue;
+        }
+        const d = left.get(it);
+        if (!d) continue;
+        left.delete(it);
+        this.docRow((list = list || wrap.createDiv('lmp-lib-doclist')), d);
+      }
+    };
+    walk(p.toc || []);
+    for (const d of docs) if (left.has(d.id)) this.docRow((list = list || wrap.createDiv('lmp-lib-doclist')), d);
   }
 
   renderIssue() {

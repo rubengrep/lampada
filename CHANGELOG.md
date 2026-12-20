@@ -1,5 +1,11 @@
 # Novità
 
+## 0.28.3 — 2026-12-21
+
+### Miglioramenti
+- La pagina di una pubblicazione segue il suo indice, quando c’è, con i gruppi di capitoli o lezioni come in JW Library®.
+- Le appendici mostrano la loro lettera («Appendice A»).
+
 ## 0.28.2 — 2026-12-21
 
 ### Miglioramenti
