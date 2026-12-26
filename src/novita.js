@@ -45,41 +45,58 @@ class NewsModal extends Modal {
   /** all: il CHANGELOG intero, per mostrare a richiesta le versioni prima di quelle in md. */
   constructor(app, title, md, all = '') {
     super(app);
-    this.title = title;
-    this.md = md;
-    this.all = all;
+    this.parts = [{ title, md, all }];
   }
 
   onOpen() {
-    this.titleEl.setText(this.title);
     this.contentEl.addClass('lmp-news');
     this.comp = new Component();
     this.comp.load();
-    MarkdownRenderer.render(this.app, this.md, this.contentEl, '', this.comp);
-    const older = olderNews(this.all, this.md);
-    if (!older) return;
-    const more = this.contentEl.createEl('button', { cls: 'lmp-news-more', text: t('Vedi gli aggiornamenti precedenti') });
-    more.addEventListener('click', () => {
-      more.remove();
-      MarkdownRenderer.render(this.app, older, this.contentEl.createDiv('lmp-news-older'), '', this.comp);
-    });
+    this.draw();
+  }
+
+  /** Le novità di un altro plugin nella stessa finestra, anche se è già aperta. */
+  addPart(part) {
+    this.parts.push(part);
+    if (this.comp) this.draw();
+  }
+
+  draw() {
+    const many = this.parts.length > 1;
+    this.titleEl.setText(many ? t('Novità') : this.parts[0].title);
+    this.contentEl.empty();
+    for (const { title, md, all } of this.parts) {
+      const box = this.contentEl.createDiv('lmp-news-part');
+      if (many) box.createEl('h1', { text: title });
+      MarkdownRenderer.render(this.app, md, box.createDiv(), '', this.comp);
+      const older = olderNews(all, md);
+      if (!older) continue;
+      const more = box.createEl('button', { cls: 'lmp-news-more', text: t('Vedi gli aggiornamenti precedenti') });
+      more.addEventListener('click', () => {
+        more.remove();
+        MarkdownRenderer.render(this.app, older, box.createDiv('lmp-news-older'), '', this.comp);
+      });
+    }
   }
 
   onClose() {
     if (this.comp) this.comp.unload();
+    this.comp = null;
     this.contentEl.empty();
     if (this.onDone) this.onDone();
   }
 }
 
 /**
- * Una finestra delle novità alla volta (es. Lampada e Olio aggiornati insieme). Ogni plugin ha la sua copia di questo
- * modulo, quindi la coda sta sull'app. show(done): apre la finestra e chiama done() quando si chiude.
+ * Una finestra sola anche quando si aggiornano più plugin insieme: la prima aspetta un momento le altre, e chi arriva
+ * con la finestra aperta si aggiunge in fondo. Ogni plugin ha la sua copia di questo modulo, quindi lo stato sta sull'app.
  */
-function inTurn(app, show) {
-  const prev = app.lmpNewsQueue || Promise.resolve();
-  app.lmpNewsQueue = prev.catch(() => null).then(() => new Promise((done) => show(done)));
-  return app.lmpNewsQueue;
+function showTogether(app, part, wait = 1500, make = (p) => new NewsModal(app, p.title, p.md, p.all)) {
+  const s = (app.lmpNews = app.lmpNews || { modal: null });
+  if (s.modal) return s.modal.addPart(part);
+  s.modal = make(part);
+  s.modal.onDone = () => (s.modal = null);
+  setTimeout(() => s.modal.open(), wait);
 }
 
 /**
@@ -95,11 +112,7 @@ async function newsAfterUpdate(plugin, md, title, settings, save, isNew) {
   if (!seen && isNew) return;
   const news = newsBetween(md, seen, cur);
   if (!news) return;
-  inTurn(plugin.app, (done) => {
-    const m = new NewsModal(plugin.app, title, news, md);
-    m.onDone = done;
-    m.open();
-  });
+  showTogether(plugin.app, { title, md: news, all: md });
 }
 
-export { NewsModal, cmpVersion, inTurn, newsAfterUpdate, newsBetween, olderNews };
+export { NewsModal, cmpVersion, newsAfterUpdate, newsBetween, olderNews, showTogether };

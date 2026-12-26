@@ -1,4 +1,5 @@
 import { ItemView, Menu, Modal, SuggestModal, FuzzySuggestModal, EditorSuggest, Setting, Notice, setIcon, debounce, Platform } from 'obsidian';
+import { fillPar, fillVerses } from './citazioni.js';
 import { issueLabel } from './biblioteca-dati.js';
 import { renderMd } from './file.js';
 import { SCRABB_ALL_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ERAS, SCRABB_FIELD_FOR, SCRABB_INTRO, SCRABB_LANES, SCRABB_LINK_FIELDS, scrabbApprox, scrabbFonti, scrabbLinkpaths, scrabbList, scrabbNum, SCRABB_STUDY_LISTS, SCRABB_TEACHERS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_USABLE, SCRABB_VIEW_TYPE, scrabbBody, scrabbDate, scrabbFmtDate, scrabbFold, scrabbListOf, scrabbListTypes, scrabbSafeName, scrabbUsageText, scrabbYear } from './scrabb-dati.js';
@@ -948,9 +949,11 @@ class ScrabbView extends ItemView {
         const box = sec.createDiv('scrabb-verse scrabb-fonte');
         box.createDiv({ cls: 'scrabb-verse-label', text: f.label || (d ? d.title : f.file) });
         if (d) box.createDiv({ cls: 'scrabb-fonte-pub', text: `${d.pub.title}${d.issue && d.issue !== 'altro' ? ` · ${issueLabel(d.issue)}` : ''}` });
-        const txt = d && f.par ? await this.plugin.library.paragraphText(d, f.par) : '';
-        if (!isCurrent()) return;
-        if (txt) box.createDiv({ cls: 'scrabb-verse-text', text: txt.length > 320 ? `${txt.slice(0, 320)}…` : txt });
+        if (d && f.par) {
+          const txt = box.createDiv('scrabb-verse-text');
+          if (!(await fillPar(this.plugin, txt, d, f.par, { max: 320 }))) txt.remove();
+          if (!isCurrent()) return;
+        }
         if (d) box.addEventListener('click', () => this.plugin.openLibraryDoc(d, f.par));
       }
     }
@@ -1038,8 +1041,7 @@ class ScrabbView extends ItemView {
     const textEl = box.createDiv('scrabb-verse-text');
     try {
       const data = await this.plugin.bible.getChapter(r.ref.book, r.ref.chapter);
-      const t = r.verses.map((v) => this.plugin.bible.verseText(data, v)).join(' ');
-      textEl.setText(t.length > 320 ? `${t.slice(0, 320).replace(/\s\S*$/, '')}…` : t);
+      fillVerses(this.plugin, textEl, data, r.ref, r.verses, { max: 320 });
     } catch (err) {
       textEl.remove();
     }

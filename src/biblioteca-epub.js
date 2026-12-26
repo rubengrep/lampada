@@ -1,6 +1,6 @@
-import { Modal, Notice, Platform, requestUrl, setIcon } from 'obsidian';
+import { Modal, Notice, Platform, setIcon } from 'obsidian';
 import { decode, epubInfo, jwLink, mb, q, slugify } from './bibbia-epub.js';
-import { jwDownload } from './scarica-jw.js';
+import { jwDownload, rangeSource } from './scarica-jw.js';
 import { MONTHS, issueLabel, LIB_CATEGORIES } from './biblioteca-dati.js';
 import { t } from './lingua.js';
 import { epubExtras } from './epub-extra.js';
@@ -340,16 +340,6 @@ async function importEpub(plugin, src, meta = {}, progress = () => {}) {
   return { ...res, ...(await saveEpub(plugin, res, src, progress)) };
 }
 
-/** Sorgente per unzipEntries che legge con richieste Range (il sito risponde 206): solo le voci che servono. */
-const rangeSource = (url, size) => ({
-  size,
-  read: async (s, e) => {
-    const r = await requestUrl({ url, headers: { Range: `bytes=${s}-${e - 1}` } });
-    if (r.status !== 206) throw new Error(t('Il sito non permette di scaricare solo una parte del file.'));
-    return new Uint8Array(r.arrayBuffer);
-  },
-});
-
 /**
  * Scarica gli EPUB trovati con l'API (una conferma "Scarica da jw.org" per tutti) e li importa.
  * Sul telefono, sopra 40 MB, legge solo le voci che servono.
@@ -394,10 +384,18 @@ async function findNewIssues(plugin, progress = () => {}) {
   return out;
 }
 
-/** Cerca e scarica (EPUB) i numeri nuovi. */
+/** Cerca e scarica i numeri nuovi, nel formato preferito (EPUB: una conferma sola per tutti). */
 async function newIssues(plugin, progress = () => {}) {
   const list = await findNewIssues(plugin, progress);
   if (!list.length) return [];
+  if (plugin.downloadFormat() !== 'epub') {
+    const out = [];
+    for (const x of list) {
+      const r = await plugin.downloadPub(x.symbol, x.issue, progress);
+      if (r && !r.skipped) out.push(r);
+    }
+    return out;
+  }
   return (await importInfos(plugin, list.map((x) => ({ ...x.info, label: x.title })), progress)).filter((r) => !r.skipped);
 }
 

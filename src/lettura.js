@@ -335,6 +335,35 @@ function placeSelBar(view) {
   bar.style.top = `${Math.max(4, top)}px`;
 }
 
+/** Tocco su un'evidenziazione: il suo testo diventa la selezione, con la barra (colori, togli, nota…) come in JW Library®. */
+function selectMark(root, mid) {
+  const words = root.querySelectorAll(`.lmp-w[data-mid="${CSS.escape(mid)}"]`);
+  if (!words.length) return;
+  const range = document.createRange();
+  range.setStartBefore(words[0]);
+  range.setEndAfter(words[words.length - 1]);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+/** Id dell'evidenziazione che coincide con le parole selezionate (els, nell'ordine del testo), o ''. */
+function selectedMark(root, els) {
+  const mid = els.length ? els[0].dataset.mid : '';
+  if (!mid || els[els.length - 1].dataset.mid !== mid) return '';
+  return els.filter((e) => e.dataset.mid === mid).length === root.querySelectorAll(`.lmp-w[data-mid="${CSS.escape(mid)}"]`).length ? mid : '';
+}
+
+/** Barra della selezione su un'evidenziazione: segna il suo colore; il pulsante della nota apre quella che c'è già. */
+function paintSelBar(view, mark, hasNote) {
+  view.selBar.querySelectorAll('[data-color]').forEach((b) => {
+    b.toggleClass('is-active', !!mark && b.dataset.color === mark.color);
+    b.setAttr('aria-pressed', String(!!mark && b.dataset.color === mark.color));
+  });
+  view.selNote.toggleClass('has-note', hasNote);
+  view.selNote.setAttr('aria-label', hasNote ? t('Apri la nota') : t('Nota sul testo selezionato'));
+}
+
 /** Pannello "Aa": carattere, dimensione, interlinea, margini, allineamento, tema e pagine, con anteprima dal vivo. */
 class ReadingModal extends Modal {
   constructor(plugin) {
@@ -410,4 +439,4 @@ class ReadingModal extends Modal {
   }
 }
 
-export { MEASURES, Pager, READING_THEMES, ReadingModal, pageKey, placeSelBar, showDefinition };
+export { MEASURES, Pager, READING_THEMES, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition };

@@ -28,6 +28,39 @@ async function fetchWithProgress(url, size, onBytes) {
   return out.buffer;
 }
 
+/**
+ * Sorgente per unzipEntries che legge con richieste Range (il sito risponde 206): solo le voci che servono, a pezzi da
+ * 1 MB, ognuno ritentato (un file grande sono centinaia di richieste). onBytes(letti finora).
+ */
+const rangeSource = (url, size, onBytes = () => {}) => {
+  let done = 0;
+  const piece = async (s, e) => {
+    for (let n = 1; ; n++) {
+      try {
+        const r = await requestUrl({ url, headers: { Range: `bytes=${s}-${e - 1}` } });
+        if (r.status !== 206) throw Object.assign(new Error(t('Il sito non permette di scaricare solo una parte del file.')), { final: true });
+        return new Uint8Array(r.arrayBuffer);
+      } catch (err) {
+        if (err.final || n === 3) throw err;
+        await new Promise((ok) => setTimeout(ok, n * 1000));
+      }
+    }
+  };
+  return {
+    size,
+    read: async (from, to) => {
+      const end = Math.min(to, size);
+      const out = new Uint8Array(end - from);
+      for (let s = from; s < end; s += CHUNK) {
+        const e = Math.min(end, s + CHUNK);
+        out.set(await piece(s, e), s - from);
+        onBytes((done += e - s));
+      }
+      return out;
+    },
+  };
+};
+
 class JwDownloadModal extends Modal {
   constructor(app, infos, each, done, auto) {
     super(app);
@@ -108,4 +141,4 @@ function jwDownload(app, infos, each, { auto = false, full = false } = {}) {
   return new Promise((resolve, reject) => new JwDownloadModal(app, infos, each, { resolve, reject }, auto).open());
 }
 
-export { TERMS_URL, jwDownload, partial };
+export { TERMS_URL, jwDownload, partial, rangeSource };

@@ -7,14 +7,12 @@ import { t } from './lingua.js';
 
 const JWL_COLORS = { 1: 'yellow', 2: 'green', 3: 'blue', 4: 'pink', 5: 'orange', 6: 'purple' };
 
-/**
- * Legge un archivio zip senza librerie esterne. only(nome): estrae solo i file che servono.
- * La sorgente è un ArrayBuffer, oppure { size, read(inizio, fine) → Uint8Array } (un Blob, richieste Range…):
- * così si leggono solo la directory centrale e le voci che servono.
- */
-async function unzipEntries(src, only) {
-  const { size, read } = typeof src.read !== 'function' ? { size: src.byteLength, read: async (s, e) => new Uint8Array(src, s, Math.min(e, src.byteLength) - s) } : src;
-  const view = (u) => new DataView(u.buffer, u.byteOffset, u.byteLength);
+const view = (u) => new DataView(u.buffer, u.byteOffset, u.byteLength);
+const zipSource = (src) => (typeof src.read !== 'function' ? { size: src.byteLength, read: async (s, e) => new Uint8Array(src, s, Math.min(e, src.byteLength) - s) } : src);
+
+/** Voci di un archivio zip, senza estrarle: [{ name, method (0 = non compresso), size, local (posizione), end }]. src come unzipEntries. */
+async function zipEntries(src, only) {
+  const { size, read } = zipSource(src);
   const tailStart = Math.max(0, size - 65557);
   const tail = await read(tailStart, size);
   const tv = view(tail);
@@ -41,6 +39,17 @@ async function unzipEntries(src, only) {
     if (!only || only(name)) list.push(e);
     p += 46 + nameLen + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
   }
+  return list;
+}
+
+/**
+ * Legge un archivio zip senza librerie esterne. only(nome): estrae solo i file che servono.
+ * La sorgente è un ArrayBuffer, oppure { size, read(inizio, fine) → Uint8Array } (un Blob, richieste Range…):
+ * così si leggono solo la directory centrale e le voci che servono.
+ */
+async function unzipEntries(src, only) {
+  const { size, read } = zipSource(src);
+  const list = await zipEntries(src, only);
   // Voci vicine in una lettura sola: con le richieste Range sono poche richieste.
   list.sort((x, y) => x.local - y.local);
   const out = {};
@@ -201,4 +210,4 @@ function jwlNoteBlock(n, extraLines) {
   return lines.join('\n');
 }
 
-export { JWL_COLORS, MEPS, langOfMeps, mepsOf, unzipEntries, jwlTag, formatIssue, safeFileName, buildJwlPlan, jwlNoteBlock };
+export { JWL_COLORS, MEPS, langOfMeps, mepsOf, unzipEntries, zipEntries, jwlTag, formatIssue, safeFileName, buildJwlPlan, jwlNoteBlock };

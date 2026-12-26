@@ -1,4 +1,5 @@
 import { compare, lang, t } from './lingua.js';
+import { fillPar, fillVerses } from './citazioni.js';
 import { ItemView, Component, Notice, setIcon, debounce, Platform, Menu, normalizePath } from 'obsidian';
 import { GotoModal } from './bibbia-modali.js';
 import { BIBLE_LANGS, renderBibleDownload } from './bibbia-epub.js';
@@ -12,7 +13,7 @@ import { SCRABB_TYPES } from './scrabb-dati.js';
 import { GEO_LAYERS, linkVerseToScrabb, renderToday } from './scrabb-vista.js';
 import { BY_SEA_RE, distanceKm, nameMatcher, placesInText, routeStats, routeToList } from './cartine-geo.js';
 import { categoryOf, codesFromJwUrl, parseRefLinks, compressVerses, extractBlock, jwTokenText, norm, noteFreeText, parseNoteFile, refFromCodes, splitJwTokens, stripFrontmatter, verseCode } from './testo.js';
-import { Pager, ReadingModal, pageKey, placeSelBar, showDefinition } from './lettura.js';
+import { Pager, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition } from './lettura.js';
 import { GOSPELS, ParallelModal, aiMenu, guidePars, quickDefinition, highlightParts, parallelsInChapter, parseGuide, renderRbi8Verse, showAiSuggestions, verseAiCtx, wordStudy } from './studio.js';
 import { ChapterAudio } from './audio.js';
 import { PlacesModal, addGoToAction, nativeChrome, pubLangItems, noteForm, addViewSwitch, autoHideBars, citedPars, fillCitePreview, hasBibleIn, langName, paneResizer, renderCitedIn, renderNoteCites, pubLangButton, setBarsHidden, viewKeys } from './ui.js';
@@ -1554,8 +1555,10 @@ class BibleView extends ItemView {
     const range = sel.getRangeAt(0);
     if (!this.mainEl.contains(range.commonAncestorContainer)) return null;
     const byV = new Map();
+    const words = [];
     this.mainEl.querySelectorAll('.lmp-w').forEach((el) => {
       if (!range.intersectsNode(el)) return;
+      words.push(el);
       const v = +el.closest('.lmp-verse').dataset.v;
       const t = +el.dataset.t;
       const r = byV.get(v);
@@ -1566,7 +1569,7 @@ class BibleView extends ItemView {
       }
     });
     if (!byV.size) return null;
-    return { ranges: [...byV.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString() };
+    return { ranges: [...byV.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString(), mark: selectedMark(this.mainEl, words) };
   }
 
   buildSelectionBar() {
@@ -1575,13 +1578,13 @@ class BibleView extends ItemView {
     // mousedown: non perdere la selezione cliccando sulla barra
     bar.addEventListener('mousedown', (e) => e.preventDefault());
     for (const h of HIGHLIGHTS) {
-      const dot = bar.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'aria-label': t('Evidenzia: {colore}', { colore: t(h.label) }) } });
+      const dot = bar.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'data-color': h.id, 'aria-label': t('Evidenzia: {colore}', { colore: t(h.label) }) } });
       dot.addEventListener('click', () => this.applySelection(h.id));
     }
     const erase = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Rimuovi evidenziazione') } });
     setIcon(erase, 'eraser');
     erase.addEventListener('click', () => this.applySelection(null));
-    const note = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Nota sul testo selezionato') } });
+    const note = (this.selNote = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Nota sul testo selezionato') } }));
     setIcon(note, 'sticky-note');
     note.addEventListener('click', () => this.noteFromSelection());
     const word = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Studia la parola') } });
@@ -1617,6 +1620,7 @@ class BibleView extends ItemView {
     const same = this.selInfo && this.selInfo.text === info.text;
     this.selInfo = info;
     this.selBar.show();
+    paintSelBar(this, this.plugin.marks.find((m) => m.id === info.mark), this.hasMarkNote(info.mark));
     if (!same) showDefinition(this, this.selDef, info.text, () => this.studyWord(), () => placeSelBar(this));
     placeSelBar(this);
   }
@@ -1630,15 +1634,22 @@ class BibleView extends ItemView {
     const info = this.selInfo;
     const d = this.chapterData;
     if (!info || !d) return;
-    this.plugin.cutMarks(d.book.num, d.chapter, info.ranges);
-    if (color) {
-      this.plugin.addMark(d.book.num, d.chapter, color, info.ranges);
-      this.plugin.ui.lastColor = color;
+    const mark = info.mark && this.plugin.marks.find((m) => m.id === info.mark);
+    if (mark && color) this.plugin.recolorMark(mark, color);
+    else {
+      this.plugin.cutMarks(d.book.num, d.chapter, mark ? mark.ranges : info.ranges);
+      if (color) this.plugin.addMark(d.book.num, d.chapter, color, info.ranges);
     }
+    if (color) this.plugin.ui.lastColor = color;
     window.getSelection().removeAllRanges();
     this.hideSelectionBar();
     this.applyMarks();
-    this.renderPane();
+    if (mark && this.hasMarkNote(mark.id)) this.notesChanged(); // il quadratino prende il colore nuovo
+    else this.renderPane();
+  }
+
+  hasMarkNote(mid) {
+    return !!mid && [...(this.chapterNotes || new Map()).values()].flat().some((n) => n.mark && n.mark.id === mid);
   }
 
   /** Come in JW Library: evidenzia la selezione e apre una nota con il testo evidenziato come titolo. */
@@ -1647,9 +1658,7 @@ class BibleView extends ItemView {
     const d = this.chapterData;
     if (!info || !d) return;
     // Se la selezione coincide con un'evidenziazione esistente, la nota si collega a quella.
-    const same = this.plugin
-      .marksFor(d.book.num, d.chapter)
-      .find((m) => m.ranges.length === info.ranges.length && m.ranges.every((r, i) => r.v === info.ranges[i].v && r.s === info.ranges[i].s && r.e === info.ranges[i].e));
+    const same = info.mark && this.plugin.marks.find((m) => m.id === info.mark);
     let mark = same;
     if (!mark) {
       this.plugin.cutMarks(d.book.num, d.chapter, info.ranges);
@@ -1659,7 +1668,7 @@ class BibleView extends ItemView {
     window.getSelection().removeAllRanges();
     this.hideSelectionBar();
     // L'evidenziazione ha già una nota: si apre quella
-    if (same && [...(this.chapterNotes || new Map()).values()].flat().some((n) => n.mark && n.mark.id === same.id)) return this.openNotesOf(info.ranges[0].v);
+    if (same && this.hasMarkNote(same.id)) return this.openNotesOf(info.ranges[0].v);
     this.pendingNote = { title, mark: mark.id };
     this.paneVisible = true;
     this.selectVerses([info.ranges[0].v], info.ranges[0].v);
@@ -1703,7 +1712,7 @@ class BibleView extends ItemView {
     if (sel && !sel.isCollapsed && sel.toString().trim()) return;
     const v = +verseEl.dataset.v;
     const hl = !(evt.shiftKey || evt.metaKey || evt.ctrlKey) && target.closest('.lmp-w[data-mid]');
-    if (hl) window.setTimeout(() => this.selectMark(hl.dataset.mid), 0);
+    if (hl) window.setTimeout(() => selectMark(this.mainEl, hl.dataset.mid), 0);
     const peek = this.peek;
     this.peek = false;
     // Doppio tocco sul versetto già nel pannello (telefono): lo chiude. Un tocco solo non lo chiude mai.
@@ -2048,7 +2057,7 @@ class BibleView extends ItemView {
     await this.renderNotesSection(content, { book, c, v, verseText: this.bible.verseText(d, v), file: noteFile, parsed: parsedNote }, comp);
     window.requestAnimationFrame(() => token === this.paneToken && this.showSelectedNoteLinks());
 
-    const cites = this.plugin.noteIndex.lookup(book.num, c, v).filter((e) => !noteFile || e.path !== noteFile.path);
+    const cites = this.plugin.noteIndex.cites(book.num, c, v).filter((e) => !noteFile || e.path !== noteFile.path);
     this.paneCiteCount = this.plugin.noteIndex.lookup(book.num, c, v).length;
     let citesDone = false;
     const renderMine = () => {
@@ -2400,11 +2409,7 @@ class BibleView extends ItemView {
 
   /** Modulo per scrivere o modificare una nota sul versetto (vedi noteForm in ui.js). */
   noteForm(container, initial, ctx, onCancel, before) {
-    const d = this.chapterData;
-    const marks = d ? this.plugin.marksFor(d.book.num, d.chapter).filter((m) => m.ranges.some((r) => r.v === ctx.v)) : [];
     return noteForm(this.plugin, container, initial, {
-      marks,
-      markText: (m) => this.markText(m),
       onCancel,
       before,
       onSave: async (note) => {
@@ -2423,18 +2428,6 @@ class BibleView extends ItemView {
     this.decorateVerses();
     this.layoutMarginNotes();
     this.renderPane();
-  }
-
-  /** Tocco su un'evidenziazione: il suo testo diventa la selezione, con la barra (colori, togli, nota…) come in JW Library®. */
-  selectMark(mid) {
-    const words = this.mainEl.querySelectorAll(`.lmp-w[data-mid="${CSS.escape(mid)}"]`);
-    if (!words.length) return;
-    const range = document.createRange();
-    range.setStartBefore(words[0]);
-    range.setEndAfter(words[words.length - 1]);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
   }
 
   /** Sezione "Bibbia con riferimenti" del versetto (vedi renderRbi8Verse). */
@@ -2563,7 +2556,7 @@ class BibleView extends ItemView {
             return;
           }
           target = r.ref;
-          txt.setText(r.text);
+          fillVerses(this.plugin, txt, r.data, r.ref, r.verses);
         })
         .catch(() => txt.setText(''));
       item.addEventListener('click', (evt) => {
@@ -2902,14 +2895,14 @@ class BibleView extends ItemView {
             box = null;
             return this.plugin.openLibraryDoc(d);
           }
-          const texts = await Promise.all(pars.map((p) => lib.paragraphText(d, p).catch(() => '')));
-          box.empty();
-          pars.forEach((p, i) => {
-            const par = box.createDiv({ cls: 'lmp-guide-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri al paragrafo {n}', { n: p }) } });
-            par.appendText((texts[i] || t('Testo del paragrafo non trovato.')).replace(/`/g, ''));
+          const at = box;
+          at.empty();
+          for (const p of pars) {
+            const par = at.createDiv({ cls: 'lmp-guide-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri al paragrafo {n}', { n: p }) } });
+            if (!(await fillPar(this.plugin, par, d, p))) par.setText(t('Testo del paragrafo non trovato.'));
             par.addEventListener('click', () => this.plugin.openLibraryDoc(d, p));
-          });
-          box.createEl('button', { cls: 'lmp-small-btn', text: t('Apri la pubblicazione') }).addEventListener('click', () => this.plugin.openLibraryDoc(d, pars[0]));
+          }
+          at.createEl('button', { cls: 'lmp-small-btn', text: t('Apri la pubblicazione') }).addEventListener('click', () => this.plugin.openLibraryDoc(d, pars[0]));
         };
       }
       else if (x.url) run = () => window.open(x.url);
@@ -3035,7 +3028,6 @@ class BibleView extends ItemView {
     const d = lib.byFile.get(file.basename);
     if (!d) return false;
     const pars = citedPars(a, linktext);
-    if (!pars.length) return false;
     const token = (this.citePopToken = (this.citePopToken || 0) + 1);
     const open = (par) => {
       this.hidePopover();
@@ -3043,7 +3035,7 @@ class BibleView extends ItemView {
       else this.plugin.openLibraryDoc(d, par);
     };
     const tmp = createDiv();
-    await fillCitePreview(tmp, this.plugin, d, pars, open);
+    await fillCitePreview(tmp, this.plugin, d, pars, open, { close: () => this.hidePopover(), grown: () => this.positionPopover(a, 440) });
     if (token !== this.citePopToken) return true;
     const pop = this.popoverEl;
     pop.empty();
@@ -3062,11 +3054,8 @@ class BibleView extends ItemView {
     if (token !== this.citePopToken) return;
     const first = ref.verse || 1;
     const last = ref.verse ? Math.max(first, ref.verseEnd || first) : Math.min(data ? data.verseCount : 1, 3);
-    const parts = [];
-    for (let v = first; data && v <= last; v++) {
-      const t = this.bible.verseText(data, v);
-      if (t) parts.push(last > first ? `${v} ${t}` : t);
-    }
+    const verses = [];
+    for (let v = first; v <= last; v++) verses.push(v);
     const open = (side) => {
       this.hidePopover();
       if (side) this.openInSplit({ ref });
@@ -3075,8 +3064,9 @@ class BibleView extends ItemView {
     const pop = this.popoverEl;
     pop.empty();
     pop.createDiv({ cls: 'lmp-pop-title', text: this.bible.refLabel(ref) });
-    const txt = parts.join(' ');
-    pop.createDiv({ cls: 'lmp-ref-pop-text', text: txt ? txt + (ref.verse ? '' : ' …') : t('Testo non trovato.') });
+    const txt = pop.createDiv('lmp-ref-pop-text');
+    if (!fillVerses(this.plugin, txt, data, ref, verses)) txt.setText(t('Testo non trovato.'));
+    else if (!ref.verse) txt.appendText(' …');
     const bar = pop.createDiv('lmp-cite-pop-actions');
     if (!Platform.isPhone) bar.createEl('button', { text: t('A lato') }).addEventListener('click', () => open(true));
     bar.createEl('button', { cls: 'mod-cta', text: t('Apri') }).addEventListener('click', () => open(false));

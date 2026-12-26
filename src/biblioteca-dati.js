@@ -152,6 +152,9 @@ function dayTextIn(md, day, month) {
   };
 }
 
+/** C'è la pubblicazione (o il numero) vera, non solo paragrafi citati da altre (extract: true). */
+const hasOwnDocs = (docs) => docs.some((d) => !d.extract);
+
 class LibraryData {
   /**
    * Scrittura del giorno dalla pubblicazione dell'anno (es26…). undefined = l'opuscolo dell'anno non c'è;
@@ -205,10 +208,17 @@ class LibraryData {
     return citedParsIn(f ? await readFile(this.app, f) : '', pars, label);
   }
 
-  async paragraphText(d, par) {
+  /** Paragrafi (^pN) del documento, nell'ordine del testo, senza i campi delle risposte. */
+  async docPars(d) {
+    const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+    return docParList(f ? await readFile(this.app, f).catch(() => '') : '');
+  }
+
+  /** exact: vedi docParagraphText. */
+  async paragraphText(d, par, exact) {
     const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     if (!f) return '';
-    return docParagraphText(await readFile(this.app, f), par);
+    return docParagraphText(await readFile(this.app, f), par, exact);
   }
 
   constructor(plugin) {
@@ -250,7 +260,7 @@ class LibraryData {
       const symbol = idx.symbol || name.replace(/\.json$/, '');
       const docs = Object.entries(idx.docs)
         .filter(([, d]) => d && d.rel && d.title)
-        .map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...(idx.source === 'epub' && { epub: true }), ...(Array.isArray(d.pages) && d.pages.length && { pages: d.pages }) }));
+        .map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...(idx.source === 'epub' && { epub: true }), ...(d.extractedFrom && { extract: true }), ...(Array.isArray(d.pages) && d.pages.length && { pages: d.pages }) }));
       // Indici con lo stesso simbolo (w.json dell'esportatore e w.wol.json dei documenti scaricati): una sola
       // pubblicazione; se un documento è in tutti e due vale quello dell'esportatore.
       const same = pubs.find((p) => p.symbol === symbol);
@@ -421,21 +431,31 @@ class LibraryData {
   }
 }
 
-/** Testo semplice di un paragrafo (^pN) di un documento della biblioteca. */
-function docParagraphText(md, par) {
+const docParList = (md) =>
+  [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !/^\s*(la tua risposta|le tue risposte|your answers?)\s*$/i.test(m[1])).map((m) => +m[2]);
+
+const LIST_MARK_RE = /^\s*(?:#+|[-*]|\d+\.)\s+/;
+/**
+ * Testo semplice di un paragrafo (^pN) di un documento della biblioteca. exact: con il numero delle domande («4. …»), cioè
+ * con le stesse parole della pagina aperta, contate per le evidenziazioni (vedi wrapDocWords).
+ */
+function docParagraphText(md, par, exact = false) {
   const m = new RegExp(`^(.*?)[ \\t]+\\^p${par}[ \\t]*$`, 'm').exec(md);
   if (!m) return '';
-  return m[1]
+  const text = m[1]
     .replace(/<sup>\d+<\/sup>/g, '')
+    .replace(LIST_MARK_RE, '')
     .replace(/!\[\[[^\]]*\]\]/g, '')
     .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1')
     .replace(/\[\[([^\]]*)\]\]/g, '$1')
+    .replace(/\[\^[^\]\s]+\]/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, '')
-    .replace(/\\([\\`*_\[\]().!-])/g, '$1')
     .replace(/\*\*|__/g, '')
-    .replace(/^\s*(?:#+|[-*]|\d+\.)\s+/, '')
-    .trim();
+    .replace(/(^|[^\\*])\*([^*\s](?:[^*]*[^*\s\\])?)\*/g, '$1$2') // corsivo
+    .replace(/_+/g, (u, at, all) => (u.length > 1 || all[at - 1] === '\\' || (/[\p{L}\p{N}]/u.test(all[at - 1] || '') && /[\p{L}\p{N}]/u.test(all[at + 1] || '')) ? u : ''))
+    .replace(/\\([\\`*_\[\]().!-])/g, '$1');
+  return (exact ? text : text.replace(LIST_MARK_RE, '')).trim();
 }
 
 /**
@@ -465,6 +485,44 @@ function citedParsIn(md, pars, label) {
 /** Il documento su jw.org (anche nell'app, se c'è), al paragrafo par se si sa. */
 function jwFinderUrl(settings, docid, par) {
   return `https://www.jw.org/finder?wtlocale=${settings.bibleLang || 'I'}&docid=${docid}${par ? `&par=${par}` : ''}`;
+}
+
+/** La pagina di jw.org di una pubblicazione o di un numero ("w", "202609" → pub=w26&issue=2026-09); quelle solo online vanno lì. */
+function jwPubUrl(settings, symbol, issue = '') {
+  const m = /^(\d{2})(\d{2})(\d{2})(\d{2})?$/.exec(issue || '');
+  const pub = m ? `${symbol}${m[2]}&issue=${m[1]}${m[2]}-${m[3]}${m[4] ? `-${m[4]}` : ''}` : encodeURIComponent(symbol);
+  return `https://www.jw.org/finder?wtlocale=${settings.bibleLang || 'I'}&pub=${pub}&srcid=share`;
+}
+
+/**
+ * Periodici per anno, dal più recente: numeri della biblioteca (pubs con issues) e gruppi del catalogo che finiscono con
+ * l'anno ("Svegliatevi! 2026"), insieme. [{ year, have: [{ p, iss }], groups }]; year '' = numeri senza data, in fondo.
+ */
+function issueYears(pubs, groups = []) {
+  const years = new Map();
+  const at = (y) => years.get(y) || years.set(y, { year: y, have: [], groups: [] }).get(y);
+  for (const p of pubs) for (const iss of p.issues || []) at((/^\d{4}/.exec(iss.key) || [''])[0]).have.push({ p, iss });
+  for (const g of groups) at(yearOfGroup(g)).groups.push(g);
+  return [...years.values()].sort((a, b) => b.year.localeCompare(a.year));
+}
+const yearOfGroup = (g) => (/\b(\d{4})\s*$/.exec(g.title || '') || ['', ''])[1];
+
+/**
+ * Numeri di un anno, scaricati ({ p, iss }) e solo nel catalogo ({ x }), in un elenco solo dal più recente. Un numero di
+ * cui ci sono solo paragrafi citati da altre pubblicazioni conta come da scaricare.
+ */
+function mergeIssues(have, list) {
+  const same = (h, x) => h.p.symbol.toLowerCase() === x.symbol.toLowerCase() && (h.iss.key.startsWith(x.issue) || x.issue.startsWith(h.iss.key));
+  const out = new Map(have.map((h) => [`${h.p.symbol}|${h.iss.key}`, h]));
+  for (const x of list) {
+    if (!x || !x.symbol || !x.issue) continue;
+    const h = have.find((y) => same(y, x));
+    if (h && hasOwnDocs(h.iss.docs)) continue;
+    if (h) out.delete(`${h.p.symbol}|${h.iss.key}`);
+    out.set(`${x.symbol}|${x.issue}`, { x });
+  }
+  const key = (o) => (o.x ? o.x.issue : o.iss.key).padEnd(8, '0');
+  return [...out.values()].sort((a, b) => key(b).localeCompare(key(a)));
 }
 
 /* ---------------- settimana delle adunanze ---------------- */
@@ -600,4 +658,4 @@ function epubLink(epub, doc, link) {
   return out.length ? { t: link.textContent, ex: out } : null;
 }
 
-export { dayTextIn, LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, docParagraphText, citedParsIn, jwFinderUrl, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };
+export { dayTextIn, LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, hasOwnDocs, docParagraphText, docParList, citedParsIn, jwFinderUrl, jwPubUrl, issueYears, mergeIssues, yearOfGroup, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };

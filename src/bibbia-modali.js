@@ -1,4 +1,5 @@
 import { Modal, SuggestModal, EditorSuggest, Notice, debounce } from 'obsidian';
+import { fillVerses } from './citazioni.js';
 import { t } from './lingua.js';
 import { categoryOf, norm } from './testo.js';
 
@@ -368,7 +369,7 @@ class NoteRefsModal extends Modal {
         .getChapter(h.ref.book, h.ref.chapter)
         .then((data) => {
           const vs = h.verses.length ? h.verses : [1, 2];
-          txt.setText(vs.map((v) => (vs.length > 1 ? `${v} ` : '') + bible.verseText(data, v)).join(' ').slice(0, 600));
+          fillVerses(this.plugin, txt, data, h.ref, vs, { max: 600 });
         })
         .catch(() => txt.setText(''));
     }

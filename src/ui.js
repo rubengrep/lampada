@@ -1,7 +1,8 @@
 import { Menu, Modal, Notice, Scope, setIcon, Platform, normalizePath } from 'obsidian';
+import { fillPar } from './citazioni.js';
 import { jwlTag } from './jwl-formati.js';
 import { newGuid } from './testo.js';
-import { CITE_CATEGORIES, CITE_PERIODICALS, jwFinderUrl } from './biblioteca-dati.js';
+import { CITE_CATEGORIES, CITE_PERIODICALS, issueLabel, jwFinderUrl } from './biblioteca-dati.js';
 import { renderMd } from './file.js';
 import { JW_LANGS, compare, t } from './lingua.js';
 import { BIBLE_LANGS } from './bibbia-epub.js';
@@ -309,48 +310,74 @@ function citedPars(a, linktext) {
 }
 
 /**
- * Anteprima di una pubblicazione citata: titolo, i paragrafi (al massimo 5; toccane uno per aprirlo lì) e
- * "Apri la pubblicazione". Scrive in el; open(par). Popup della Bibbia e finestra della Biblioteca.
+ * Anteprima di una pubblicazione citata: titolo, i paragrafi citati (senza, l'inizio), «Continua a leggere» per i successivi
+ * e i pulsanti per aprirla qui o in una nuova scheda di Lampada. Toccando un paragrafo si apre lì. Scrive in el; open(par) la
+ * apre qui, close() chiude il popup, grown() dopo che si è allungato. Popup della Bibbia e finestra della Biblioteca.
  */
-async function fillCitePreview(el, plugin, d, pars, open) {
-  const MAX = 5;
-  const cited = await plugin.library.citedIn(d, pars, '');
+async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = () => {}, grown = () => {} } = {}) {
+  const STEP = 5;
+  const cited = await plugin.library.citedIn(d, pars, label);
+  el.createDiv({ cls: 'lmp-pop-title', text: `${d.pub.title}${d.issue && d.issue !== 'altro' ? ` · ${issueLabel(d.issue)}` : ''}` });
+  el.createDiv({ cls: 'lmp-cite-pop-doc', text: d.title });
   if (cited.missing) {
-    el.createDiv({ cls: 'lmp-pop-title', text: d.pub.title });
-    el.createDiv({ cls: 'lmp-cite-pop-doc', text: d.title });
     el.createDiv({ cls: 'lmp-cite-pop-par', text: t('Nella biblioteca c’è solo un estratto di questo documento, senza il punto citato.') });
     const url = jwFinderUrl(plugin.settings, d.id, pars[0]);
     el.createDiv('lmp-cite-pop-actions').createEl('button', { cls: 'mod-cta', text: t('Apri su jw.org') }).addEventListener('click', () => window.open(url));
     return;
   }
   if (cited.pars.length) pars = cited.pars;
-  const texts = await Promise.all(pars.slice(0, MAX).map((p) => plugin.library.paragraphText(d, p).catch(() => '')));
-  el.createDiv({ cls: 'lmp-pop-title', text: d.pub.title });
-  el.createDiv({ cls: 'lmp-cite-pop-doc', text: d.title });
-  pars.slice(0, MAX).forEach((p, i) => {
-    const b = el.createDiv({ cls: 'lmp-cite-pop-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri al paragrafo {n}', { n: p }) } });
+  const all = await plugin.library.docPars(d);
+  // prima i citati, poi il documento da lì in avanti
+  const queue = [...pars, ...all.slice(all.indexOf(pars[pars.length - 1]) + 1).filter((p) => !pars.includes(p))];
+  const list = el.createDiv('lmp-cite-pop-list');
+  const row = async (p) => {
+    const b = list.createDiv({ cls: 'lmp-cite-pop-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri al paragrafo {n}', { n: p }) } });
     b.createSpan({ cls: 'lmp-cite-pop-n', text: `¶${p} ` });
-    b.appendText((texts[i] || t('Testo del paragrafo non trovato.')).replace(/`/g, '')); // i minuti dei video sono `00:14`
+    const txt = b.createSpan();
+    if (!(await fillPar(plugin, txt, d, p))) {
+      if (!pars.includes(p)) return b.remove(), false;
+      txt.setText(t('Testo del paragrafo non trovato.'));
+    }
     b.addEventListener('click', () => open(p));
     b.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open(p)));
-  });
-  if (pars.length > MAX) el.createDiv({ cls: 'lmp-cite-pop-more', text: t('e altri {n} paragrafi', { n: pars.length - MAX }) });
+    return true;
+  };
+  const more = async (n) => {
+    while (n > 0 && queue.length) if (await row(queue.shift())) n--;
+  };
+  await more(pars.length ? Math.min(pars.length, STEP) : STEP);
+  if (!list.childElementCount) list.createDiv({ cls: 'lmp-empty', text: t('Testo non trovato.') });
+  if (queue.length) {
+    const b = el.createEl('button', { cls: 'lmp-small-btn lmp-cite-pop-next', text: t('Continua a leggere') });
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      await more(STEP);
+      b.disabled = false;
+      if (!queue.length) b.remove();
+      grown();
+    });
+  }
   const bar = el.createDiv('lmp-cite-pop-actions');
-  bar.createEl('button', { cls: 'mod-cta', text: t('Apri la pubblicazione') }).addEventListener('click', () => open(pars[0]));
+  bar.createEl('button', { text: t('Nuova scheda di Lampada') }).addEventListener('click', () => {
+    close();
+    plugin.openLibraryDocInNewTab(d, pars[0]);
+  });
+  bar.createEl('button', { cls: 'mod-cta', text: t('Apri qui') }).addEventListener('click', () => open(pars[0]));
 }
 
 /** La stessa anteprima in una finestra (Biblioteca, dove non c'è il popup della Bibbia). */
 class CitePreviewModal extends Modal {
-  constructor(plugin, d, pars, open) {
+  constructor(plugin, d, pars, open, label = '') {
     super(plugin.app);
-    Object.assign(this, { plugin, d, pars, go: open });
+    Object.assign(this, { plugin, d, pars, go: open, label });
   }
   onOpen() {
     this.modalEl.addClass('lmp-cite-modal');
-    fillCitePreview(this.contentEl, this.plugin, this.d, this.pars, (p) => {
+    const open = (p) => {
       this.close();
       this.go(p);
-    });
+    };
+    fillCitePreview(this.contentEl, this.plugin, this.d, this.pars, open, { label: this.label, close: () => this.close() });
   }
   onClose() {
     this.contentEl.empty();
@@ -526,38 +553,16 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
 
 /**
  * Modulo per scrivere o modificare una nota come in JW Library® (titolo, testo, etichette), per i versetti e per i
- * paragrafi delle pubblicazioni. marks: evidenziazioni lì vicino; toccandone una la nota si collega a quella e ne prende
- * il testo come titolo (markText). onSave(nota) la scrive; un errore lascia il modulo aperto.
+ * paragrafi delle pubblicazioni. L'evidenziazione collegata è initial.mark (si sceglie toccandola nel testo).
+ * onSave(nota) la scrive; un errore lascia il modulo aperto.
  */
-async function noteForm(plugin, container, initial, { marks = [], markText, onSave, onCancel, onDelete, before }) {
+async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete, before }) {
   await plugin.loadTagNames();
   const form = createDiv('lmp-note-form');
   if (before) container.insertBefore(form, before);
   else container.appendChild(form);
-  let mark = initial.mark || '';
-  let pickRow = null;
-  if (marks.length) {
-    pickRow = form.createDiv('lmp-note-marks');
-    pickRow.createSpan({ cls: 'lmp-note-marks-label', text: t('Collega a:') });
-  }
   const title = form.createEl('input', { type: 'text', cls: 'lmp-note-title-input', attr: { placeholder: t('Titolo') } });
   title.value = initial.title && initial.title !== 'Nota' ? initial.title : '';
-  const drawPicks = () => {
-    if (!pickRow) return;
-    pickRow.querySelectorAll('.lmp-note-mark-pick').forEach((e) => e.remove());
-    for (const m of marks) {
-      const text = markText(m);
-      const pick = pickRow.createSpan({ cls: `lmp-note-mark-pick${m.id === mark ? ' is-active' : ''}`, text: text.length > 60 ? `${text.slice(0, 60)}…` : text });
-      pick.dataset.hl = m.color;
-      pick.addEventListener('click', () => {
-        const prev = marks.find((x) => x.id === mark);
-        mark = mark === m.id ? '' : m.id;
-        if (mark && (!title.value.trim() || (prev && title.value.trim() === markText(prev)))) title.value = text;
-        drawPicks();
-      });
-    }
-  };
-  drawPicks();
   const body = form.createEl('textarea', { cls: 'lmp-note-body-input', attr: { placeholder: t('Scrivi la nota…'), rows: '5' } });
   body.value = initial.content || '';
   const grow = () => {
@@ -645,7 +650,6 @@ async function noteForm(plugin, container, initial, { marks = [], markText, onSa
     try {
       await onSave({
         ...initial,
-        mark,
         guid: initial.guid || newGuid(),
         title: title.value.trim(),
         content: body.value.replace(/\r\n/g, '\n').trim(),

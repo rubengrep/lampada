@@ -1,5 +1,5 @@
 import { TFile, debounce, Platform } from 'obsidian';
-import { cleanSnippet, sleep, verseCode } from './testo.js';
+import { cleanSnippet, parseNoteFile, sleep, verseCode } from './testo.js';
 import { SCRABB_TYPES } from './scrabb-dati.js';
 
 /* ------------------------------------------------------------------ */
@@ -35,7 +35,7 @@ class NoteIndex {
   async loadCache() {
     try {
       const raw = JSON.parse(await this.app.vault.adapter.read(this.cachePath));
-      return raw && raw.version === 1 && raw.settings === this.cacheKey() ? raw.files || {} : {};
+      return raw && raw.version === 2 && raw.settings === this.cacheKey() ? raw.files || {} : {};
     } catch (e) {
       return {};
     }
@@ -55,7 +55,7 @@ class NoteIndex {
     }
     for (const [path, m] of this.emptyFiles) files[path] = { m, e: [] };
     try {
-      await this.app.vault.adapter.write(this.cachePath, JSON.stringify({ version: 1, settings: this.cacheKey(), files }));
+      await this.app.vault.adapter.write(this.cachePath, JSON.stringify({ version: 2, settings: this.cacheKey(), files }));
     } catch (e) {
       console.warn('[lampada] impossibile salvare la cache dell’indice', e);
     }
@@ -105,6 +105,8 @@ class NoteIndex {
     if (this.excluded(file)) return;
     const text = await this.app.vault.cachedRead(file);
     const lines = text.split('\n');
+    // Righe dentro una nota di JW Library®: segnate (jwl), non sono «mie note» (vedi cites)
+    const jwl = text.includes('<!-- jwl:') ? parseNoteFile(text).blocks : [];
     const entries = [];
     let inFm = lines[0] === '---';
     for (let i = 0; i < lines.length; i++) {
@@ -114,8 +116,9 @@ class NoteIndex {
         continue;
       }
       if (line.length > 8000 || !/\d:\d|jwlibrary|\[\[/.test(line)) continue;
+      const inJwl = jwl.some((b) => i >= b.start && i < b.end) || (jwl.length && /^>\s*\[!quote\]/.test(line)); // o la citazione in testa al file
       for (const hit of this.bible.scanLine(line)) {
-        entries.push({ path: file.path, line: i, kind: hit.kind, ref: hit.ref, verses: hit.verses, snippet: cleanSnippet(line).slice(0, 400) });
+        entries.push({ ...(inJwl && { jwl: true }), path: file.path, line: i, kind: hit.kind, ref: hit.ref, verses: hit.verses, snippet: cleanSnippet(line).slice(0, 400) });
       }
     }
     if (entries.length) {
@@ -161,8 +164,13 @@ class NoteIndex {
     return this.byCode.get(verseCode(book, chapter, verse)) || [];
   }
 
+  /** Come lookup, senza le note di JW Library®: quelle hanno la loro sezione («Nelle mie note» e segno sul numero). */
+  cites(book, chapter, verse) {
+    return this.lookup(book, chapter, verse).filter((e) => !e.jwl);
+  }
+
   hasCites(book, chapter, verse) {
-    return this.byCode.has(verseCode(book, chapter, verse));
+    return this.cites(book, chapter, verse).length > 0;
   }
 }
 

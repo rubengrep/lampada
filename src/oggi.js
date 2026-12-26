@@ -191,7 +191,9 @@ class TodayView extends ItemView {
       b.addEventListener('click', async () => {
         b.disabled = true;
         try {
-          if (!(await p.importFromJw(`es${String(year).slice(2)}`))) new Notice(t('Su jw.org non c’è ancora l’opuscolo del {anno}.', { anno: year }));
+          if (!(await p.downloadPub(`es${String(year).slice(2)}`))) new Notice(t('Su jw.org non c’è ancora l’opuscolo del {anno}.', { anno: year }));
+        } catch (e) {
+          if (!e.cancelled) new Notice(t('Non riuscito: {why}', { why: e.message || e }));
         } finally {
           if (el.isConnected) this.renderDayText(el);
         }

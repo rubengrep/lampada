@@ -1,5 +1,6 @@
 import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform, requestUrl } from 'obsidian';
-import { LIB_VIEW_TYPE, findDocLabel, jwFinderUrl, isoDate, issueLabel, mondayOf, pageAt, pubRef, weekLabel } from './biblioteca-dati.js';
+import { fillPar, fillVerses } from './citazioni.js';
+import { LIB_VIEW_TYPE, findDocLabel, hasOwnDocs, issueYears, jwFinderUrl, jwPubUrl, isoDate, issueLabel, mergeIssues, mondayOf, pageAt, pubRef, weekLabel, yearOfGroup } from './biblioteca-dati.js';
 import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bibbia-epub.js';
 import { EpubImportModal } from './biblioteca-epub.js';
 import { CopyMarksModal } from './evidenziazioni-lingue.js';
@@ -10,7 +11,7 @@ import { fileAt, fileMeta, fileSrc, linkDest, readFile, renderMd } from './file.
 import { SCRABB_TYPES } from './scrabb-dati.js';
 import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-vista.js';
 import { alignSentences, codesFromJwUrl, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './testo.js';
-import { Pager, ReadingModal, pageKey, placeSelBar, showDefinition } from './lettura.js';
+import { Pager, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition } from './lettura.js';
 import { SourceList, addScriptureSources, aiMenu, showAnswerRework, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './studio.js';
 import { CitePreviewModal, PlacesModal, addGoToAction, nativeChrome, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, paneResizer, pubLangButton, pubLangItems, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
 
@@ -432,7 +433,7 @@ class LibraryView extends ItemView {
     ago.setMonth(ago.getMonth() - 14);
     const since = `${ago.getFullYear()}${String(ago.getMonth() + 1).padStart(2, '0')}`;
     const latest = this.lib.pubs
-      .map((p) => [p, (p.issues || []).find((x) => /^\d{6}/.test(x.key))])
+      .map((p) => [p, (p.issues || []).find((x) => /^\d{6}/.test(x.key) && hasOwnDocs(x.docs))])
       .filter(([, is]) => is && is.key.slice(0, 6) >= since)
       .sort((a, b) => b[1].key.localeCompare(a[1].key));
     // in testa i numeri nuovi non ancora scaricati (controllo di ogni giorno, plugin.checkNewIssues): un tocco li scarica
@@ -450,7 +451,7 @@ class LibraryView extends ItemView {
         setIcon(art.createDiv('lmp-lib-latest-get'), 'download');
         b.createDiv({ cls: 'lmp-lib-latest-title', text: name });
         b.createDiv({ cls: 'lmp-lib-latest-meta', text: `${t('Nuovo')} · ${issueLabel(x.issue)}` });
-        b.addEventListener('click', async () => {
+        b.addEventListener('click', () => this.offerRemote(b, x, async () => {
           b.disabled = true;
           const n = new Notice(t('Cerco…'), 0);
           try {
@@ -463,7 +464,7 @@ class LibraryView extends ItemView {
           } finally {
             n.hide();
           }
-        });
+        }));
       }
       for (const [p, is] of latest) {
         const name = p.title.replace(/\s*\(\d{4}\)$/, '');
@@ -555,7 +556,6 @@ class LibraryView extends ItemView {
     });
   }
 
-  /** Una categoria del catalogo: le sue pubblicazioni con le copertine (e un filtro se sono tante). */
   /** Pagina di un'estensione (hook libraryPage): la disegna lei; go() apre un'altra pagina con la cronologia della biblioteca. */
   async renderExt(token) {
     if (!this.state.url || !this.plugin.has('libraryPage')) return this.renderHome();
@@ -572,6 +572,10 @@ class LibraryView extends ItemView {
     }
   }
 
+  /**
+   * Una categoria: le pubblicazioni con le copertine, scaricate e del catalogo dell'estensione (hook libraryCatalog, con ⬇).
+   * I periodici sono per anno (renderYears), sempre con tutti i numeri insieme.
+   */
   async renderCat() {
     const token = this.renderToken;
     const catalog = this.plugin.has('libraryCatalog');
@@ -579,56 +583,137 @@ class LibraryView extends ItemView {
     if (!cat) return this.renderHome();
     const wrap = this.mainEl.createDiv('lmp-lib-page');
     wrap.createEl('h2', { cls: 'lmp-lib-cat-heading', text: t(cat.label) });
-    const filter = cat.pubs.length > 12 || catalog ? wrap.createEl('input', { type: 'search', cls: 'lmp-lib-search', attr: { placeholder: t('Cerca in {nome}…', { nome: lang() === 'it' ? t(cat.label).toLowerCase() : t(cat.label) }) } }) : null;
-    const grid = wrap.createDiv('lmp-lib-grid');
-    const groupsEl = wrap.createDiv('lmp-lib-remote-groups');
-    // Catalogo dell'estensione (hook libraryCatalog): quello che non c'è ancora, dopo le pubblicazioni scaricate, con ⬇.
-    // Le voci con issues() sono gruppi (es. un anno di un periodico): si aprono e caricano i numeri solo allora.
+    const periodicals = cat.pubs.filter((p) => p.issues);
+    let books = cat.pubs.filter((p) => !p.issues);
     let remote = [];
+    let state = catalog ? 'loading' : '';
+    const label = t('Cerca in {nome}…', { nome: lang() === 'it' ? t(cat.label).toLowerCase() : t(cat.label) });
+    const filter = wrap.createEl('input', { type: 'search', cls: 'lmp-lib-search', attr: { placeholder: label, 'aria-label': label } });
+    const grid = wrap.createDiv('lmp-lib-grid');
+    const years = wrap.createDiv('lmp-lib-years');
+    const foot = wrap.createDiv('lmp-lib-tools');
     const draw = () => {
       grid.empty();
-      const q = filter ? norm(filter.value).trim() : '';
+      const n = books.length + remote.length;
+      filter.toggle(n > 12);
+      const q = n > 12 ? norm(filter.value).trim() : '';
       const hit = (p) => !q || norm(p.title).includes(q) || norm(p.symbol) === q;
-      for (const p of cat.pubs) if (hit(p)) this.pubTile(grid, p);
+      for (const p of books) if (hit(p)) this.pubTile(grid, p);
       for (const x of remote) if (hit(x)) this.remoteTile(grid, x, cat.id);
-      if (!grid.childElementCount) grid.createDiv({ cls: 'lmp-empty', text: catalog && !remote.length ? t('Carico…') : t('Nessun risultato.') });
+      if (!grid.childElementCount && !years.childElementCount && state !== 'error') grid.createDiv({ cls: 'lmp-empty', text: state === 'loading' ? t('Carico…') : t('Nessun risultato.') });
     };
-    if (filter) filter.addEventListener('input', draw);
+    filter.addEventListener('input', draw);
+    this.renderYears(years, cat, periodicals, []);
     draw();
+    for (const p of periodicals) foot.createEl('button', { cls: 'lmp-small-btn', text: t('Togli {nome}…', { nome: p.title }) }).addEventListener('click', () => this.askRemove(p, ''));
     if (!catalog) return;
-    const list = await this.plugin.ask('libraryCatalog', cat.id).catch(() => null);
+    let list = null;
+    try {
+      list = await this.plugin.ask('libraryCatalog', cat.id);
+      state = '';
+    } catch (e) {
+      console.warn('[lampada] catalogo', e);
+      state = 'error';
+    }
     if (token !== this.renderToken) return;
-    const have = new Set(this.lib.pubs.map((p) => p.symbol.toLowerCase()));
-    remote = (list || []).filter((x) => x && x.symbol && !x.issues && !have.has(x.symbol.toLowerCase()));
+    list = (list || []).filter(Boolean);
+    const have = new Set(this.lib.pubs.filter((p) => hasOwnDocs(p.docs)).map((p) => p.symbol.toLowerCase()));
+    remote = list.filter((x) => x.symbol && !x.issues && !have.has(x.symbol.toLowerCase()));
+    // Di queste c'è solo qualche paragrafo citato da altre: una voce sola, da scaricare
+    books = books.filter((p) => hasOwnDocs(p.docs) || !remote.some((x) => x.symbol.toLowerCase() === p.symbol.toLowerCase()));
+    const groups = list.filter((x) => typeof x.issues === 'function');
+    if (groups.length) this.renderYears(years, cat, periodicals, groups);
     draw();
-    for (const g of (list || []).filter((x) => x && typeof x.issues === 'function')) {
-      const box = groupsEl.createEl('details', { cls: 'lmp-fold' });
-      box.createEl('summary').createSpan({ text: g.title });
-      box.addEventListener('toggle', async () => {
-        if (!box.open || box.dataset.loaded) return;
-        box.dataset.loaded = '1';
-        const wait = box.createDiv({ cls: 'lmp-empty', text: t('Carico…') });
-        const items = await g.issues().catch(() => null);
-        wait.remove();
-        const list = (items || []).filter((x) => x && x.symbol);
-        if (!list.length) return box.createDiv({ cls: 'lmp-empty', text: items ? t('Niente qui.') : t('Non caricato. Riprova più tardi.') });
-        // Tutti i numeri dell'anno: quelli che hai (si aprono) e quelli da scaricare (⬇), nell'ordine del catalogo
-        const g2 = box.createDiv('lmp-lib-grid lmp-lib-grid-issues');
-        for (const x of list) {
-          const p = this.lib.pubs.find((q) => q.symbol.toLowerCase() === x.symbol.toLowerCase());
-          const iss = p && x.issue && (p.issues || []).find((i) => String(i.key).startsWith(x.issue) || x.issue.startsWith(String(i.key)));
-          const name = p ? p.title.replace(/\s*\(\d{4}\)$/, '') : '';
-          if (iss) this.issueTile(g2, p, iss, name);
-          else if (!x.issue && p) this.pubTile(g2, p);
-          else this.remoteTile(g2, { ...x, title: x.issue ? issueLabel(x.issue) : x.title, meta: name }, cat.id);
-        }
-      });
+    if (state === 'error') {
+      const err = foot.createDiv({ cls: 'lmp-empty', text: t('Non riesco a leggere cosa c’è da scaricare.') });
+      err.createEl('button', { cls: 'lmp-small-btn', text: t('Riprova') }).addEventListener('click', () => this.navigate({ ...this.state }, { push: false }));
     }
   }
 
-  /** Pubblicazione del catalogo non ancora scaricata: copertina disegnata, tocco = scarica (formato preferito, poi gli altri). */
+  /**
+   * Periodici per anno, un anno per riga da aprire: dentro tutti i numeri, scaricati e da scaricare. I numeri del
+   * catalogo (groups: { title, issues() }) si chiedono solo quando si apre l'anno. Gli anni aperti restano tali tornando indietro.
+   */
+  renderYears(box, cat, pubs, groups) {
+    box.empty();
+    const token = this.renderToken;
+    const list = issueYears(pubs, groups.filter(yearOfGroup));
+    this.yearsOpen = this.yearsOpen || {};
+    const key = `${pubLang(this.plugin.settings)}|${cat.id}`;
+    const others = groups.filter((g) => !yearOfGroup(g)); // gruppi senza anno (es. "Congresso")
+    if (!list.length && !others.length) return;
+    const open = (this.yearsOpen[key] = this.yearsOpen[key] || new Set(list.slice(0, 1).map((y) => y.year)));
+    const fold = (id, title, have, sources) => {
+      const el = box.createEl('details', { cls: 'lmp-fold' });
+      const head = el.createEl('summary');
+      head.createSpan({ text: title });
+      const own = have.filter((h) => hasOwnDocs(h.iss.docs)).length;
+      if (own) head.createSpan({ cls: 'lmp-lib-year-count', text: own === 1 ? t('1 scaricato') : t('{n} scaricati', { n: own }) });
+      const body = el.createDiv('lmp-lib-year');
+      let filled = false;
+      const fill = async () => {
+        if (filled) return;
+        filled = true;
+        const drawIssues = (items) => {
+          body.empty();
+          const grid = body.createDiv('lmp-lib-grid lmp-lib-grid-issues');
+          const nameOf = (o) => (o.p || pubs.find((p) => p.symbol.toLowerCase() === o.x.symbol.toLowerCase()) || { title: o.x.symbol }).title.replace(/\s*\(?\d{4}\)?$/, '');
+          const many = new Set(items.map((o) => (o.p || o.x).symbol.toLowerCase())).size > 1; // es. edizione per lo studio e per il pubblico
+          for (const o of items) {
+            if (o.iss) this.issueTile(grid, o.p, o.iss, many ? nameOf(o) : t('{n} articoli', { n: o.iss.docs.length }));
+            else this.remoteTile(grid, { ...o.x, title: o.x.issue ? issueLabel(o.x.issue) : o.x.title || o.x.symbol, meta: many ? nameOf(o) : '' }, cat.id);
+          }
+        };
+        drawIssues(mergeIssues(have, []));
+        if (!sources.length) return;
+        const wait = body.createDiv({ cls: 'lmp-empty', text: t('Carico…'), attr: { 'aria-live': 'polite' } });
+        try {
+          const got = (await Promise.all(sources.map((g) => g.issues()))).flat().filter((x) => x && x.symbol);
+          if (token !== this.renderToken || !el.isConnected) return;
+          // Voci senza numero (es. programmi delle assemblee): una pubblicazione intera
+          const whole = got.filter((x) => !x.issue).map((x) => [this.lib.pubs.find((p) => p.symbol.toLowerCase() === x.symbol.toLowerCase() && hasOwnDocs(p.docs)), x]);
+          drawIssues([...mergeIssues(have, got), ...whole.filter(([p]) => !p).map(([, x]) => ({ x }))]);
+          for (const [p] of whole) if (p) this.pubTile(body.firstElementChild, p);
+          if (!body.firstElementChild.childElementCount) body.createDiv({ cls: 'lmp-empty', text: t('Niente qui.') });
+        } catch (e) {
+          console.warn('[lampada] numeri', e);
+          if (!wait.isConnected) return;
+          wait.setText(t('Non riesco a leggere cosa c’è da scaricare.'));
+          wait.createEl('button', { cls: 'lmp-small-btn', text: t('Riprova') }).addEventListener('click', () => ((filled = false), fill()));
+        }
+      };
+      el.addEventListener('toggle', () => {
+        if (!el.isConnected) return;
+        if (!el.open) return open.delete(id);
+        open.add(id);
+        fill();
+      });
+      if (open.has(id)) (el.open = true), fill(); // subito: tornando indietro la pagina ha già la sua altezza
+    };
+    for (const y of list) fold(y.year, y.year || t('Altro'), y.have, y.groups);
+    for (const g of others) fold(g.title, g.title, [], [g]);
+  }
+
+  /** Quello che non c'è ancora nella biblioteca: scaricarlo, o solo aprirlo sul sito. */
+  offerRemote(el, x, download) {
+    const menu = new Menu();
+    menu.addItem((i) => i.setTitle(t('Scarica')).setIcon('download').onClick(download));
+    menu.addItem((i) => i.setTitle(t('Apri su jw.org')).setIcon('external-link').onClick(() => window.open(jwPubUrl(this.plugin.settings, x.symbol, x.issue))));
+    const r = el.getBoundingClientRect();
+    menu.showAtPosition({ x: r.left, y: r.bottom });
+  }
+
+  askRemove(p, issue) {
+    new RemovePubModal(this.app, issue ? `${p.title} · ${issueLabel(issue)}` : p.title, async () => {
+      await this.lib.remove(p.symbol, issue);
+      new Notice(t('Tolto: {nome}', { nome: issue ? issueLabel(issue) : p.title }));
+      this.navigate(issue && this.lib.bySym.has(p.symbol) ? { mode: 'pub', sym: p.symbol } : { mode: 'home' }, { push: false });
+    }).open();
+  }
+
+  /** Pubblicazione del catalogo non ancora scaricata: copertina disegnata, tocco = scaricarla (formato preferito, poi gli altri) o aprirla su jw.org. */
   remoteTile(grid, x, category) {
-    const tile = grid.createDiv({ cls: `lmp-lib-tile is-remote cat-lib-${category}`, attr: { role: 'button', tabindex: '0', 'aria-label': t('Scarica {title}', { title: x.title }) } });
+    const tile = grid.createDiv({ cls: `lmp-lib-tile is-remote cat-lib-${category}`, attr: { role: 'button', tabindex: '0', 'aria-haspopup': 'menu', 'aria-label': [x.title, x.meta, t('Da scaricare')].filter(Boolean).join(' · ') } });
     const art = tile.createDiv('lmp-lib-cover');
     this.fakeCover(art, x);
     setIcon(art.createDiv('lmp-lib-latest-get'), 'download');
@@ -651,8 +736,9 @@ class LibraryView extends ItemView {
         tile.removeClass('is-busy');
       }
     };
-    tile.addEventListener('click', go);
-    tile.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), go()));
+    const choose = () => this.offerRemote(tile, x, go);
+    tile.addEventListener('click', choose);
+    tile.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), choose()));
   }
 
   /* ---------------- settimana ---------------- */
@@ -878,9 +964,13 @@ class LibraryView extends ItemView {
       card.createDiv({ cls: 'lmp-ref-text', text: t('Tocca per aprire.') });
       return;
     }
-    const texts = await Promise.all(pars.map((p) => this.lib.paragraphText(d, p).catch(() => '')));
-    for (const t of texts.filter(Boolean)) card.createDiv({ cls: 'lmp-ref-text', text: t });
-    if (!texts.some(Boolean)) card.createDiv({ cls: 'lmp-ref-text', text: t('Tocca per aprire.') });
+    let found = false;
+    for (const p of pars) {
+      const txt = card.createDiv('lmp-ref-text');
+      if (await fillPar(this.plugin, txt, d, p)) found = true;
+      else txt.remove();
+    }
+    if (!found) card.createDiv({ cls: 'lmp-ref-text', text: t('Tocca per aprire.') });
     if (seg.b - seg.a + 1 > pars.length) card.createDiv({ cls: 'lmp-ref-text lmp-week-more', text: t('Continua nella pubblicazione…') });
   }
 
@@ -956,11 +1046,7 @@ class LibraryView extends ItemView {
     pubLangButton(this.plugin, head, (evt) => this.pubLangMenu(evt, p, issue));
     const del = head.createEl('button', { cls: 'clickable-icon lmp-lib-del', attr: { 'aria-label': issue ? t('Togli questo numero') : t('Togli la pubblicazione') } });
     setIcon(del, 'trash-2');
-    del.addEventListener('click', () => new RemovePubModal(this.app, issue ? `${p.title} · ${issueLabel(issue)}` : p.title, async () => {
-      await this.lib.remove(p.symbol, issue);
-      new Notice(t('Tolto: {nome}', { nome: issue ? issueLabel(issue) : p.title }));
-      this.navigate(issue && this.lib.bySym.has(p.symbol) ? { mode: 'pub', sym: p.symbol } : { mode: 'home' }, { push: false });
-    }).open());
+    del.addEventListener('click', () => this.askRemove(p, issue));
   }
 
   /** Lingue (codici) in cui c'è questa pubblicazione, oltre a quella attuale. */
@@ -1071,10 +1157,12 @@ class LibraryView extends ItemView {
     const back = pubLang(this.plugin.settings);
     let done = false;
     try {
-      if (!(await epubInfo(code, p.symbol, issue || ''))) return new Notice(t('Su jw.org non c’è un EPUB in {lingua} di questa pubblicazione.', { lingua: name }));
+      // Con un altro formato lo si sa solo scaricando
+      if (this.plugin.downloadFormat() === 'epub' && !(await epubInfo(code, p.symbol, issue || ''))) return new Notice(t('Su jw.org non c’è un EPUB in {lingua} di questa pubblicazione.', { lingua: name }));
       if (await hasBibleIn(this.plugin, code)) await this.plugin.setPubLang(code);
       else await downloadBible(this.plugin, code); // poi passa da sola a quella lingua
-      done = !!(await this.plugin.importFromJw(p.symbol, issue || '', () => {}, p.category));
+      done = !!(await this.plugin.downloadPub(p.symbol, issue || '', () => {}, p.category));
+      if (!done) new Notice(t('Su jw.org non c’è questa pubblicazione in {lingua}.', { lingua: name }));
       if (done && !d) await this.plugin.openLibraryAt(issue ? { mode: 'issue', sym: p.symbol, issue } : { mode: 'pub', sym: p.symbol });
     } catch (e) {
       if (!e.cancelled) new Notice(`${t('Scarica in {lingua}', { lingua: name })}: ${e.message || e}`);
@@ -1124,6 +1212,12 @@ class LibraryView extends ItemView {
   renderPub() {
     const p = this.lib.bySym.get(this.state.sym);
     if (!p) return this.renderHome();
+    // Un periodico ha una pagina sola, quella della sua categoria per anni
+    const cat = p.issues && this.lib.categories().find((c) => c.pubs.includes(p));
+    if (cat && cat.pubs.every((x) => x.issues)) {
+      this.state = { mode: 'cat', cat: cat.id };
+      return this.renderCat();
+    }
     const wrap = this.mainEl.createDiv('lmp-lib-page');
     if (p.issues) {
       this.pubHeader(wrap, p, p.issues[0].docs, t('{n} numeri · {m} articoli', { n: p.issues.length, m: p.docs.length }));
@@ -1945,12 +2039,9 @@ class LibraryView extends ItemView {
     }
   }
 
-  /** Tocco su parole evidenziate che hanno una nota: si apre il pannello di quel paragrafo. */
-  toggleDocNoteForMark(mid) {
-    const x = (this.docNotes || []).find((y) => y.mark && y.mark.id === mid);
-    if (!x || x.pid == null) return false;
-    this.openParPane(x.pid);
-    return true;
+  /** Nota collegata a un'evidenziazione del documento aperto. */
+  markNote(mid) {
+    return mid ? (this.docNotes || []).find((x) => x.mark && x.mark.id === mid && x.pid != null) : null;
   }
 
   /* ---------- video delle trascrizioni ---------- */
@@ -2276,7 +2367,7 @@ class LibraryView extends ItemView {
         const item = sec.createDiv('lmp-ref');
         item.createDiv({ cls: 'lmp-ref-label', text: r.label });
         const txt = item.createDiv({ cls: 'lmp-ref-text', text: '…' });
-        this.plugin.bible.previewRef(r.ref, r.label).then((x) => txt.setText(x ? x.text : '')).catch(() => txt.setText(''));
+        this.plugin.bible.previewRef(r.ref, r.label).then((x) => (x ? fillVerses(this.plugin, txt, x.data, x.ref, x.verses) : txt.setText(''))).catch(() => txt.setText(''));
         // si entra nel versetto qui nel pannello (approfondimenti e riferimenti), senza lasciare la pubblicazione
         item.addEventListener('click', () => this.goDeep(r.ref));
       }
@@ -2298,18 +2389,16 @@ class LibraryView extends ItemView {
             item.addClass('is-missing');
             txt.setText(t('Nella biblioteca c’è solo un estratto di «{titolo}», senza il punto citato. Tocca per aprirlo su jw.org.', { titolo: x.doc.title.replace(/^[“"«]+|[”"»]+$/g, '') }));
           } else if (r.pars.length) {
-            const p = await this.lib.paragraphText(x.doc, r.pars[0]).catch(() => '');
+            const p = await fillPar(this.plugin, txt, x.doc, r.pars[0], { max: 240 });
             if (token !== this.libPaneToken) return;
-            if (p) txt.setText(p.length > 240 ? `${p.slice(0, 240).trimEnd()}…` : p);
             // citazione lunga (o di più paragrafi): il resto qui, senza aprire la pubblicazione
             if (p && (p.length > 240 || r.pars.length > 1)) {
               const more = item.createEl('button', { cls: 'lmp-ref-more', text: t('Leggi di più') });
               more.addEventListener('click', async (evt) => {
                 evt.stopPropagation();
-                const all = await Promise.all(r.pars.map((n) => this.lib.paragraphText(x.doc, n).catch(() => '')));
-                txt.setText(all.filter(Boolean).join('\n\n'));
-                txt.addClass('is-full');
                 more.remove();
+                txt.empty();
+                for (const n of r.pars) await fillPar(this.plugin, txt.createDiv('lmp-cite-full'), x.doc, n);
               });
             }
           }
@@ -2318,9 +2407,7 @@ class LibraryView extends ItemView {
         item.addEventListener('click', (evt) => {
           if (!x.doc) return window.open(x.href);
           if (x.missing) return window.open(jwFinderUrl(this.plugin.settings, x.doc.id, x.pars[0]));
-          const go = (par) => this.navigate({ mode: 'doc', sym: x.doc.pub.symbol, doc: x.doc.id, par: par || undefined });
-          if (x.found.length && !(evt.metaKey || evt.ctrlKey)) new CitePreviewModal(this.plugin, x.doc, x.found, go).open();
-          else go(x.found[0]);
+          this.openCited(x.doc, x.found, '', evt);
         });
       }
     }
@@ -2361,10 +2448,7 @@ class LibraryView extends ItemView {
   /** Modulo per scrivere o modificare una nota sul paragrafo pid (vedi noteForm in ui.js). */
   docNoteForm(list, initial, pid, onCancel, before) {
     const d = this.currentDoc();
-    const marks = this.plugin.marksForDoc(this.state.doc).filter((m) => m.ranges.some((r) => r.v === pid));
     return noteForm(this.plugin, list, initial, {
-      marks,
-      markText: (m) => this.docMarkText(m),
       onCancel,
       before,
       onSave: async (note) => {
@@ -2392,14 +2476,15 @@ class LibraryView extends ItemView {
     const info = this.selInfo;
     if (!info || this.state.mode !== 'doc') return;
     const doc = this.state.doc;
-    const same = (m) => m.ranges.length === info.ranges.length && m.ranges.every((r, i) => r.v === info.ranges[i].v && r.s === info.ranges[i].s && r.e === info.ranges[i].e);
-    let mark = this.plugin.marksForDoc(doc).find(same);
+    let mark = info.mark && this.plugin.marks.find((m) => m.id === info.mark);
+    const known = mark && this.markNote(mark.id);
     if (!mark) {
       this.plugin.cutDocMarks(doc, info.ranges);
       mark = this.plugin.addDocMark(doc, this.plugin.ui.lastColor || 'yellow', info.ranges);
     }
     window.getSelection().removeAllRanges();
     this.hideSelectionBar();
+    if (known) return this.openParPane(known.pid); // ha già una nota: si apre quella
     this.applyDocMarks();
     const pid = info.ranges[0].v;
     this.pendingNote = { pid, title: info.text.replace(/\s+/g, ' ').trim(), mark: mark.id };
@@ -2454,12 +2539,11 @@ class LibraryView extends ItemView {
     if (token !== this.libPaneToken) return;
     const first = ref.verse || 1;
     const last = Math.max(first, ref.verseEnd || first);
-    const parts = [];
-    for (let v = first; data && v <= last; v++) {
-      const t = bible.verseText(data, v);
-      if (t) parts.push(last > first ? `${v} ${t}` : t);
-    }
-    content.createDiv({ cls: 'lmp-deep-text', text: parts.join(' ') || t('Testo non trovato.') });
+    const shownVerses = [];
+    for (let v = first; v <= last; v++) shownVerses.push(v);
+    const deepText = content.createDiv('lmp-deep-text');
+    // le note del versetto indicato hanno la loro sezione qui sotto
+    if (!fillVerses(this.plugin, deepText, data, ref, shownVerses, { notes: last > first })) deepText.setText(t('Testo non trovato.'));
     const book = bible.byNum.get(ref.book);
     const label = bible.refLabel(ref);
     const sc = this.plugin.scrabb;
@@ -2544,7 +2628,8 @@ class LibraryView extends ItemView {
         (l.ref ? bible.previewRef(l.ref, l.label) : bible.refPreview(l.link, l.label, src))
           .then((r) => {
             if (r) target = r.ref;
-            txt.setText(r ? r.text : '');
+            if (r) fillVerses(this.plugin, txt, r.data, r.ref, r.verses);
+            else txt.setText('');
           })
           .catch(() => txt.setText(''));
         item.addEventListener('click', () => target && this.goDeep(target));
@@ -2564,7 +2649,7 @@ class LibraryView extends ItemView {
 
     // Dove ne hai scritto nelle tue note
     if (book && ref.verse) {
-      const cites = this.plugin.noteIndex.lookup(book.num, ref.chapter, ref.verse).filter((e) => !noteFile || e.path !== noteFile.path);
+      const cites = this.plugin.noteIndex.cites(book.num, ref.chapter, ref.verse).filter((e) => !noteFile || e.path !== noteFile.path);
       if (cites.length) {
         shown++;
         const sec = this.libSection(content, t('Nelle mie note'), new Set(cites.map((e) => e.path)).size);
@@ -2606,15 +2691,12 @@ class LibraryView extends ItemView {
       else if (a.hasClass('internal-link')) {
         const f = bible.resolveLink(href, src);
         r = (f && bible.refFromFile(f)) || bible.refFromLinkpath(href.split('#')[0]);
-        // pubblicazione della biblioteca ("Citato in"): anteprima dei paragrafi, poi si apre qui (⌘/Ctrl-clic: subito)
+        // pubblicazione della biblioteca ("Citato in"): anteprima dei paragrafi, poi si apre qui o in una scheda nuova
         const doc = !r && f && this.lib.byFile && this.lib.byFile.get(f.basename);
         if (doc) {
           evt.preventDefault();
           evt.stopPropagation();
-          const go = (par) => this.navigate({ mode: 'doc', sym: doc.pub.symbol, doc: doc.id, par: par || undefined });
-          const pars = citedPars(a, href);
-          if (pars.length && !(evt.metaKey || evt.ctrlKey)) new CitePreviewModal(this.plugin, doc, pars, go).open();
-          else go(pars[0]);
+          this.openCited(doc, citedPars(a, href), '', evt);
           return;
         }
       }
@@ -2693,8 +2775,10 @@ class LibraryView extends ItemView {
     const range = sel.getRangeAt(0);
     if (!this.docBody.contains(range.commonAncestorContainer)) return null;
     const byP = new Map();
+    const words = [];
     this.docBody.querySelectorAll('[data-pid] .lmp-w').forEach((el) => {
       if (!range.intersectsNode(el)) return;
+      words.push(el);
       const v = +el.closest('[data-pid]').dataset.pid;
       const t = +el.dataset.t;
       const r = byP.get(v);
@@ -2705,7 +2789,7 @@ class LibraryView extends ItemView {
       }
     });
     if (!byP.size) return null;
-    return { ranges: [...byP.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString() };
+    return { ranges: [...byP.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString(), mark: selectedMark(this.docBody, words) };
   }
 
   buildSelectionBar() {
@@ -2713,13 +2797,13 @@ class LibraryView extends ItemView {
     bar.hide();
     bar.addEventListener('mousedown', (e) => e.preventDefault());
     for (const h of HIGHLIGHTS) {
-      const dot = bar.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'aria-label': t('Evidenzia: {colore}', { colore: t(h.label) }) } });
+      const dot = bar.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'data-color': h.id, 'aria-label': t('Evidenzia: {colore}', { colore: t(h.label) }) } });
       dot.addEventListener('click', () => this.applySelection(h.id));
     }
     const erase = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Rimuovi evidenziazione') } });
     setIcon(erase, 'eraser');
     erase.addEventListener('click', () => this.applySelection(null));
-    const note = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Nota sul testo selezionato') } });
+    const note = (this.selNote = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Nota sul testo selezionato') } }));
     setIcon(note, 'sticky-note');
     note.addEventListener('click', () => this.noteFromSelection());
     const scr = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Collega a una scheda SCRABB') } });
@@ -2758,6 +2842,7 @@ class LibraryView extends ItemView {
     const same = this.selInfo && this.selInfo.text === info.text;
     this.selInfo = info;
     this.selBar.show();
+    paintSelBar(this, this.plugin.marks.find((m) => m.id === info.mark), !!this.markNote(info.mark));
     if (!same) {
       showDefinition(this, this.selDef, info.text, (def) => {
         window.getSelection().removeAllRanges();
@@ -2776,14 +2861,18 @@ class LibraryView extends ItemView {
   applySelection(color) {
     const info = this.selInfo;
     if (!info || this.state.mode !== 'doc') return;
-    this.plugin.cutDocMarks(this.state.doc, info.ranges);
-    if (color) {
-      this.plugin.addDocMark(this.state.doc, color, info.ranges);
-      this.plugin.ui.lastColor = color;
+    const mark = info.mark && this.plugin.marks.find((m) => m.id === info.mark);
+    const known = mark && this.markNote(mark.id);
+    if (mark && color) this.plugin.recolorMark(mark, color);
+    else {
+      this.plugin.cutDocMarks(this.state.doc, mark ? mark.ranges : info.ranges);
+      if (color) this.plugin.addDocMark(this.state.doc, color, info.ranges);
     }
+    if (color) this.plugin.ui.lastColor = color;
     window.getSelection().removeAllRanges();
     this.hideSelectionBar();
     this.applyDocMarks();
+    if (known) this.renderDocNotes(true); // il quadratino prende il colore nuovo
   }
 
   /** Link nei documenti: altri documenti si aprono qui, i versetti nel lettore della Bibbia. */
@@ -2815,8 +2904,14 @@ class LibraryView extends ItemView {
       }
       if (sel && !sel.isCollapsed) return;
       const w = target.closest('.lmp-w[data-mid], .lmp-sp[data-mid]');
-      if (w && this.toggleDocNoteForMark(w.dataset.mid)) return;
       const block = target.closest('[data-pid]');
+      // Su un'evidenziazione: la barra per cambiarle colore, toglierla o scriverci una nota
+      if (w) {
+        this.hideParOffer();
+        if (this.paneMode && block && this.panePar !== +block.dataset.pid) this.openParPane(+block.dataset.pid);
+        window.setTimeout(() => this.docBody && selectMark(this.docBody, w.dataset.mid), 0);
+        return;
+      }
       if (target.closest('.lmp-par-offer')) return;
       this.hideParOffer();
       if (!block || !this.docWrap || !this.docWrap.contains(block)) return this.pickPar(null);
@@ -2855,7 +2950,7 @@ class LibraryView extends ItemView {
       evt.preventDefault();
       evt.stopPropagation();
       const p = /[?&]par=(\d+)/.exec(href);
-      this.openCited(this.lib.byDocId.get(docid[1]), p ? [+p[1]] : [], a.textContent);
+      this.openCited(this.lib.byDocId.get(docid[1]), p ? [+p[1]] : [], a.textContent, evt);
       return;
     }
     if (!a.hasClass('internal-link')) return;
@@ -2866,18 +2961,20 @@ class LibraryView extends ItemView {
     if (d) {
       evt.preventDefault();
       evt.stopPropagation();
-      this.openCited(d, ownPars(a.dataset.href || href), a.textContent);
+      this.openCited(d, ownPars(a.dataset.href || href), a.textContent, evt);
     }
   }
 
-  /** Apre un rimando al paragrafo citato; se il documento è un estratto senza quel punto, su jw.org. */
-  async openCited(d, pars, label) {
-    const r = await this.lib.citedIn(d, pars, label);
-    if (r.missing) {
-      new Notice(t('Nella biblioteca c’è solo un estratto di «{titolo}», senza il punto citato: lo apro su jw.org.', { titolo: d.title.replace(/^[“"«]+|[”"»]+$/g, '') }));
-      return window.open(jwFinderUrl(this.plugin.settings, d.id, pars[0]));
-    }
-    this.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id, par: r.pars[0] || undefined });
+  /**
+   * Rimando a una pubblicazione: la sua anteprima in una finestra (si resta dove si è), da lì si apre qui o in una scheda
+   * nuova. ⌘/Ctrl-clic: subito in una scheda nuova. Dentro lo stesso documento, o dall'indice della stessa pubblicazione, si va lì.
+   */
+  openCited(d, pars, label, evt) {
+    if (evt && (evt.metaKey || evt.ctrlKey)) return this.plugin.openLibraryDocInNewTab(d, pars[0]);
+    const go = (par) => this.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id, par: par || undefined });
+    const cur = this.currentDoc();
+    if (cur && (cur.id === d.id || (!pars.length && cur.pub === d.pub && cur.issue === d.issue))) return go(pars[0]);
+    new CitePreviewModal(this.plugin, d, pars, go, label).open();
   }
 }
 

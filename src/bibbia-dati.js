@@ -460,7 +460,7 @@ class BibleData {
       })
       .filter(Boolean)
       .join(' ');
-    return { ref: { ...ref, verseEnd: verses.length > 1 ? verses[verses.length - 1] : undefined }, text };
+    return { ref: { ...ref, verseEnd: verses.length > 1 ? verses[verses.length - 1] : undefined }, text, data, verses };
   }
 
   findBook(key) {

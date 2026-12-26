@@ -1,5 +1,24 @@
 # Novità
 
+## 0.29.0 — 2026-12-26
+
+### Novità
+- **Periodici per anno**: Torre di Guardia, Svegliatevi! e gli altri hanno una pagina sola, con i numeri divisi per anno.
+- **Scarica o apri**: toccando un numero nuovo che non hai ancora, scegli se scaricarlo o aprirlo su jw.org.
+- **Evidenziazioni e note ovunque**: nei popup, nel pannello di studio e nelle anteprime vedi le tue evidenziazioni, e un’icona apre le note.
+- **Riferimenti in un popup**: tocca una pubblicazione citata per leggerla senza lasciare la pagina, e se vuoi aprila in una nuova scheda di Lampada.
+
+### Miglioramenti
+- Tocca un’evidenziazione per cambiarle colore o aggiungere una nota. Il modulo della nota è più semplice.
+- Se si aggiornano più plugin insieme, le novità escono in una finestra sola.
+
+### Correzioni
+- «Nelle mie note» non mostra più le note di JW Library®, che hanno già la loro sezione.
+- Cambiando colore a un’evidenziazione, la sua nota resta collegata.
+- I download usano sempre il formato scelto nelle impostazioni, anche da Oggi e per i numeri nuovi.
+- Le pubblicazioni di cui c’è solo qualche paragrafo citato non risultano più già scaricate.
+- Le anteprime delle pubblicazioni non mostrano più trattini bassi al posto del corsivo.
+
 ## 0.28.3 — 2026-12-21
 
 ### Miglioramenti

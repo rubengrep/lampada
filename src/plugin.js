@@ -1,10 +1,11 @@
 import { Plugin, MarkdownView, Notice, TFile, setIcon, debounce, Platform, normalizePath } from 'obsidian';
+import { fillVerses } from './citazioni.js';
 import { BibleData } from './bibbia-dati.js';
 import { BibleDownloadModal, epubInfo } from './bibbia-epub.js';
 import { EpubImportModal, findNewIssues, importInfo, runNewIssues } from './biblioteca-epub.js';
 import { GotoModal, NoteRefsModal, RefSuggest, SearchModal } from './bibbia-modali.js';
 import { BibleView } from './bibbia-vista.js';
-import { LIB_VIEW_TYPE, LibraryData } from './biblioteca-dati.js';
+import { LIB_VIEW_TYPE, LibraryData, hasOwnDocs } from './biblioteca-dati.js';
 import { LibraryView } from './biblioteca-vista.js';
 import { CHAT_VIEW_TYPE, LibraryChatView, LibrarySearch } from './chat-biblioteca.js';
 import { APP_VIEW_TYPE, LampadaView } from './guscio.js';
@@ -1313,10 +1314,10 @@ class LampadaPlugin extends Plugin {
    * Scarica una pubblicazione o un numero: prima nel formato preferito, poi negli altri (EPUB da jw.org con la conferma,
    * gli altri dall'estensione, hook downloadPub). { symbol, issue, title, skipped? } o null se non c'è in nessuno; gli errori salgono.
    */
-  async downloadPub(symbol, issue = '', progress = () => {}) {
+  async downloadPub(symbol, issue = '', progress = () => {}, category = '') {
     const pref = this.downloadFormat();
     for (const format of [pref, ...this.downloadFormats().map((f) => f.id).filter((id) => id !== pref)]) {
-      const r = format === 'epub' ? await this.importFromJw(symbol, issue, progress) : await this.ask('downloadPub', { symbol, issue, format }, progress);
+      const r = format === 'epub' ? await this.importFromJw(symbol, issue, progress, category) : await this.ask('downloadPub', { symbol, issue, format }, progress);
       if (!r) continue;
       if (format !== 'epub') await this.refresh();
       return r;
@@ -1341,7 +1342,7 @@ class LampadaPlugin extends Plugin {
   /** Numeri nuovi non ancora nella biblioteca (scaricati intanto, anche da un'altra fonte, spariscono). */
   pendingIssues() {
     const lib = this.library;
-    return ((this.ui.newIssues && this.ui.newIssues.list) || []).filter((x) => !(lib.bySym && lib.bySym.get(x.symbol)?.issues?.some((i) => String(i.key).startsWith(x.issue))));
+    return ((this.ui.newIssues && this.ui.newIssues.list) || []).filter((x) => !(lib.bySym && lib.bySym.get(x.symbol)?.issues?.some((i) => String(i.key).startsWith(x.issue) && hasOwnDocs(i.docs))));
   }
 
   /**
@@ -1384,6 +1385,15 @@ class LampadaPlugin extends Plugin {
     await leaf.setViewState({ type: APP_VIEW_TYPE, active: true, state });
     await this.app.workspace.revealLeaf(leaf);
     this.lastShellLeaf = leaf;
+  }
+
+  /** Un documento della biblioteca in una scheda nuova (le altre restano dove sono). */
+  async openLibraryDocInNewTab(d, par) {
+    const state = { mode: 'doc', sym: d.pub.symbol, doc: d.id, par: par ?? undefined };
+    if (this.settings.appShell) return this.openShellTab({ area: 'lib', lib: state });
+    const leaf = this.app.workspace.getLeaf('tab');
+    await leaf.setViewState({ type: LIB_VIEW_TYPE, active: true, state });
+    await this.app.workspace.revealLeaf(leaf);
   }
 
   async openLibraryDoc(d, par) {
@@ -1670,6 +1680,13 @@ class LampadaPlugin extends Plugin {
     this.rebuildMarkIndex();
     this.requestSave(true);
     return m;
+  }
+
+  /** Cambia colore tenendo la stessa evidenziazione (stesso id): le note collegate restano collegate. */
+  recolorMark(m, color) {
+    if (m.color === color) return;
+    Object.assign(m, { color, mod: true, t: Date.now() });
+    this.requestSave(true);
   }
 
   deleteMark(m) {
@@ -2219,8 +2236,7 @@ class LampadaPlugin extends Plugin {
       if (this.hoverInfo !== info) return;
       let verses = this.bible.versesOf(info.ref);
       if (!verses.length) verses = [1, 2, 3].filter((v) => data.verseLines.has(v));
-      const text = verses.map((v) => (verses.length > 1 ? `${v} ` : '') + this.bible.verseText(data, v)).join(' ');
-      body.setText(text.length > 900 ? text.slice(0, 900) + '…' : text);
+      fillVerses(this, body, data, info.ref, verses, { max: 900 });
     } catch (e) {
       body.setText(t('Testo non disponibile.'));
     }

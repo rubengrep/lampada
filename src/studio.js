@@ -1,4 +1,5 @@
 import { Menu, Modal, Notice, requestUrl, setIcon } from 'obsidian';
+import { fillVerses } from './citazioni.js';
 import { fileMeta, mdFiles, readFile } from './file.js';
 import { t } from './lingua.js';
 import { BIBLE_LANGS } from './bibbia-epub.js';
@@ -284,7 +285,8 @@ class ParallelModal extends Modal {
             for (const v of list) {
               const p = body.createDiv('lmp-par-verse');
               p.createSpan({ cls: 'lmp-par-vnum', text: String(v) });
-              p.appendText(' ' + bible.verseText(data, v));
+              p.appendText(' ');
+              fillVerses(this.plugin, p.createSpan(), data, ref, [v]);
             }
           })
           .catch(() => body.setText(t('Testo non trovato.')));
