@@ -1,5 +1,14 @@
 # Novità
 
+## 0.32.0 — 2026-12-27
+
+### Novità
+- **Backup per JW Library®**: ora contiene anche i segnalibri nuovi (fino a dieci per pubblicazione, come nell’app) e le etichette delle note.
+
+### Correzioni
+- Una nota modificata in JW Library® dopo la prima importazione non torna più al testo vecchio quando esporti: importando un backup più recente si aggiorna anche qui. Se l’hai cambiata da tutte e due le parti, restano tutti e due i testi.
+- Il backup si crea anche se hai note su una pubblicazione che non è più in biblioteca.
+
 ## 0.31.1 — 2026-12-27
 
 ### Miglioramenti

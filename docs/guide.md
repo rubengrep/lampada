@@ -301,7 +301,7 @@ Every other field remains yours: Lampada does not use it and shows it in “Edit
 
 - The Bible references in your notes (“Joh 3:16”, links, and wikilinks) become **clickable**, with a preview. Each verse knows in which of your notes it appears (“In my notes”).
 - Type `@joh 3:16` to insert the verse, or turn references typed by hand into links.
-- **`.jwlibrary` backup**: import notes, highlights, bookmarks, tags, and answers from a backup, and export a backup with the changes made in Obsidian.
+- **`.jwlibrary` backup**: import notes, highlights, bookmarks, tags, and answers from a backup, and export a backup with the changes made in Obsidian. Import a newer backup whenever you like: notes changed in JW Library® are updated here too, those changed only here stay as they are, and if you changed the same text in both places Lampada keeps both.
 
 ### Ask: search and answers with sources
 

@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { loadPlugin } = require('./fake-obsidian');
-const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, writeBookmarks, writeTags, langOfMeps, mepsOf } = loadPlugin(process.argv[2])._test;
+const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, updateNotes, writeBookmarks, writeTags, langOfMeps, mepsOf } = loadPlugin(process.argv[2])._test;
 
 // Long title: on import it is cut to 160 characters; if the cut ends with a space, on export
 // the whole title from the backup must remain (before it was replaced by the cut one).
@@ -27,6 +27,29 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
   assert.strictEqual(blk.content, 'testo');
   const [base] = parseJwlBlocks(formatNoteBlock({ guid: 'ABCDEF12-3457', title: 'T', content: '', tags: [], linkLine: '**T** · [Apri in JW Library](jwlibrary:///finder?docid=5)' }));
   assert.deepStrictEqual(base.doc, { doc: '5', par: null, lang: undefined });
+}
+
+// Importing again: changes made in the app go in, those made here stay, a text changed on both sides is kept twice.
+{
+  const note = (content, day, more) => ({ guid: 'ABCDEF12-3456', title: 'T', content, tags: ['a'], modified: `2026-01-0${day}T10:00:00Z`, ...more });
+  const map = (n) => new Map(n ? [[n.guid, n]] : []);
+  const file = (n) => `---\ntags: []\n---\n> [!quote] v\n\n${jwlNoteBlock(n)}\n\n### Mia\ntesto libero\n`;
+  const run = (here, now, old) => {
+    const r = updateNotes(file(here), map(now), map(old));
+    assert.ok(r.text.startsWith('---\ntags: []\n---\n> [!quote] v\n') && r.text.endsWith('\n\n### Mia\ntesto libero\n'), 'the rest of the file stays');
+    assert.strictEqual(updateNotes(r.text, map(now), map(now)).updated, 0, 'the same backup again changes nothing');
+    const [b] = parseJwlBlocks(r.text);
+    return [b.title, b.content, b.tags, r.updated, r.both];
+  };
+  const old = note('uno', 1);
+  assert.deepStrictEqual(run(old, old, old), ['T', 'uno', ['a'], 0, 0]);
+  assert.deepStrictEqual(run(old, note('due', 2, { title: 'T2', tags: ['b'] }), old), ['T2', 'due', ['b'], 1, 0], 'changed in the app');
+  assert.deepStrictEqual(run(note('mio', 1), old, old), ['T', 'mio', ['a'], 0, 0], 'changed here');
+  assert.deepStrictEqual(run(note('mio', 1), note('due', 2), old), ['T', 'mio\n\n*Testo in JW Library®:*\n\ndue', ['a'], 1, 1], 'changed on both sides');
+  assert.deepStrictEqual(run(note('mio', 1), note('due', 2), null).slice(3), [1, 1], 'previous backup unknown: nothing is lost');
+  assert.deepStrictEqual(run(note('uno', 1, { title: 'Mio' }), note('due', 2, { title: 'Suo' }), old), ['Mio', 'due\n\n*Titolo in JW Library®:* Suo', ['a'], 1, 1]);
+  assert.deepStrictEqual(run(note('due', 2), old, note('due', 2)), ['T', 'due', ['a'], 0, 0], 'an older backup does not bring the old text back');
+  assert.strictEqual(updateNotes(file(old), map(note('due\n# titolo\ntre', 2)), map(old)).updated, 0, 'text with headings: not touched');
 }
 
 (async () => {

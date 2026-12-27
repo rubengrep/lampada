@@ -302,7 +302,7 @@ Ogni altro campo resta tuo: Lampada non lo usa e lo mostra in «Modifica → Alt
 
 - I riferimenti biblici scritti nelle tue note ("Gv 3:16", link e wikilink) diventano **cliccabili**, con anteprima. Ogni versetto sa in quali tue note compare ("Nelle mie note").
 - Scrivi `@gv 3:16` per inserire il versetto, oppure converti in link i riferimenti scritti a mano.
-- **Backup delle note `.jwlibrary`**: importi note, evidenziazioni, segnalibri, tag e risposte da un backup, ed esporti un backup con le modifiche fatte in Obsidian.
+- **Backup delle note `.jwlibrary`**: importi note, evidenziazioni, segnalibri, tag e risposte da un backup, ed esporti un backup con le modifiche fatte in Obsidian. Puoi importare un backup più recente quando vuoi: le note cambiate in JW Library® si aggiornano anche qui, quelle cambiate solo qui restano come sono e, se hai cambiato lo stesso testo da tutte e due le parti, Lampada li tiene entrambi.
 
 ### Chiedi: ricerca e risposte con le fonti
 

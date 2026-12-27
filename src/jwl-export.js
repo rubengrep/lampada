@@ -1,7 +1,7 @@
 import { Modal, Setting, normalizePath } from 'obsidian';
 import { JWL_COLORS, jwlTag, langOfMeps, mepsOf, unzipEntries } from './jwl-formats.js';
 import { baseLang } from './constants.js';
-import { JwlImportModal, JwlImporter } from './jwl-import.js';
+import { JwlImportModal, JwlImporter, wholeNote } from './jwl-import.js';
 import { JWL_MARKER_RE, jwTokenCount, parseCode } from './text.js';
 import { t } from './i18n.js';
 import { bookmarkKey } from './ui.js';
@@ -298,7 +298,7 @@ class JwlExporter {
       // Document of a publication: Location with DocumentId, symbol and issue (e.g. 20150801, 20170100; books: 0)
       const docLocationId = (m) => {
         const d = lib.byDocId.get(String(m.doc));
-        const k = (m.loc && m.loc.k) || (d && d.pub.symbol);
+        const k = (m.loc && m.loc.k) || (d && d.pub.symbol) || null; // null = publication no longer in the library
         let i = m.loc ? m.loc.i : 0;
         if (!m.loc && d && d.issue && /^\d{6,8}$/.test(d.issue)) i = +d.issue.padEnd(8, '0');
         const lang = m.loc && m.loc.lang != null ? m.loc.lang : mepsOf(m.lang, baseLang(this.plugin.settings));
@@ -394,6 +394,8 @@ class JwlExporter {
             const sameTitle = sameNoteTitle(blk.title, row.title);
             const sameContent = blk.content === (row.content || '').replace(/\r\n/g, '\n').trim();
             if (sameTitle && sameContent) continue;
+            // Text with headings: from the vault only its first part is read, the one of the backup stays.
+            if (!wholeNote({ guid: blk.guid, title: row.title, content: row.content })) continue;
             exec("UPDATE Note SET Title = ?, Content = ?, LastModified = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE NoteId = ?", [
               sameTitle ? row.title : blk.title,
               blk.content,

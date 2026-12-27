@@ -3,9 +3,58 @@ import { Modal, Setting, normalizePath } from 'obsidian';
 import SQLJS_CODE from '../vendor/sql-wasm.txt';
 import SQLJS_WASM from '../vendor/sql-wasm.wasm';
 import { buildJwlPlan, formatIssue, jwlNoteBlock, safeFileName, unzipEntries } from './jwl-formats.js';
-import { jwLibraryUrl, sleep, verseCode } from './text.js';
+import { formatNoteBlock, jwLibraryUrl, parseNoteFile, sleep, verseCode } from './text.js';
 import { t, tLabel } from './i18n.js';
 import { baseLang } from './constants.js';
+
+/** The note as it is read back from the vault; null if its text has headings or lines that split the block (it cannot be read back whole). */
+function wholeNote(n) {
+  const { blocks, rest } = parseNoteFile(jwlNoteBlock({ ...n, tags: [], modified: '2000-01-01' }));
+  return blocks.length === 1 && !rest.trim() ? blocks[0] : null;
+}
+
+/**
+ * Brings into the text of a vault file the changes made in JW Library® to notes already imported. `now` and `old` are the
+ * notes (guid → note of buildJwlPlan) of the new backup and of the previous one, the last state both sides shared: what
+ * changed only here stays, what changed only in the app is taken, a text changed on both sides is kept twice.
+ * ponytail: a backup exported here but never restored counts as shared; its text stays in the exported file.
+ */
+function updateNotes(text, now, old) {
+  const res = { text, updated: 0, both: 0 };
+  const { lines, blocks } = parseNoteFile(text);
+  for (const b of blocks.reverse()) {
+    const n = now.get(b.guid);
+    const app = n && wholeNote(n);
+    if (!app) continue;
+    const o = old.get(b.guid);
+    if (o && Date.parse(n.modified) < Date.parse(o.modified)) continue; // a backup older than the previous one
+    const was = (o && wholeNote(o)) || {};
+    const pick = (k) => (b[k] === app[k] || b[k] === was[k] ? app[k] : app[k] === was[k] ? b[k] : null);
+    let title = pick('title');
+    let content = pick('content');
+    let both = false;
+    if (content === null) {
+      both = !b.content.includes(app.content);
+      content = both ? `${b.content}\n\n*Testo in JW Library®:*\n\n${app.content}` : b.content;
+    }
+    if (title === null) {
+      title = b.title;
+      if (!content.includes(app.title)) {
+        both = true;
+        content = `${content}\n\n*Titolo in JW Library®:* ${app.title}`.trim();
+      }
+    }
+    const had = o ? o.tags : [];
+    const tags = [...new Set([...b.tags.filter((x) => n.tags.includes(x) || !had.includes(x)), ...n.tags.filter((x) => !had.includes(x))])];
+    if (title === b.title && content === b.content && tags.join(' ') === b.tags.join(' ')) continue;
+    const date = n.modified ? `*JW Library · ${String(n.modified).slice(0, 10)}*` : b.date;
+    lines.splice(b.start, b.end - b.start, ...formatNoteBlock({ ...b, title, content, tags, date }).split('\n'), '');
+    res.updated++;
+    if (both) res.both++;
+  }
+  if (res.updated) res.text = lines.join('\n');
+  return res;
+}
 
 class JwlImporter {
   constructor(plugin) {
@@ -83,6 +132,30 @@ class JwlImporter {
     return todo.length;
   }
 
+  /** Changes made in the app to notes already in the vault (updateNotes on each file). */
+  async updateVaultNotes(SQL, plan, res) {
+    const byGuid = (p) => new Map([...p.bibleNotes, ...p.pubNotes].map((n) => [n.guid, n]));
+    const a = this.app.vault.adapter;
+    let old = new Map();
+    if (await a.exists(this.plugin.jwlBasePath)) {
+      const entries = await unzipEntries(await a.readBinary(this.plugin.jwlBasePath));
+      const db = entries[Object.keys(entries).find((n) => n.endsWith('.db'))];
+      old = byGuid(buildJwlPlan(SQL, db, { validCode: () => false, hasDoc: () => false }));
+    }
+    const now = byGuid(plan);
+    const folder = `${normalizePath(this.plugin.settings.notesFolder)}/`;
+    for (const f of this.app.vault.getMarkdownFiles().filter((x) => x.path.startsWith(folder))) {
+      const text = await this.app.vault.cachedRead(f);
+      if (!text.includes('<!-- jwl:') || !updateNotes(text, now, old).updated) continue;
+      await this.app.vault.process(f, (cur) => {
+        const r = updateNotes(cur, now, old);
+        res.updated += r.updated;
+        res.both += r.both;
+        return r.text;
+      });
+    }
+  }
+
   get baseFolder() {
     return normalizePath(`${this.plugin.settings.notesFolder}/JW Library`);
   }
@@ -93,13 +166,28 @@ class JwlImporter {
     const entries = await unzipEntries(buffer);
     const dbName = Object.keys(entries).find((n) => n.endsWith('.db'));
     if (!dbName) throw new Error(t('The backup doesn’t contain the notes database (userData.db).'));
-    // The backup stays as the base for export: it also contains everything Obsidian doesn't show.
     let manifest = {};
     try {
       manifest = JSON.parse(new TextDecoder().decode(entries['manifest.json']));
     } catch (e) {
       /* missing manifest */
     }
+    const SQL = await this.loadSqlJs(progress);
+    progress(t('Reading notes and highlights…'));
+    await this.plugin.library.ensureLoaded().catch(() => null);
+    const lib = this.plugin.library;
+    const plan = buildJwlPlan(SQL, entries[dbName], {
+      validCode: (b, c, v) => this.bible.validCodes.has(verseCode(b, c, v)),
+      hasDoc: (d) => lib.byDocId.has(String(d)),
+      lang: this.plugin.langField().lang, // open language (undefined = base language): hasDoc applies only to that one
+      base: baseLang(this.plugin.settings),
+    });
+    const res = { highlights: 0, bookmarks: 0, bibleNotes: 0, bibleFiles: 0, pubNotes: 0, pubFiles: 0, skipped: 0, updated: 0, both: 0 };
+
+    // Also with the notes turned off: the export would put the old text back in the app. Before the new base is written:
+    // if something fails, importing again finds the previous one still there.
+    await this.updateVaultNotes(SQL, plan, res);
+    // The backup stays as the base for export: it also contains everything Obsidian doesn't show.
     await this.ensureFolder(this.baseFolder);
     const basePath = this.plugin.jwlBasePath;
     await this.app.vault.adapter.writeBinary(basePath, buffer);
@@ -111,17 +199,6 @@ class JwlImporter {
       importedAt: new Date().toISOString(),
     };
     this.plugin.tagNames = null;
-    const SQL = await this.loadSqlJs(progress);
-    progress(t('Reading notes and highlights…'));
-    await this.plugin.library.ensureLoaded().catch(() => null);
-    const lib = this.plugin.library;
-    const plan = buildJwlPlan(SQL, entries[dbName], {
-      validCode: (b, c, v) => this.bible.validCodes.has(verseCode(b, c, v)),
-      hasDoc: (d) => lib.byDocId.has(String(d)),
-      lang: this.plugin.langField().lang, // open language (undefined = base language): hasDoc applies only to that one
-      base: baseLang(this.plugin.settings),
-    });
-    const res = { highlights: 0, bookmarks: 0, bibleNotes: 0, bibleFiles: 0, pubNotes: 0, pubFiles: 0, skipped: 0 };
 
     if (opts.highlights) {
       // The backup's highlights replace those imported before; those created here and not yet exported remain.
@@ -250,7 +327,7 @@ class JwlImportModal extends Modal {
     const { contentEl } = this;
     this.titleEl.setText(t('Import JW Library® backup'));
     contentEl.createEl('p', {
-      text: t('Choose a .jwlibrary file (in JW Library®: Settings → Backup and Restore → Create a Backup). You can import newer backups again: notes already imported are skipped.'),
+      text: t('Choose a .jwlibrary file (in JW Library®: Settings → Backup and Restore → Create a Backup). You can import newer backups again: notes already imported take the changes made in the app.'),
       cls: 'setting-item-description',
     });
     const opt = (key, name, desc) =>
@@ -285,6 +362,8 @@ class JwlImportModal extends Modal {
         if (res.docHighlights) ul.createEl('li', { text: t('{n} highlights on publications in the vault', { n: res.docHighlights }) });
         ul.createEl('li', { text: t('{n} bookmarks', { n: res.bookmarks }) });
         ul.createEl('li', { text: t('{n} publication notes ({files} files)', { n: res.pubNotes, files: res.pubFiles }) });
+        if (res.updated) ul.createEl('li', { text: t('{n} notes updated with the changes made in JW Library®', { n: res.updated }) });
+        if (res.both) ul.createEl('li', { text: t('{n} notes changed both here and in JW Library®: both texts kept', { n: res.both }) });
         if (res.skipped) ul.createEl('li', { text: t('{n} notes already there, skipped', { n: res.skipped }) });
         for (const v of this.plugin.views()) if (v.state.mode === 'reader') v.decorateVerses();
         this.plugin.noteIndex.build();
@@ -300,4 +379,4 @@ class JwlImportModal extends Modal {
   }
 }
 
-export { JwlImporter, JwlImportModal };
+export { updateNotes, wholeNote, JwlImporter, JwlImportModal };
