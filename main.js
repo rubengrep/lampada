@@ -14361,7 +14361,9 @@ var ScrabbView = class extends import_obsidian14.ItemView {
       else open(p);
     });
     find.addEventListener("input", () => miss.empty());
-    new ResizeObserver(() => map.invalidateSize()).observe(box);
+    const resized = new ResizeObserver(() => map.invalidateSize());
+    resized.observe(box);
+    map.on("unload", () => resized.disconnect());
   }
   /** Route elevation change: requested from the network only with the button; the result stays until the route changes. */
   drawClimb(el, route) {
