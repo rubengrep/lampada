@@ -79,8 +79,23 @@ async function prepare(lang) {
   return vault;
 }
 
+/**
+ * Study Bible, encyclopaedia and places: from the library of the vault this plugin is in (only read, only
+ * publications: no notes). Without them the panel has fewer sections and the shots that need them stay emptier.
+ */
+function addStudy(lang, vault) {
+  const own = path.join(root, '..', '..', '..', '.lampada', ...(lang === 'it' ? [] : ['E']));
+  const copy = (rel) => {
+    const [a, b] = [path.join(own, rel), path.join(vault, '.lampada', rel)];
+    if (fs.existsSync(a) && !fs.existsSync(b)) fs.cpSync(a, b, { recursive: true, mode: fs.constants.COPYFILE_FICLONE });
+  };
+  for (const s of ['nwtsty', 'nwtstg', 'it']) [`markdown/${s}`, `markdown/index/${s}.json`, `markdown/_media/${s}`].forEach(copy);
+  ['data/reference-bible', 'data/map-labels.json', 'data/places-geo.json'].forEach(copy);
+}
+
 async function shots(lang, only) {
   const vault = await prepare(lang);
+  addStudy(lang, vault);
   const raw = path.join(cache, `readme-shots-${lang}`);
   fs.mkdirSync(raw, { recursive: true });
   // Notes and highlights of the previous run (example ones, written again below).
@@ -102,6 +117,7 @@ async function shots(lang, only) {
       p.settings.seenVersion = p.manifest.version;
       p.checkNewIssues = async () => [];
       await p.library.ensureLoaded(); await p.bible.ensureLoaded();
+      if (p.bible.bibles.length > 1 && p.library.bySym.get('nwtsty')) await p.setBible('nwtsty').catch(() => null);
       const errors = [];
       p.marks.length = 0;
       for (const x of D.marks) try {
@@ -158,7 +174,7 @@ async function shots(lang, only) {
 }
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PLATES = { hero: 690, bible: 560, verse: 730, word: 680, ask: 670, 'tool-colours': 660, 'tool-preview': 660, 'tool-text': 660, 'tool-lines': 660, notes: 560, meetings: 580, languages: 560, search: 560, scrabb: 580, places: 580, devices: 600 }; // heights in readme-images.html
+const PLATES = { hero: 690, bible: 560, verse: 976, refs: 800, word: 800, journey: 611, parallels: 678, ask: 670, 'tool-colours': 660, 'tool-preview': 660, 'tool-text': 660, 'tool-lines': 660, 'tool-refs': 660, 'tool-card': 660, notes: 560, meetings: 580, languages: 560, search: 800, scrabb: 580, places: 580, devices: 600 }; // heights in readme-images.html
 const run = promisify(execFile);
 
 /** The coloured frames with the shots inside → docs/<lang>/<name>.webp. */

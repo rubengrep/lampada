@@ -14,11 +14,12 @@ const fold = (s) => [...String(s)].map((c) => norm(c).replace(/[’‘`]/g, "'")
 
 /** "peccati" → stem "peccat" (finds peccato, peccatore…); short words and phrases stay whole. */
 function wordKey(word) {
-  const w = fold(word).replace(/[^\p{L}\p{M}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  const w = fold(String(word).replace(/[·ʹ]/g, '')).replace(/[^\p{L}\p{M}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   if (!w) return null;
   const stem = !w.includes(' ') && w.length > 4 ? w.replace(/[aeiou]+$/, '') : w;
-  const esc = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return { word: w, re: new RegExp(`(^|[^\\p{L}\\p{M}])(${esc}${stem === w ? '' : '[\\p{L}\\p{M}]*'})(?![\\p{L}\\p{M}])`, 'gu') };
+  // The English Bible writes names with pronunciation marks ("Sa·marʹi·a"): they can be after any letter.
+  const esc = [...stem].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[·ʹ]*');
+  return { word: w, re: new RegExp(`(^|[^\\p{L}\\p{M}·])(${esc}${stem === w ? 'ʹ?' : '[\\p{L}\\p{M}·]*'})(?![\\p{L}\\p{M}·])`, 'gu') };
 }
 
 function matches(key, s) {
@@ -1107,4 +1108,4 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known 
   draw();
 }
 
-export { showAnswerRework, reworkAnswer, guidePars, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };
+export { wordKey, showAnswerRework, reworkAnswer, guidePars, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };

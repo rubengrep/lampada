@@ -56,6 +56,19 @@ const principles = [
   [L('Geova prende l’iniziativa', 'Jehovah takes the initiative'), L('Amore', 'Love'), L('Gen 3:15; 1Gv 4:19', 'Ge 3:15; 1Jo 4:19'), 'Noè,Abraamo'],
   [L('Consolare chi soffre', 'Comfort those who suffer'), L('Amore', 'Love'), L('2Co 1:3, 4', '2Co 1:3, 4'), 'Gesù,Paolo,Isaia'],
 ];
+const studies = [
+  ['Modelli', 'Examples', 'modello', L('Giuseppe perdona i fratelli', 'Joseph forgives his brothers'), L('Gen 45:4-8; Gen 50:19-21', 'Ge 45:4-8; Ge 50:19-21'), 'Perdonare di cuore', 'Giuseppe',
+    L('Aveva il potere di vendicarsi. Ha scelto di vedere che cosa Geova aveva fatto con quel male.', 'He had the power to take revenge. He chose to see what Jehovah had done with that wrong.')],
+  ['Modelli', 'Examples', 'modello', L('Abraamo aspetta la promessa', 'Abraham waits for the promise'), L('Gen 15:5, 6; Eb 11:8-10', 'Ge 15:5, 6; Heb 11:8-10'), 'Geova mantiene le promesse', 'Abraamo,Sara',
+    L('Venticinque anni tra la promessa e Isacco.', 'Twenty-five years between the promise and Isaac.')],
+  ['Illustrazioni', 'Illustrations', 'illustrazione', L('Il conto strappato', 'The torn-up bill'), L('Mt 18:27', 'Mt 18:27'), 'Perdonare di cuore', '',
+    L('Chi strappa un conto non lo tiene in tasca per rileggerlo.', 'When you tear up a bill, you do not keep it in your pocket to read again.')],
+  ['Illustrazioni', 'Illustrations', 'illustrazione', L('Il primo raggio prima dell’alba', 'The first ray before dawn'), L('Gen 3:15', 'Ge 3:15'), 'Geova mantiene le promesse', '',
+    L('È ancora buio, ma sai già che il giorno arriva.', 'It is still dark, but you already know that the day is coming.')],
+  ['Esperienze', 'Experiences', 'esperienza', L('Una telefonata dopo dieci anni', 'A phone call after ten years'), L('Col 3:13', 'Col 3:13'), 'Perdonare di cuore', '',
+    L('Esempio inventato: due amici che ricominciano a parlarsi.', 'Made-up example: two friends who start talking again.')],
+];
+const atlas = [['Derbe', 37.35, 33.3667], ['Lystra', 37.578, 32.4537], ['Iconium', 37.872, 32.484], ['Jerusalem', 31.7767, 35.2345], ['Phrygia', 38.7, 30.5, 1], ['Galatia', 39.3, 32.5, 1], ['Asia', 38.4, 28.2, 1], ['Mysia', 39.6, 27.6, 1], ['Bithynia', 40.4, 30.3, 1], ['Troas', 39.7517, 26.1586], ['Macedonia', 40.9, 22.6, 1], ['Samothrace', 40.47, 25.53], ['Neapolis', 40.937, 24.413], ['Philippi', 41.0131, 24.2865], ['Thyatira', 38.918, 27.84]];
 const themes = [L('Fede', 'Faith'), L('Amore', 'Love'), L('Umiltà', 'Humility'), L('Coraggio', 'Courage')];
 
 function filesOf(l) {
@@ -80,6 +93,17 @@ function filesOf(l) {
   out[L('Appunti/Meno ansia, più fiducia', 'Notes/Less anxiety, more trust')[l]] = L(
     'Gesù non dice «non pensarci». Dice **dove guardare**: gli uccelli, i fiori, il Padre.\n\n- Mt 6:26: valiamo più di loro.\n- Mt 6:33: prima il Regno, poi il resto.\n- 1Pt 5:7: gettare *tutta* l’ansia, non solo quella grande.\n\n> [!tip] Da provare\n> La sera, scrivere una cosa che Geova ha fatto per me oggi.\n\nCollegato a [[Fidarsi di Geova]] e [[Pregare senza stancarsi]].\n',
     'Jesus does not say “don’t think about it.” He says **where to look**: the birds, the flowers, the Father.\n\n- Mt 6:26: we are worth more than they are.\n- Mt 6:33: first the Kingdom, then the rest.\n- 1Pe 5:7: throw *all* your anxiety, not just the big one.\n\n> [!tip] To try\n> In the evening, write down one thing Jehovah did for me today.\n\nLinked to [[Trust in Jehovah]] and [[Keep on praying]].\n')[l];
+  for (const [itDir, enDir, type, n, v, principle, who, text] of studies)
+    card(L(itDir, enDir)[l], n[l], [`tipo: ${type}`, `principi: [${links(principle)}]`, who && `persone: [${links(who)}]`, `versetti: [${refs(v)}]`], text[l]);
+  out[L('Discorsi/Una promessa che non delude', 'Talks/A promise that never fails')[l]] = L(
+    '## Introduzione\n\nQual è la prima profezia della Bibbia? Leggere Gen 3:15 e chiedere: a chi parla Geova?\n\n## Sviluppo\n\n- La discendenza: Gen 22:18; Gal 3:16.\n- La vittoria è sicura: Rom 16:20; Riv 20:10.\n\n## Conclusione\n\nGeova non ha aspettato che chiedessero aiuto.\n',
+    '## Introduction\n\nWhat is the first prophecy in the Bible? Read Ge 3:15 and ask: to whom is Jehovah speaking?\n\n## Main points\n\n- The offspring: Ge 22:18; Ga 3:16.\n- Victory is certain: Ro 16:20; Re 20:10.\n\n## Conclusion\n\nJehovah did not wait for them to ask for help.\n')[l];
+  out[L('Adorazione in famiglia/Chi è la discendenza', 'Family worship/Who is the offspring')[l]] = L(
+    'Domanda per i bambini: in Gen 3:15 chi schiaccia la testa a chi?\n\nDisegnare la linea da Abraamo a Gesù.\n',
+    'Question for the children: in Ge 3:15, who crushes whose head?\n\nDraw the line from Abraham to Jesus.\n')[l];
+  out[L('Appunti/Perdonare quando è difficile', 'Notes/How to forgive when it is hard')[l]] = L(
+    'Mt 18:21, 22: non è un numero, è un modo di vivere.\n\nVedi [[Perdonare di cuore]].\n',
+    'Mt 18:21, 22: it is not a number, it is a way of life.\n\nSee [[Forgive from the heart]].\n')[l];
   out[L('Appunti/La prima promessa', 'Notes/The first promise')[l]] = L(
     'Prima di parlare delle conseguenze ad Adamo ed Eva, Geova dà una speranza: Gen 3:15. Tutta la Bibbia racconta come la mantiene.\n',
     'Before he speaks of the consequences to Adam and Eve, Jehovah gives a hope: Ge 3:15. The whole Bible tells how he keeps it.\n')[l];
@@ -154,7 +178,7 @@ const answers = {
 };
 const trip = 'Antiochia,Derbe,Listra,Troas,Filippi,Tessalonica,Berea,Atene,Corinto,Efeso,Cesarea,Gerusalemme';
 const route = (l) => trip.split(',').map((n) => `${places.find((x) => x[0].it === n)[0][l]}${/Filippi|Efeso|Cesarea/.test(n) ? ' (nave)' : ''}`);
-const query = L('ansia preghiera pace', 'anxiety prayer peace');
+const query = L('perdonare', 'forgive');
 const root = "document.querySelector('.workspace-split.mod-root')";
 const wide = [1180, 760];
 const phone = [390, 800];
@@ -169,13 +193,21 @@ const scrabb = (state) => `await p.openScrabb({ focus: null, sel: null, study: n
 module.exports = {
   day: '2026, 11, 26, 9',
   pubs: [['w', '202608'], ['w', '202609'], ['w', '202610'], ['w', '202611'], ['mwb', '202611'], ['es26', ''], ['lff', ''], ['cl', ''], ['jy', '']],
-  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), chat: chat.it, query: query.it, select: 'Dove sei', word: 'discendenza', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
-  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), chat: chat.en, query: query.en, select: 'Where are you', word: 'offspring', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
+  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), chat: chat.it, query: query.it, atlas, offRoute: ['Gerusalemme', 'Tiatira', 'Iconio', 'Lidia'], select: 'Dove sei', word: 'riscatto', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
+  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), chat: chat.en, query: query.en, atlas, offRoute: ['Jerusalem', 'Thyatira', 'Iconium'], select: 'Where are you', word: 'ransom', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
   // size of the window; run = opens the screen; after = last touches.
   shots: {
     bible: { size: wide, run: pane('Note') + genesis(1), after: lines(1), wait: 2500 },
-    verse: { size: [1300, 940], run: pane('Note', 'Note in calce', 'Nelle mie note', 'SCRABB') + genesis(15), after: "document.querySelectorAll('.lmp-body').forEach((e) => e.style.setProperty('--lmp-pane-w', '510px')); " + lines(15), wait: 3000 },
-    word: { size: [1300, 860], run: pane('Note') + genesis(15), after: "getSelection().removeAllRanges(); window.find(D.word); await wait(500); document.dispatchEvent(new Event('selectionchange')); await wait(500); p.views().find((v) => v.selInfo).studyWord(); await wait(6000); document.querySelector('.lmp-verse[data-v=\"15\"]').scrollIntoView({ block: 'center' }); document.querySelectorAll('.lmp-word-book').forEach((e, i) => { e.open = i < 1; }); await wait(800);", wait: 2500 },
+    verse: { size: [1300, 1300], run: "p.settings.paneOrder = ['Note', 'Nelle mie note', 'SCRABB', 'Note in calce', 'Riferimenti'];" + pane('Note', 'Nelle mie note', 'SCRABB', 'Note in calce', 'Riferimenti') + genesis(15), after: "document.querySelectorAll('.lmp-body').forEach((e) => e.style.setProperty('--lmp-pane-w', '510px')); p.settings.paneOrder = []; " + lines(15), wait: 3000 },
+    // References, study notes and who quotes the verse; the letters in the text open the same references.
+    refs: { size: [1300, 1040], run: pane('Approfondimenti', 'Riferimenti', 'Citato in') + 'await p.openReader({ book: 40, chapter: 24, verse: 14 });', after: "document.querySelectorAll('.lmp-body').forEach((e) => e.style.setProperty('--lmp-pane-w', '560px')); " + lines(14), wait: 3000 },
+    // Places known by name and coordinates come with an atlas or an encyclopaedia: without them, the ones listed here. The names
+    // off the route are those only mentioned in the chapter (letters from Jerusalem, Lydia's home town).
+    journey: { size: [1300, 760], run: "while (!p.noteIndex.ready) await wait(200); const maps = p.library.maps && p.library.maps.list.some((m) => (m.places || []).some((x) => x.name === 'Derbe')) ? null : D.atlas; if (maps) p.library.maps = { pubs: p.library.pubs, list: [{ key: 'atlas', title: '', pub: '', places: maps.map(([name, lat, lon, region]) => ({ name, aliases: [], lat, lon, region })) }] }; p.ui.placesOff = { '44:16': D.offRoute };" + pane('Luoghi') + 'await p.openReader({ book: 44, chapter: 16, verse: 11 });', after: "document.querySelectorAll('.lmp-body').forEach((e) => e.style.setProperty('--lmp-pane-w', '600px')); " + lines(11) + ' await wait(5000);', wait: 3000 },
+    parallels: { size: [1300, 860], run: "p.ui.parallels = true; await p.openReader({ book: 40, chapter: 14, verse: 13 }); await wait(2500); p.views().forEach((v) => v.paneVisible && v.togglePane());", after: "document.querySelector('.lmp-verse[data-v=\"13\"]')?.scrollIntoView({ block: 'center' }); await wait(500); [...document.querySelectorAll('.lmp-par-mark')].sort((a, b) => Math.abs(a.getBoundingClientRect().top - 430) - Math.abs(b.getBoundingClientRect().top - 430))[0]?.click(); await wait(1500); p.ui.parallels = false;", wait: 2500 },
+    'tool-refs': { size: [620, 400], run: "await p.openReader({ book: 40, chapter: 6, verse: 9 }); p.views().forEach((v) => v.paneVisible && v.togglePane());", after: "const v9 = document.querySelector('.lmp-verse[data-v=\"9\"]'); v9.scrollIntoView({ block: 'start' }); await wait(500); v9.querySelector('.lmp-ref-mark')?.click(); await wait(900);", wait: 2000 },
+    'tool-card': { size: [620, 400], run: genesis(15) + 'p.views().forEach((v) => v.paneVisible && v.togglePane());', after: "p.views()[0].linkToScrabb(p.bible.byNum.get(1), 3, 15); await wait(900);", wait: 2000 },
+    word: { size: [1300, 1040], run: pane('Note') + 'await p.openReader({ book: 40, chapter: 20, verse: 28 });', after: "getSelection().removeAllRanges(); window.find(D.word); await wait(500); document.dispatchEvent(new Event('selectionchange')); await wait(500); p.views().find((v) => v.selInfo).studyWord(); await wait(6000); document.querySelector('.lmp-verse[data-v=\"28\"]').scrollIntoView({ block: 'center' }); document.querySelectorAll('.lmp-word-book').forEach((e, i) => { e.open = i < 1; }); await wait(800);", wait: 2500 },
     ask: { size: [1180, 820], run: "await p.openLibraryChat(); await wait(1200); const v = p.viewsOf('lampada-chat', 'chat')[0]; const now = Date.now(); const c = { id: 'readme', created: now, updated: now, ...D.chat }; const a = app.vault.adapter; const dir = p.settings.notesFolder + '/JW Library/chat'; if (!(await a.exists(dir))) await a.mkdir(dir); await a.write(dir + '/readme.json', JSON.stringify(c)); await v.openChat(c);", after: `${root}.querySelectorAll('.lmp-chat-main, .lmp-chat-main *').forEach((e) => { e.scrollTop = 0; });`, wait: 1500 },
     // Close-ups of single tools: small windows, so the text is large in the frame.
     'tool-colours': { size: [620, 400], run: "p.ui.paneTabs = ['Note'];" + genesis(9) + 'p.views().forEach((v) => v.paneVisible && v.togglePane());', after: "getSelection().removeAllRanges(); window.find(D.select); document.querySelector('.lmp-verse[data-v=\"9\"]').scrollIntoView({ block: 'center' }); await wait(700); document.dispatchEvent(new Event('selectionchange')); await wait(700);", wait: 2000 },
@@ -186,7 +218,7 @@ module.exports = {
     week: { size: [1180, 620], run: "await p.openLibraryAt({ mode: 'week' });" },
     article: { size: wide, run: article, after: toPar(46), wait: 2500 },
     columns: { size: wide, run: `p.ui.libPar2 = D.codes[1]; p.ui.libPar2Mode = 'cols'; ${article}`, after: toPar(46), wait: 3000 },
-    search: { size: wide, run: "p.openSearch(); await wait(500); const i = document.querySelector('.lmp-search-input'); i.value = D.query; i.dispatchEvent(new Event('input'));", wait: 4000 },
+    search: { size: [1000, 800], run: "await p.openToday(); await wait(800); p.openSearch(); await wait(500); const i = document.querySelector('.lmp-search-input'); i.value = D.query; i.dispatchEvent(new Event('input'));", wait: 4000 },
     map: { size: [1180, 900], run: scrabb("{ tab: 'cartine', map: '#geo', route: D.route }"), after: `${root}.querySelector('.leaflet-control-zoom-out')?.click(); await wait(5000);`, wait: 3500 },
     timeline: { size: wide, run: scrabb("{ tab: 'cronologia' }"), after: `${root}.querySelector('[aria-label="Mostra tutto"], [aria-label="Show all"]')?.click(); await wait(800);`, wait: 1500 },
     graph: { size: wide, run: scrabb("{ tab: 'mappa', depth: 9, focus: p.scrabb.byName(D.cards.forgive).path }"), wait: 3500 },

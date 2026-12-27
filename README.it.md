@@ -32,6 +32,24 @@
 
 Non è solo un altro lettore: è uno strumento per **studiare in profondità**. Da una parola arrivi a tutti i versetti in cui compare, da un versetto ai tuoi appunti e alle schede di studio, da una domanda ai paragrafi che rispondono. E quello che trovi resta collegato, pronto per la prossima volta che studi.
 
+## Perché «Lampada»
+
+Il nome viene da Salmo 119:105: «La tua parola è una lampada per il mio piede e una luce sul mio cammino». La luce è quella della Bibbia. Il plugin ti aiuta solo a tenerla vicina a quello che leggi, e a conservare quello che hai visto.
+
+## Perché Obsidian
+
+Quando studi la Bibbia, ogni cosa porta a un'altra: un versetto a un altro versetto, un personaggio a un luogo, un articolo letto oggi a un pensiero scritto tre anni fa. Un quaderno tiene le pagine una dopo l'altra; per una rete di collegamenti serve uno strumento diverso.
+
+[Obsidian](https://obsidian.md) è nato proprio per questo. È un'app di appunti in cui ogni nota può essere collegata alle altre, e i collegamenti funzionano **nei due sensi**: dal discorso al versetto, e dal versetto a tutti i discorsi in cui l'hai usato. Lampada porta in questa rete la Bibbia e le pubblicazioni.
+
+- **Lo studio cresce con te.** Ogni nota aggiunge un collegamento a quelle che c'erano già. Dopo anni non hai un archivio in cui cercare, ma una rete che ti restituisce quello che avevi trovato.
+- **I file sono tuoi.** Le note sono semplice testo sul tuo dispositivo, non dati dentro il servizio di qualcuno. Le può leggere qualsiasi programma, oggi e tra vent'anni.
+- **Leggi e scrivi nello stesso posto.** La Bibbia è aperta accanto al discorso che prepari, e un riferimento che scrivi è già un collegamento.
+- **Funziona ovunque, anche offline**: Windows, Mac, Linux, Android, iPhone e iPad, con la sincronizzazione che preferisci.
+- **È aperto alle estensioni.** Per questo Lampada può aggiungere un lettore della Bibbia, una cronologia, le cartine e un assistente, e convivere con il resto dei tuoi appunti.
+
+Se non hai mai usato Obsidian, non devi impararlo prima: in **modalità app** vedi solo Lampada.
+
 ## La nota resta attaccata alle parole
 
 Evidenzi «Dio ha detto davvero» in Genesi 3 e scrivi un pensiero. Una linea unisce la nota proprio a quelle parole, così quando rileggi ricordi subito a cosa pensavi.
@@ -40,15 +58,31 @@ Evidenzi «Dio ha detto davvero» in Genesi 3 e scrivi un pensiero. Una linea un
 
 ## Tutto sul versetto, in un solo pannello
 
-Tocchi un versetto e si apre il pannello. Scegli tu quali sezioni vedere, anche tutte insieme: le tue note, le note in calce, i punti dei tuoi appunti in cui lo hai citato e le schede di studio collegate.
+Tocchi un versetto e si apre il pannello. Scegli tu quali sezioni vedere, anche tutte insieme: le tue note, le note in calce, i riferimenti marginali con il testo già scritto per esteso, i punti dei tuoi appunti in cui lo hai citato e le schede di studio collegate.
 
-![Genesi 3:15 con tutte le sezioni del pannello aperte: note, note in calce, appunti personali e schede di studio](docs/it/verse.webp)
+![Genesi 3:15 con le sezioni del pannello aperte: la nota sul versetto, le note in calce e i riferimenti marginali con il testo](docs/it/verse.webp)
 
 ## Da una parola a tutta la Bibbia
 
-Selezioni una parola e tocchi «Studia la parola»: Lampada elenca tutti i versetti in cui compare, libro per libro, comprese le parole con la stessa radice. Per un versetto, un paragrafo o un discorso da preparare, passi da un collegamento all'altro senza perdere il punto.
+Selezioni una parola e tocchi «Studia la parola»: Lampada elenca tutti i versetti in cui compare, libro per libro, comprese le parole con la stessa radice. Se la tua biblioteca li contiene, prima trovi il glossario e gli approfondimenti che la spiegano. Per un versetto, un paragrafo o un discorso da preparare, passi da un collegamento all'altro senza perdere il punto.
 
-![Studio della parola «discendenza» da Genesi 3:15, con i versetti in cui compare](docs/it/word.webp)
+![Studio della parola «riscatto» da Matteo 20:28: glossario, note di studio e versetti in cui compare](docs/it/word.webp)
+
+## Vai più a fondo, senza lasciare la pagina
+
+**Approfondimenti e riferimenti.** Accanto al versetto leggi la spiegazione delle parole, i versetti collegati e le pubblicazioni che lo citano. Ogni link si apre lì.
+
+![Matteo 24:14 con gli approfondimenti su ogni espressione, i riferimenti e le pubblicazioni che citano il versetto](docs/it/refs.webp)
+
+**I luoghi del capitolo.** Paolo salpa da Troas: dov'è, e quanto dista Filippi? I luoghi nominati nel capitolo sono sulla cartina, con il percorso, la distanza e i giorni di viaggio.
+
+![Atti 16 con i luoghi del capitolo sulla cartina e il percorso del viaggio](docs/it/journey.webp)
+
+**Racconti paralleli.** Lo stesso avvenimento in Matteo, Marco, Luca e Giovanni, affiancati, per notare i particolari che aggiunge ognuno.
+
+![Gesù sfama 5.000 uomini nei quattro Vangeli, affiancati](docs/it/parallels.webp)
+
+> Riferimenti marginali, approfondimenti, glossario, luoghi, racconti paralleli e citazioni compaiono quando la tua biblioteca contiene le fonti da cui provengono. I file EPUB di jw.org non li comprendono tutti.
 
 ## Scrivi `Mt 6:33` ed è già un collegamento
 
@@ -83,6 +117,10 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 <table>
   <tr>
+    <td width="50%" valign="top"><img src="docs/it/tool-refs.webp" alt=""><br><b>Il riferimento marginale, lì dove sei</b><br>Tocchi la letterina: i versetti a cui rimanda si aprono sopra il testo.</td>
+    <td width="50%" valign="top"><img src="docs/it/tool-card.webp" alt=""><br><b>Dal versetto a una scheda</b><br>Colleghi un versetto a un personaggio, un luogo o una qualità, e lo ritrovi da entrambe le parti.</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/it/tool-colours.webp" alt=""><br><b>Sei colori, parola per parola</b><br>Selezioni il testo e scegli il colore. Dalla stessa barra aggiungi una nota, copi o studi la parola.</td>
     <td width="50%" valign="top"><img src="docs/it/tool-preview.webp" alt=""><br><b>Il versetto senza perdere il punto</b><br>Tocchi un riferimento in un articolo: il testo si apre lì.</td>
   </tr>
@@ -96,7 +134,7 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 Una sola ricerca per versetti, titoli, paragrafi delle pubblicazioni e le tue cartelle di appunti. Funziona sul dispositivo, anche senza internet: basta creare l'indice una volta, dalla pagina **Chiedi**.
 
-![La ricerca «ansia preghiera pace» con i paragrafi trovati](docs/it/search.webp)
+![La ricerca «perdonare» con pubblicazioni, schede di studio, appunti personali e paragrafi](docs/it/search.webp)
 
 ## Chiedi alla tua biblioteca
 
@@ -113,7 +151,7 @@ Ha l'istruzione di usare solo le fonti trovate e di dire quando non bastano. Pu�
 
 Se vuoi, cerca anche nei tuoi appunti e ti dice quando un'idea viene da lì. Negli articoli di studio e nella Bibbia, la lampadina suggerisce idee per un commento, con le fonti, da dire con parole tue.
 
-L'assistente è **facoltativo e spento in partenza**. Serve una tua chiave [OpenRouter](https://openrouter.ai) e scegli tu il modello, da cui dipende il costo. A OpenRouter arrivano solo la domanda e i paragrafi necessari per rispondere. [Come funziona nei dettagli (in inglese)](README.md#how-search-and-ask-work)
+L'assistente è **facoltativo e spento in partenza**. Serve una tua chiave [OpenRouter](https://openrouter.ai) e scegli tu il modello, da cui dipende il costo. A OpenRouter arrivano solo la domanda e i paragrafi necessari per rispondere. [Come funziona nei dettagli](#come-funzionano-la-ricerca-e-chiedi)
 
 ## Quello che impari resta, e si collega
 
@@ -161,6 +199,8 @@ Serve [Obsidian](https://obsidian.md/download), gratuito per Windows, Mac, Linux
 
 Per i passaggi in dettaglio, l'installazione a mano, la sincronizzazione tra dispositivi e l'uso su un computer senza Obsidian c'è la **[guida completa](docs/guida.md)**.
 
+Lampada segue la lingua di Obsidian; la puoi cambiare in *Impostazioni → Lampada*.
+
 ## Domande frequenti
 
 <details>
@@ -200,14 +240,66 @@ No. Nelle tue note i riferimenti diventano cliccabili solo a video. Il testo cam
 Lampada salva tutto nel vault, quindi va bene qualsiasi sincronizzazione: Obsidian Sync, iCloud Drive o Syncthing. Vedi [Sincronizzare telefono e computer](docs/guida.md#sincronizzare-telefono-e-computer).
 </details>
 
-## Altre informazioni
+## Come funzionano la ricerca e Chiedi
 
-Lampada si collega a internet solo per le funzioni che lo richiedono, e senza statistiche né tracciamento. I dettagli sono nella pagina in inglese:
+```mermaid
+flowchart LR
+  P[Pubblicazioni] --> I
+  N["Le tue cartelle di appunti (facoltative)"] --> I[(Indice delle parole<br>sul dispositivo)]
+  Q([La tua domanda]) --> M{Modello AI}
+  M -- "cerca: parole, pubblicazione" --> I
+  I -- "paragrafi migliori, numerati" --> M
+  M -- "versetto: riferimento" --> V[Versetto e quello che gli è collegato]
+  V --> M
+  M --> A([Risposta con le fonti da toccare])
+```
 
-- [Servizi esterni](README.md#external-services): a cosa si collega, quando e cosa invia
-- [Conformità alle condizioni d'uso](docs/terms-of-use.md)
-- [Sviluppo](README.md#development) e [crediti](README.md#credits)
+- **L'unità è il paragrafo.** Ogni pubblicazione è divisa nei suoi paragrafi numerati: una fonte è sempre un punto preciso che puoi aprire, non un frammento qualsiasi.
+- **L'indice è locale.** È un semplice indice delle parole, salvato nel vault e diviso in piccoli file: una ricerca legge solo quelli che servono, anche sul telefono. Arriva agli altri dispositivi con la sincronizzazione.
+- **L'ordine dei risultati è BM25**, la formula classica dei motori di ricerca: le parole rare contano di più, e i paragrafi lunghi non vincono solo perché sono lunghi. Le desinenze vengono tolte (*perdonare, perdonato, perdonando*), con regole per ogni lingua dell'interfaccia. Dallo stesso documento arrivano al massimo due paragrafi, così i risultati non sono tutti di un solo articolo.
+- **Niente embedding.** La ricerca va per parole, non per significato. In Chiedi rimedia il modello, che cerca di nuovo con sinonimi e altre forme.
+- **Il modello ha due strumenti**: *cerca* (parole e, se serve, una sola pubblicazione o solo i tuoi appunti) e *versetto* (il testo con le note e i collegamenti). Può usarli in più passaggi, poi deve rispondere.
+- **Le fonti sono numerate** e restano le stesse per tutta la conversazione. Il modello deve indicare le fonti di ogni affermazione; Lampada trasforma quei segni in link al paragrafo o al versetto.
+- **Che cosa esce dal dispositivo**: solo con l'assistente acceso, la domanda, la conversazione e i paragrafi trovati. Mai l'indice o l'intera biblioteca.
 
-JW Library® è un marchio registrato di proprietà esclusiva di Watch Tower Bible and Tract Society of Pennsylvania. È citato solo per indicare la compatibilità. Tutti i diritti sui contenuti delle pubblicazioni restano ai rispettivi titolari.
+## Servizi esterni
 
-Licenza [MIT](LICENSE): riguarda solo il codice di Lampada, non le pubblicazioni che importi.
+Lampada si collega a internet solo in questi casi:
+
+| Servizio | Quando | Che cosa invia |
+|---|---|---|
+| jw.org (`b.jw-cdn.org`, `cfp2.jw-cdn.org`) | quando scarichi un EPUB, e una volta al giorno per vedere se ci sono nuovi numeri dei periodici che hai | il simbolo e il numero della pubblicazione, come il pulsante «Scarica» del sito |
+| GitHub (`github.com/rubengrep/lampada-web`) | solo se attivi *Lampada web*, una volta per versione | niente: scarica `Lampada.html` |
+| [OpenRouter](https://openrouter.ai) | solo se attivi l'assistente AI con una tua chiave | la domanda, la conversazione e i paragrafi necessari per rispondere |
+| Sfondi delle cartine: [Esri](https://www.esri.com), [DARE](https://imperium.ahlfeldt.se), [OpenStreetMap](https://www.openstreetmap.org) | solo quando apri la cartina navigabile | la zona e lo zoom che stai guardando |
+| GitHub (dati di [OpenBible.info](https://www.openbible.info/geo/) e [Natural Earth](https://www.naturalearthdata.com)), [Wikidata](https://www.wikidata.org) | solo quando ricalcoli le coordinate dei luoghi | niente di tuo; a Wikidata chiede dei luoghi trovati |
+| [Open-Meteo](https://open-meteo.com) | solo quando chiedi l'altitudine di un percorso | le coordinate dei punti del percorso |
+
+Prima di ogni download da jw.org una finestra mostra nome, indirizzo e dimensione di ogni file e un link alle [condizioni d'uso](https://www.jw.org/en/terms-of-use/). Il download parte solo dopo la tua conferma.
+
+## Sviluppo
+
+Il codice è in `src/`, un file per ogni parte: Bibbia, Biblioteca, SCRABB, backup, impostazioni… `main.js` è **generato**: non modificarlo a mano. La guida per chi sviluppa è [CLAUDE.md](CLAUDE.md) (in inglese).
+
+```
+npm run build   # crea main.js con esbuild ed esegue i test
+npm test        # solo i test (test/*.test.js)
+```
+
+esbuild arriva da `npx` alla prima build, quindi il vault non ha bisogno di `node_modules`. Chiunque può contribuire: segnalazioni e idee nelle [issue](https://github.com/rubengrep/lampada/issues), modifiche al codice con una [pull request](https://github.com/rubengrep/lampada/pulls). Prima di proporre una modifica, `npm run build` deve finire con tutti i test ✓. I contributi sono accettati con la stessa licenza MIT.
+
+## Crediti
+
+- Caratteri inclusi: [Atkinson Hyperlegible](https://brailleinstitute.org/freefont), [Literata](https://github.com/googlefonts/literata) e [Merriweather](https://github.com/SorkinType/Merriweather), con licenza SIL Open Font License ([testo](LICENSE-fonts.txt)).
+- [sql.js](https://github.com/sql-js/sql.js) (licenza MIT), incluso nel plugin per leggere e scrivere i backup.
+- [Leaflet](https://leafletjs.com) (licenza BSD 2-Clause, [testo](src/vendor/leaflet-LICENSE.txt)), incluso nel plugin per la cartina navigabile.
+- Luoghi e coordinate: [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) (CC BY 4.0). Il luogo oggi, regione e Wikipedia: [Wikidata](https://www.wikidata.org) (CC0). Paesi e continenti: [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio). Altitudini: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), dal modello del terreno Copernicus.
+- Sfondi delle cartine: rilievo © [Esri](https://www.esri.com); mondo romano: [Digital Atlas of the Roman Empire](https://imperium.ahlfeldt.se) (DARE, CC BY 4.0); © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Ogni fonte è indicata anche nell'angolo della cartina e, per ogni luogo, sotto «Fonti» nella sua scheda.
+
+## Marchi
+
+JW Library® è un marchio registrato di proprietà esclusiva di Watch Tower Bible and Tract Society of Pennsylvania («Watch Tower»). È citato solo per indicare la compatibilità (backup `.jwlibrary`, «Apri in JW Library®»). Lampada non appartiene a Watch Tower, che non lo gestisce né lo approva. Tutti i diritti sui contenuti delle pubblicazioni restano ai rispettivi titolari.
+
+## Licenza
+
+[MIT](LICENSE). La licenza riguarda solo il codice di Lampada, non le pubblicazioni che importi.

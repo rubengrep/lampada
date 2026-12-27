@@ -90,7 +90,7 @@ const NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\p{sc=Thai}\p{sc=
 /** Words of a language without its own rules: no stop words (common words count little by themselves), the end of long words cut. */
 function* anyTerms(text, lang) {
   const { stop, ends } = LIGHT[lang.split('-')[0]] || {};
-  const s = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\p{Cf}]/gu, '').normalize('NFC');
+  const s = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u00b7\u02b9\p{Cf}]/gu, '').normalize('NFC');
   for (const [w] of s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
     const joined = w.match(NO_SPACES);
     if (joined) for (const x of joined) {
@@ -142,7 +142,7 @@ function terms(text, lang = 'it') {
   if (!/^(it|en|es)$/.test(lang)) return [...anyTerms(text, lang)];
   const stop = lang === 'en' ? STOP_EN : lang === 'es' ? STOP_ES : STOP;
   const out = [];
-  const s = String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const s = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u00b7\u02b9]/g, '');
   for (const m of s.matchAll(/[a-z0-9]+/g)) {
     const w = m[0];
     if ((w.length < 3 && !(lang === 'es' && SHORT_ES.has(w))) || stop.has(w)) continue;

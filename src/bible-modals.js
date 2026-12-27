@@ -1,5 +1,6 @@
 import { Modal, SuggestModal, EditorSuggest, Notice, debounce } from 'obsidian';
 import { fillVerses } from './quotes.js';
+import { SCRABB_TYPES } from './scrabb-data.js';
 import { t, tLabel } from './i18n.js';
 import { categoryOf, nameKey, norm } from './text.js';
 
@@ -208,7 +209,7 @@ class SearchModal extends Modal {
       );
     } else lib.ensureLoaded().catch(() => null);
     if (p.scrabb && p.scrabb.ready) {
-      group(t('SCRABB cards'), p.scrabb.all().filter((e) => norm(e.name).includes(q)), (e) => [e.name, e.tipo.charAt(0).toUpperCase() + e.tipo.slice(1), () => p.showInScrabb(e.path)]);
+      group(t('SCRABB cards'), p.scrabb.all().filter((e) => norm(e.name).includes(q)), (e) => [e.name, tLabel(SCRABB_TYPES[e.tipo].label), () => p.showInScrabb(e.path)]);
     }
     const notes = this.app.vault
       .getMarkdownFiles()

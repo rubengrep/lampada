@@ -32,6 +32,24 @@
 
 Ce n’est pas juste un lecteur de plus : c’est un outil pour **étudier en profondeur**. D’un mot, tu arrives à tous les versets où il apparaît ; d’un verset, à tes notes et à tes fiches d’étude ; d’une question, aux paragraphes qui y répondent. Et ce que tu trouves reste relié, prêt pour ta prochaine étude.
 
+## Pourquoi « Lampada »
+
+*Lampada* veut dire **lampe** en italien. Le nom vient de Psaume 119:105 : « Ta parole est une lampe pour mon pied et une lumière pour mon sentier. » La lumière est celle de la Bible. Le plugin t’aide seulement à la garder près de ce que tu lis, et à conserver ce que tu as vu.
+
+## Pourquoi Obsidian
+
+Quand tu étudies la Bible, chaque chose mène à une autre : un verset à un autre verset, un personnage à un lieu, un article lu aujourd’hui à une pensée notée il y a trois ans. Un cahier garde les pages l’une après l’autre ; pour un réseau de liens, il faut un autre outil.
+
+[Obsidian](https://obsidian.md) a été créé exactement pour cela. C’est une appli de notes où chaque note peut être reliée aux autres, et les liens fonctionnent **dans les deux sens** : du discours au verset, et du verset à tous les discours où tu l’as utilisé. Lampada fait entrer la Bible et les publications dans ce réseau.
+
+- **Ton étude grandit avec toi.** Chaque note ajoute un lien à celles qui existent déjà. Après des années, tu n’as pas des archives à fouiller, mais un réseau qui te rend ce que tu avais trouvé.
+- **Les fichiers sont à toi.** Les notes sont du simple texte sur ton appareil, pas des données dans le service de quelqu’un. N’importe quel programme peut les lire, aujourd’hui et dans vingt ans.
+- **Tu lis et tu écris au même endroit.** La Bible est ouverte à côté du discours que tu prépares, et une référence que tu écris est déjà un lien.
+- **Ça marche partout, même hors ligne** : Windows, Mac, Linux, Android, iPhone et iPad, avec la synchronisation de ton choix.
+- **Il est ouvert aux extensions.** C’est pourquoi Lampada peut ajouter un lecteur de la Bible, une chronologie, des cartes et un assistant, tout en vivant à côté du reste de tes notes.
+
+Si tu n’as jamais utilisé Obsidian, tu n’as pas besoin de l’apprendre d’abord : en **Mode appli**, tu ne vois que Lampada.
+
 ## La note reste attachée aux mots
 
 Surligne la question du serpent dans Genèse 3 et écris une réflexion. Une ligne relie la note à ces mots précis : en les relisant, tu te rappelles tout de suite ce que tu avais en tête.
@@ -40,15 +58,31 @@ Surligne la question du serpent dans Genèse 3 et écris une réflexion. Une lig
 
 ## Tout sur le verset, dans un seul panneau
 
-Touche un verset et le panneau s’ouvre. Tu choisis les sections à afficher, même toutes ensemble : tes notes, les notes de bas de page, les endroits de tes propres notes où tu l’as cité et les fiches d’étude qui lui sont liées.
+Touche un verset et le panneau s’ouvre. Tu choisis les sections à afficher, même toutes ensemble : tes notes, les notes de bas de page, les références marginales avec leur texte déjà affiché, les endroits de tes propres notes où tu l’as cité et les fiches d’étude qui lui sont liées.
 
-![Genèse 3:15 avec toutes les sections du panneau ouvertes : notes, notes de bas de page, notes personnelles et fiches d’étude](docs/en/verse.webp)
+![Genèse 3:15 avec les sections du panneau ouvertes : la note sur le verset, les notes de bas de page et les références marginales avec leur texte](docs/en/verse.webp)
 
 ## D’un mot à toute la Bible
 
-Sélectionne un mot et touche « Étudier le mot » : Lampada affiche tous les versets où il apparaît, livre par livre, y compris les mots de même racine. Pour un verset, un paragraphe ou un discours à préparer, tu passes d’un lien à l’autre sans perdre le fil.
+Sélectionne un mot et touche « Étudier le mot » : Lampada affiche tous les versets où il apparaît, livre par livre, y compris les mots de même racine. Si ta bibliothèque les contient, le glossaire et les notes d’étude qui l’expliquent viennent en premier. Pour un verset, un paragraphe ou un discours à préparer, tu passes d’un lien à l’autre sans perdre le fil.
 
-![Étude d’un mot de Genèse 3:15, avec les versets où il apparaît](docs/en/word.webp)
+![Étude du mot « ransom » (rançon) en Matthieu 20:28 : glossaire, notes d’étude et versets où il apparaît](docs/en/word.webp)
+
+## Approfondis sans quitter la page
+
+**Notes d’étude et références.** À côté du verset, tu lis l’explication des mots, les versets liés et les publications qui le citent. Chaque lien s’ouvre sur place.
+
+![Matthieu 24:14 avec les notes d’étude sur chaque expression, les références et les publications qui citent le verset](docs/en/refs.webp)
+
+**Les lieux du chapitre.** Paul prend la mer à Troas : où est-ce, et à quelle distance se trouve Philippes ? Les lieux nommés dans le chapitre sont sur la carte, avec l’itinéraire, la distance et les jours de voyage.
+
+![Actes 16 avec les lieux du chapitre sur la carte et l’itinéraire du voyage](docs/en/journey.webp)
+
+**Récits parallèles.** Le même événement dans Matthieu, Marc, Luc et Jean, côte à côte, pour remarquer les détails que chacun ajoute.
+
+![Jésus nourrit 5 000 hommes dans les quatre Évangiles, côte à côte](docs/en/parallels.webp)
+
+> Les références marginales, les notes d’étude, le glossaire, les lieux, les récits parallèles et les citations apparaissent quand ta bibliothèque contient les sources dont ils proviennent. Les fichiers EPUB de jw.org ne les comprennent pas tous.
 
 ## Écris `Matthieu 6:33` et c’est déjà un lien
 
@@ -83,6 +117,10 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 <table>
   <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-refs.webp" alt=""><br><b>La référence marginale, sur place</b><br>Touche la petite lettre : les versets auxquels elle renvoie s’ouvrent au-dessus du texte.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-card.webp" alt=""><br><b>Du verset à une fiche</b><br>Relie un verset à un personnage, un lieu ou une qualité, et retrouve-le des deux côtés.</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/en/tool-colours.webp" alt=""><br><b>Six couleurs, mot par mot</b><br>Sélectionne le texte et choisis la couleur. Depuis la même barre, tu ajoutes une note, tu copies ou tu étudies le mot.</td>
     <td width="50%" valign="top"><img src="docs/en/tool-preview.webp" alt=""><br><b>Le verset sans perdre le fil</b><br>Touche une référence dans un article : le texte s’ouvre sur place.</td>
   </tr>
@@ -96,7 +134,7 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 Une seule recherche pour les versets, les titres, les paragraphes des publications et tes dossiers de notes. Elle fonctionne sur ton appareil, même sans internet : il suffit de créer l’index une fois, depuis la page **Demander**.
 
-![La recherche d’un sujet avec les paragraphes trouvés](docs/en/search.webp)
+![La recherche « forgive » (pardonner) avec des publications, des fiches d’étude, des notes personnelles et des paragraphes](docs/en/search.webp)
 
 ## Interroge ta bibliothèque
 
@@ -113,7 +151,7 @@ Il a pour consigne d’utiliser seulement les sources trouvées et de dire quand
 
 Si tu veux, il cherche aussi dans tes notes et te dit quand une idée vient de là. Dans les articles d’étude et dans la Bible, l’ampoule suggère des idées de commentaire, avec les sources, à exprimer avec tes propres mots.
 
-L’assistant est **facultatif et désactivé au départ**. Il faut ta propre clé [OpenRouter](https://openrouter.ai) et tu choisis le modèle, dont dépend le coût. OpenRouter reçoit seulement la question et les paragraphes nécessaires pour répondre. [Le fonctionnement en détail (en anglais)](README.md#how-search-and-ask-work)
+L’assistant est **facultatif et désactivé au départ**. Il faut ta propre clé [OpenRouter](https://openrouter.ai) et tu choisis le modèle, dont dépend le coût. OpenRouter reçoit seulement la question et les paragraphes nécessaires pour répondre. [Le fonctionnement en détail](#comment-fonctionnent-la-recherche-et-demander)
 
 ## Ce que tu apprends reste, et se relie
 
@@ -161,6 +199,8 @@ Il te faut [Obsidian](https://obsidian.md/download), gratuit pour Windows, Mac, 
 
 Lampada suit la langue d’Obsidian ; tu peux la changer dans les paramètres de Lampada.
 
+Les étapes détaillées, l’installation manuelle et la synchronisation entre appareils sont dans le **[guide complet](docs/guida.md)** (en italien).
+
 ## Questions
 
 <details>
@@ -200,14 +240,66 @@ Non. Dans tes notes, les références deviennent cliquables à l’écran seulem
 Lampada enregistre tout dans le coffre, donc n’importe quelle synchronisation convient : Obsidian Sync, iCloud Drive ou Syncthing.
 </details>
 
-## Plus d’informations
+## Comment fonctionnent la recherche et Demander
 
-Lampada se connecte à internet seulement pour les fonctions qui en ont besoin, sans statistiques ni pistage. Les détails sont dans la page en anglais :
+```mermaid
+flowchart LR
+  P[Publications] --> I
+  N["Tes dossiers de notes (facultatif)"] --> I[(Index des mots<br>sur ton appareil)]
+  Q([Ta question]) --> M{Modèle d’IA}
+  M -- "chercher : mots, publication" --> I
+  I -- "meilleurs paragraphes, numérotés" --> M
+  M -- "verset : référence" --> V[Verset et ce qui lui est lié]
+  V --> M
+  M --> A([Réponse avec des sources à toucher])
+```
 
-- [Services externes](README.md#external-services) : à quoi il se connecte, quand et ce qu’il envoie
-- [Respect des conditions d’utilisation](docs/terms-of-use.md)
-- [Développement](README.md#development) et [crédits](README.md#credits)
+- **L’unité est le paragraphe.** Chaque publication est divisée en ses propres paragraphes numérotés : une source est donc toujours un endroit précis que tu peux ouvrir, pas un fragment isolé.
+- **L’index est local.** C’est un simple index de mots, enregistré dans le coffre et divisé en petits fichiers : une recherche ne lit que ceux dont elle a besoin, même sur un téléphone. Il arrive sur tes autres appareils par la synchronisation.
+- **Le classement est BM25**, la formule classique des moteurs de recherche : les mots rares comptent plus, et les longs paragraphes ne gagnent pas juste parce qu’ils sont longs. Les terminaisons sont retirées (*pardonner, pardonné, pardonnant*), avec des règles pour chaque langue de l’interface. Un même document donne au plus deux paragraphes, pour que les résultats ne viennent pas tous d’un seul article.
+- **Pas d’embeddings.** La recherche se fait par mots, pas par sens. Dans Demander, le modèle compense en cherchant à nouveau avec des synonymes et d’autres formes.
+- **Le modèle a deux outils** : *chercher* (des mots et, si besoin, une seule publication ou seulement tes notes) et *verset* (le texte avec ses notes et ses liens). Il peut les utiliser en plusieurs étapes, puis il doit répondre.
+- **Les sources sont numérotées** et restent les mêmes pendant toute la conversation. Le modèle doit indiquer les sources de chaque affirmation ; Lampada transforme ces marques en liens vers le paragraphe ou le verset.
+- **Ce qui quitte l’appareil** : seulement si l’assistant est activé, ta question, la conversation et les paragraphes trouvés. Jamais l’index ni la bibliothèque entière.
 
-JW Library® est une marque déposée, propriété exclusive de Watch Tower Bible and Tract Society of Pennsylvania. Elle est citée uniquement pour indiquer la compatibilité. Tous les droits sur le contenu des publications restent à leurs titulaires.
+## Services externes
 
-Licence [MIT](LICENSE) : elle couvre seulement le code de Lampada, pas les publications que tu importes.
+Lampada se connecte à internet seulement dans ces cas :
+
+| Service | Quand | Ce qu’il envoie |
+|---|---|---|
+| jw.org (`b.jw-cdn.org`, `cfp2.jw-cdn.org`) | quand tu télécharges un EPUB, et une fois par jour pour voir s’il y a de nouveaux numéros des périodiques que tu as | le symbole et le numéro de la publication, comme le bouton « Télécharger » du site |
+| GitHub (`github.com/rubengrep/lampada-web`) | seulement si tu actives *Lampada web*, une fois par version | rien : il télécharge `Lampada.html` |
+| [OpenRouter](https://openrouter.ai) | seulement si tu actives l’assistant IA avec ta propre clé | la question, la conversation et les paragraphes nécessaires pour répondre |
+| Fonds de carte : [Esri](https://www.esri.com), [DARE](https://imperium.ahlfeldt.se), [OpenStreetMap](https://www.openstreetmap.org) | seulement quand tu ouvres la carte interactive | la zone et le zoom que tu regardes |
+| GitHub (données de [OpenBible.info](https://www.openbible.info/geo/) et [Natural Earth](https://www.naturalearthdata.com)), [Wikidata](https://www.wikidata.org) | seulement quand tu recalcules les coordonnées des lieux | rien qui t’appartienne ; il interroge Wikidata sur les lieux trouvés |
+| [Open-Meteo](https://open-meteo.com) | seulement quand tu demandes l’altitude d’un itinéraire | les coordonnées des points de l’itinéraire |
+
+Avant chaque téléchargement depuis jw.org, une fenêtre affiche le nom, l’adresse et la taille de chaque fichier ainsi qu’un lien vers les [conditions d’utilisation](https://www.jw.org/en/terms-of-use/). Le téléchargement ne commence qu’après ta confirmation.
+
+## Développement
+
+Le code est dans `src/`, un fichier pour chaque partie : Bible, Bibliothèque, SCRABB, sauvegarde, paramètres… `main.js` est **généré** : ne le modifie pas à la main. Le guide des développeurs est [CLAUDE.md](CLAUDE.md) (en anglais).
+
+```
+npm run build   # crée main.js avec esbuild et lance les tests
+npm test        # seulement les tests (test/*.test.js)
+```
+
+esbuild vient de `npx` à la première compilation, donc le coffre n’a pas besoin de `node_modules`. Tout le monde peut contribuer : signalements et idées dans les [tickets](https://github.com/rubengrep/lampada/issues), modifications du code avec une [pull request](https://github.com/rubengrep/lampada/pulls). Avant de proposer une modification, `npm run build` doit se terminer avec tous les tests ✓. Les contributions sont acceptées sous la même licence MIT.
+
+## Crédits
+
+- Polices incluses : [Atkinson Hyperlegible](https://brailleinstitute.org/freefont), [Literata](https://github.com/googlefonts/literata) et [Merriweather](https://github.com/SorkinType/Merriweather), sous licence SIL Open Font License ([texte](LICENSE-fonts.txt)).
+- [sql.js](https://github.com/sql-js/sql.js) (licence MIT), inclus dans le plugin pour lire et écrire les sauvegardes.
+- [Leaflet](https://leafletjs.com) (licence BSD 2-Clause, [texte](src/vendor/leaflet-LICENSE.txt)), inclus dans le plugin pour la carte interactive.
+- Lieux et coordonnées : [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) (CC BY 4.0). Le lieu aujourd’hui, région et Wikipédia : [Wikidata](https://www.wikidata.org) (CC0). Pays et continents : [Natural Earth](https://www.naturalearthdata.com) (domaine public). Altitudes : [Open-Meteo](https://open-meteo.com) (CC BY 4.0), d’après le modèle de terrain Copernicus.
+- Fonds de carte : relief © [Esri](https://www.esri.com) ; monde romain : [Digital Atlas of the Roman Empire](https://imperium.ahlfeldt.se) (DARE, CC BY 4.0); © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Chaque source est aussi indiquée dans le coin de la carte et, pour chaque lieu, sous « Sources » dans sa fiche.
+
+## Marques
+
+JW Library® est une marque déposée, propriété exclusive de Watch Tower Bible and Tract Society of Pennsylvania (« Watch Tower »). Elle est citée uniquement pour indiquer la compatibilité (sauvegarde `.jwlibrary`, « Ouvrir dans JW Library® »). Lampada n’appartient pas à Watch Tower, qui ne le gère pas et ne l’approuve pas. Tous les droits sur le contenu des publications restent à leurs titulaires.
+
+## Licence
+
+[MIT](LICENSE). La licence couvre seulement le code de Lampada, pas les publications que tu importes.

@@ -32,6 +32,24 @@
 
 Not just another reader: a tool for **studying in depth**. From one word you reach every verse where it occurs, from a verse your notes and study cards, from a question the paragraphs that answer it. And whatever you find stays connected, ready for the next time you study.
 
+## Why “Lampada”
+
+*Lampada* is the Italian word for **lamp**. The name comes from Psalm 119:105: “Your word is a lamp to my foot, and a light for my path.” The light is the Bible’s. The plugin only helps you hold it close to what you are reading, and keep a record of what you saw.
+
+## Why Obsidian
+
+When you study the Bible, everything leads to something else: a verse to another verse, a person to a place, an article you read today to a thought you wrote down three years ago. A notebook keeps pages one after another; a web of connections needs a different tool.
+
+[Obsidian](https://obsidian.md) was made for exactly this. It is a notes app where every note can be linked to the others, and the links work **in both directions**: from the talk to the verse, and from the verse to every talk in which you used it. Lampada brings the Bible and the publications into that web.
+
+- **Your study grows with you.** Each note adds a link to those already there. After years you do not have an archive to search, but a network that gives you back what you had found.
+- **The files are yours.** Notes are plain text on your device, not records in somebody’s service. They can be read by any program, today and in twenty years.
+- **Reading and writing are in the same place.** The Bible is open next to the talk you are preparing, and a reference you type is already a link.
+- **It works everywhere, also offline**: Windows, Mac, Linux, Android, iPhone, and iPad, with the sync you prefer.
+- **It is open to extensions.** That is why Lampada can add a Bible reader, a timeline, maps, and an assistant, and still live alongside the rest of your notes.
+
+If you have never used Obsidian, you do not need to learn it first: in **App mode** you see only Lampada.
+
 ## Your note stays attached to the words
 
 Highlight “Did God really say” in Genesis 3 and write down a thought. A line joins the note to those very words, so when you read them again, you remember at once what you had in mind.
@@ -40,15 +58,31 @@ Highlight “Did God really say” in Genesis 3 and write down a thought. A line
 
 ## Everything about a verse, in one panel
 
-Tap a verse and the panel opens. You choose which sections to see, even all of them together: your notes, the footnotes, the places in your own notes where you quoted it, and the study cards linked to it.
+Tap a verse and the panel opens. You choose which sections to see, even all of them together: your notes, the footnotes, the marginal references with their text already written out, the places in your own notes where you quoted it, and the study cards linked to it.
 
-![Genesis 3:15 with every section of the panel open: notes, footnotes, personal notes, and study cards](docs/en/verse.webp)
+![Genesis 3:15 with the sections of the panel open: the note on the verse, the footnotes, and the marginal references with their text](docs/en/verse.webp)
 
 ## From one word to the whole Bible
 
-Select a word and tap “Study the word”: Lampada lists every verse where it occurs, book by book, including words with the same root. For a verse, a paragraph, or a talk you are preparing, you go from one connection to the next without losing your place.
+Select a word and tap “Study the word”: Lampada lists every verse where it occurs, book by book, including words with the same root. If your library has them, the glossary and the study notes that explain it come first. For a verse, a paragraph, or a talk you are preparing, you go from one connection to the next without losing your place.
 
-![Study of the word “offspring” from Genesis 3:15, with the verses where it occurs](docs/en/word.webp)
+![Study of the word “ransom” from Matthew 20:28: glossary, study notes, and the verses where it occurs](docs/en/word.webp)
+
+## Dig deeper, without leaving the page
+
+**Study notes and references.** Beside the verse you read the explanation of the words, the related verses, and the publications that cite it. Every link opens on the spot.
+
+![Matthew 24:14 with the study notes on each expression, the references, and the publications that cite the verse](docs/en/refs.webp)
+
+**The places of the chapter.** Paul sets sail from Troas: where is it, and how far is Philippi? The places named in the chapter are on the map, with the route, the distance, and the days of travel.
+
+![Acts 16 with the places of the chapter on the map and the route of the journey](docs/en/journey.webp)
+
+**Parallel accounts.** The same event in Matthew, Mark, Luke, and John, side by side, to notice the details that each one adds.
+
+![The feeding of the 5,000 in the four Gospels, side by side](docs/en/parallels.webp)
+
+> Marginal references, study notes, glossary, places, parallel accounts, and citations appear when your library contains the sources they come from. The EPUB files on jw.org do not include all of them.
 
 ## Type `Mt 6:33` and it is already a link
 
@@ -83,6 +117,10 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 <table>
   <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-refs.webp" alt=""><br><b>The marginal reference, right there</b><br>Tap the small letter: the verses it refers to open over the text.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-card.webp" alt=""><br><b>From the verse to a card</b><br>Link a verse to a person, a place, or a quality, and find it again from both sides.</td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><img src="docs/en/tool-colours.webp" alt=""><br><b>Six colors, word by word</b><br>Select the text and choose the color. From the same bar you add a note, copy, or study the word.</td>
     <td width="50%" valign="top"><img src="docs/en/tool-preview.webp" alt=""><br><b>The verse without losing your place</b><br>Tap a reference in an article: the text opens right there.</td>
   </tr>
@@ -96,7 +134,7 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 One search for verses, titles, paragraphs of the publications, and your own note folders. It runs on your device, even without internet: just create the index once, from the **Ask** page.
 
-![The search “anxiety prayer peace” with the paragraphs found](docs/en/search.webp)
+![The search “forgive” with publications, study cards, personal notes, and paragraphs](docs/en/search.webp)
 
 ## Ask your library
 
@@ -160,6 +198,8 @@ You need [Obsidian](https://obsidian.md/download), free for Windows, Mac, Linux,
 4. In the Library open **Download publications…** and type the symbol, for example `w26.01`, `mwb26.01`, or `lff`.
 
 Lampada follows the language of Obsidian; you can change it in *Settings → Lampada*.
+
+The detailed steps, manual installation, and sync between devices are in the **[complete guide](docs/guida.md)** (in Italian).
 
 ## Questions
 

@@ -2,7 +2,7 @@
 // Real words from the publications of January 2026.
 const assert = require('assert');
 const { loadPlugin } = require('./fake-obsidian');
-const { BibleData, citedParsIn, findDocLabel, langOfMeps, mapImages, mepsOf, monthStart, noRuby, parseNameIndex, norm, plainText, studyWeeks, terms, weekFromNumbers, weekStartFromLabel } = loadPlugin(process.argv[2])._test;
+const { BibleData, citedParsIn, findDocLabel, langOfMeps, mapImages, mepsOf, monthStart, noRuby, parseNameIndex, norm, plainText, studyWeeks, placesInText, highlightParts, wordKey, terms, weekFromNumbers, weekStartFromLabel } = loadPlugin(process.argv[2])._test;
 
 // Weeks: from the words where there is a card, from the numbers alone elsewhere
 for (const l of ['5-11 JANVIER', '5-11 DE JANEIRO', '5.-11. JANUAR']) assert.strictEqual(weekStartFromLabel(l, '202601'), '2026-01-05', l);
@@ -17,6 +17,13 @@ assert.deepStrictEqual(studyWeeks(toc, '202601'), [['2026-03-02', 'a'], ['2026-0
 // Digits and marks of other scripts
 assert.strictEqual(plainText('٣:١٦'), '3:16');
 assert.strictEqual(noRuby('<ruby>神<rt>かみ</rt></ruby>'), '<ruby>神</ruby>');
+
+// Names of the English Bible with pronunciation marks: search, word study, places
+assert.strictEqual(norm('Sa·marʹi·a'), 'samaria');
+for (const l of ['en', 'fr']) assert.deepStrictEqual(terms('Sa·marʹi·a', l), terms('Samaria', l), l);
+const hit = (w, s) => highlightParts(wordKey(w), s).filter((x) => x.hit).map((x) => x.s);
+assert.deepStrictEqual([hit('Samaria', 'into Sa·marʹi·a, and'), hit('Sa·marʹi·a', 'Samaria'), hit('Maria', 'Sa·marʹi·a'), hit('Troas', 'from Troʹas.')], [['Sa·marʹi·a'], ['Samaria'], [], ['Troʹas']]);
+assert.deepStrictEqual(placesInText([[11, 'from Troʹas to Samʹo·thrace']], [{ name: 'Troas', aliases: [], maps: [] }, { name: 'Samothrace', aliases: [], maps: [] }]).seq.map((p) => p.name), ['Troas', 'Samothrace']);
 
 // References: number before, after or missing; names told apart only by an accent
 const bible = (lang, books) => {

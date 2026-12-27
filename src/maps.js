@@ -16,7 +16,7 @@ import { mapWords } from './content-languages.js';
  * { places: { nome: [lat, lon, fonte] } }; source 'c' = derived from the maps, therefore approximate.
  */
 
-const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f\u00b7\u02b9]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 // In the index the common noun goes after the comma: «Carmelo, M.» → «Monte Carmelo», «Rosso, Mar» → «Mar Rosso».
 // ponytail: only the abbreviations of the Italian and Spanish indexes; in other languages the name stays as written.

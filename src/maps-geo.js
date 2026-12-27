@@ -563,7 +563,7 @@ function nameMatcher(places) {
   for (const list of heads.values()) list.sort((a, b) => b[0].length - a[0].length);
   return (text, prefix = '') => {
     const out = [];
-    const toks = [...String(text).matchAll(/[\p{L}\p{N}]+/gu)];
+    const toks = [...String(text).matchAll(/[\p{L}\p{N}]+(?:·[\p{L}\p{N}]+)*/gu)];
     const f = toks.map((m) => placeFold(m[0]));
     for (let i = 0; i < toks.length; i++) {
       const m = toks[i];

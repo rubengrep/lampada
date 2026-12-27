@@ -8764,7 +8764,7 @@ function paneOrder(settings) {
 
 // src/text.js
 function norm(s) {
-  return String(s).normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g, "").toLowerCase();
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u00b7\u02b9]/g, "").toLowerCase();
 }
 var HEBREW = Object.fromEntries([..."\u05D0\u05D1\u05D2\u05D3\u05D4\u05D5\u05D6\u05D7\u05D8\u05D9\u05DB\u05DC\u05DE\u05E0\u05E1\u05E2\u05E4\u05E6\u05E7\u05E8\u05E9\u05EA"].map((c, i) => [c, i < 9 ? i + 1 : i < 18 ? (i - 8) * 10 : (i - 17) * 100]));
 var hebrewNumber = (s) => /^[א-ת]{1,4}$/.test(s = s.replace(/[׳״'"]/g, "")) && [...s].reduce((n, c) => n + (HEBREW[c] || NaN), 0) || 0;
@@ -9950,7 +9950,7 @@ var PAR_ABBR = "(?:\\bp(?:arr?|ars|\xE1rrs?)\\.|\\bAbs\\.|\xA7\xA7?)";
 var mapWords = (k) => all.flatMap((s) => s.maps[k]);
 
 // src/maps.js
-var fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+var fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f\u00b7\u02b9]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 var EXPAND = {
   "M.": "Monte",
   "Mt.": "Monte",
@@ -13765,7 +13765,7 @@ var SearchModal = class extends import_obsidian9.Modal {
       );
     } else lib.ensureLoaded().catch(() => null);
     if (p.scrabb && p.scrabb.ready) {
-      group(t("SCRABB cards"), p.scrabb.all().filter((e) => norm(e.name).includes(q2)), (e) => [e.name, e.tipo.charAt(0).toUpperCase() + e.tipo.slice(1), () => p.showInScrabb(e.path)]);
+      group(t("SCRABB cards"), p.scrabb.all().filter((e) => norm(e.name).includes(q2)), (e) => [e.name, tLabel(SCRABB_TYPES[e.tipo].label), () => p.showInScrabb(e.path)]);
     }
     const notes = this.app.vault.getMarkdownFiles().filter((f) => norm(f.basename).includes(q2) && !this.bible.refFromFile(f) && !(lib.byFile && lib.byFile.get(f.basename)) && !(p.scrabb && p.scrabb.get && p.scrabb.get(f.path))).sort((a, b) => b.stat.mtime - a.stat.mtime);
     group(t("Notes"), notes, (f) => [f.basename, f.parent && f.parent.path !== "/" ? f.parent.path : "", () => this.app.workspace.getLeaf("tab").openFile(f)]);
@@ -14513,11 +14513,11 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
 var import_obsidian11 = require("obsidian");
 var fold2 = (s) => [...String(s)].map((c) => norm(c).replace(/[’‘`]/g, "'")[0] || c).join("");
 function wordKey(word) {
-  const w = fold2(word).replace(/[^\p{L}\p{M}' ]+/gu, " ").replace(/\s+/g, " ").trim();
+  const w = fold2(String(word).replace(/[·ʹ]/g, "")).replace(/[^\p{L}\p{M}' ]+/gu, " ").replace(/\s+/g, " ").trim();
   if (!w) return null;
   const stem2 = !w.includes(" ") && w.length > 4 ? w.replace(/[aeiou]+$/, "") : w;
-  const esc = stem2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return { word: w, re: new RegExp(`(^|[^\\p{L}\\p{M}])(${esc}${stem2 === w ? "" : "[\\p{L}\\p{M}]*"})(?![\\p{L}\\p{M}])`, "gu") };
+  const esc = [...stem2].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\xB7\u02B9]*");
+  return { word: w, re: new RegExp(`(^|[^\\p{L}\\p{M}\xB7])(${esc}${stem2 === w ? "\u02B9?" : "[\\p{L}\\p{M}\xB7]*"})(?![\\p{L}\\p{M}\xB7])`, "gu") };
 }
 function matches(key, s) {
   key.re.lastIndex = 0;
@@ -15858,7 +15858,7 @@ var LIGHT = {
 var NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]+/gu;
 function* anyTerms(text, lang2) {
   const { stop, ends } = LIGHT[lang2.split("-")[0]] || {};
-  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\p{Cf}]/gu, "").normalize("NFC");
+  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u00b7\u02b9\p{Cf}]/gu, "").normalize("NFC");
   for (const [w] of s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
     const joined = w.match(NO_SPACES);
     if (joined) for (const x of joined) {
@@ -15896,7 +15896,7 @@ function terms(text, lang2 = "it") {
   if (!/^(it|en|es)$/.test(lang2)) return [...anyTerms(text, lang2)];
   const stop = lang2 === "en" ? STOP_EN : lang2 === "es" ? STOP_ES : STOP;
   const out = [];
-  const s = String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u00b7\u02b9]/g, "");
   for (const m of s.matchAll(/[a-z0-9]+/g)) {
     const w = m[0];
     if (w.length < 3 && !(lang2 === "es" && SHORT_ES.has(w)) || stop.has(w)) continue;
@@ -20200,7 +20200,7 @@ function nameMatcher(places) {
   for (const list of heads.values()) list.sort((a, b) => b[0].length - a[0].length);
   return (text, prefix = "") => {
     const out = [];
-    const toks = [...String(text).matchAll(/[\p{L}\p{N}]+/gu)];
+    const toks = [...String(text).matchAll(/[\p{L}\p{N}]+(?:·[\p{L}\p{N}]+)*/gu)];
     const f = toks.map((m) => fold(m[0]));
     for (let i = 0; i < toks.length; i++) {
       const m = toks[i];
@@ -29132,7 +29132,7 @@ ${md}
 
 // src/main.js
 var main_default = LampadaPlugin;
-var _test = { sourceLabel, norm, NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, studyWeeks, weekFromNumbers, monthStart, plainText, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, noRuby, parseSymbol, refRange };
+var _test = { wordKey, highlightParts, sourceLabel, norm, NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, studyWeeks, weekFromNumbers, monthStart, plainText, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, noRuby, parseSymbol, refRange };
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade

@@ -4,8 +4,9 @@ import { CATEGORIES } from './constants.js';
 /* Utility                                                             */
 /* ------------------------------------------------------------------ */
 
+/** Lowercase, without accents, vowel points and the pronunciation marks of the English Bible ("Sa·marʹi·a"). */
 function norm(s) {
-  return String(s).normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g, '').toLowerCase();
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u00b7\u02b9]/g, '').toLowerCase();
 }
 
 const HEBREW = Object.fromEntries([...'אבגדהוזחטיכלמנסעפצקרשת'].map((c, i) => [c, i < 9 ? i + 1 : i < 18 ? (i - 8) * 10 : (i - 17) * 100]));
