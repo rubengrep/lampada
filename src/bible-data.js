@@ -4,7 +4,7 @@ import { BOOK_ABBR, EXTRA_ALIASES, INDEX_MIRROR, baseLang, langRoot, pubLang } f
 import { JW_LANGS, compare, t } from './i18n.js';
 import { BOOK_INFO, sheet } from './content-languages.js';
 import { fileAt, fileMeta, linkDest, readFile, scanHidden } from './file.js';
-import { JWLIB_LINK_RE, codesFromJwUrl, extractBlock, jwLibraryUrl, nameKey, norm, parseChapterMarkdown, parseCode, parseOutline, parseVerseList, plainText, refFromCodes, stripFrontmatter, verseCode } from './text.js';
+import { JWLIB_LINK_RE, codesFromJwUrl, extractBlock, jwLibraryUrl, hebrewNumber, nameKey, norm, parseChapterMarkdown, parseCode, parseOutline, parseVerseList, plainText, refFromCodes, stripFrontmatter, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
 /* Bible data                                                          */
@@ -14,7 +14,7 @@ import { JWLIB_LINK_RE, codesFromJwUrl, extractBlock, jwLibraryUrl, nameKey, nor
 const exactKey = (s) => String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 
 /** Lowercase without accents, one character for each character (Korean too, that norm() takes apart). */
-const same = (s) => norm(s).normalize('NFC');
+const same = (s) => norm(String(s).replace(/[\u0591-\u05c7]/g, ' ')).normalize('NFC');
 
 class BibleData {
   constructor(plugin) {
@@ -495,7 +495,12 @@ class BibleData {
       const key = nameKey(m[2]);
       book = this.names.has(key) && this.byNum.get(this.names.get(key));
     }
-    if (!book) return null;
+    if (!book) {
+      // A whole chapter with Hebrew letters: "תהלים כ״ג" (the name of a book comes first: "שמואל ב׳").
+      const h = /^(.+\s)(\S+)$/.exec(plainText(q).trim());
+      const n = h && hebrewNumber(h[2]);
+      return n ? this.parseReference(h[1] + n) : null;
+    }
     const ref = { book: book.num };
     if (m[3]) ref.chapter = +m[3];
     if (m[4]) ref.verse = +m[4];

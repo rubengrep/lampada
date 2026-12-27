@@ -90,7 +90,7 @@ const NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\p{sc=Thai}\p{sc=
 /** Words of a language without its own rules: no stop words (common words count little by themselves), the end of long words cut. */
 function* anyTerms(text, lang) {
   const { stop, ends } = LIGHT[lang.split('-')[0]] || {};
-  const s = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\p{Cf}]/gu, '').normalize('NFC');
+  const s = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\p{Cf}]/gu, '').normalize('NFC');
   for (const [w] of s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
     const joined = w.match(NO_SPACES);
     if (joined) for (const x of joined) {

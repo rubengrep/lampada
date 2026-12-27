@@ -5,8 +5,12 @@ import { CATEGORIES } from './constants.js';
 /* ------------------------------------------------------------------ */
 
 function norm(s) {
-  return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g, '').toLowerCase();
 }
+
+const HEBREW = Object.fromEntries([...'אבגדהוזחטיכלמנסעפצקרשת'].map((c, i) => [c, i < 9 ? i + 1 : i < 18 ? (i - 8) * 10 : (i - 17) * 100]));
+/** Number written with Hebrew letters: "פ״ג" → 83; 0 if it is something else. */
+const hebrewNumber = (s) => (/^[א-ת]{1,4}$/.test((s = s.replace(/[׳״'"]/g, ''))) && [...s].reduce((n, c) => n + (HEBREW[c] || NaN), 0)) || 0;
 
 /** Letters and numbers only, of any script: "1. Mose" → "1mose". */
 function nameKey(s) {
@@ -25,7 +29,9 @@ function plainText(s) {
       return String(n);
     })
     .replace(/：/g, ':')
-    .replace(/，/g, ',');
+    .replace(/，/g, ',')
+    // Hebrew chapters: "תהל׳ פ״ג:18" → "תהל׳ 83:18", also after a dash ("ז׳:1–ט׳:32").
+    .replace(/(?<=[\s–-])[א-ת][א-ת׳״'"]{0,4}(?=:\d)/g, (w) => hebrewNumber(w) || w);
 }
 
 function pad(n, w) {
@@ -531,4 +537,4 @@ function alignSentences(la, lb, minP = 0.02) {
   return beads;
 }
 
-export { sentenceEnds, splitSentences, alignSentences, parseOutline, parseRefLinks, norm, nameKey, plainText, pad, verseCode, stripFrontmatter, splitParagraphs, cleanInline, tokenizeInline, VERSE_MARK_RE, NAV_LINE_RE, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, parseCode, refFromCodes, jwLibraryUrl, JWLIB_LINK_RE, codesFromJwUrl, cleanSnippet, sleep, JW_TOKEN_RE, jwTokenCount, splitJwTokens, newGuid, JWL_MARKER_RE, jwlMarker, jwTokenText, parseNoteFile, formatNoteBlock, noteFreeText, categoryOf };
+export { sentenceEnds, splitSentences, alignSentences, parseOutline, parseRefLinks, norm, nameKey, plainText, hebrewNumber, pad, verseCode, stripFrontmatter, splitParagraphs, cleanInline, tokenizeInline, VERSE_MARK_RE, NAV_LINE_RE, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, parseCode, refFromCodes, jwLibraryUrl, JWLIB_LINK_RE, codesFromJwUrl, cleanSnippet, sleep, JW_TOKEN_RE, jwTokenCount, splitJwTokens, newGuid, JWL_MARKER_RE, jwlMarker, jwTokenText, parseNoteFile, formatNoteBlock, noteFreeText, categoryOf };

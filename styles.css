@@ -3493,3 +3493,7 @@ ul:has(> .lmp-fn-item) { padding-left: 0; }
 
 /* Publications from right to left (Hebrew…): each block takes the direction of its own text, so the interface stays as it is. */
 .lmp-rtl :is(.lmp-shell, .lmp-view, .workspace-leaf-content[data-type^="lampada"], .modal, .lmp-hover-card) :is(p, h1, h2, h3, h4, li, blockquote, td, .lmp-chapter-title, .lmp-book-heading) { unicode-bidi: plaintext; text-align: start; }
+.lmp-rtl .lmp-tb-title { unicode-bidi: plaintext; }
+/* The number of a verse or paragraph comes before its text: here the space goes on the left. */
+.lmp-rtl .lmp-view :is(.lmp-vnum, .lmp-chnum), .lmp-rtl .lmp-lib-doc-body sup { margin-right: 0; margin-left: 0.25em; }
+.lmp-rtl .lmp-view .lmp-reader .is-poetry .lmp-chnum { margin-right: -0.3em; margin-left: 0.18em; }

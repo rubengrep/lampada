@@ -744,7 +744,7 @@ function epubLink(epub, doc, link) {
   const href = link.getAttribute('href') || '';
   if (/^#citation\d+$/.test(href)) {
     const note = doc.getElementById(href.slice(1));
-    const m = /^\((.+?)(?:\s*[-–,]\s*(?:(\d+):)?(\d+))?\)$/.exec(((note && note.querySelector('strong')) || {}).textContent || '');
+    const m = /^\((.+?)(?:\s*[-–,]\s*(?:(\d+):)?(\d+))?\)$/.exec(plainText(((note && note.querySelector('strong')) || {}).textContent || '').trim());
     const r = m && epub.bible.parseReference(m[1]);
     if (!r || !r.verse) return null;
     const a = verseCode(r.book, r.chapter, r.verse);

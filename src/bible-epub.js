@@ -4,7 +4,7 @@ import { compare, langNameHere, langName, LANGUAGES, pubLangs, t } from './i18n.
 import { baseLang, langRoot, pubLang } from './constants.js';
 import { writeBinary } from './file.js';
 import { unzipEntries } from './jwl-formats.js';
-import { verseCode, plainText } from './text.js';
+import { hebrewNumber, nameKey, plainText, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
 /* Bible from the site's EPUB: download and conversion into the open format */
@@ -107,7 +107,8 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
     const book = +bc[1];
     const ch = +bc[2];
     const bookTitle = decode((/<a href="biblebooknav\.xhtml">([^<]*)<\/a>/.exec(navM[1]) || [])[1] || String(book)).trim();
-    const chapterTitle = decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || '').replace(/\s*\d+\s*$/, '').trim();
+    const chapterTitle = decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || '').replace(/\s*\d+\s*$/, '').trim()
+      .replace(/\s+(\S+)$/, (all, w) => (hebrewNumber(plainText(w)) === ch ? '' : all));
     let waiting = [`${file}#`];
     let last = '';
     for (const m of html.matchAll(/<span id="(pos\d+)"><\/span>|<span id="chapter\d+_verse(\d+)"><\/span>/g)) {
@@ -134,7 +135,7 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
     }
     const b = byBook.get(c.book);
     b.chapters.push(c.ch);
-    if (c.chapterTitle && c.chapterTitle !== b.title) b.chapterName = c.chapterTitle;
+    if (c.chapterTitle && nameKey(c.chapterTitle) !== nameKey(b.title)) b.chapterName = c.chapterTitle;
   }
 
   // 3. Chapters in Markdown, footnotes per verse

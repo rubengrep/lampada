@@ -2,7 +2,7 @@
 // Real words from the publications of January 2026.
 const assert = require('assert');
 const { loadPlugin } = require('./fake-obsidian');
-const { BibleData, citedParsIn, findDocLabel, langOfMeps, mapImages, mepsOf, monthStart, noRuby, parseNameIndex, plainText, studyWeeks, terms, weekFromNumbers, weekStartFromLabel } = loadPlugin(process.argv[2])._test;
+const { BibleData, citedParsIn, findDocLabel, langOfMeps, mapImages, mepsOf, monthStart, noRuby, parseNameIndex, norm, plainText, studyWeeks, terms, weekFromNumbers, weekStartFromLabel } = loadPlugin(process.argv[2])._test;
 
 // Weeks: from the words where there is a card, from the numbers alone elsewhere
 for (const l of ['5-11 JANVIER', '5-11 DE JANEIRO', '5.-11. JANUAR']) assert.strictEqual(weekStartFromLabel(l, '202601'), '2026-01-05', l);
@@ -32,6 +32,14 @@ ref = bible('X', { 1: ['1. Mose (Genesis)', '1. Mo.'], 11: ['1. Könige', '1. K�
 assert.deepStrictEqual([ref('1. Mose 1:5'), ref('1Mo 1:5'), ref('1. Kö. 4:8'), ref('1. Ko. 4:8')], [[1, 1, 5], [1, 1, 5], [11, 4, 8], [46, 4, 8]]);
 ref = bible('U', { 43: ['Иоанна', 'Ин'], 62: ['1 Иоанна', '1Ин'] });
 assert.deepStrictEqual([ref('Иоанна 3:16'), ref('1 Иоанна 4:8')], [[43, 3, 16], [62, 4, 8]]);
+
+// Hebrew: chapters written with letters, as in its publications; vowel points don't count in a search
+const he = { 10: ['שמואל ב׳\u200f', 'שמ״ב'], 19: ['תהלים', 'תהל׳\u200f'], 43: ['יוחנן', 'יוח׳\u200f'], 62: ['יוחנן א׳\u200f', 'יוח״א'] };
+ref = bible('Q', he);
+assert.deepStrictEqual([ref('יוחנן ג׳:16'), ref('יוח״א ד׳:\u200f8'), ref('שמואל ב׳ ג׳:16'), ref('תהלים 3:16')], [[43, 3, 16], [62, 4, 8], [10, 3, 16], [19, 3, 16]]);
+assert.deepStrictEqual([ref('תהלים ג׳'), ref('שמואל ב׳'), ref('שלום')], [[19, 3, undefined], [10, undefined, undefined], null]);
+assert.strictEqual(plainText('(תהל׳ קי״ט:33–35; אס׳ ז׳:1–ט׳:32; דב׳ ט״ו:2)'), '(תהל׳ 119:33–35; אס׳ 7:1–9:32; דב׳ 15:2)');
+assert.strictEqual(norm('אַהֲבָה'), 'אהבה');
 
 // The cards
 assert.deepStrictEqual(findDocLabel('**KAPITEL 23** ^p1'), { kind: 'Capitolo', num: 23, line: 0 });

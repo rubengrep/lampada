@@ -219,7 +219,14 @@ class SearchModal extends Modal {
 
   renderHighlighted(el, entry, words) {
     const { text, n } = entry;
-    if (n.length !== text.length) {
+    // Where each character of n is in the text (vowel points and accents written apart are not in n).
+    const at = [];
+    let k = 0;
+    for (const c of text) {
+      for (let i = norm(c).length; i > 0; i--) at.push(k);
+      k += c.length;
+    }
+    if (n.length !== at.length) {
       el.setText(text);
       return;
     }
@@ -227,7 +234,7 @@ class SearchModal extends Modal {
     for (const w of words) {
       let i = n.indexOf(w);
       while (i !== -1) {
-        marks.push([i, i + w.length]);
+        marks.push([at[i], at[i + w.length] ?? text.length]);
         i = n.indexOf(w, i + w.length);
       }
     }
