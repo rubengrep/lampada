@@ -2059,6 +2059,19 @@ button.lmp-ai-src:hover { color: var(--text-accent); border-color: var(--interac
 
 /* pagine da libro: colonne alte quanto il riquadro, si gira con scrollLeft */
 .lmp-main.is-paged { overflow: hidden; overscroll-behavior: none; position: relative; }
+/* due pagine: la piega del libro, nello spazio fra le colonne (mai sotto il testo); lo sfondo non scorre con le pagine */
+.lmp-main.is-paged.is-spread {
+  --lmp-crease: min(var(--lmp-gap), 84px);
+  --lmp-shade: 0, 0, 0; --lmp-shade-k: 1;
+  background-image: linear-gradient(90deg, transparent, rgba(var(--lmp-shade), calc(0.03 * var(--lmp-shade-k))) 22%, rgba(var(--lmp-shade), calc(0.09 * var(--lmp-shade-k))) 42%, rgba(var(--lmp-shade), calc(0.2 * var(--lmp-shade-k))) 50%, rgba(var(--lmp-shade), calc(0.07 * var(--lmp-shade-k))) 52%, rgba(var(--lmp-shade), calc(0.02 * var(--lmp-shade-k))) 78%, transparent);
+  background-size: var(--lmp-crease) 100%;
+  background-position: calc(var(--lmp-fold) - var(--lmp-crease) / 2) 0;
+  background-repeat: no-repeat;
+}
+/* sullo scuro un'ombra non si vede: luce tenue */
+.theme-dark .lmp-main.is-paged.is-spread { --lmp-shade: 255, 255, 255; --lmp-shade-k: 0.5; }
+:is(.lmp-theme-paper, .lmp-theme-sepia) .lmp-main.is-paged.is-spread { --lmp-shade: 0, 0, 0; --lmp-shade-k: 1; }
+.lmp-theme-night .lmp-main.is-paged.is-spread { --lmp-shade: 255, 255, 255; --lmp-shade-k: 0.5; }
 .lmp-page-end { position: absolute; top: 0; width: 1px; height: 1px; pointer-events: none; }
 .lmp-main.is-paged > .lmp-reader,
 .lmp-main.is-paged > .lmp-lib-doc {
@@ -2102,6 +2115,8 @@ button.lmp-ai-src:hover { color: var(--text-accent); border-color: var(--interac
   white-space: nowrap;
   cursor: default;
 }
+/* la piega arriva fino in fondo: lì il testo non passa */
+.lmp-main.is-spread ~ .lmp-foot { background: none; }
 .lmp-foot-label { overflow: hidden; text-overflow: ellipsis; }
 .lmp-body.has-pane:not(.is-narrow) .lmp-foot { right: var(--lmp-pane-w, min(42%, 460px)); }
 .lmp-body.is-narrow.has-pane .lmp-foot { display: none; }

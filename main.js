@@ -16751,11 +16751,13 @@ var Pager = class {
       this.W = W;
       this.pad = Math.min(left, gap - left);
       this.el.toggleClass("is-folded", !!fold4);
+      this.el.toggleClass("is-spread", n === 2);
       const st = this.el.style;
       st.setProperty("--lmp-page-w", `${W}px`);
       st.setProperty("--lmp-page-h", `${Math.max(200, H)}px`);
       st.setProperty("--lmp-cols", String(n));
       st.setProperty("--lmp-gap", `${gap}px`);
+      st.setProperty("--lmp-fold", `${fold4 ? fold4.at : W / 2}px`);
       st.setProperty("--lmp-pad-l", `${left}px`);
       st.setProperty("--lmp-pad-r", `${gap - left}px`);
       if (anchor) this.goTo(this.pageOf(anchor));
@@ -16763,6 +16765,7 @@ var Pager = class {
     } else {
       this.endEl.remove();
       this.el.removeClass("is-folded");
+      this.el.removeClass("is-spread");
       if (was && anchor) anchor.scrollIntoView({ block: "start" });
     }
     this.foot.toggle(!!c && paged);
