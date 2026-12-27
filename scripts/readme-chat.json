@@ -1,0 +1,365 @@
+{
+ "it": {
+  "title": "Come posso perdonare chi mi ha ferito profondamente?",
+  "turns": [
+   {
+    "q": "Come posso perdonare chi mi ha ferito profondamente?",
+    "a": "Ecco cosa dicono le pubblicazioni, in modo semplice.\n\nRiconosci il dolore e non ignorarlo. Se qualcuno ci ferisce, soprattutto un amico caro o un familiare, possiamo soffrire molto. A volte è come se ci avessero pugnalato. Cercare di reprimere o ignorare i sentimenti feriti sarebbe un po’ come lasciare il pugnale nella ferita [F3].\n\nNon restare arrabbiato. La Bibbia riconosce che a volte ci si può adirare, ma avverte di non lasciare che la rabbia ci domini. Arrabbiarsi è una reazione, mentre rimanere arrabbiati è una scelta [F3].\n\nConcediti del tempo. Una persona ferita gravemente ha bisogno di tempo per guarire. Allo stesso modo, a volte serve tempo per guarire emotivamente prima di essere pronti a perdonare di cuore [F2].\n\nPrega. Possiamo chiedere a Geova di aiutarci a perdonare [F2].\n\nPensa a come ti ha perdonato Geova. Lui ci ha perdonato un debito enorme, il peccato. In confronto, i torti che subiamo dagli altri sono una piccola cosa [F9]. Geova «è pronto a perdonare» e dimentica i peccati che perdona. Possiamo imitarlo perdonandoci a vicenda [F6, F7].\n\nRicorda che perdonare fa bene anche a te. Perdonare dà l’idea di smettere di nutrire rancore. Questo non fa bene solo agli altri, ma ci dà anche pace interiore [F8]. Il risentimento è un fardello pesante: assorbe i nostri pensieri, ci toglie la pace e soffoca la gioia [F11]. Liberarcene è un regalo che facciamo a noi stessi, perché potremo andare avanti e goderci di nuovo la vita [F2].\n\nNon rimuginare. L’amore ci aiuta a non rimanere irritati e a non appuntare i torti subiti come in un registro [F6].\n\nConsidera anche la fiducia che ci viene dalla Bibbia. Colossesi 3:13 dice: «Continuate a sopportarvi gli uni gli altri e a perdonarvi senza riserve» [F8]. Se ti sembra difficile, ricorda che anche gli amici stretti a volte feriscono i nostri sentimenti. Perdonare ci aiuta a mantenere le amicizie e a evitare rabbia e solitudine [F16].\n\nLe fonti non spiegano altri passi pratici per i casi di ferite molto gravi. Se vuoi, posso cercare altro su un aspetto particolare, ad esempio sul perdono in famiglia o su come comportarsi dopo un grave torto.",
+    "parts": [
+     {
+      "t": "Ecco cosa dicono le pubblicazioni, in modo semplice.\n\nRiconosci il dolore e non ignorarlo. Se qualcuno ci ferisce, soprattutto un amico caro o un familiare, possiamo soffrire molto. A volte è come se ci avessero pugnalato. Cercare di reprimere o ignorare i sentimenti feriti sarebbe un po’ come lasciare il pugnale nella ferita "
+     },
+     {
+      "src": {
+       "label": "«Aprile» ¶84",
+       "text": "",
+       "target": {
+        "cite": "es26_aprile_1102026203",
+        "par": 84
+       }
+      }
+     },
+     {
+      "t": ".\n\nNon restare arrabbiato. La Bibbia riconosce che a volte ci si può adirare, ma avverte di non lasciare che la rabbia ci domini. Arrabbiarsi è una reazione, mentre rimanere arrabbiati è una scelta "
+     },
+     {
+      "src": {
+       "label": "«Aprile» ¶84",
+       "text": "",
+       "target": {
+        "cite": "es26_aprile_1102026203",
+        "par": 84
+       }
+      }
+     },
+     {
+      "t": ".\n\nConcediti del tempo. Una persona ferita gravemente ha bisogno di tempo per guarire. Allo stesso modo, a volte serve tempo per guarire emotivamente prima di essere pronti a perdonare di cuore "
+     },
+     {
+      "src": {
+       "label": "«Giugno» ¶7",
+       "text": "",
+       "target": {
+        "cite": "es26_giugno_1102026205",
+        "par": 7
+       }
+      }
+     },
+     {
+      "t": ".\n\nPrega. Possiamo chiedere a Geova di aiutarci a perdonare "
+     },
+     {
+      "src": {
+       "label": "«Giugno» ¶7",
+       "text": "",
+       "target": {
+        "cite": "es26_giugno_1102026205",
+        "par": 7
+       }
+      }
+     },
+     {
+      "t": ".\n\nPensa a come ti ha perdonato Geova. Lui ci ha perdonato un debito enorme, il peccato. In confronto, i torti che subiamo dagli altri sono una piccola cosa "
+     },
+     {
+      "src": {
+       "label": "«64 La necessità di perdonare» ¶12",
+       "text": "",
+       "target": {
+        "cite": "jy_64-la-necessita-di-perdonare_1102014667",
+        "par": 12
+       }
+      }
+     },
+     {
+      "t": ". Geova «è pronto a perdonare» e dimentica i peccati che perdona. Possiamo imitarlo perdonandoci a vicenda "
+     },
+     {
+      "src": {
+       "label": "«30 “Continuate a camminare nell’amore”» ¶24",
+       "text": "",
+       "target": {
+        "cite": "cl_30-continuate-a-camminare-nellamore_1102002055",
+        "par": 24
+       }
+      }
+     },
+     {
+      "src": {
+       "label": "«26 Un Dio che è “pronto a perdonare”» ¶29",
+       "text": "",
+       "target": {
+        "cite": "cl_26-un-dio-che-e-pronto-a-perdonare_1102002051",
+        "par": 29
+       }
+      }
+     },
+     {
+      "t": ".\n\nRicorda che perdonare fa bene anche a te. Perdonare dà l’idea di smettere di nutrire rancore. Questo non fa bene solo agli altri, ma ci dà anche pace interiore "
+     },
+     {
+      "src": {
+       "label": "«18 La sapienza della “parola di Dio”» ¶30",
+       "text": "",
+       "target": {
+        "cite": "cl_18-la-sapienza-della-parola-di-dio_1102002042",
+        "par": 30
+       }
+      }
+     },
+     {
+      "t": ". Il risentimento è un fardello pesante: assorbe i nostri pensieri, ci toglie la pace e soffoca la gioia "
+     },
+     {
+      "src": {
+       "label": "«18 La sapienza della “parola di Dio”» ¶28",
+       "text": "",
+       "target": {
+        "cite": "cl_18-la-sapienza-della-parola-di-dio_1102002042",
+        "par": 28
+       }
+      }
+     },
+     {
+      "t": ". Liberarcene è un regalo che facciamo a noi stessi, perché potremo andare avanti e goderci di nuovo la vita "
+     },
+     {
+      "src": {
+       "label": "«Giugno» ¶7",
+       "text": "",
+       "target": {
+        "cite": "es26_giugno_1102026205",
+        "par": 7
+       }
+      }
+     },
+     {
+      "t": ".\n\nNon rimuginare. L’amore ci aiuta a non rimanere irritati e a non appuntare i torti subiti come in un registro "
+     },
+     {
+      "src": {
+       "label": "«30 “Continuate a camminare nell’amore”» ¶24",
+       "text": "",
+       "target": {
+        "cite": "cl_30-continuate-a-camminare-nellamore_1102002055",
+        "par": 24
+       }
+      }
+     },
+     {
+      "t": ".\n\nConsidera anche la fiducia che ci viene dalla Bibbia. Colossesi 3:13 dice: «Continuate a sopportarvi gli uni gli altri e a perdonarvi senza riserve» "
+     },
+     {
+      "src": {
+       "label": "«18 La sapienza della “parola di Dio”» ¶30",
+       "text": "",
+       "target": {
+        "cite": "cl_18-la-sapienza-della-parola-di-dio_1102002042",
+        "par": 30
+       }
+      }
+     },
+     {
+      "t": ". Se ti sembra difficile, ricorda che anche gli amici stretti a volte feriscono i nostri sentimenti. Perdonare ci aiuta a mantenere le amicizie e a evitare rabbia e solitudine "
+     },
+     {
+      "src": {
+       "label": "«Coltiviamo amicizie profonde con i fratelli e le sorelle» ¶22",
+       "text": "",
+       "target": {
+        "cite": "w202611_coltiviamo-amicizie-profonde-con-i-fratelli-e-le-sorelle_2026646",
+        "par": 22
+       }
+      }
+     },
+     {
+      "t": ".\n\nLe fonti non spiegano altri passi pratici per i casi di ferite molto gravi. Se vuoi, posso cercare altro su un aspetto particolare, ad esempio sul perdono in famiglia o su come comportarsi dopo un grave torto."
+     }
+    ]
+   }
+  ]
+ },
+ "en": {
+  "title": "How can I forgive someone who has hurt me deeply?",
+  "turns": [
+   {
+    "q": "How can I forgive someone who has hurt me deeply?",
+    "a": "Here is what the publications say.\n\nUnderstand why forgiving matters:\n- Jehovah expects us to be ready to forgive those who hurt us. [F6]\n- Jehovah has forgiven us a large debt of sin, and whatever someone does against us is small by comparison. He forgives us thousands of times. [F4]\n- Colossians 3:13 says: “Just as Jehovah freely forgave you, you must also do the same.” [F1]\n\nFace your hurt and your anger:\n- You may be deeply hurt, especially if the person is a close friend or family member. [F6]\n- Ignoring hurt feelings is like being stabbed and leaving the knife in the wound. Ignored feelings don't get better. [F6]\n- Getting angry is a first reaction. The Bible warns against letting anger dominate us, because anger seldom leads to good results. Remaining angry is a choice. [F6]\n\nGive yourself time and pray:\n- We can't control what others say or do, but we can try to control how we respond. Often the best response is to forgive. [F11]\n- A badly injured person needs time to heal physically. In the same way, you may need time to heal emotionally before you are ready to forgive from the heart. [F11]\n- Pray and ask Jehovah to help you be forgiving. [F11]\n- Praying for those who mistreat us can lessen resentment and anger. It can even change how we view those who offend us. Jesus prayed, “Father, forgive them.” [F10]\n\nSee the benefits of letting go:\n- Resentment is a heavy burden. It consumes our thoughts, robs us of peace, and stifles our joy. [F8]\n- When we let go of resentment, we stop bitterness from damaging our heart. We also give ourselves a gift: we can start to move on and enjoy life again. [F11]\n- The Bible says, “Let go of anger and abandon rage.” [F8]\n\nThe sources I found don't give more detailed steps for very serious wrongs. They do say that forgiving can take time and that Jehovah can help you with it in prayer.",
+    "parts": [
+     {
+      "t": "Here is what the publications say.\n\nUnderstand why forgiving matters:\n- Jehovah expects us to be ready to forgive those who hurt us. "
+     },
+     {
+      "src": {
+       "label": "«April» ¶84",
+       "text": "",
+       "target": {
+        "cite": "es26_april_1102026203",
+        "par": 84
+       }
+      }
+     },
+     {
+      "t": "\n- Jehovah has forgiven us a large debt of sin, and whatever someone does against us is small by comparison. He forgives us thousands of times. "
+     },
+     {
+      "src": {
+       "label": "«64 The Need to Forgive» ¶12",
+       "text": "",
+       "target": {
+        "cite": "jy_64-the-need-to-forgive_1102014667",
+        "par": 12
+       }
+      }
+     },
+     {
+      "t": "\n- Colossians 3:13 says: “Just as Jehovah freely forgave you, you must also do the same.” "
+     },
+     {
+      "src": {
+       "label": "«56 Maintain Unity in the Congregation» ¶9",
+       "text": "",
+       "target": {
+        "cite": "lff_56-maintain-unity-in-the-congregation_1102021256",
+        "par": 9
+       }
+      }
+     },
+     {
+      "t": "\n\nFace your hurt and your anger:\n- You may be deeply hurt, especially if the person is a close friend or family member. "
+     },
+     {
+      "src": {
+       "label": "«April» ¶84",
+       "text": "",
+       "target": {
+        "cite": "es26_april_1102026203",
+        "par": 84
+       }
+      }
+     },
+     {
+      "t": "\n- Ignoring hurt feelings is like being stabbed and leaving the knife in the wound. Ignored feelings don't get better. "
+     },
+     {
+      "src": {
+       "label": "«April» ¶84",
+       "text": "",
+       "target": {
+        "cite": "es26_april_1102026203",
+        "par": 84
+       }
+      }
+     },
+     {
+      "t": "\n- Getting angry is a first reaction. The Bible warns against letting anger dominate us, because anger seldom leads to good results. Remaining angry is a choice. "
+     },
+     {
+      "src": {
+       "label": "«April» ¶84",
+       "text": "",
+       "target": {
+        "cite": "es26_april_1102026203",
+        "par": 84
+       }
+      }
+     },
+     {
+      "t": "\n\nGive yourself time and pray:\n- We can't control what others say or do, but we can try to control how we respond. Often the best response is to forgive. "
+     },
+     {
+      "src": {
+       "label": "«June» ¶7",
+       "text": "",
+       "target": {
+        "cite": "es26_june_1102026205",
+        "par": 7
+       }
+      }
+     },
+     {
+      "t": "\n- A badly injured person needs time to heal physically. In the same way, you may need time to heal emotionally before you are ready to forgive from the heart. "
+     },
+     {
+      "src": {
+       "label": "«June» ¶7",
+       "text": "",
+       "target": {
+        "cite": "es26_june_1102026205",
+        "par": 7
+       }
+      }
+     },
+     {
+      "t": "\n- Pray and ask Jehovah to help you be forgiving. "
+     },
+     {
+      "src": {
+       "label": "«June» ¶7",
+       "text": "",
+       "target": {
+        "cite": "es26_june_1102026205",
+        "par": 7
+       }
+      }
+     },
+     {
+      "t": "\n- Praying for those who mistreat us can lessen resentment and anger. It can even change how we view those who offend us. Jesus prayed, “Father, forgive them.” "
+     },
+     {
+      "src": {
+       "label": "«August» ¶79",
+       "text": "",
+       "target": {
+        "cite": "es26_august_1102026207",
+        "par": 79
+       }
+      }
+     },
+     {
+      "t": "\n\nSee the benefits of letting go:\n- Resentment is a heavy burden. It consumes our thoughts, robs us of peace, and stifles our joy. "
+     },
+     {
+      "src": {
+       "label": "«18 Wisdom in “the Word of God”» ¶28",
+       "text": "",
+       "target": {
+        "cite": "cl_18-wisdom-in-the-word-of-god_1102002042",
+        "par": 28
+       }
+      }
+     },
+     {
+      "t": "\n- When we let go of resentment, we stop bitterness from damaging our heart. We also give ourselves a gift: we can start to move on and enjoy life again. "
+     },
+     {
+      "src": {
+       "label": "«June» ¶7",
+       "text": "",
+       "target": {
+        "cite": "es26_june_1102026205",
+        "par": 7
+       }
+      }
+     },
+     {
+      "t": "\n- The Bible says, “Let go of anger and abandon rage.” "
+     },
+     {
+      "src": {
+       "label": "«18 Wisdom in “the Word of God”» ¶28",
+       "text": "",
+       "target": {
+        "cite": "cl_18-wisdom-in-the-word-of-god_1102002042",
+        "par": 28
+       }
+      }
+     },
+     {
+      "t": "\n\nThe sources I found don't give more detailed steps for very serious wrongs. They do say that forgiving can take time and that Jehovah can help you with it in prayer."
+     }
+    ]
+   }
+  ]
+ }
+}
