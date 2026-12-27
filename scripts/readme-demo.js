@@ -1,5 +1,5 @@
 // Example content for the README screenshots (readme-images.js): invented notes and study cards, dates of the usual
-// chronology. Nothing here comes from a real vault.
+// chronology. Only the notes on Genesis 3 are real ones, chosen and copied here with the author's consent.
 const L = (it, en) => ({ it, en });
 const people = [
   [L('Noè', 'Noah'), -2970, -2020, 'Patriarchi', 0, 'Gen 6:9'],
@@ -50,6 +50,8 @@ const principles = [
   [L('Essere umili', 'Be humble'), L('Umiltà', 'Humility'), L('Prov 11:2; Giac 4:6', 'Pr 11:2; Jas 4:6'), 'Mosè,Davide,Gesù'],
   [L('Parlare con coraggio', 'Speak with courage'), L('Coraggio', 'Courage'), L('Atti 4:29; Ger 1:8', 'Ac 4:29; Jer 1:8'), 'Geremia,Paolo,Elia,Pietro'],
   [L('Pregare senza stancarsi', 'Keep on praying'), L('Fede', 'Faith'), L('1Te 5:17; Da 6:10', '1Th 5:17; Da 6:10'), 'Daniele,Ezechia,Gesù'],
+  [L('Geova mantiene le promesse', 'Jehovah keeps his promises'), L('Fede', 'Faith'), L('Gen 3:15; Gios 21:45', 'Ge 3:15; Jos 21:45'), 'Abraamo,Gesù'],
+  [L('Geova prende l’iniziativa', 'Jehovah takes the initiative'), L('Amore', 'Love'), L('Gen 3:15; 1Gv 4:19', 'Ge 3:15; 1Jo 4:19'), 'Noè,Abraamo'],
   [L('Consolare chi soffre', 'Comfort those who suffer'), L('Amore', 'Love'), L('2Co 1:3, 4', '2Co 1:3, 4'), 'Gesù,Paolo,Isaia'],
 ];
 const themes = [L('Fede', 'Faith'), L('Amore', 'Love'), L('Umiltà', 'Humility'), L('Coraggio', 'Courage')];
@@ -76,15 +78,33 @@ function filesOf(l) {
   out[L('Appunti/Meno ansia, più fiducia', 'Notes/Less anxiety, more trust')[l]] = L(
     'Gesù non dice «non pensarci». Dice **dove guardare**: gli uccelli, i fiori, il Padre.\n\n- Mt 6:26: valiamo più di loro.\n- Mt 6:33: prima il Regno, poi il resto.\n- 1Pt 5:7: gettare *tutta* l’ansia, non solo quella grande.\n\n> [!tip] Da provare\n> La sera, scrivere una cosa che Geova ha fatto per me oggi.\n\nCollegato a [[Fidarsi di Geova]] e [[Pregare senza stancarsi]].\n',
     'Jesus does not say “don’t think about it.” He says **where to look**: the birds, the flowers, the Father.\n\n- Mt 6:26: we are worth more than they are.\n- Mt 6:33: first the Kingdom, then the rest.\n- 1Pe 5:7: throw *all* your anxiety, not just the big one.\n\n> [!tip] To try\n> In the evening, write down one thing Jehovah did for me today.\n\nLinked to [[Trust in Jehovah]] and [[Keep on praying]].\n')[l];
+  out[L('Appunti/La prima promessa', 'Notes/The first promise')[l]] = L(
+    'Prima di parlare delle conseguenze ad Adamo ed Eva, Geova dà una speranza: Gen 3:15. Tutta la Bibbia racconta come la mantiene.\n',
+    'Before he speaks of the consequences to Adam and Eve, Jehovah gives a hope: Ge 3:15. The whole Bible tells how he keeps it.\n')[l];
   return out;
 }
 
-// Highlights and notes on Matthew 6; `par` instead of `b, c` = paragraph of the study article (DOC).
+// Highlights and notes on Genesis 3 and Matthew 6; `par` instead of `b, c` = paragraph of the study article (DOC).
 const DOC = '2026601';
 const mt = (v, color, text, title, note) => ({ b: 40, c: 6, v, color, text, title, note });
+const ge = (v, color, text, note, title) => ({ b: 1, c: 3, v, color, text, title: title || text, note });
 const par = (v, color, text) => ({ doc: DOC, v, color, text });
 const marks = {
   it: [
+    ge(1, 'purple', 'più cauto', 'Generalmente si nasconde, ma in quell’occasione parla ed Eva si avvicina.'),
+    ge(1, 'yellow', 'Dio ha detto davvero', 'Non lo chiama Geova: sapeva bene la potenza del suo nome.\n\nGeova non l’aveva «detto», l’aveva **comandato**. Ha sminuito.'),
+    ge(1, 'orange', 'ogni albero', 'Estremizza ogni cosa.'),
+    ge(2, 'purple', 'rispose', 'Avrebbe dovuto arrabbiarsi, come quando dicono menzogne su una persona che conosciamo bene.'),
+    ge(3, 'purple', 'no, non dovete toccarlo', 'Aggiunge una regola. Nel dire questo evidenzia la privazione che c’è dietro (Ge 2:17).'),
+    ge(4, 'yellow', 'Sicuramente non morirete', 'Voleva stabilire una sovranità rivale.'),
+    ge(6, 'pink', 'la donna vide che il frutto dell’albero era buono da mangiare', 'Era davvero così speciale quel frutto? Chissà quante volte ci sarà passata vicino.'),
+    ge(6, 'orange', 'ne diede anche a lui', 'Le compagnie influenzano.'),
+    ge(8, 'blue', 'verso l’ora del giorno in cui soffia la brezza', ''),
+    ge(10, 'pink', 'ho avuto paura perché ero nudo', ''),
+    ge(12, 'yellow', 'è stata lei', 'Non era «muoio con te» per amore.'),
+    ge(15, 'yellow', 'Io susciterò ostilità', 'In quel momento, la scena più buia della storia umana, Geova pronuncia una promessa, non una condanna.\n\nÈ come se dicesse: «Sì, avete fallito. Ma non finirà così».', 'Io'),
+    ge(15, 'blue', 'Lui ti schiaccerà la testa', ''),
+    ge(21, 'blue', 'fece per Adamo e sua moglie lunghe vesti di pelle', 'Premura, nonostante tutto.'),
     mt(25, 'pink', 'smettete di essere ansiosi per la vostra vita', '', ''),
     mt(26, 'green', 'Osservate attentamente gli uccelli del cielo', 'Osservare, non solo guardare', 'Gli uccelli lavorano tutto il giorno, ma non accumulano per paura del domani.'),
     mt(26, 'blue', 'Voi non valete forse più di loro', 'Quanto valgo per Geova', 'Da rileggere quando mi sento di poco valore. Vedi anche Lu 12:7.'),
@@ -98,6 +118,20 @@ const marks = {
     par(13, 'pink', 'allevia l’ansia'),
   ],
   en: [
+    ge(1, 'purple', 'most cautious', 'It usually hides, but on that occasion it speaks, and Eve comes closer.'),
+    ge(1, 'yellow', 'Did God really say', 'He does not call him Jehovah: he knew well the power of his name.\n\nJehovah had not just “said” it, he had **commanded** it. He made it sound smaller.'),
+    ge(1, 'orange', 'every tree', 'He takes everything to the extreme.'),
+    ge(2, 'purple', 'said', 'She should have been angry, as when someone tells lies about a person we know well.'),
+    ge(3, 'purple', 'no, you must not touch it', 'She adds a rule. By saying this she stresses what she is missing (Ge 2:17).'),
+    ge(4, 'yellow', 'You certainly will not die', 'He wanted to set up a rival sovereignty.'),
+    ge(6, 'pink', 'the woman saw that the tree was good for food', 'Was that fruit really so special? Who knows how many times she had walked past it.'),
+    ge(6, 'orange', 'she also gave some to her husband', 'Our associates influence us.'),
+    ge(8, 'blue', 'about the breezy part of the day', ''),
+    ge(10, 'pink', 'I was afraid because I was naked', ''),
+    ge(12, 'yellow', 'she gave me fruit', 'It was not “I will die with you” out of love.'),
+    ge(15, 'yellow', 'I will put enmity', 'At that moment, the darkest scene in human history, Jehovah pronounces a promise, not a sentence.\n\nIt is as if he said: “Yes, you have failed. But it will not end like this.”', 'I'),
+    ge(15, 'blue', 'He will crush your head', ''),
+    ge(21, 'blue', 'made long garments from skins for Adam and for his wife', 'Tender care, in spite of everything.'),
     mt(25, 'pink', 'Stop being anxious about your lives', '', ''),
     mt(26, 'green', 'Observe intently the birds of heaven', 'Observe, not just look', 'Birds work all day long, but they do not hoard out of fear of tomorrow.'),
     mt(26, 'blue', 'Are you not worth more than they are', 'What I am worth to Jehovah', 'Read again when I feel worthless. See also Lu 12:7.'),
@@ -123,7 +157,8 @@ const root = "document.querySelector('.workspace-split.mod-root')";
 const wide = [1180, 760];
 const phone = [390, 800];
 const matthew = (v) => `await p.openReader({ book: 40, chapter: 6, verse: ${v} });`;
-const lines = "document.querySelector('.lmp-reader [data-v=\"33\"], .lmp-verse[data-verse=\"33\"]')?.scrollIntoView({ block: 'center' }); await wait(2000); p.views().forEach((v) => v.showSelectedNoteLinks?.());";
+const genesis = (v) => `await p.openReader({ book: 1, chapter: 3, verse: ${v} });`;
+const lines = (v) => `document.querySelector('.lmp-verse[data-v="${v}"]')?.scrollIntoView({ block: 'center' }); await wait(2000); p.views().forEach((v) => v.showSelectedNoteLinks?.());`;
 const pane = (...tabs) => `p.ui.paneTabs = ${JSON.stringify(tabs)};`;
 const article = `await p.openLibraryDoc(p.library.byDocId.get('${DOC}'));`;
 const toPar = (n) => `${root}.querySelector('[data-pid="${n}"]')?.scrollIntoView({ block: 'start' });`;
@@ -132,23 +167,28 @@ const scrabb = (state) => `await p.openScrabb({ focus: null, sel: null, study: n
 module.exports = {
   day: '2026, 11, 26, 9',
   pubs: [['w', '202608'], ['w', '202609'], ['w', '202610'], ['w', '202611'], ['mwb', '202611'], ['es26', ''], ['lff', ''], ['cl', ''], ['jy', '']],
-  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), query: query.it, cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
-  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), query: query.en, cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
+  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), query: query.it, select: 'Dove sei', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
+  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), query: query.en, select: 'Where are you', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
   // size of the window; run = opens the screen; after = last touches.
   shots: {
-    bible: { size: wide, run: pane('Note') + matthew(33), after: lines, wait: 2500 },
+    bible: { size: wide, run: pane('Note') + genesis(1), after: lines(1), wait: 2500 },
+    verse: { size: [1300, 940], run: pane('Note', 'Note in calce', 'Nelle mie note', 'SCRABB') + genesis(15), after: "document.querySelectorAll('.lmp-body').forEach((e) => e.style.setProperty('--lmp-pane-w', '510px')); " + lines(15), wait: 3000 },
+    // Close-ups of single tools: small windows, so the text is large in the frame.
+    'tool-colours': { size: [620, 400], run: "p.ui.paneTabs = ['Note'];" + genesis(9) + 'p.views().forEach((v) => v.paneVisible && v.togglePane());', after: "getSelection().removeAllRanges(); window.find(D.select); document.querySelector('.lmp-verse[data-v=\"9\"]').scrollIntoView({ block: 'center' }); await wait(700); document.dispatchEvent(new Event('selectionchange')); await wait(700);", wait: 2000 },
+    'tool-preview': { size: [620, 400], run: article, after: toPar(11) + `await wait(500); ${root}.querySelector('[data-pid="11"] a')?.click(); await wait(1200);`, wait: 2500 },
+    'tool-text': { size: [620, 400], run: genesis(1) + 'p.views().forEach((v) => v.paneVisible && v.togglePane());', after: "document.querySelector('svg.lucide-type')?.parentElement.click(); await wait(800);", wait: 2000 },
+    'tool-lines': { size: [620, 400], run: `p.ui.libPar2 = D.codes[1]; p.ui.libPar2Mode = 'lines'; ${article}`, after: toPar(11), wait: 3000 },
     today: { size: wide, run: 'await p.openToday();' },
     week: { size: [1180, 620], run: "await p.openLibraryAt({ mode: 'week' });" },
     article: { size: wide, run: article, after: toPar(46), wait: 2500 },
     columns: { size: wide, run: `p.ui.libPar2 = D.codes[1]; p.ui.libPar2Mode = 'cols'; ${article}`, after: toPar(46), wait: 3000 },
-    lines: { size: wide, run: `p.ui.libPar2 = D.codes[1]; p.ui.libPar2Mode = 'lines'; ${article}`, after: toPar(11), wait: 3000 },
     search: { size: wide, run: "p.openSearch(); await wait(500); const i = document.querySelector('.lmp-search-input'); i.value = D.query; i.dispatchEvent(new Event('input'));", wait: 4000 },
     map: { size: [1180, 900], run: scrabb("{ tab: 'cartine', map: '#geo', route: D.route }"), after: `${root}.querySelector('.leaflet-control-zoom-out')?.click(); await wait(5000);`, wait: 3500 },
     timeline: { size: wide, run: scrabb("{ tab: 'cronologia' }"), after: `${root}.querySelector('[aria-label="Mostra tutto"], [aria-label="Show all"]')?.click(); await wait(800);`, wait: 1500 },
     graph: { size: wide, run: scrabb("{ tab: 'mappa', depth: 9, focus: p.scrabb.byName(D.cards.forgive).path }"), wait: 3500 },
     card: { size: wide, run: scrabb("{ tab: 'principi', list: 'principio', study: p.scrabb.byName(D.cards.forgive).path }"), wait: 2000 },
     // On a real phone the lines between words and notes are not drawn.
-    'phone-bible': { size: phone, dark: true, run: 'p.ui.autoLinks = false; ' + pane('Note') + matthew(33), after: "p.ui.autoLinks = true; await wait(500); [...document.querySelectorAll('.lmp-verse[data-v=\"33\"]')].forEach((e) => e.scrollIntoView({ block: 'start' })); await wait(100); p.views().forEach((v) => { v.mainEl.scrollTop -= 60; }); p.ui.autoLinks = false; await wait(700); p.views().forEach((v) => v.clearNoteLinks()); p.ui.autoLinks = true;", wait: 2500 },
+    'phone-bible': { size: phone, dark: true, run: 'p.ui.autoLinks = false; ' + pane('Note') + matthew(33) + 'p.views().forEach((v) => !v.paneVisible && v.togglePane());', after: "p.ui.autoLinks = true; await wait(500); [...document.querySelectorAll('.lmp-verse[data-v=\"33\"]')].forEach((e) => e.scrollIntoView({ block: 'start' })); await wait(100); p.views().forEach((v) => { v.mainEl.scrollTop -= 60; }); p.ui.autoLinks = false; await wait(700); p.views().forEach((v) => v.clearNoteLinks()); p.ui.autoLinks = true;", wait: 2500 },
     'phone-today': { size: phone, run: 'await p.openToday();' },
     'phone-article': { size: phone, run: article, settings: { readingTheme: 'sepia' }, after: toPar(46), wait: 2500 },
     pages: { size: [1180, 820], run: 'await p.openReader({ book: 23, chapter: 40 });', settings: { pageMode: 'spread', readingTheme: 'paper' }, wait: 2500 },

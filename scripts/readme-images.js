@@ -136,6 +136,8 @@ async function shots(lang, only) {
         app.changeTheme('${s.dark ? 'obsidian' : 'moonstone'}');
         Object.assign(p.settings, { readingTheme: 'auto', pageMode: 'scroll', fontFamily: 'literata', fontSize: 19 }, ${JSON.stringify(s.settings || {})});
         p.ui.libPar2 = null;
+        p.ui.autoLinks = true;
+        p.hideHover(true); // verse preview left by another shot
         await p.toggleAppMode(${s.app !== false});
         try { ${s.run} } catch (e) { return 'ERROR ' + e.stack; }
         p.restyle();
@@ -156,7 +158,7 @@ async function shots(lang, only) {
 }
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PLATES = { hero: 690, bible: 560, notes: 560, meetings: 580, languages: 560, search: 560, scrabb: 580, places: 580, devices: 600 }; // heights in readme-images.html
+const PLATES = { hero: 690, bible: 560, verse: 730, 'tool-colours': 660, 'tool-preview': 660, 'tool-text': 660, 'tool-lines': 660, notes: 560, meetings: 580, languages: 560, search: 560, scrabb: 580, places: 580, devices: 600 }; // heights in readme-images.html
 const run = promisify(execFile);
 
 /** The coloured frames with the shots inside → docs/<lang>/<name>.webp. */

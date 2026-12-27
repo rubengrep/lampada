@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/en/hero.webp" alt="Lampada : Matthieu 6 avec des surlignages et des notes reliées, et la page Aujourd’hui sur un téléphone" width="100%">
+  <img src="docs/en/hero.webp" alt="Lampada : Genèse 3 avec des surlignages et des notes reliées, et la page Aujourd’hui sur un téléphone" width="100%">
 </p>
 
 <h1 align="center">L’étude de la Bible, dans Obsidian</h1>
@@ -32,11 +32,15 @@
 
 ## La note reste attachée aux mots
 
-Surligne les mots qui parlent de chercher d’abord le Royaume et écris une réflexion. Une ligne relie la note à ces mots précis : en les relisant, tu te rappelles tout de suite ce que tu avais en tête.
+Surligne la question du serpent dans Genèse 3 et écris une réflexion. Une ligne relie la note à ces mots précis : en les relisant, tu te rappelles tout de suite ce que tu avais en tête.
 
-À côté du verset, tu trouves aussi les notes de bas de page, les endroits de tes propres notes où tu l’as cité et les fiches d’étude qui lui sont liées.
+![Genèse 3 avec des surlignages de plusieurs couleurs et trois notes reliées par des lignes aux mots surlignés](docs/en/bible.webp)
 
-![Matthieu 6:33 avec deux notes reliées par une ligne aux mots surlignés](docs/en/bible.webp)
+## Tout sur le verset, dans un seul panneau
+
+Touche un verset et le panneau s’ouvre. Tu choisis les sections à afficher, même toutes ensemble : tes notes, les notes de bas de page, les endroits de tes propres notes où tu l’as cité et les fiches d’étude qui lui sont liées.
+
+![Genèse 3:15 avec toutes les sections du panneau ouvertes : notes, notes de bas de page, notes personnelles et fiches d’étude](docs/en/verse.webp)
 
 ## Écris `Matthieu 6:33` et c’est déjà un lien
 
@@ -57,6 +61,19 @@ Pour ceux qui servent dans un territoire de langue étrangère. Lis le même art
 Les publications peuvent être dans n’importe laquelle des **218 langues** dont la Bible existe en EPUB sur jw.org. L’interface est en français, anglais, italien, espagnol, portugais et allemand.
 
 ![Un article d’étude en anglais et en espagnol, côte à côte](docs/en/languages.webp)
+
+## Les outils, de près
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-colours.webp" alt=""><br><b>Six couleurs, mot par mot</b><br>Sélectionne le texte et choisis la couleur. Depuis la même barre, tu ajoutes une note, tu copies ou tu étudies le mot.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-preview.webp" alt=""><br><b>Le verset sans perdre le fil</b><br>Touche une référence dans un article : le texte s’ouvre sur place.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-lines.webp" alt=""><br><b>Phrase par phrase</b><br>Sous chaque phrase, sa traduction dans l’autre langue.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-text.webp" alt=""><br><b>Le texte comme tu l’aimes</b><br>Police, taille, interligne, marges et thème, différents sur chaque appareil.</td>
+  </tr>
+</table>
 
 ## Cherche un sujet, trouve les paragraphes
 

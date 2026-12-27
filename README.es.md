@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/en/hero.webp" alt="Lampada: Mateo 6 con resaltados y notas enlazadas, y la página Hoy en el teléfono" width="100%">
+  <img src="docs/en/hero.webp" alt="Lampada: Génesis 3 con resaltados y notas enlazadas, y la página Hoy en el teléfono" width="100%">
 </p>
 
 <h1 align="center">El estudio de la Biblia, dentro de Obsidian</h1>
@@ -32,11 +32,15 @@
 
 ## La nota se queda unida a las palabras
 
-Resalta las palabras sobre buscar primero el Reino y escribe lo que piensas. Una línea une la nota justo a esas palabras, así que al releerlas recuerdas enseguida lo que tenías en mente.
+Resalta en Génesis 3 la pregunta de la serpiente y escribe lo que piensas. Una línea une la nota justo a esas palabras, así que al releerlas recuerdas enseguida lo que tenías en mente.
 
-Junto al versículo encuentras también las notas al pie, los lugares de tus apuntes donde lo citaste y las fichas de estudio relacionadas.
+![Génesis 3 con resaltados de varios colores y tres notas unidas por líneas a las palabras resaltadas](docs/en/bible.webp)
 
-![Mateo 6:33 con dos notas unidas por una línea a las palabras resaltadas](docs/en/bible.webp)
+## Todo sobre el versículo, en un solo panel
+
+Toca un versículo y se abre el panel. Tú eliges qué secciones ver, incluso todas a la vez: tus notas, las notas al pie, los lugares de tus apuntes donde lo citaste y las fichas de estudio relacionadas.
+
+![Génesis 3:15 con todas las secciones del panel abiertas: notas, notas al pie, apuntes personales y fichas de estudio](docs/en/verse.webp)
 
 ## Escribe `Mateo 6:33` y ya es un enlace
 
@@ -57,6 +61,19 @@ Para quienes sirven en un campo de otro idioma. Lee el mismo artículo o capítu
 Las publicaciones pueden estar en cualquiera de los **218 idiomas** que tienen la Biblia en EPUB en jw.org. La interfaz está en español, inglés, italiano, francés, portugués y alemán.
 
 ![Un artículo de estudio en inglés y español, uno al lado del otro](docs/en/languages.webp)
+
+## Las herramientas, de cerca
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-colours.webp" alt=""><br><b>Seis colores, palabra por palabra</b><br>Selecciona el texto y elige el color. Desde la misma barra añades una nota, copias o estudias la palabra.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-preview.webp" alt=""><br><b>El versículo sin perder el punto</b><br>Toca una referencia en un artículo: el texto se abre ahí mismo.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-lines.webp" alt=""><br><b>Frase por frase</b><br>Debajo de cada frase, su traducción en el otro idioma.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-text.webp" alt=""><br><b>El texto como a ti te gusta</b><br>Letra, tamaño, interlineado, márgenes y tema, distintos en cada dispositivo.</td>
+  </tr>
+</table>
 
 ## Busca un tema, encuentra los párrafos
 

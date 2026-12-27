@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/en/hero.webp" alt="Lampada: Matthew 6 with highlights and linked notes, and the Today page on a phone" width="100%">
+  <img src="docs/en/hero.webp" alt="Lampada: Genesis 3 with highlights and linked notes, and the Today page on a phone" width="100%">
 </p>
 
 <h1 align="center">Bible study, inside Obsidian</h1>
@@ -32,11 +32,15 @@
 
 ## Your note stays attached to the words
 
-Highlight “seeking first the Kingdom” and write down a thought. A line joins the note to those very words, so when you read them again, you remember at once what you had in mind.
+Highlight “Did God really say” in Genesis 3 and write down a thought. A line joins the note to those very words, so when you read them again, you remember at once what you had in mind.
 
-Next to the verse you also find the footnotes, the places in your own notes where you quoted it, and the study cards linked to it.
+![Genesis 3 with highlights in several colors and three notes joined by lines to the highlighted words](docs/en/bible.webp)
 
-![Matthew 6:33 with two notes joined by a line to the highlighted words](docs/en/bible.webp)
+## Everything about a verse, in one panel
+
+Tap a verse and the panel opens. You choose which sections to see, even all of them together: your notes, the footnotes, the places in your own notes where you quoted it, and the study cards linked to it.
+
+![Genesis 3:15 with every section of the panel open: notes, footnotes, personal notes, and study cards](docs/en/verse.webp)
 
 ## Type `Mt 6:33` and it is already a link
 
@@ -57,6 +61,19 @@ For those who serve in a foreign-language field. Read the same article or chapte
 The publications can be in any of the **218 languages** with an EPUB Bible on jw.org. The interface is in English, Italian, Spanish, French, Portuguese, and German.
 
 ![A study article in English and Spanish, side by side](docs/en/languages.webp)
+
+## The tools, up close
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-colours.webp" alt=""><br><b>Six colors, word by word</b><br>Select the text and choose the color. From the same bar you add a note, copy, or study the word.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-preview.webp" alt=""><br><b>The verse without losing your place</b><br>Tap a reference in an article: the text opens right there.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-lines.webp" alt=""><br><b>Sentence by sentence</b><br>Under every sentence, its translation in the other language.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-text.webp" alt=""><br><b>The text the way you like it</b><br>Font, size, line spacing, margins, and theme, different on each device.</td>
+  </tr>
+</table>
 
 ## Look for a topic, find the paragraphs
 

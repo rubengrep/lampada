@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/en/hero.webp" alt="Lampada: Matthäus 6 mit Markierungen und verknüpften Notizen, daneben die Seite „Heute“ auf einem Smartphone" width="100%">
+  <img src="docs/en/hero.webp" alt="Lampada: 1. Mose 3 mit Markierungen und verknüpften Notizen, daneben die Seite „Heute“ auf einem Smartphone" width="100%">
 </p>
 
 <h1 align="center">Bibelstudium, direkt in Obsidian</h1>
@@ -32,11 +32,15 @@
 
 ## Die Notiz bleibt bei den Worten
 
-Markiere die Worte darüber, zuerst das Königreich zu suchen, und schreib einen Gedanken dazu. Eine Linie verbindet die Notiz mit genau diesen Worten. Wenn du sie wieder liest, weißt du sofort, was du dir dabei gedacht hast.
+Markiere in 1. Mose 3 die Frage der Schlange und schreib einen Gedanken dazu. Eine Linie verbindet die Notiz mit genau diesen Worten. Wenn du sie wieder liest, weißt du sofort, was du dir dabei gedacht hast.
 
-Neben dem Vers findest du auch die Fußnoten, die Stellen in deinen eigenen Notizen, an denen du ihn zitiert hast, und die verknüpften Studienkarten.
+![1. Mose 3 mit Markierungen in mehreren Farben und drei Notizen, die durch Linien mit den markierten Worten verbunden sind](docs/en/bible.webp)
 
-![Matthäus 6:33 mit zwei Notizen, die durch eine Linie mit den markierten Worten verbunden sind](docs/en/bible.webp)
+## Alles zum Vers in einem Bereich
+
+Tippe auf einen Vers, und der Bereich öffnet sich. Du entscheidest, welche Abschnitte du siehst, auch alle zusammen: deine Notizen, die Fußnoten, die Stellen in deinen eigenen Notizen, an denen du ihn zitiert hast, und die verknüpften Studienkarten.
+
+![1. Mose 3:15 mit allen geöffneten Abschnitten: Notizen, Fußnoten, persönliche Notizen und Studienkarten](docs/en/verse.webp)
 
 ## Schreib `Matthäus 6:33`, und schon ist es ein Link
 
@@ -57,6 +61,19 @@ Für alle, die im fremdsprachigen Gebiet dienen. Lies denselben Artikel oder das
 Die Publikationen können in jeder der **218 Sprachen** sein, für die es auf jw.org eine Bibel als EPUB gibt. Die Oberfläche gibt es auf Deutsch, Englisch, Italienisch, Spanisch, Französisch und Portugiesisch.
 
 ![Ein Studienartikel auf Englisch und Spanisch nebeneinander](docs/en/languages.webp)
+
+## Die Werkzeuge aus der Nähe
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-colours.webp" alt=""><br><b>Sechs Farben, Wort für Wort</b><br>Markiere den Text und wähle die Farbe. Über dieselbe Leiste fügst du eine Notiz hinzu, kopierst oder studierst das Wort.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-preview.webp" alt=""><br><b>Der Vers, ohne die Stelle zu verlieren</b><br>Tippe in einem Artikel auf eine Bibelstelle: Der Text öffnet sich direkt dort.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/en/tool-lines.webp" alt=""><br><b>Satz für Satz</b><br>Unter jedem Satz steht seine Übersetzung in der anderen Sprache.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-text.webp" alt=""><br><b>Der Text, wie du ihn magst</b><br>Schrift, Größe, Zeilenabstand, Ränder und Design, auf jedem Gerät anders.</td>
+  </tr>
+</table>
 
 ## Such ein Thema, finde die Absätze
 
