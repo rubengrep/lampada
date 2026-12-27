@@ -178,7 +178,9 @@ They can all run the searches that Ask needs. We have not compared the quality o
 
 ## What you learn stays, and connects
 
-**SCRABB** is the place for your study cards: principles, qualities, people, events, places, illustrations, experiences. Each card is a normal note, linked to verses and to other cards. When you prepare a talk, the material is already there.
+**SCRABB** is the place for your study cards: principles, qualities, people, events, places, illustrations, experiences, examples to follow or to avoid. Each card is a normal note, linked to verses and to other cards. When you prepare a talk, the material is already there.
+
+The name comes from a personal study project and is an Italian acronym: ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*, a system for connecting research and notes based on the Bible. The idea is still the same. While you study or listen to a talk, you note down a principle, an illustration, or a place, and link it to what you already have. Little by little the connections grow on their own.
 
 ![The network of links and the card “Forgive from the heart”](docs/en/scrabb.webp)
 

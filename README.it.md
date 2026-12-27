@@ -178,7 +178,9 @@ Sanno tutti fare le ricerche che servono a Chiedi. Non abbiamo confrontato la qu
 
 ## Quello che impari resta, e si collega
 
-**SCRABB** è lo spazio delle tue schede di studio: principi, qualità, personaggi, eventi, luoghi, illustrazioni, esperienze. Ogni scheda è una normale nota, legata ai versetti e alle altre schede. Quando prepari un discorso, il materiale è già lì.
+**SCRABB** è lo spazio delle tue schede di studio: principi, qualità, personaggi, eventi, luoghi, illustrazioni, esperienze, modelli da imitare o da evitare. Ogni scheda è una normale nota, legata ai versetti e alle altre schede. Quando prepari un discorso, il materiale è già lì.
+
+Il nome viene da un progetto di studio personale ed è un acronimo: ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*. L'idea è rimasta quella. Mentre studi o ascolti un discorso annoti un principio, un'illustrazione o un luogo, e lo colleghi a quello che hai già. A poco a poco i collegamenti crescono da soli.
 
 ![La rete dei collegamenti e la scheda «Perdonare di cuore»](docs/it/scrabb.webp)
 

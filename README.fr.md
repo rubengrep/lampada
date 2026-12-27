@@ -178,7 +178,9 @@ Tous savent faire les recherches dont Demander a besoin. Nous n’avons pas comp
 
 ## Ce que tu apprends reste, et se relie
 
-**SCRABB** est l’espace de tes fiches d’étude : principes, qualités, personnages, événements, lieux, illustrations, expériences. Chaque fiche est une note normale, liée à des versets et à d’autres fiches. Quand tu prépares un discours, la matière est déjà là.
+**SCRABB** est l’espace de tes fiches d’étude : principes, qualités, personnages, événements, lieux, illustrations, expériences, exemples à imiter ou à éviter. Chaque fiche est une note normale, liée à des versets et à d’autres fiches. Quand tu prépares un discours, la matière est déjà là.
+
+Le nom vient d’un projet d’étude personnelle et c’est un acronyme italien : ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*, c’est-à-dire un système pour relier des recherches et des notes basées sur la Bible. L’idée est restée la même. Pendant que tu étudies ou que tu écoutes un discours, tu notes un principe, une illustration ou un lieu, et tu le relies à ce que tu as déjà. Peu à peu, les liens se multiplient d’eux-mêmes.
 
 ![Le réseau de liens et une fiche sur le pardon](docs/en/scrabb.webp)
 

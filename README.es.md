@@ -178,7 +178,9 @@ Todos saben hacer las búsquedas que necesita Preguntar. No hemos comparado la c
 
 ## Lo que aprendes se queda, y se conecta
 
-**SCRABB** es el espacio de tus fichas de estudio: principios, cualidades, personajes, sucesos, lugares, ilustraciones, experiencias. Cada ficha es una nota normal, enlazada a versículos y a otras fichas. Cuando preparas un discurso, el material ya está ahí.
+**SCRABB** es el espacio de tus fichas de estudio: principios, cualidades, personajes, sucesos, lugares, ilustraciones, experiencias, ejemplos que imitar o evitar. Cada ficha es una nota normal, enlazada a versículos y a otras fichas. Cuando preparas un discurso, el material ya está ahí.
+
+El nombre viene de un proyecto de estudio personal y es un acrónimo italiano: ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*, es decir, un sistema para relacionar investigaciones y apuntes basados en la Biblia. La idea sigue siendo la misma. Mientras estudias o escuchas un discurso, anotas un principio, una ilustración o un lugar, y lo enlazas con lo que ya tienes. Poco a poco las conexiones crecen solas.
 
 ![La red de enlaces y una ficha sobre perdonar de corazón](docs/en/scrabb.webp)
 

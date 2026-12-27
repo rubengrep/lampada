@@ -222,6 +222,8 @@ Lampada is designed for the phone first.
 
 ### SCRABB: your study cards
 
+The name is an Italian acronym: ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*, a system for connecting research and notes based on the Bible.
+
 A place to build, over time, your knowledge of the Bible: **principles, qualities, topics, Bible examples, illustrations, experiences, people, events, places, and books**. Each card is an ordinary Obsidian note. Lampada links them to each other and to the verses.
 
 - **Cards**: for each principle, the linked verses, Bible examples, and illustrations, and where you spoke of it in your notes.

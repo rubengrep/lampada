@@ -222,6 +222,8 @@ Lampada è pensato prima di tutto per il telefono.
 
 ### SCRABB: le tue schede di studio
 
+Il nome è un acronimo: ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*.
+
 Uno spazio per costruire, nel tempo, la tua conoscenza della Bibbia: **principi, qualità, temi, modelli biblici, illustrazioni, esperienze, personaggi, eventi, luoghi e libri**. Ogni scheda è una normale nota di Obsidian. Lampada le collega tra loro e ai versetti.
 
 - **Schede**: per ogni principio, i versetti, i modelli biblici e le illustrazioni collegate, e dove ne hai parlato nelle tue note.

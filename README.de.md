@@ -178,7 +178,9 @@ Alle können die Suchen ausführen, die Fragen braucht. Die Qualität ihrer Antw
 
 ## Was du lernst, bleibt und verbindet sich
 
-**SCRABB** ist der Platz für deine Studienkarten: Grundsätze, Eigenschaften, Personen, Ereignisse, Orte, Veranschaulichungen, Erfahrungen. Jede Karte ist eine normale Notiz, verknüpft mit Versen und anderen Karten. Wenn du einen Vortrag vorbereitest, ist der Stoff schon da.
+**SCRABB** ist der Platz für deine Studienkarten: Grundsätze, Eigenschaften, Personen, Ereignisse, Orte, Veranschaulichungen, Erfahrungen, nachahmenswerte und warnende Beispiele. Jede Karte ist eine normale Notiz, verknüpft mit Versen und anderen Karten. Wenn du einen Vortrag vorbereitest, ist der Stoff schon da.
+
+Der Name stammt aus einem Projekt für das persönliche Studium und ist eine italienische Abkürzung: ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*, also ein System, das Nachforschungen und Notizen auf der Grundlage der Bibel miteinander verbindet. Die Idee ist dieselbe geblieben. Während du studierst oder einen Vortrag hörst, notierst du einen Grundsatz, eine Veranschaulichung oder einen Ort und verknüpfst ihn mit dem, was du schon hast. Nach und nach wachsen die Verbindungen von selbst.
 
 ![Das Netz der Verknüpfungen und eine Karte über das Vergeben](docs/en/scrabb.webp)
 
