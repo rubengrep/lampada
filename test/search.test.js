@@ -1,7 +1,7 @@
 // Ask the library: words and stems, index in chunks, scoring, and the AI round with the tools.
 const assert = require('assert');
 const { loadPlugin, obsidian } = require('./fake-obsidian');
-const { IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, askLibrary } = loadPlugin(process.argv[2])._test;
+const { IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, askLibrary, sourceLabel } = loadPlugin(process.argv[2])._test;
 
 // Same stem for different forms; accents, stop words and short numbers removed.
 assert.strictEqual(stem('perdonare'), stem('perdono'));
@@ -81,6 +81,11 @@ const reader = new IndexReader(out.meta, out.pars, async (k) => out.shards.get(k
   // The conversation continues: same messages and same sources.
   assert.strictEqual(chat.ctx.messages.length, 4);
   assert.strictEqual(chat.ctx.sources.items.length, 1);
+  // A one-word title goes with its publication, the others stay short; personal notes have no paragraph.
+  const label = (title, d = {}) => sourceLabel({ d, title, pub: 'Scritture 2026', pid: 7 });
+  assert.strictEqual(label('Aprile'), 'Scritture 2026, «Aprile» ¶7');
+  assert.strictEqual(label('La necessità di perdonare'), '«La necessità di perdonare» ¶7');
+  assert.strictEqual(label('Appunti', null), '«Appunti»');
   console.log('ok');
 })().catch((e) => {
   console.error(e);

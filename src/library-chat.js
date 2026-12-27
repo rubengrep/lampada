@@ -136,7 +136,7 @@ class LibrarySearch {
   async search(list, words, opts) {
     const found = await this.find(words, opts);
     if (!found) throw new Error(t('The library index is missing: create it from Ask the library → Create the index.'));
-    return found.map((x) => list.add(`«${x.title}»${x.d ? ` ¶${x.pid}` : ''}`, `(${x.pub}) ${x.text.slice(0, 1200)}`, x.target)).filter(Boolean);
+    return found.map((x) => list.add(sourceLabel(x), `(${x.pub}) ${x.text.slice(0, 1200)}`, x.target)).filter(Boolean);
   }
 }
 
@@ -156,6 +156,9 @@ Poi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, gra
 // With the note folders in the index (Settings → AI).
 const NOTES_HINT = `
 La ricerca trova anche paragrafi delle note personali dell'utente (fonti «…» senza ¶, con "(Mia nota)"): usale se servono, ma dì quando una cosa viene dalle sue note e non da una pubblicazione.`;
+
+/** Name of a source. A title of one word ("April" in the daily text, "Introduction") says nothing on its own: the publication goes first. */
+const sourceLabel = (x) => (x.d ? `${/\s/.test(x.title.trim()) ? '' : `${x.pub}, `}«${x.title}» ¶${x.pid}` : `«${x.title}»`);
 
 const chatTools = () => [
   {
@@ -520,4 +523,4 @@ class LibraryChatView extends ItemView {
   }
 }
 
-export { CHAT_VIEW_TYPE, LibraryChatView, LibrarySearch, askLibrary, chatGroup, listChats, saveChat };
+export { CHAT_VIEW_TYPE, LibraryChatView, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, sourceLabel };
