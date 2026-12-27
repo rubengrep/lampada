@@ -1,3 +1,4 @@
+import { LANGUAGES } from './jw-languages.js';
 import { jwlMarker } from './text.js';
 import { t } from './i18n.js';
 
@@ -76,9 +77,8 @@ async function unzipEntries(src, only) {
 
 // Languages in the backup (Location.MepsLanguage): 4 = Italian, 0 = English (seen in real backups), 1 = Spanish (from a real file). The language of the
 // main folder (base, constants.js baseLang: usually Italian) has no `lang`, like the earlier data; a language without a code
-// here becomes "meps<n>": it stays in the data and returns to the backup unchanged.
-// ponytail: only I, E and S; for another language add its MEPS number here.
-const MEPS = { I: 4, E: 0, S: 1 };
+// becomes "meps<n>": it stays in the data and returns to the backup unchanged. Numbers: jw-languages.js.
+const MEPS = Object.fromEntries(LANGUAGES.map(([code, , , , n]) => [code, n]));
 /** MEPS number → `lang` of Lampada data (undefined = base language or no language). */
 function langOfMeps(n, base = 'I') {
   const l = n == null ? base : Object.keys(MEPS).find((k) => MEPS[k] === n) || `meps${n}`;

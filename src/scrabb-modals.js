@@ -1,6 +1,6 @@
 // SCRABB: windows to choose, create, edit and link cards.
 import { EditorSuggest, FuzzySuggestModal, Modal, Notice, setIcon, Setting, SuggestModal } from 'obsidian';
-import { t, tLabel } from './i18n.js';
+import { lang, t, tLabel } from './i18n.js';
 import { perspicaciaFinder } from './maps.js';
 import { SCRABB_FIELD_FOR, SCRABB_LANES, SCRABB_LINK_FIELDS, SCRABB_TYPES, SCRABB_USABLE, scrabbApprox, scrabbDate, scrabbFold, scrabbLinkpaths, scrabbList, scrabbNum, scrabbSafeName, scrabbSources, scrabbUsageText } from './scrabb-data.js';
 
@@ -49,7 +49,7 @@ class ScrabbSuggest extends EditorSuggest {
       const icon = el.createSpan(`scrabb-suggest-icon scrabb-t-${item.create}`);
       setIcon(icon, 'plus');
       el.createSpan({ cls: 'scrabb-suggest-name', text: t('Create “{name}”', { name: item.name }) });
-      el.createSpan({ cls: 'scrabb-suggest-meta', text: t('new {type}', { type: tLabel(SCRABB_TYPES[item.create].label).toLowerCase() }) });
+      el.createSpan({ cls: 'scrabb-suggest-meta', text: t('new {type}', { type: lang() === 'de' ? tLabel(SCRABB_TYPES[item.create].label) : tLabel(SCRABB_TYPES[item.create].label).toLowerCase() }) });
       return;
     }
     const e = item.e;

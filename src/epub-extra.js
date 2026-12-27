@@ -1,6 +1,6 @@
 /* Extra data from imported EPUBs: "La tua risposta" fields, image texts, meeting programme.
    Never overwrites data already present (it comes from more complete sources). No network. */
-import { parseMeetingHtml, weekStartFromLabel } from './library-data.js';
+import { monthStart, parseMeetingHtml, weekFromNumbers, weekStartFromLabel } from './library-data.js';
 
 async function saveJson(plugin, path, data) {
   const a = plugin.app.vault.adapter;
@@ -58,7 +58,8 @@ export async function epubExtras(plugin, { symbol, issue, files }) {
   for (const [id, html] of docs) {
     const items = parseMeetingHtml(html, epub);
     const h1 = items.find((x) => x.k === 'h1');
-    const k = h1 && weekStartFromLabel(h1.x.filter((t) => typeof t === 'string').join(''), issue);
+    const label = h1 && h1.x.filter((t) => typeof t === 'string').join('');
+    const k = h1 && (weekStartFromLabel(label, issue) || weekFromNumbers(label, monthStart(issue)));
     if (!k) continue;
     const mine = ours && (!mt.weeks[k] || mt.weeks[k] === id);
     if (!mine && (mt.weeks[k] || mt.docs[id])) continue;

@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
   symbol: 'nwtsty',
   // Language of the Bible downloaded from the EPUB (site code: I, E…).
   bibleLang: 'I',
+  moreLangs: [], // other publication languages chosen by the user (site codes), after the main ones
   // Interface language: 'auto' = that of Obsidian (see i18n.js).
   uiLang: 'auto',
   fontSize: 19,

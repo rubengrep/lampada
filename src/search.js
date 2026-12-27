@@ -59,6 +59,58 @@ function stemEs(w) {
   return w.replace(/z$/, 'c'); // voz, voces → "voc"
 }
 
+// French, Portuguese, German: like the others, short fixed lists (words without accents).
+const words = (s) => new Set(s.split(/\s+/));
+const LIGHT = {
+  fr: {
+    stop: words(`les des une que qui est pas pour dans par sur avec plus son ses sont nous vous ils elle elles leur leurs mais comme tout tous toute toutes cette ces
+      cet aux etait etaient etre avoir ete fait faire peut peuvent aussi bien quand meme notre nos votre vos mon mes ton tes lui eux sans sous entre donc car dont ou
+      ont avait avaient ainsi alors apres avant chaque quel quelle quels quelles quoi celui celle ceux celles cela ceci tres encore voir note page par paragraphe`),
+    ends: ['issements', 'issement', 'ements', 'ement', 'ations', 'ation', 'itions', 'ition', 'issent', 'issait', 'aient', 'erent', 'irent', 'antes', 'ante', 'ants', 'ant', 'ions', 'ion', 'ait', 'ais',
+      'ent', 'ons', 'ees', 'ee', 'es', 'er', 'ir', 'ez', 'e', 's'],
+  },
+  pt: {
+    stop: words(`que para com por uma uns umas dos das nos nas nao mais como mas seu sua seus suas ele ela eles elas isso isto esse essa esses essas este esta estes estas
+      aquele aquela foi foram era eram ser sao tem tinha ter esta estao estava muito tambem quando onde quem qual quais porque pois ate desde todo toda todos todas outro
+      outra outros outras nosso nossa nossos nossas voce voces meu minha meus minhas entao sobre entre sem sob cada pode podem deve devem fazer faz fez veja nota pagina`),
+    ends: ['amentos', 'amento', 'imentos', 'imento', 'mente', 'acoes', 'acao', 'icoes', 'icao', 'idades', 'idade', 'aram', 'eram', 'iram', 'ando', 'endo', 'indo', 'avam', 'ava', 'amos', 'emos', 'imos',
+      'ados', 'adas', 'ado', 'ada', 'idos', 'idas', 'ido', 'ida', 'oes', 'ao', 'ar', 'er', 'ir', 'ou', 'am', 'em', 'os', 'as', 'es', 'o', 'a', 'e', 's'],
+  },
+  de: {
+    stop: words(`der die das den dem des ein eine einer eines einem einen und oder aber nicht ist sind war waren sein hat haben hatte hatten wird werden wurde wurden kann
+      konnen konnte konnten mit von vom zum zur fur auf aus bei nach uber unter vor auch noch nur schon sehr wie was wer wenn weil dass als ich wir ihr sie uns unser
+      unsere unseren euch ihm ihn ihnen ihre ihren ihrem sich diese dieser dieses diesen diesem jeder jede jedes durch gegen ohne bis man mehr dann denn doch hier dort
+      also siehe seite absatz`),
+    ends: ['ungen', 'ung', 'heiten', 'heit', 'keiten', 'keit', 'lichen', 'liche', 'lich', 'igen', 'ige', 'ten', 'tes', 'ter', 'tem', 'te', 'ern', 'em', 'en', 'er', 'es', 'et', 'e', 'n', 's', 't'],
+  },
+};
+// Scripts written without spaces: pairs of characters in place of words. The same on every device (Intl.Segmenter isn't).
+const NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]+/gu;
+
+/** Words of a language without its own rules: no stop words (common words count little by themselves), the end of long words cut. */
+function* anyTerms(text, lang) {
+  const { stop, ends } = LIGHT[lang.split('-')[0]] || {};
+  const s = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\p{Cf}]/gu, '').normalize('NFC');
+  for (const [w] of s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
+    const joined = w.match(NO_SPACES);
+    if (joined) for (const x of joined) {
+      const c = [...x];
+      if (c.length === 1) yield x;
+      for (let i = 0; i + 1 < c.length; i++) yield c[i] + c[i + 1];
+    }
+    for (const x of joined ? w.replace(NO_SPACES, ' ').split(' ') : [w]) {
+      const n = [...x].length;
+      // Three letters in our alphabet; elsewhere two can already be a word (Korean, Hebrew).
+      if (n < (/^[a-z0-9]/.test(x) ? 3 : 2) || (stop && stop.has(x))) continue;
+      if (/^\p{N}/u.test(x)) yield x;
+      else if (ends) {
+        const e = ends.find((y) => n - y.length >= 4 && x.endsWith(y));
+        yield e ? x.slice(0, -e.length) : x;
+      } else yield [...x].slice(0, n > 6 ? n - 2 : n > 4 ? n - 1 : n).join('');
+    }
+  }
+}
+
 function stem(w, lang = 'it') {
   if (/^\d/.test(w)) return w;
   if (lang === 'en') return stemEn(w);
@@ -85,8 +137,9 @@ function mdText(md) {
     .replace(/\*\*|__/g, '');
 }
 
-/** Text → normalized words (lowercase, without accents or stop words, stemmed). `lang`: 'it', 'en' or 'es'. */
+/** Text → normalized words (lowercase, without accents or stop words, stemmed). `lang`: ISO code. */
 function terms(text, lang = 'it') {
+  if (!/^(it|en|es)$/.test(lang)) return [...anyTerms(text, lang)];
   const stop = lang === 'en' ? STOP_EN : lang === 'es' ? STOP_ES : STOP;
   const out = [];
   const s = String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -132,7 +185,8 @@ function notePars(body) {
   return out;
 }
 
-const shardKey = (t) => t.slice(0, 2);
+// Other scripts: by first character, in at most 64 files (Chinese alone would make thousands).
+const shardKey = (t) => (/^[a-z0-9]{1,2}/.test(t) ? t.slice(0, 2).replace(/[^a-z0-9]/, '_') : `u${t.codePointAt(0) % 64}`);
 const MIN_TERMS = 3; // "La tua risposta", "* * *", one-word captions: not needed
 
 /**
@@ -260,7 +314,7 @@ class IndexReader {
           if (sh.has(t)) out.push(sh.get(t));
           continue;
         }
-        const p = String(raw).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+        const p = String(raw).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '');
         const base = p.length >= 3 ? p : t;
         for (const [w, l] of sh) if (w.startsWith(base) || w === t) out.push(l);
       }

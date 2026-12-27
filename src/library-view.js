@@ -1,20 +1,20 @@
 import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform, requestUrl } from 'obsidian';
 import { fillPar, fillVerses } from './quotes.js';
 import { LIB_VIEW_TYPE, findDocLabel, hasOwnDocs, issueYears, jwFinderUrl, jwPubUrl, isoDate, issueLabel, mergeIssues, mondayOf, pageAt, pubRef, weekLabel, yearOfGroup } from './library-data.js';
-import { BIBLE_LANGS, downloadBible, epubInfo, renderBibleDownload } from './bible-epub.js';
+import { downloadBible, epubInfo, renderBibleDownload } from './bible-epub.js';
 import { EpubImportModal } from './library-epub.js';
 import { CopyMarksModal } from './highlight-languages.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './constants.js';
 import { mdText, paragraphsOf } from './search.js';
-import { JW_LANGS, compare, contentLang, lang, t, tLabel } from './i18n.js';
-import { ANSWER_RE, sheet } from './content-languages.js';
+import { JW_LANGS, compare, contentLang, lang, pubLangs, t, tLabel } from './i18n.js';
+import { isAnswer, sheet } from './content-languages.js';
 import { fileAt, fileMeta, fileSrc, linkDest, readFile, renderMd } from './file.js';
 import { SCRABB_TYPES } from './scrabb-data.js';
 import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-modals.js';
-import { alignSentences, codesFromJwUrl, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './text.js';
+import { alignSentences, codesFromJwUrl, nameKey, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './text.js';
 import { Pager, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition } from './reading.js';
 import { SourceList, addScriptureSources, aiMenu, showAnswerRework, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './study.js';
-import { CitePreviewModal, PlacesModal, addGoToAction, nativeChrome, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, paneResizer, pubLangButton, pubLangItems, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
+import { CitePreviewModal, PlacesModal, addGoToAction, nativeChrome, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, moreLangsItem, paneResizer, pubLangButton, pubLangItems, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
 
 /** The block without the translated interlinear sentences (.lmp-par2-line): to copy, quote, ask the AI. */
 const ownBlock = (b) => {
@@ -26,7 +26,7 @@ const ownBlock = (b) => {
 const blockText = (b) => (ownBlock(b).innerText || ownBlock(b).textContent).replace(/\s+/g, ' ').trim();
 /** Printed question: "4. …", "5, 6. …". */
 const isQuestionBlock = (b) => /^\d+(\s*[-–,]\s*\d+)*\.\s/.test(blockText(b));
-const isLabelBlock = (b) => ANSWER_RE.test(blockText(b));
+const isLabelBlock = (b) => isAnswer(blockText(b));
 
 /**
  * Research Guide: in the file the accordion sections of the original Guide («Informazioni generali», «Lezioni»…) are lines in
@@ -1075,7 +1075,7 @@ class LibraryView extends ItemView {
   /** Languages (codes) in which this publication exists, besides the current one. */
   async pubLangsOf(p) {
     const cur = pubLang(this.plugin.settings);
-    const others = BIBLE_LANGS.filter(([code]) => code !== cur);
+    const others = pubLangs(this.plugin.settings).filter(([code]) => code !== cur);
     const there = await Promise.all(others.map(([code]) => hasInLang(this.plugin, code, ['', '.epub', '.wol'].map((x) => p.symbol + x))));
     return others.filter((_, i) => there[i]).map(([code]) => code);
   }
@@ -1139,8 +1139,9 @@ class LibraryView extends ItemView {
 
   async pubLangItemsOf(menu, p, issue, d) {
     const cur = pubLang(this.plugin.settings);
-    const [have, bibles] = await Promise.all([this.pubLangsOf(p), Promise.all(BIBLE_LANGS.map(([code]) => hasBibleIn(this.plugin, code)))]);
-    BIBLE_LANGS.forEach(([code, name], i) => {
+    const langs = pubLangs(this.plugin.settings);
+    const [have, bibles] = await Promise.all([this.pubLangsOf(p), Promise.all(langs.map(([code]) => hasBibleIn(this.plugin, code)))]);
+    langs.forEach(([code, name], i) => {
       menu.addItem((it) => {
         if (code === cur) return it.setTitle(name).setChecked(true);
         if (have.includes(code)) return it.setTitle(name).onClick(() => this.openInLang(code, p, issue, d));
@@ -1149,6 +1150,7 @@ class LibraryView extends ItemView {
           .onClick(() => this.downloadInLang(code, name, p, issue, d));
       });
     });
+    moreLangsItem(this.plugin, menu, (code) => code !== cur && this.downloadInLang(code, langName(code), p, issue, d));
   }
 
   /**
@@ -1387,9 +1389,9 @@ class LibraryView extends ItemView {
     const titleEl = wrap.createEl('h1', { cls: 'lmp-lib-doc-title', text: d.title });
     // We show the title ourselves: remove the document's first heading if it is the same.
     // In the file it has no paragraph code: it is the one after the previous paragraph (needed for highlights).
-    const key = norm(d.title).replace(/[^a-z0-9]/g, '').slice(0, 24);
+    const key = nameKey(d.title).slice(0, 24);
     body = body.replace(/^#{1,2}\s+(.+)$/m, (h, t, at) => {
-      if (!norm(t).replace(/[^a-z0-9]/g, '').startsWith(key)) return h;
+      if (!nameKey(t).startsWith(key)) return h;
       const before = [...body.slice(0, at).matchAll(/lmp-pid-(\d+)/g)].map((x) => +x[1]);
       const pid = before.length ? Math.max(...before) + 1 : 1;
       const own = /lmp-pid-(\d+)/.exec(t);
@@ -1619,7 +1621,7 @@ class LibraryView extends ItemView {
 
   /** "La tua risposta" fields as in JW Library: the answer from the backup or the one written here, editable. */
   async renderAnswerFields(d, wrap, token) {
-    const labels = [...wrap.querySelectorAll('[data-pid]')].filter((b) => ANSWER_RE.test(b.textContent.trim()));
+    const labels = [...wrap.querySelectorAll('[data-pid]')].filter((b) => isAnswer(b.textContent.trim()));
     if (!labels.length) return;
     const [fields, base] = await Promise.all([this.plugin.docAnswerFields(d), this.plugin.baseAnswers()]);
     if (token !== this.renderToken || !fields) return;

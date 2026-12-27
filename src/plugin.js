@@ -12,7 +12,7 @@ import { APP_VIEW_TYPE, LampadaView } from './shell.js';
 import { TODAY_VIEW_TYPE, TodayView } from './today.js';
 import { DATA_DIR, DEFAULT_SETTINGS, INDEX_MIRROR, VIEW_TYPE, baseLang, dataDir, pubLang } from './constants.js';
 import { fileSrc, linkDest, writeBinary } from './file.js';
-import { contentLang, setLang, t } from './i18n.js';
+import { MAIN_LANGS, contentLang, isRtl, pubLangs, setLang, t } from './i18n.js';
 
 // Settings saved per device (computer and phone usually want them different): they live in Obsidian's
 // localStorage and not in data.json, which syncs. If they were there, data.json would always differ between devices.
@@ -45,7 +45,7 @@ import { BibleSettingTab } from './settings.js';
 import { NoteIndex } from './note-index.js';
 import { MEASURES, READING_THEMES } from './reading.js';
 import { JwlExportModal } from './jwl-export.js';
-import { formatIssue, jwlTag, safeFileName, unzipEntries } from './jwl-formats.js';
+import { formatIssue, jwlTag, langOfMeps, safeFileName, unzipEntries } from './jwl-formats.js';
 import { JwlImportModal, JwlImporter } from './jwl-import.js';
 import { SCRABB_ALL_LISTS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_VIEW_TYPE, ScrabbIndex, scrabbBody, scrabbFold, scrabbListOf } from './scrabb-data.js';
 import { ScrabbNewModal, ScrabbPickModal, ScrabbSuggest } from './scrabb-modals.js';
@@ -585,7 +585,7 @@ class LampadaPlugin extends Plugin {
 
   onunload() {
     // (in Node, in tests, there is no document)
-    if (typeof document !== 'undefined') document.body.removeClass('lmp-app', 'lmp-rail-left');
+    if (typeof document !== 'undefined') document.body.removeClass('lmp-app', 'lmp-rail-left', 'lmp-rtl');
     // A change made less than a second before closing must not be lost.
     if (this.userDataDirty) this.saveUserData();
   }
@@ -705,7 +705,9 @@ class LampadaPlugin extends Plugin {
     let base = null;
     for (const p of parts) {
       if (!p) continue;
-      for (const m of p.marks || []) {
+      for (let m of p.marks || []) {
+        // Languages imported before Lampada knew their code ("meps7" → "J").
+        if (/^meps\d+$/.test(m.lang)) m = { ...m, lang: langOfMeps(+m.lang.slice(4), baseLang(this.settings)) };
         const cur = marks.get(m.id);
         if (!cur || (m.t || 0) > (cur.t || 0)) marks.set(m.id, m);
       }
@@ -1095,6 +1097,8 @@ class LampadaPlugin extends Plugin {
   async setPubLang(code) {
     if (code === pubLang(this.settings)) return;
     this.settings.bibleLang = code;
+    // It stays in the menus also when another one is chosen.
+    this.settings.moreLangs = pubLangs(this.settings).map(([c]) => c).slice(MAIN_LANGS.length);
     await this.saveAll(false);
     await this.ensureDataDir();
     this.bible.reset(false);
@@ -1103,6 +1107,7 @@ class LampadaPlugin extends Plugin {
     this.librarySearch.reader = null;
     this.rebuildMarkIndex();
     this.app.workspace.trigger('lampada:publang', code);
+    this.markDirection();
     // Without a Bible in that language the views show the panel to download it (noBible).
     await this.bible.ensureLoaded().catch(() => null);
     for (const v of this.views()) {
@@ -1460,7 +1465,11 @@ class LampadaPlugin extends Plugin {
     await ws.revealLeaf(leaf);
   }
 
-  /** Text font and size (Bible and library). */
+  /** Publications from right to left (Hebrew…): on the body, so windows and popups follow too. */
+  markDirection() {
+    document.body.toggleClass('lmp-rtl', isRtl(this.settings.bibleLang));
+  }
+
   /** Font, line length, alignment and reading theme (the theme on the whole tab, header included). */
   applyFont(el) {
     const s = this.settings;
@@ -1472,6 +1481,7 @@ class LampadaPlugin extends Plugin {
     el.dataset.font = s.fontFamily;
     el.toggleClass('lmp-justify', !!s.justify);
     el.lang = contentLang(this.settings);
+    this.markDirection();
     const host = el.parentElement || el;
     for (const t of READING_THEMES) host.toggleClass(`lmp-theme-${t}`, s.readingTheme === t);
   }

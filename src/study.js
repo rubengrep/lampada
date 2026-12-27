@@ -1,8 +1,7 @@
 import { Menu, Modal, Notice, requestUrl, setIcon } from 'obsidian';
 import { fillVerses } from './quotes.js';
 import { fileMeta, mdFiles, readFile } from './file.js';
-import { t, tLabel } from './i18n.js';
-import { BIBLE_LANGS } from './bible-epub.js';
+import { pubLangs, t, tLabel } from './i18n.js';
 import { PAR_ABBR } from './content-languages.js';
 import { codesFromJwUrl, norm, parseRefLinks, refFromCodes, stripFrontmatter } from './text.js';
 
@@ -15,11 +14,11 @@ const fold = (s) => [...String(s)].map((c) => norm(c).replace(/[’‘`]/g, "'")
 
 /** "peccati" → stem "peccat" (finds peccato, peccatore…); short words and phrases stay whole. */
 function wordKey(word) {
-  const w = fold(word).replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const w = fold(word).replace(/[^\p{L}\p{M}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   if (!w) return null;
   const stem = !w.includes(' ') && w.length > 4 ? w.replace(/[aeiou]+$/, '') : w;
   const esc = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return { word: w, re: new RegExp(`(^|[^a-z])(${esc}${stem === w ? '' : '[a-z]*'})(?![a-z])`, 'g') };
+  return { word: w, re: new RegExp(`(^|[^\\p{L}\\p{M}])(${esc}${stem === w ? '' : '[\\p{L}\\p{M}]*'})(?![\\p{L}\\p{M}])`, 'gu') };
 }
 
 function matches(key, s) {
@@ -815,7 +814,7 @@ function aiMenu(plugin, evt, run, answer) {
   const mine = answer && answer.text();
   if (mine) {
     menu.addItem((i) => i.setTitle(t('On your answer')).setIsLabel(true));
-    for (const [code, name] of BIBLE_LANGS)
+    for (const [code, name] of pubLangs(plugin.settings))
       menu.addItem((i) => i.setTitle(t('Translate into {language}', { language: name })).setIcon('languages').onClick(() => answer.run({ name: t('Translation into {language}', { language: name }), translate: code, langName: name })));
     for (const p of presets.filter(onAnswer)) menu.addItem((i) => i.setTitle(p.name).setIcon('pencil-line').onClick(() => answer.run(p)));
     menu.addSeparator();

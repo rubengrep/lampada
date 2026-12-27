@@ -1,8 +1,8 @@
-import { compare, lang, t, tLabel } from './i18n.js';
+import { compare, lang, pubLangs, t, tLabel } from './i18n.js';
 import { fillPar, fillVerses } from './quotes.js';
 import { ItemView, Component, Notice, setIcon, debounce, Platform, Menu, normalizePath } from 'obsidian';
 import { GotoModal } from './bible-modals.js';
-import { BIBLE_LANGS, renderBibleDownload } from './bible-epub.js';
+import { renderBibleDownload } from './bible-epub.js';
 import { LIB_VIEW_TYPE } from './library-data.js';
 import { interline } from './library-view.js';
 import { CopyMarksModal } from './highlight-languages.js';
@@ -360,7 +360,7 @@ class BibleView extends ItemView {
   /** Languages with a Bible, besides the one in use (for the ⋯ menu): computed in advance, the menu doesn't wait. */
   async loadOtherLangs() {
     const cur = pubLang(this.plugin.settings);
-    const others = BIBLE_LANGS.map(([c]) => c).filter((c) => c !== cur);
+    const others = pubLangs(this.plugin.settings).map(([c]) => c).filter((c) => c !== cur);
     const ok = await Promise.all(others.map((c) => hasBibleIn(this.plugin, c)));
     this.otherLangs = others.filter((_, i) => ok[i]);
   }
@@ -2607,7 +2607,7 @@ class BibleView extends ItemView {
     if (!marks.length) return new Notice(t('There are no highlights in this chapter.'));
     const cur = pubLang(this.plugin.settings);
     const others = {};
-    for (const [code] of BIBLE_LANGS) {
+    for (const [code] of pubLangs(this.plugin.settings)) {
       const o = code !== cur && (await this.bible.chapterInLang(code, b, c).catch(() => null));
       if (o) others[code] = o;
     }

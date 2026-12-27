@@ -5,12 +5,16 @@
 // missing translation shows the English. For another language: a file in lang/ like es.js, then in DICTS and UI_LANGS.
 // Extensions add their texts with addStrings(language, { english: translation }).
 import * as obsidian from 'obsidian';
+import de from './lang/de.js';
 import es from './lang/es.js';
+import fr from './lang/fr.js';
 import it from './lang/it.js';
+import pt from './lang/pt.js';
+import { LANGUAGES } from './jw-languages.js';
 
-const DICTS = { en: {}, it, es };
+const DICTS = { en: {}, it, es, fr, pt, de };
 // Interface languages: code → name (settings).
-const UI_LANGS = { it: 'Italiano', en: 'English', es: 'Español' };
+const UI_LANGS = { it: 'Italiano', en: 'English', es: 'Español', fr: 'Français', pt: 'Português', de: 'Deutsch' };
 let cur = 'it';
 
 /** Obsidian's language ("it", "en"…): getLanguage() from 1.8.7, before that localStorage (empty = English). */
@@ -67,7 +71,28 @@ const compare = (a, b) => intl(Intl.Collator, { sensitivity: 'base' }).compare(a
 const formatDate = (d, opts) => intl(Intl.DateTimeFormat, opts).format(d);
 
 // Content language (downloaded Bible and publications): site code (settings.bibleLang) → ISO code.
-const JW_LANGS = { I: 'it', E: 'en', F: 'fr', S: 'es', X: 'de', T: 'pt' };
+const JW_LANGS = Object.fromEntries(LANGUAGES.map(([code, iso]) => [code, iso]));
+const BY_CODE = new Map(LANGUAGES.map((l) => [l[0], l]));
+// Always in the menus; any other one is added when it is chosen (settings.moreLangs).
+const MAIN_LANGS = ['I', 'E', 'S', 'F', 'T', 'X'];
+/** Publication languages for the menus: [[code, name]]. */
+const pubLangs = (settings) => [...new Set([...MAIN_LANGS, ...((settings && settings.moreLangs) || []), (settings && settings.bibleLang) || 'I'])].map((c) => [c, langName(c)]);
+/** Name of a publication language, in that language: "Français". */
+const langName = (code) => {
+  const n = BY_CODE.get(code)?.[2] || code;
+  return n[0].toUpperCase() + n.slice(1);
+};
+/** Publications written from right to left (Hebrew…). */
+const isRtl = (code) => !!BY_CODE.get(code)?.[5];
+/** Name of a publication language in the interface language: "French", or as jw.org writes it in English. */
+function langNameHere(code) {
+  const [, iso, , english] = BY_CODE.get(code) || [code, code, code, code];
+  try {
+    const n = new Intl.DisplayNames([cur], { type: 'language', fallback: 'none' }).of(iso);
+    if (n) return n[0].toUpperCase() + n.slice(1);
+  } catch (e) { /* code unknown to the device */ }
+  return english;
+}
 const contentLang = (settings) => JW_LANGS[(settings && settings.bibleLang) || 'I'] || 'it';
 
-export { UI_LANGS, JW_LANGS, addStrings, compare, contentLang, formatDate, intl, lang, setLang, t, tLabel };
+export { LANGUAGES, MAIN_LANGS, UI_LANGS, JW_LANGS, isRtl, langName, langNameHere, pubLangs, addStrings, compare, contentLang, formatDate, intl, lang, setLang, t, tLabel };

@@ -8,8 +8,24 @@ function norm(s) {
   return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
+/** Letters and numbers only, of any script: "1. Mose" → "1mose". */
 function nameKey(s) {
-  return norm(s).replace(/[^a-z0-9]/g, '');
+  return norm(s).replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+}
+
+/** Text as written, without invisible marks (direction, line breaks), with 0-9 digits and normal punctuation: "٣‏:١٦" → "3:16". */
+function plainText(s) {
+  return String(s)
+    .replace(/\p{Cf}/gu, '')
+    .replace(/\p{Nd}/gu, (c) => {
+      if (c <= '9') return c;
+      // The digits of a script are ten in a row, from its zero.
+      let n = 0;
+      while (n < 9 && /\p{Nd}/u.test(String.fromCodePoint(c.codePointAt(0) - n - 1))) n++;
+      return String(n);
+    })
+    .replace(/：/g, ':')
+    .replace(/，/g, ',');
 }
 
 function pad(n, w) {
@@ -309,7 +325,7 @@ const sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
 // Word count like JW Library: a word may contain : . - – ’ ' between letters or digits
 // ("dell’albero", "17:5", "14-16", "jw.org"); every other punctuation mark counts on its own.
 // Verified on the highlights of a real backup (Bible and publications).
-const JW_TOKEN_RE = /[\p{L}\p{N}]+(?:[:.\-–’'][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu;
+const JW_TOKEN_RE = /[\p{L}\p{M}\p{N}\u00ad]+(?:[:.\-–’'][\p{L}\p{M}\p{N}\u00ad]+)*|[^\s\p{L}\p{M}\p{N}\u00ad]/gu;
 
 function jwTokenCount(text) {
   return (String(text).match(JW_TOKEN_RE) || []).length;
@@ -434,7 +450,8 @@ const SENT_ABBR_RE = /(?:^|[\s(])(?:a\.E\.V|E\.V|a\.C|d\.C|B\.C\.E|C\.E|ecc|cfr|
 /** Positions where a sentence ends: after . ! ? … (and closed quotes or brackets), before a space and capital letter. */
 function sentenceEnds(text) {
   const out = [];
-  const re = /[.!?…]+["”»’)\]]*(?=\s+["“«(‘]?[¿¡]?\p{Lu})/gu;
+  // Scripts without capitals: any letter after the space; Chinese and Japanese have no space.
+  const re = /[.!?…؟۔।։።]+["”»’)\]]*\p{Cf}*(?=\s+\p{Cf}*["“«(‘„]?[¿¡]?[\p{Lu}\p{Lo}])|[。！？]+[」』”）]*/gu;
   let m;
   while ((m = re.exec(text))) {
     const before = text.slice(Math.max(0, m.index - 12), m.index);
@@ -514,4 +531,4 @@ function alignSentences(la, lb, minP = 0.02) {
   return beads;
 }
 
-export { sentenceEnds, splitSentences, alignSentences, parseOutline, parseRefLinks, norm, nameKey, pad, verseCode, stripFrontmatter, splitParagraphs, cleanInline, tokenizeInline, VERSE_MARK_RE, NAV_LINE_RE, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, parseCode, refFromCodes, jwLibraryUrl, JWLIB_LINK_RE, codesFromJwUrl, cleanSnippet, sleep, JW_TOKEN_RE, jwTokenCount, splitJwTokens, newGuid, JWL_MARKER_RE, jwlMarker, jwTokenText, parseNoteFile, formatNoteBlock, noteFreeText, categoryOf };
+export { sentenceEnds, splitSentences, alignSentences, parseOutline, parseRefLinks, norm, nameKey, plainText, pad, verseCode, stripFrontmatter, splitParagraphs, cleanInline, tokenizeInline, VERSE_MARK_RE, NAV_LINE_RE, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, parseCode, refFromCodes, jwLibraryUrl, JWLIB_LINK_RE, codesFromJwUrl, cleanSnippet, sleep, JW_TOKEN_RE, jwTokenCount, splitJwTokens, newGuid, JWL_MARKER_RE, jwlMarker, jwTokenText, parseNoteFile, formatNoteBlock, noteFreeText, categoryOf };

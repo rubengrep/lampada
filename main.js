@@ -2733,18 +2733,1119 @@ var import_obsidian3 = require("obsidian");
 var i18n_exports = {};
 __export(i18n_exports, {
   JW_LANGS: () => JW_LANGS,
+  LANGUAGES: () => LANGUAGES,
+  MAIN_LANGS: () => MAIN_LANGS,
   UI_LANGS: () => UI_LANGS,
   addStrings: () => addStrings,
   compare: () => compare,
   contentLang: () => contentLang,
   formatDate: () => formatDate,
   intl: () => intl,
+  isRtl: () => isRtl,
   lang: () => lang,
+  langName: () => langName,
+  langNameHere: () => langNameHere,
+  pubLangs: () => pubLangs,
   setLang: () => setLang,
   t: () => t,
   tLabel: () => tLabel
 });
 var obsidian = __toESM(require("obsidian"));
+
+// src/lang/de.js
+var de_default = {
+  '\nThe search also finds paragraphs from the user\u2019s personal notes (sources \xAB\u2026\xBB without \xB6, with "(My note)"): use them if they help, but say when something comes from their notes and not from a publication.': '\nDie Suche findet auch Abs\xE4tze aus den pers\xF6nlichen Notizen des Nutzers (Quellen \u201E\u2026\u201C ohne \xB6, mit "(Meine Notiz)"): Verwende sie, wenn sie helfen, aber sag dazu, wenn etwas aus seinen Notizen stammt und nicht aus einer Publikation.',
+  "\u2026and {n} more": "\u2026 und {n} weitere",
+  "\u201CJohn 3:16\u201D instead of \u201CJoh 3:16\u201D in the links created.": "\u201EJohannes 3:16\u201C statt \u201EJoh 3:16\u201C in den erstellten Links.",
+  "\u201CJoh 3:16\u201D or \u201CPsalm 23:1-4\u201D even as plain text (short abbreviations with a capital letter).": "\u201EJoh 3:16\u201C oder \u201EPsalm 23:1-4\u201C auch als einfacher Text (kurze Abk\xFCrzungen mit gro\xDFem Anfangsbuchstaben).",
+  "\u201C{name}\u201D: its notes and images will be deleted from the vault. Your personal notes and highlights stay. You can download it again.": "\u201E{name}\u201C: Die Notizen und Bilder dieser Publikation werden aus dem Vault gel\xF6scht. Deine pers\xF6nlichen Notizen und Markierungen bleiben. Du kannst sie wieder herunterladen.",
+  "\u201C{sym}\u201D isn\u2019t available: check the symbol, or the issue isn\u2019t out yet.": "\u201E{sym}\u201C ist nicht verf\xFCgbar: Pr\xFCf das K\xFCrzel, oder die Ausgabe ist noch nicht erschienen.",
+  "\u201C{title}\u201D is already here, from a more complete source: I won\u2019t replace it.": "\u201E{title}\u201C ist schon da, aus einer vollst\xE4ndigeren Quelle: Wird nicht ersetzt.",
+  "({n} are your notes)": "({n} sind deine Notizen)",
+  "(cites {ref})": "(f\xFChrt {ref} an)",
+  "({n} shown)": "({n} angezeigt)",
+  "(Each comment starts from a specific verse of the reading, named at the beginning, and adds a detail that makes it valuable: a study note, a marginal reference, or a publication that cites it. Three different verses.)": "(Jeder Kommentar geht von einem bestimmten Vers der Lesung aus, der am Anfang genannt wird, und erg\xE4nzt ein Detail, das ihn wertvoll macht: eine Studienanmerkung, einen Querverweis oder eine Publikation, die ihn anf\xFChrt. Drei verschiedene Verse.)",
+  "(see article)": "(siehe Artikel)",
+  "{da}\u2013{a} B.C.E.": "{da}\u2013{a} v. u. Z.",
+  "{da}\u2013{a} C.E.": "{da}\u2013{a} u. Z.",
+  "{date} \xB7 public edition": "{date} \xB7 Ausgabe f\xFCr die \xD6ffentlichkeit",
+  "{ev} highlights, {seg} bookmarks, {note} notes with Bible references.": "{ev} Markierungen, {seg} Lesezeichen, {note} Notizen mit Bibelstellen.",
+  "{language} \xB7 not downloaded": "{language} \xB7 nicht heruntergeladen",
+  "Download in {language} (with the Bible)": "Auf {language} herunterladen (mit der Bibel)",
+  "{n} B.C.E.": "{n} v. u. Z.",
+  "{n} articles": "{n} Artikel",
+  "{n} covers added": "{n} Titelbilder hinzugef\xFCgt",
+  "{n} documents": "{n} Dokumente",
+  "{n} new documents to add": "{n} neue Dokumente zum Hinzuf\xFCgen",
+  "{n} C.E.": "{n} u. Z.",
+  "{n} highlights": "{n} Markierungen",
+  "{n} Bible highlights": "{n} Markierungen in der Bibel",
+  "{n} Bible highlights (+{local} created in Obsidian, kept)": "{n} Markierungen in der Bibel (+{local} in Obsidian erstellte, beibehalten)",
+  "{n} highlights on publications in the vault": "{n} Markierungen in Publikationen im Vault",
+  "{n} sources left out because too long": "{n} Quellen weggelassen, weil zu lang",
+  "{n} notes": "{n} Notizen",
+  "{n} notes already there, skipped": "{n} schon vorhandene Notizen \xFCbersprungen",
+  "{n} Bible notes ({files} files)": "{n} Notizen zur Bibel ({files} Dateien)",
+  "{n} publication notes ({files} files)": "{n} Notizen zu Publikationen ({files} Dateien)",
+  "{n} issues": "{n} Ausgaben",
+  "{n} issues \xB7 {m} articles": "{n} Ausgaben \xB7 {m} Artikel",
+  "{n} publications": "{n} Publikationen",
+  "{n} references converted to links": "{n} Bibelstellen in Links umgewandelt",
+  "{n} answers": "{n} Antworten",
+  "{n} bookmarks": "{n} Lesezeichen",
+  "{n} verses": "{n} Verse",
+  "{n}/{total} answers": "{n}/{total} Antworten",
+  "{n}\xD7 \xB7 last {date}": "{n}\xD7 \xB7 zuletzt {date}",
+  "{name}: reading only the parts needed\u2026": "{name}: Nur die n\xF6tigen Teile werden gelesen \u2026",
+  "{par} linked to {name}": "{par} mit {name} verkn\xFCpft",
+  "{path} contains no Bible books.": "{path} enth\xE4lt keine Bibelb\xFCcher.",
+  "{ref} \xB7 cited in {n} publications": "{ref} \xB7 in {n} Publikationen angef\xFChrt",
+  "{ref} linked to {name}": "{ref} mit {name} verkn\xFCpft",
+  "{title}, {issue}: searching\u2026": "{title}, {issue}: Suche l\xE4uft \u2026",
+  "+ Add note": "+ Notiz hinzuf\xFCgen",
+  "+ link": "+ verkn\xFCpfen",
+  "+ Link to another card": "+ Mit anderer Karteikarte verkn\xFCpfen",
+  "+ Tag": "+ Tag",
+  "1 document": "1 Dokument",
+  "1 highlight": "1 Markierung",
+  "1 note": "1 Notiz",
+  "1 reference converted to a link": "1 Bibelstelle in einen Link umgewandelt",
+  "1 verse": "1 Vers",
+  "2 levels": "2 Ebenen",
+  "Side": "Daneben",
+  "Left": "Links",
+  "B.C.E. | C.E.": "v. u. Z. | u. Z.",
+  "Midweek meeting": "Zusammenkunft unter der Woche",
+  "This week\u2019s meetings": "Zusammenk\xFCnfte dieser Woche",
+  "Update the index": "Index aktualisieren",
+  "Add": "Hinzuf\xFCgen",
+  "Add experience": "Erfahrung hinzuf\xFCgen",
+  "Add illustration": "Veranschaulichung hinzuf\xFCgen",
+  "Add example": "Beispiel hinzuf\xFCgen",
+  "Add bookmark": "Lesezeichen hinzuf\xFCgen",
+  "Added: {list}": "Hinzugef\xFCgt: {list}",
+  "You help one of Jehovah\u2019s Witnesses prepare for meetings and study the Bible and the publications.\nYou receive the paragraphs (or verses) being discussed, sometimes with the whole article or the Bible chapter, and numbered sources [F1], [F2]\u2026: paragraphs, verses, study notes, footnotes, marginal references, paragraphs of publications that cite the scriptures, personal notes. The sources may be in two lists (those of the article and those for this request), with the same numbering.\nUse ONLY the sources given. Don\u2019t add information, interpretations or explanations that aren\u2019t there.\nThe TASK at the end of the message says what to do and in what format to answer.": "Du hilfst einem Zeugen Jehovas, sich auf die Zusammenk\xFCnfte vorzubereiten und die Bibel und die Publikationen zu studieren.\nDu bekommst die Abs\xE4tze (oder Verse), um die es geht, manchmal mit dem ganzen Artikel oder dem Bibelkapitel, und nummerierte Quellen [F1], [F2]\u2026: Abs\xE4tze, Verse, Studienanmerkungen, Fu\xDFnoten, Querverweise, Abs\xE4tze aus Publikationen, die die Bibelstellen anf\xFChren, pers\xF6nliche Notizen. Die Quellen k\xF6nnen auf zwei Listen verteilt sein (die des Artikels und die f\xFCr diese Anfrage), mit fortlaufender gemeinsamer Nummerierung.\nVerwende NUR die angegebenen Quellen. F\xFCge keine Informationen, Deutungen oder Erkl\xE4rungen hinzu, die dort nicht stehen.\nDie AUFGABE am Ende der Nachricht sagt, was zu tun ist und in welchem Format du antworten sollst.",
+  'You help one of Jehovah\u2019s Witnesses study the Bible and the publications in their library (The Watchtower, Awake!, books, brochures, Insight on the Scriptures, the Study Bible with notes, the Meeting Workbook\u2026).\nYou find information with the tools:\n- cerca: search by WORDS (not by meaning) in the paragraphs of the publications. Use 2-4 important words at a time, in the language of the publications, without articles or whole sentences. Do several searches with synonyms and different forms (e.g. "anxiety", then "worries distress"). A word ending in * finds all the words that start that way (e.g. "forgiv*").\n- versetto: a Bible verse with its study notes, marginal references and the paragraphs of publications that cite it.\nDo at least 2 searches before answering (at most 6). If the results are off topic, change the words.\nThen answer in simple, clear English, in plain text (no headings, bold or other formatting; a dash at the start of a line only for a list).\n- Use ONLY what the sources you found say; don\u2019t add your own information.\n- After each statement put the source in square brackets: [F3] or [F3, F7].\n- If the sources aren\u2019t enough to answer, say so clearly.': 'Du hilfst einem Zeugen Jehovas, die Bibel und die Publikationen in seiner Bibliothek zu studieren (Der Wachtturm, Erwachet!, B\xFCcher, Brosch\xFCren, Einsichten \xFCber die Heilige Schrift, die Studienbibel mit Anmerkungen, das Arbeitsheft \u2026).\nDu findest Informationen mit den Werkzeugen:\n- cerca: Suche nach W\xD6RTERN (nicht nach Bedeutung) in den Abs\xE4tzen der Publikationen. Verwende jeweils 2-4 wichtige W\xF6rter in der Sprache der Publikationen, ohne Artikel und ohne ganze S\xE4tze. Mach mehrere Suchen mit Synonymen und verschiedenen Wortformen (z. B. "Angst", dann "Sorgen Kummer"). Ein Wort, das mit * endet, findet alle W\xF6rter, die so beginnen (z. B. "vergeb*").\n- versetto: ein Bibelvers mit seinen Studienanmerkungen, den Querverweisen und den Abs\xE4tzen der Publikationen, die ihn anf\xFChren.\nMach mindestens 2 Suchen, bevor du antwortest (h\xF6chstens 6). Wenn die Ergebnisse nicht zum Thema passen, nimm andere W\xF6rter.\nAntworte dann in einfachem, klarem Deutsch, als reiner Text (ohne \xDCberschriften, Fettdruck oder andere Formatierung; ein Bindestrich am Zeilenanfang nur f\xFCr eine Liste).\n- Verwende NUR das, was die gefundenen Quellen sagen; f\xFCge keine eigenen Informationen hinzu.\n- Setz nach jeder Aussage die Quelle in eckige Klammern: [F3] oder [F3, F7].\n- Wenn die Quellen f\xFCr eine Antwort nicht reichen, sag das klar.',
+  "Alignment": "Ausrichtung",
+  "More actions": "Weitere Aktionen",
+  "More options": "Weitere Optionen",
+  "Other publications": "Andere Publikationen",
+  "Guidelines": "Richtlinien",
+  "School materials": "Material f\xFCr Schulen",
+  "Outlines": "Dispositionen",
+  "Other": "Sonstige",
+  "Nothing yet.": "Noch nichts da.",
+  "Yearbooks": "Jahrb\xFCcher",
+  "Cancel": "Abbrechen",
+  "Cancelled.": "Abgebrochen.",
+  "Preview on hover": "Vorschau beim Dar\xFCberfahren",
+  "Recently opened": "Zuletzt ge\xF6ffnet",
+  "Apostles": "Apostel",
+  "App": "App",
+  "Study notes": "Studienanmerkungen",
+  "Notes##free": "Notizen",
+  "open": "\xF6ffnen",
+  "Open": "\xD6ffnen",
+  "Open at paragraph {n}": "Bei Absatz {n} \xF6ffnen",
+  "Open references in a separate pane": "Verweise in eigenem Bereich \xF6ffnen",
+  "Open the chapter in JW Library\xAE": "Kapitel in JW Library\xAE \xF6ffnen",
+  "Open the file": "Datei \xF6ffnen",
+  "Open the current file in the reader": "Aktuelle Datei im Reader \xF6ffnen",
+  "Open the markdown file": "Markdown-Datei \xF6ffnen",
+  "Open the verse after quoting it": "Vers nach dem Zitieren \xF6ffnen",
+  "Open settings": "Einstellungen \xF6ffnen",
+  "Open in JW Library\xAE": "In JW Library\xAE \xF6ffnen",
+  "Languages side by side: {language}": "Sprachen nebeneinander: {language}",
+  "In columns": "In Spalten",
+  "Under each paragraph": "Unter jedem Absatz",
+  "Interlinear, sentence by sentence": "Interlinear, Satz f\xFCr Satz",
+  "Show another language alongside": "Weitere Sprache daneben anzeigen",
+  "This language only": "Nur diese Sprache",
+  "Alongside: {language}": "Daneben: {language}",
+  "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Wenn du ihn \xE4nderst, werden die Links zur Karteikarte in anderen Notizen angepasst (falls das Aktualisieren von Links in Obsidian eingeschaltet ist).",
+  "Other names": "Andere Namen",
+  "Comma-separated: you can also find and link the card by these names.": "Durch Kommas getrennt: Auch unter diesen Namen kannst du die Karteikarte finden und verkn\xFCpfen.",
+  "The Insight article on this entry: \u201CChoose\u2026\u201D finds it in the library.": "Der Artikel zu diesem Stichwort in \u201EEinsichten\u201C: \u201EAusw\xE4hlen \u2026\u201C sucht ihn in der Bibliothek.",
+  "Choose\u2026": "Ausw\xE4hlen \u2026",
+  "Tap again to delete": "Zum L\xF6schen noch einmal tippen",
+  "Card deleted: {name}": "Karteikarte gel\xF6scht: {name}",
+  "There is already a note \u201C{name}\u201D in this folder.": "In diesem Ordner gibt es schon eine Notiz \u201E{name}\u201C.",
+  "Insight is not in the library: import it, or type the link by hand.": "\u201EEinsichten\u201C ist nicht in der Bibliothek: Importiere das Werk oder gib den Link von Hand ein.",
+  "Search an Insight entry\u2026": "Stichwort in \u201EEinsichten\u201C suchen \u2026",
+  "Circa: approximate date (c.)": "Circa: ungef\xE4hres Datum (\u201Eum\u201C)",
+  "When they were born, it happened or it began. Without a year the card is not on the Timeline. The switch adds \u201Cc.\u201D.": "Geburt, Ereignis oder Beginn. Ohne Jahr erscheint die Karteikarte nicht in der Zeitleiste. Der Schalter erg\xE4nzt \u201Eum\u201C.",
+  "Optional: end of the period or of the life. The switch adds \u201Cc.\u201D.": "Optional: Ende des Zeitraums oder des Lebens. Der Schalter erg\xE4nzt \u201Eum\u201C.",
+  "+ field": "+ Feld",
+  "Other cards linked to this one. \xD7 removes the link.": "Andere Karteikarten, die mit dieser verkn\xFCpft sind. \xD7 entfernt die Verkn\xFCpfung.",
+  "Other fields": "Weitere Felder",
+  "Category": "Kategorie",
+  "Links": "Verkn\xFCpfungen",
+  "Date and Timeline": "Datum und Zeitleiste",
+  "List and study": "Liste und Studium",
+  "Optional, shown next to the date: e.g. \u201Creigned 11 years\u201D. \u201Cfuturo\u201D puts the card at the end of the Timeline.": "Optional, steht neben dem Datum: z. B. \u201E11 Jahre Regierung\u201C. \u201Efuturo\u201C setzt die Karteikarte ans Ende der Zeitleiste.",
+  "Group in the list, if the card is not linked to a theme.": "Gruppe in der Liste, wenn die Karteikarte mit keinem Thema verkn\xFCpft ist.",
+  "The field \u201C{name}\u201D already exists.": "Das Feld \u201E{name}\u201C gibt es schon.",
+  "Could not save the card: {error}": "Karteikarte konnte nicht gespeichert werden: {error}",
+  "The order must be a number.": "Die Reihenfolge muss eine Zahl sein.",
+  "The start year is missing.": "Das Anfangsjahr fehlt.",
+  "Edit \u201C{name}\u201D": "\u201E{name}\u201C bearbeiten",
+  "Shown under the card title.": "Steht unter dem Titel der Karteikarte.",
+  "No cards with a date. Open a person or an event and tap \u201CEdit\u201D.": "Keine Karteikarten mit Datum. \xD6ffne eine Person oder ein Ereignis und tippe auf \u201EBearbeiten\u201C.",
+  "Number: position in the list (lowest first).": "Zahl: Position in der Liste (niedrigste zuerst).",
+  "New field": "Neues Feld",
+  "Order": "Reihenfolge",
+  "Paragraphs of publications. Add them from the Library with \u201CLink to SCRABB\u201D.": "Abs\xE4tze aus Publikationen. F\xFCge sie in der Bibliothek mit \u201EMit SCRABB verkn\xFCpfen\u201C hinzu.",
+  "This card has no date yet: tap it and choose \u201CEdit\u201D.": "Diese Karteikarte hat noch kein Datum: Tippe darauf und w\xE4hle \u201EBearbeiten\u201C.",
+  "Card updated: {name}": "Karteikarte aktualisiert: {name}",
+  "Date text": "Text zum Datum",
+  "One per line, e.g. Romans 12:19": "Einer pro Zeile, z. B. R\xF6mer 12:19",
+  "name, e.g. esito": "Name, z. B. ergebnis",
+  "value": "Wert",
+  "year": "Jahr",
+  "Until": "Bis",
+  "Year": "Jahr",
+  "B.C.E.": "v. u. Z.",
+  "C.E.": "u. Z.",
+  "Lane": "Spur",
+  "Timeline row where it appears.": "Zeile der Zeitleiste, in der sie erscheint.",
+  "Automatic": "Automatisch",
+  "Write the year (a number, not 0).": "Gib das Jahr ein (eine Zahl, nicht 0).",
+  "\u201CUntil\u201D comes before the start year.": "\u201EBis\u201C liegt vor dem Anfangsjahr.",
+  "Show the verse in a popup": "Vers in einem Pop-up anzeigen",
+  "Open in the left sidebar": "In der linken Seitenleiste \xF6ffnen",
+  "Open in the right sidebar": "In der rechten Seitenleiste \xF6ffnen",
+  "Clicking a verse in a note": "Klick auf einen Vers in einer Notiz",
+  "What happens when you click a Bible reference in one of your notes (e.g. \u201CEphesians 4:16\u201D). \u2318/Ctrl-click opens JW Library\xAE (or Lampada, if you choose JW Library\xAE here).": "Was passiert, wenn du in einer deiner Notizen auf eine Bibelstelle klickst (z. B. \u201EEpheser 4:16\u201C). \u2318/Strg-Klick \xF6ffnet JW Library\xAE (oder Lampada, wenn du hier JW Library\xAE w\xE4hlst).",
+  "Open in Lampada": "In Lampada \xF6ffnen",
+  "Open in a new tab": "In neuem Tab \xF6ffnen",
+  "Open in a tab": "In einem Tab \xF6ffnen",
+  "Open the Bible": "Bibel \xF6ffnen",
+  "Open the Bible in a tab": "Bibel in einem Tab \xF6ffnen",
+  "Open the Bible in the right sidebar": "Bibel in der rechten Seitenleiste \xF6ffnen",
+  "Open the Bible in the left sidebar": "Bibel in der linken Seitenleiste \xF6ffnen",
+  "Open the library": "Bibliothek \xF6ffnen",
+  "Open the library (publications)": "Bibliothek \xF6ffnen (Publikationen)",
+  "Open the note": "Notiz \xF6ffnen",
+  "Open the publication": "Publikation \xF6ffnen",
+  "Open here": "Hier \xF6ffnen",
+  "Open the card in SCRABB": "Karteikarte in SCRABB \xF6ffnen",
+  "Open Lampada": "Lampada \xF6ffnen",
+  "Open Lampada (Bible, Library, SCRABB, Ask)": "Lampada \xF6ffnen (Bibel, Bibliothek, SCRABB, Fragen)",
+  "Open in the notes file": "In der Notizdatei \xF6ffnen",
+  "Open in reader": "Im Reader \xF6ffnen",
+  "Open in the Bible reader": "Im Bibel-Reader \xF6ffnen",
+  "Open the reference under the cursor in the reader": "Bibelstelle unter dem Cursor im Reader \xF6ffnen",
+  "Open in the Bible": "In der Bibel \xF6ffnen",
+  "Open in the library": "In der Bibliothek \xF6ffnen",
+  "Open note": "Notiz \xF6ffnen",
+  "open to download the schedule": "\xF6ffnen, um das Programm herunterzuladen",
+  "First open a note to insert the verse into.": "\xD6ffne zuerst eine Notiz, in die der Vers eingef\xFCgt werden soll.",
+  "Open SCRABB": "SCRABB \xF6ffnen",
+  "Open: {title}": "\xD6ffnen: {title}",
+  "Open it with JW Library\xAE (on the phone from the Files app, on the Mac with AirDrop or from the folder) and choose \u201CRestore\u201D.": "\xD6ffne sie mit JW Library\xAE (auf dem Handy \xFCber die App \u201EDateien\u201C, auf dem Mac mit AirDrop oder aus dem Ordner) und w\xE4hle \u201EWiederherstellen\u201C.",
+  "Opening the backup\u2026": "Backup wird ge\xF6ffnet \u2026",
+  "Opening\u2026": "Wird ge\xF6ffnet \u2026",
+  "Orange": "Orange",
+  "Airy": "Luftig",
+  "Articles": "Artikel",
+  "Articles from jw.org": "Artikel von jw.org",
+  "ARTICLE: {title}": "ARTIKEL: {title}",
+  "Text appearance": "Textdarstellung",
+  "Text appearance\u2026": "Textdarstellung \u2026",
+  "Atkinson Hyperlegible (most readable)": "Atkinson Hyperlegible (am besten lesbar)",
+  "Warning: ": "Achtung: ",
+  "Trigger": "Ausl\xF6ser",
+  "Backup created:": "Backup erstellt:",
+  "Right sidebar": "Rechte Seitenleiste",
+  "Left sidebar": "Linke Seitenleiste",
+  "Bible": "Bibel",
+  "Bible not found: download or import it.": "Bibel nicht gefunden: Lade sie herunter oder importiere sie.",
+  "Bible, {ref}": "Bibel, {ref}",
+  "Bible, Library or SCRABB": "Bibel, Bibliothek oder SCRABB",
+  "Bible, Library, SCRABB, and Ask in a single tab, with one Back button. The icons in the left bar change at the next start.": "Bibel, Bibliothek, SCRABB und Fragen in einem einzigen Tab, mit einer gemeinsamen Zur\xFCck-Taste. Die Symbole in der linken Leiste \xE4ndern sich beim n\xE4chsten Start.",
+  "Bibles": "Bibeln",
+  "Library": "Bibliothek",
+  "Library not available: {msg}": "Bibliothek nicht verf\xFCgbar: {msg}",
+  "Blue": "Blau",
+  "c. {date}": "um {date}",
+  "Deleting\u2026": "Wird gel\xF6scht \u2026",
+  "Song": "Lied",
+  "Chapter": "Kapitel",
+  "Appendix": "Anhang",
+  "Previous chapter": "Voriges Kapitel",
+  "Previous chapter (\u2190)": "Voriges Kapitel (\u2190)",
+  "Next chapter": "N\xE4chstes Kapitel",
+  "Next chapter (\u2192)": "N\xE4chstes Kapitel (\u2192)",
+  "Font": "Schrift",
+  "Theme font": "Schrift des Themes",
+  "Font, size, line spacing, theme, and pages are set from the reader\u2019s Aa panel.": "Schrift, Gr\xF6\xDFe, Zeilenabstand, Thema und Seiten stellst du im Aa-Bereich des Readers ein.",
+  "Loading cards\u2026": "Karteikarten werden geladen \u2026",
+  "Loading\u2026": "Wird geladen \u2026",
+  "Loading the schedule\u2026": "Programm wird geladen \u2026",
+  "Loading notes\u2026": "Notizen werden geladen \u2026",
+  "Paper": "Papier",
+  "Cards folder": "Ordner f\xFCr Karteikarten",
+  "Folder for your notes and data": "Ordner f\xFCr deine Notizen und Daten",
+  "Folders Ask also searches": "Ordner, die \u201EFragen\u201C auch durchsucht",
+  "Center: ": "Zentrum: ",
+  "Find missing covers": "Fehlende Titelbilder suchen",
+  "Look for the next issues of the periodicals you already have.": "Sucht nach den n\xE4chsten Ausgaben der Zeitschriften, die du schon hast.",
+  "Search in {name}\u2026": "In {name} suchen \u2026",
+  "Check for new issues": "Nach neuen Ausgaben suchen",
+  "Search or ask": "Suchen oder fragen",
+  "Search or ask (Bible, publications, paragraphs, SCRABB, notes, AI)\u2026": "Suchen oder fragen (Bibel, Publikationen, Abs\xE4tze, SCRABB, Notizen, KI) \u2026",
+  "Search or ask: a verse, a title, a topic, a question\u2026": "Suchen oder fragen: ein Vers, ein Titel, ein Thema, eine Frage \u2026",
+  "Search everywhere": "\xDCberall suchen",
+  "Searches by words in the paragraphs of the publications. Returns the most relevant paragraphs as sources [F\u2026].": "Sucht nach W\xF6rtern in den Abs\xE4tzen der Publikationen. Liefert die relevantesten Abs\xE4tze als Quellen [F\u2026].",
+  "Search for a publication or a title\u2026": "Publikation oder Titel suchen \u2026",
+  "Search for a SCRABB card\u2026": "SCRABB-Karte suchen \u2026",
+  "Searching {n} paragraphs in {docs} documents": "{n} Abs\xE4tze in {docs} Dokumenten werden durchsucht",
+  "Looking for the Bible\u2026": "Bibel wird gesucht \u2026",
+  "Looking up the word\u2026": "Wort wird gesucht \u2026",
+  "Searching the verses\u2026": "Verse werden durchsucht \u2026",
+  "Searching the verses\u2026 {p}%": "Verse werden durchsucht \u2026 {p}%",
+  "Looking for new issues\u2026": "Neue Ausgaben werden gesucht \u2026",
+  "Searching: {w}": "Suche: {w}",
+  "Searching\u2026": "Suche l\xE4uft \u2026",
+  "What do we learn from {ref}?": "Was lernen wir aus {ref}?",
+  "OpenRouter key": "OpenRouter-Schl\xFCssel",
+  "Invalid OpenRouter key ({msg})": "Ung\xFCltiger OpenRouter-Schl\xFCssel ({msg})",
+  "Ask": "Fragen",
+  "Ask the library": "Die Bibliothek fragen",
+  "Ask the library (AI)": "Die Bibliothek fragen (KI)",
+  "Ask the publications something\u2026": "Etwas zu den Publikationen fragen \u2026",
+  "Ask something about this paragraph\u2026": "Etwas zu diesem Absatz fragen \u2026",
+  "Ask something about this verse\u2026": "Etwas zu diesem Vers fragen \u2026",
+  "close": "schlie\xDFen",
+  "Close": "Schlie\xDFen",
+  "See earlier updates": "Fr\xFChere Updates ansehen",
+  "p.": "S.",
+  "video not found": "Video nicht gefunden",
+  "Video quality": "Videoqualit\xE4t",
+  "Full screen": "Vollbild",
+  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Das Video l\xE4sst sich nicht \xF6ffnen ({msg}). Falls du offline bist, versuch es noch einmal, sobald du verbunden bist.",
+  "Close the suggestions": "Ideen schlie\xDFen",
+  "Cited in": "Angef\xFChrt in",
+  "Click on a Bible reference": "Klick auf eine Bibelstelle",
+  "Click: card \xB7 double-click: put in the center \xB7 drag: move \xB7 \u2318-click: open the note": "Klick: Karteikarte \xB7 Doppelklick: in die Mitte setzen \xB7 Ziehen: verschieben \xB7 \u2318-Klick: Notiz \xF6ffnen",
+  "Link": "Verkn\xFCpfen",
+  "Link \u201C{name}\u201D to\u2026": "\u201E{name}\u201C verkn\xFCpfen mit \u2026",
+  "Link \u201C{text}\u201D to\u2026": "\u201E{text}\u201C verkn\xFCpfen mit \u2026",
+  "Link {par} to a card (illustration, principle, person\u2026)": "{par} mit einer Karteikarte verkn\xFCpfen (Veranschaulichung, Grundsatz, Person \u2026)",
+  "Link {ref} to\u2026": "{ref} verkn\xFCpfen mit \u2026",
+  "Link to SCRABB": "Mit SCRABB verkn\xFCpfen",
+  "Link to a SCRABB card": "Mit einer SCRABB-Karte verkn\xFCpfen",
+  "Link to a SCRABB card\u2026": "Mit einer SCRABB-Karte verkn\xFCpfen \u2026",
+  "Link to\u2026": "Verkn\xFCpfen mit \u2026",
+  "Link not found: {link}": "Link nicht gefunden: {link}",
+  "Linked to": "Verkn\xFCpft mit",
+  "Linked to {name}": "Verkn\xFCpft mit {name}",
+  "As in citations: symbol, then year and month of the issue.": "Wie bei Quellenangaben: K\xFCrzel, dann Jahr und Monat der Ausgabe.",
+  "Same as Obsidian": "Wie Obsidian",
+  "Short comment: a short, direct comment that answers the question.\nOn a scripture: a comment that shows how one of the cited scriptures answers the question.\nExtra detail: a comment with an enriching detail, taken from the study notes, the references or the publications that cite the scriptures.\nPractical application: a comment on how to apply the point of the paragraph in everyday life.\nBible example: a comment with a Bible example or character that illustrates the point, taken from the sources.": "Kurzer Kommentar: ein kurzer, direkter Kommentar, der die Frage beantwortet.\nZu einer Bibelstelle: ein Kommentar, der zeigt, wie eine der angef\xFChrten Bibelstellen die Frage beantwortet.\nZus\xE4tzliches Detail: ein Kommentar mit einem bereichernden Detail aus den Studienanmerkungen, den Verweisen oder den Publikationen, die die Bibelstellen anf\xFChren.\nPraktische Anwendung: ein Kommentar dazu, wie man den Gedanken des Absatzes im Alltag umsetzen kann.\nBeispiel aus der Bibel: ein Kommentar mit einem biblischen Beispiel oder einer biblischen Person, die den Gedanken veranschaulicht, aus den Quellen.",
+  "Compact": "Kompakt",
+  "TASK:": "AUFGABE:",
+  "Completed: {date}": "Vollendet: {date}",
+  "jw.org terms of use": "Nutzungsbedingungen von jw.org",
+  "Compare the parallel accounts": "Parallelberichte vergleichen",
+  "Continue reading": "Weiterlesen",
+  "Continue in the publication\u2026": "In der Publikation weiterlesen \u2026",
+  "Convert Bible references to links (line or selection)": "Bibelstellen in Links umwandeln (Zeile oder Auswahl)",
+  "Convert all Bible references in the note to links": "Alle Bibelstellen der Notiz in Links umwandeln",
+  "Converting\u2026": "Wird umgewandelt \u2026",
+  "Covers not downloaded: {err}": "Titelbilder nicht heruntergeladen: {err}",
+  "Covers not downloaded: {msg}": "Titelbilder nicht heruntergeladen: {msg}",
+  "Copy": "Kopieren",
+  "Copy link": "Link kopieren",
+  "Copy text": "Text kopieren",
+  "What it should do": "Was getan werden soll",
+  "What do you want in the suggestions?": "Was w\xFCnschst du dir bei den Ideen?",
+  "Create": "Erstellen",
+  "Create \u201C{name}\u201D": "\u201E{name}\u201C erstellen",
+  "Create backup": "Backup erstellen",
+  "Create the index": "Index erstellen",
+  "Create the card \u201C{name}\u201D": "Karteikarte \u201E{name}\u201C erstellen",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Erstellt aus \u201E{name}\u201C{device} eine neue .jwlibrary-Datei und erg\xE4nzt die \xC4nderungen aus Obsidian: Markierungen ({n} zu exportieren) und Notizen, die in den JW Library\xAE-Bl\xF6cken geschrieben oder ge\xE4ndert wurden.",
+  "Creation": "Sch\xF6pfung",
+  "OpenRouter credit used up ({msg})": "OpenRouter-Guthaben aufgebraucht ({msg})",
+  "Creating the file\u2026": "Datei wird erstellt \u2026",
+  "Creating the index\u2026": "Index wird erstellt \u2026",
+  "Timeline": "Zeitleiste",
+  "Q: {q}\nA: {a}": "F: {q}\nA: {a}",
+  "To link to a principle": "Noch mit einem Grundsatz zu verkn\xFCpfen",
+  "From an EPUB file": "Aus einer EPUB-Datei",
+  "Data and backup": "Daten und Backup",
+  "Flood": "Sintflut",
+  "Size": "Gr\xF6\xDFe",
+  "Available after you import a backup.": "Verf\xFCgbar, nachdem du ein Backup importiert hast.",
+  "Document": "Dokument",
+  "Very long document: open it in a tab.": "Sehr langes Dokument: \xD6ffne es in einem Tab.",
+  "Previous document": "Voriges Dokument",
+  "Next document": "N\xE4chstes Dokument",
+  "Question": "Frage",
+  "question {n}": "Frage {n}",
+  "QUESTION TO COMMENT ON: {q}": "FRAGE, ZU DER KOMMENTIERT WERDEN SOLL: {q}",
+  "review question: the answer sums up the point of the article it\u2019s about; look for it in the paragraphs": "Wiederholungsfrage: Die Antwort fasst den Gedanken des Artikels zusammen, um den es geht; such ihn in den Abs\xE4tzen",
+  "PRINTED QUESTION FOR THESE PARAGRAPHS: {q}": "GEDRUCKTE FRAGE ZU DIESEN ABS\xC4TZEN: {q}",
+  "QUESTION: {q}": "FRAGE: {q}",
+  "PREVIOUS QUESTIONS AND ANSWERS:": "VORHERIGE FRAGEN UND ANTWORTEN:",
+  "Where the Bible opens. You can also move it from the reader\u2019s \u22EF menu.": "Wo sich die Bibel \xF6ffnet. Du kannst sie auch \xFCber das Men\xFC \u22EF des Readers verschieben.",
+  "Where new cards are created (one subfolder per type). Cards are recognized anywhere by the \u201Ctipo\u201D field.": "Wo neue Karteikarten erstellt werden (ein Unterordner pro Typ). Karteikarten werden \xFCberall am Feld \u201Etipo\u201C erkannt.",
+  "Two pages": "Zwei Seiten",
+  "and {n} more": "und {n} weitere",
+  "This is the Bible you\u2019re using: choose another one before removing it.": "Diese Bibel verwendest du gerade: W\xE4hl eine andere, bevor du sie entfernst.",
+  "Delete": "L\xF6schen",
+  "Error: {e}": "Fehler: {e}",
+  "Error: {msg}": "Fehler: {msg}",
+  'E.g. "John 3:16" or "Psalm 23:1-4".': 'Z. B. "Johannes 3:16" oder "Psalm 23:1-4".',
+  "E.g. @joh 3:16 inserts a link or a quote. Empty = off.": "Z. B. @joh 3:16 f\xFCgt einen Link oder ein Zitat ein. Leer = aus.",
+  "E.g. John 3:16, Psalm 23, 1 John 4:8, Jude 5": "Z. B. Joh 3:16, Psalm 23, 1. Johannes 4:8, Jud 5",
+  "E.g. a comment that starts from the picture, for a child": "Z. B. ein Kommentar, der vom Bild ausgeht, f\xFCr ein Kind",
+  "Exile": "Exil",
+  "Exodus": "Auszug aus \xC4gypten",
+  "Experience": "Erfahrung",
+  "Experiences": "Erfahrungen",
+  "Export JW Library\xAE backup": "JW Library\xAE-Backup exportieren",
+  "Export JW Library\xAE backup\u2026": "JW Library\xAE-Backup exportieren \u2026",
+  "Export\u2026": "Exportieren \u2026",
+  "Tags": "Tags",
+  "Events": "Ereignisse",
+  "Events and periods of Bible history, with the dates from Insight: open them in the Timeline to see them in their time.": "Ereignisse und Zeitr\xE4ume der biblischen Geschichte, mit den Daten aus \u201EEinsichten\u201C: \xD6ffne sie in der Zeitleiste, um sie zeitlich einzuordnen.",
+  "Event": "Ereignis",
+  "Highlight: {color}": "Markieren: {color}",
+  "Bible highlights": "Markierungen in der Bibel",
+  "Highlights: {added} new, {updated} changed, {deleted} deleted": "Markierungen: {added} neu, {updated} ge\xE4ndert, {deleted} gel\xF6scht",
+  "Highlights\u2026": "Markierungen \u2026",
+  "Helps explain": "Hilft zu verstehen",
+  "Optional, for the light bulb and Ask. It stays on this device.": "Optional, f\xFCr die Gl\xFChbirne und \u201EFragen\u201C. Bleibt auf diesem Ger\xE4t.",
+  "Optional, symbol of a single publication: w = The Watchtower, g = Awake!, it = Insight, nwtsty = Study Bible, mwb = Meeting Workbook; note = personal notes only.": "Optional, K\xFCrzel einer einzelnen Publikation: w = Der Wachtturm, g = Erwachet!, it = Einsichten, nwtsty = Studienbibel, mwb = Arbeitsheft; note = nur pers\xF6nliche Notizen.",
+  "Done.": "Fertig.",
+  "Chapter file not found: {path}": "Kapiteldatei nicht gefunden: {path}",
+  "Document file not found.": "Dokumentdatei nicht gefunden.",
+  "Filter tags\u2026": "Tags filtern \u2026",
+  "Filter\u2026": "Filtern \u2026",
+  "end": "Ende",
+  "source": "Quelle",
+  "Sources": "Quellen",
+  "ARTICLE SOURCES:": "QUELLEN DES ARTIKELS:",
+  "SOURCES FOR THIS REQUEST:": "QUELLEN F\xDCR DIESE ANFRAGE:",
+  "SOURCES:": "QUELLEN:",
+  "It works: {m}": "Es funktioniert: {m}",
+  "Future": "Zukunft",
+  "Jesus": "Jesus",
+  "Jesus and the congregation": "Jesus und die Versammlung",
+  "Yellow": "Gelb",
+  "Judges": "Richter",
+  "Justified": "Blocksatz",
+  "Glossary": "Worterkl\xE4rungen",
+  "Meeting Workbook": "Arbeitsheft",
+  "Meeting Workbook, {week}": "Arbeitsheft, {week}",
+  "The books of the Bible: writer, period, themes, and the examples they contain.": "Die B\xFCcher der Bibel: Schreiber, Zeitraum, Themen und die Beispiele, die sie enthalten.",
+  "Bible characters: who they were, when they lived, the examples and lessons they teach, the verses, and where you spoke about them. From here you can also open them in the Timeline, the Map, and Insight.": "Personen der Bibel: wer sie waren, wann sie lebten, welche Beispiele und Lehren sie uns geben, die Verse und wo du \xFCber sie gesprochen hast. Von hier aus kannst du sie auch in der Zeitleiste, auf der Karte und in \u201EEinsichten\u201C \xF6ffnen.",
+  "The file comes straight from jw.org. By downloading it you accept the ": "Die Datei kommt direkt von jw.org. Mit dem Herunterladen akzeptierst du die ",
+  "The file isn\u2019t a valid archive.": "Die Datei ist kein g\xFCltiges Archiv.",
+  "The file isn\u2019t an EPUB.": "Die Datei ist kein EPUB.",
+  "The model didn\u2019t give an answer": "Das Modell hat keine Antwort gegeben",
+  "The model didn\u2019t return readable comments": "Das Modell hat keine lesbaren Kommentare geliefert",
+  "The model didn\u2019t return a readable answer": "Das Modell hat keine lesbare Antwort geliefert",
+  "The verse number is underlined.": "Die Versnummer ist unterstrichen.",
+  "the site replied with error {code}.": "die Website hat mit Fehler {code} geantwortet.",
+  "The site doesn\u2019t allow downloading only part of the file.": "Die Website erlaubt es nicht, nur einen Teil der Datei herunterzuladen.",
+  "the verse": "der Vers",
+  "Illustration": "Veranschaulichung",
+  "Illustrations": "Veranschaulichungen",
+  "Image": "Bild",
+  "Image on {ref}": "Bild zu {ref}",
+  "Image from the schedule": "Bild aus dem Programm",
+  "Image after {where}": "Bild nach {where}",
+  "Import JW Library\xAE backup": "JW Library\xAE-Backup importieren",
+  "Import JW Library\xAE backup\u2026": "JW Library\xAE-Backup importieren \u2026",
+  "Import publications": "Publikationen importieren",
+  "Import a backup\u2026": "Backup importieren \u2026",
+  "Import an EPUB\u2026": "EPUB importieren \u2026",
+  "Import\u2026": "Importieren \u2026",
+  "Imported: {title}": "Importiert: {title}",
+  "Import from \u201C{file}\u201D complete:": "Import aus \u201E{file}\u201C abgeschlossen:",
+  "Can\u2019t open the Bible": "Die Bibel l\xE4sst sich nicht \xF6ffnen",
+  "Couldn\u2019t create the card: {error}": "Karteikarte konnte nicht erstellt werden: {error}",
+  "Mark verses with study notes": "Verse mit Studienanmerkungen kennzeichnen",
+  "index from {date}": "Index vom {date}",
+  "Notes index": "Notizindex",
+  "Index not created: {e}": "Index nicht erstellt: {e}",
+  "Index ready: {n} paragraphs in {s} s": "Index fertig: {n} Abs\xE4tze in {s} s",
+  "Indexes and research guides": "Indexe und Studienleitf\xE4den",
+  "Indexing notes\u2026": "Notizen werden indexiert \u2026",
+  "Back": "Zur\xFCck",
+  "Midweek": "Unter der Woche",
+  "Zoom in": "Vergr\xF6\xDFern",
+  "Expand or shrink": "Vergr\xF6\xDFern oder verkleinern",
+  "start": "Start",
+  "Teaches": "Lehrt",
+  "Insert link": "Link einf\xFCgen",
+  "Insert link + text": "Link + Text einf\xFCgen",
+  "Insert into the open note": "In die ge\xF6ffnete Notiz einf\xFCgen",
+  "Insert verse\u2026": "Vers einf\xFCgen \u2026",
+  "Inserted into {note}": "In {note} eingef\xFCgt",
+  "AI": "KI",
+  "Line spacing": "Zeilenabstand",
+  "USER\u2019S INSTRUCTIONS (they apply to the style; they don\u2019t change the reply format or how sources are used):": "ANWEISUNGEN DES NUTZERS (sie gelten f\xFCr den Stil; sie \xE4ndern weder das Antwortformat noch die Verwendung der Quellen):",
+  "Personal instructions": "Pers\xF6nliche Anweisungen",
+  "the AI searches the publications and answers with sources": "die KI durchsucht die Publikationen und antwortet mit Quellen",
+  "The Bible is already here (\u201C{title}\u201D).": "Die Bibel ist schon da (\u201E{title}\u201C).",
+  "the content language has changed: update the index": "die Sprache der Inhalte hat sich ge\xE4ndert: Aktualisiere den Index",
+  "The Watchtower": "Der Wachtturm",
+  "Your answer": "Deine Antwort",
+  "Lampada as an app": "Lampada als App",
+  "Lampada: found the Bible in \u201C{folder}\u201D": "Lampada: Bibel in \u201E{folder}\u201C gefunden",
+  "Wide": "Breit",
+  "the note folders have changed: update the index": "die Notizordner haben sich ge\xE4ndert: Aktualisiere den Index",
+  "Notes on verses and, in JW Library/, highlights, bookmarks, answers, and reading position.": "Notizen zu Versen und, in JW Library/, Markierungen, Lesezeichen, Antworten und Leseposition.",
+  'The items that appear when you tap the light bulb in the "Your answer" field. With {risposta} in the prompt, the item works on the text you wrote in the field, not on the article.': 'Die Eintr\xE4ge, die erscheinen, wenn du im Feld "Deine Antwort" auf die Gl\xFChbirne tippst. Mit {risposta} im Prompt arbeitet der Eintrag mit dem Text, den du in das Feld geschrieben hast, nicht mit dem Artikel.',
+  "Read more": "Mehr lesen",
+  "Read all": "Alles lesen",
+  "Reading {ref}\u2026": "{ref} wird gelesen \u2026",
+  "Reading the starting backup\u2026": "Ausgangs-Backup wird gelesen \u2026",
+  "Reading the notes: {i}/{n}\u2026": "Notizen werden gelesen: {i}/{n} \u2026",
+  "Reading the publications: {i}/{n}\u2026": "Publikationen werden gelesen: {i}/{n} \u2026",
+  "Reading notes and highlights\u2026": "Notizen und Markierungen werden gelesen \u2026",
+  "Letters": "Briefe",
+  "Reading": "Lesen",
+  "Bible reading": "Bibellesen",
+  "Bible reading for the week: {ref}": "Bibellesen der Woche: {ref}",
+  "Reading: two pages side by side (on/off)": "Lesen: zwei Seiten nebeneinander (ein/aus)",
+  "Lesson": "Lektion",
+  "Books": "B\xFCcher",
+  "Books of the Bible": "B\xFCcher der Bibel",
+  "Books and chapters": "B\xFCcher und Kapitel",
+  "Poetic books": "Poetische B\xFCcher",
+  "Prophetic books": "Prophetische B\xFCcher",
+  "Historical books": "Geschichtliche B\xFCcher",
+  "Book": "Buch",
+  "Book {n} not found": "Buch {n} nicht gefunden",
+  "Language": "Sprache",
+  "Language of Lampada\u2019s texts. Commands change at the next start.": "Sprache der Texte von Lampada. Befehle \xE4ndern sich beim n\xE4chsten Start.",
+  "Publication language": "Sprache der Publikationen",
+  "Publication language: {language}": "Sprache der Publikationen: {language}",
+  "Link copied": "Link kopiert",
+  "Literata (book serif)": "Literata (Buch-Serifenschrift)",
+  "Noto (Serif for the Bible, Sans for publications)": "Noto (Serif f\xFCr die Bibel, Sans f\xFCr Publikationen)",
+  "Bible places: who lived there, what happened there, and the verses that mention them.": "Orte der Bibel: wer dort lebte, was dort geschah und die Verse, in denen sie vorkommen.",
+  "Place": "Ort",
+  "Place: {place}": "Ort: {place}",
+  "never used": "nie verwendet",
+  "Never used. Insert it in a talk with \u201CSCRABB: insert an illustration\u2026\u201D.": "Nie verwendet. F\xFCge sie mit \u201ESCRABB: Veranschaulichung einf\xFCgen \u2026\u201C in einen Vortrag ein.",
+  "The library index is missing: create it from Ask the library \u2192 Create the index.": "Der Index der Bibliothek fehlt: Erstelle ihn unter \u201EDie Bibliothek fragen\u201C \u2192 \u201EIndex erstellen\u201C.",
+  "The OpenRouter key is missing: Settings \u2192 Lampada \u2192 AI.": "Der OpenRouter-Schl\xFCssel fehlt: Einstellungen \u2192 Lampada \u2192 KI.",
+  "Map": "Karte",
+  "Margins": "Seitenr\xE4nder",
+  "Media": "Medien",
+  "less than 1 min": "weniger als 1 Min.",
+  "While you type, this plus a few letters (e.g. ++humil) links a card. Empty = off.": "Beim Schreiben verkn\xFCpft dies plus ein paar Buchstaben (z. B. ++demut) eine Karteikarte. Leer = aus.",
+  "Hides Obsidian\u2019s bars while you use Lampada. They come back when you open a note or with the \u2922 button.": "Blendet die Leisten von Obsidian aus, w\xE4hrend du Lampada verwendest. Sie kommen zur\xFCck, wenn du eine Notiz \xF6ffnest oder auf \u2922 tippst.",
+  "Merriweather (screen serif)": "Merriweather (Bildschirm-Serifenschrift)",
+  "My note": "Meine Notiz",
+  "My note \u201C{name}\u201D (cites {ref})": "Meine Notiz \u201E{name}\u201C (f\xFChrt {ref} an)",
+  "MY NOTES ON THESE PARAGRAPHS:": "MEINE NOTIZEN ZU DIESEN ABS\xC4TZEN:",
+  "Our Kingdom Ministry": "Unser K\xF6nigreichsdienst",
+  "App mode": "App-Modus",
+  "Menu": "Men\xFC",
+  "App mode (hides Obsidian)": "App-Modus (blendet Obsidian aus)",
+  "App mode: hide Obsidian around Lampada (on/off)": "App-Modus: Obsidian um Lampada herum ausblenden (ein/aus)",
+  "Examples": "Beispiele",
+  "Example": "Beispiel",
+  "AI model": "KI-Modell",
+  "Insert template": "Einf\xFCgevorlage",
+  "model ready": "Modell bereit",
+  "Edit": "Bearbeiten",
+  "Show the whole document": "Ganzes Dokument anzeigen",
+  "Show references (+)": "Verweise anzeigen (+)",
+  "Show the verses cited in this note": "In dieser Notiz angef\xFChrte Verse anzeigen",
+  "Shows the text of the verse.": "Zeigt den Text des Verses.",
+  "Show link lines": "Verkn\xFCpfungslinien anzeigen",
+  "Show study panel": "Studienbereich anzeigen",
+  "Show all ({n})##f": "Alle anzeigen ({n})",
+  "Show all ({n})": "Alle anzeigen ({n})",
+  "Show all": "Alle anzeigen",
+  "Show/hide study panel": "Studienbereich ein-/ausblenden",
+  "Hide the bars while scrolling": "Leisten beim Scrollen ausblenden",
+  "Hide link lines": "Verkn\xFCpfungslinien ausblenden",
+  "Hide study panel": "Studienbereich ausblenden",
+  "In the reader\u2019s bookmarks.": "In den Lesezeichen des Readers.",
+  "The backup doesn\u2019t contain the notes database (userData.db).": "Das Backup enth\xE4lt die Notizdatenbank (userData.db) nicht.",
+  "The EPUB doesn\u2019t contain the Bible.": "Das EPUB enth\xE4lt die Bibel nicht.",
+  "The EPUB has no documents to import.": "Das EPUB enth\xE4lt keine Dokumente zum Importieren.",
+  "In the Bible": "In der Bibel",
+  "Download publications": "Publikationen herunterladen",
+  "Download {title}": "{title} herunterladen",
+  "From an EPUB file\u2026": "Aus einer EPUB-Datei \u2026",
+  "Format": "Format",
+  "Download format": "Download-Format",
+  "If a publication isn\u2019t available in this format, Lampada tries the other one.": "Wenn eine Publikation in diesem Format nicht verf\xFCgbar ist, versucht es Lampada mit dem anderen.",
+  "More\u2026": "Mehr \u2026",
+  "Not downloaded": "Nicht heruntergeladen",
+  "Nothing here.": "Hier ist nichts.",
+  "Not loaded. Try again later.": "Nicht geladen. Versuch es sp\xE4ter noch einmal.",
+  "From a file ({types})\u2026": "Aus einer Datei ({types}) \u2026",
+  "This file can\u2019t be imported: choose a {types} file.": "Diese Datei l\xE4sst sich nicht importieren: W\xE4hl eine {types}-Datei.",
+  "w26.01, lff\u2026 or a link": "w26.01, lff \u2026 oder ein Link",
+  "Symbol or link": "K\xFCrzel oder Link",
+  "The symbol as in citations (year and month for issues), or the link to an article.": "Das K\xFCrzel wie bei Quellenangaben (bei Ausgaben mit Jahr und Monat) oder der Link zu einem Artikel.",
+  "I don\u2019t know what to download from this link.": "Bei diesem Link ist unklar, was heruntergeladen werden soll.",
+  "Listen to the chapter": "Kapitel anh\xF6ren",
+  "Play": "Abspielen",
+  "Pause": "Pause",
+  "Speed": "Geschwindigkeit",
+  "Audio not available: {msg}": "Audio nicht verf\xFCgbar: {msg}",
+  "There\u2019s no audio for this chapter.": "F\xFCr dieses Kapitel gibt es kein Audio.",
+  "Box": "Kasten",
+  "Download publications\u2026": "Publikationen herunterladen \u2026",
+  "Check again": "Erneut suchen",
+  "New: {title}": "Neu: {title}",
+  "Latest issues": "Neueste Ausgaben",
+  "Categories": "Kategorien",
+  "In my notes": "In meinen Notizen",
+  "In the personal verse notes ({folder}).": "In den pers\xF6nlichen Notizen zu Versen ({folder}).",
+  "No study material for this verse.": "Zu diesem Vers gibt es kein Studienmaterial.",
+  "No examples or illustrations yet. Add a Bible account to imitate, or a comparison that helps explain the idea.": "Noch keine Beispiele oder Veranschaulichungen. F\xFCge einen nachahmenswerten Bibelbericht hinzu oder einen Vergleich, der den Gedanken verst\xE4ndlich macht.",
+  "No new issues.": "Keine neuen Ausgaben.",
+  "No paragraphs found: try other words.": "Keine Abs\xE4tze gefunden: Versuch es mit anderen W\xF6rtern.",
+  "No Bible reference on this line.": "Keine Bibelstelle in dieser Zeile.",
+  "No Bible references found in this note.": "In dieser Notiz wurden keine Bibelstellen gefunden.",
+  "No references to convert.": "Keine Bibelstellen zum Umwandeln.",
+  "No results.": "Keine Ergebnisse.",
+  "No bookmarks.": "Keine Lesezeichen.",
+  "No verses": "Keine Verse",
+  "No verse with this word.": "Kein Vers mit diesem Wort.",
+  "no printed question: comment on the main point of the given paragraphs": "keine gedruckte Frage: Kommentiere den Hauptgedanken der angegebenen Abs\xE4tze",
+  "No tags: import a JW Library\xAE backup or add #tags in the note blocks.": "Keine Tags: Importiere ein JW Library\xAE-Backup oder erg\xE4nze #tags in den Notizbl\xF6cken.",
+  "No notes on this document.": "Keine Notizen zu diesem Dokument.",
+  "No notes, cards, or scriptures on this paragraph. Select some text to highlight it or link it to a SCRABB card.": "Keine Notizen, Karteikarten oder Bibelstellen zu diesem Absatz. W\xE4hle Text aus, um ihn zu markieren oder mit einer SCRABB-Karte zu verkn\xFCpfen.",
+  "No new covers found": "Keine neuen Titelbilder gefunden",
+  "No cards found": "Keine Karteikarten gefunden",
+  "No cards.": "Keine Karteikarten.",
+  "Nothing new on this verse (it may already be among the sources).": "Nichts Neues zu diesem Vers (vielleicht ist er schon unter den Quellen).",
+  "Name": "Name",
+  "Full book name": "Vollst\xE4ndiger Buchname",
+  "Missing name": "Name fehlt",
+  "Name on openrouter.ai/models. Empty = {m}.": "Name auf openrouter.ai/models. Leer = {m}.",
+  "Failed: {why}": "Fehlgeschlagen: {why}",
+  "Not found: {folders}": "Nicht gefunden: {folders}",
+  "Can\u2019t find the publication symbol.": "Das K\xFCrzel der Publikation wurde nicht gefunden.",
+  "Normal": "Normal",
+  "Normal##plural": "Normal",
+  "note": "Notiz",
+  "Note": "Notiz",
+  "Study note on {ref}": "Studienanmerkung zu {ref}",
+  "Footnote": "Fu\xDFnote",
+  "Note not saved: {error}": "Notiz nicht gespeichert: {error}",
+  "Note on this verse": "Notiz zu diesem Vers",
+  "Note on the selected text": "Notiz zum ausgew\xE4hlten Text",
+  "Not in the library: opens in JW Library\xAE.": "Nicht in der Bibliothek: wird in JW Library\xAE ge\xF6ffnet.",
+  "The library only has an excerpt of this document, without the cited part.": "Die Bibliothek enth\xE4lt nur einen Auszug aus diesem Dokument, ohne die angef\xFChrte Stelle.",
+  "Open on jw.org": "Auf jw.org \xF6ffnen",
+  "The library only has an excerpt of \u201C{title}\u201D, without the cited part. Tap to open it on jw.org.": "Die Bibliothek enth\xE4lt nur einen Auszug aus \u201E{title}\u201C, ohne die angef\xFChrte Stelle. Tippe, um den Artikel auf jw.org zu \xF6ffnen.",
+  "Notes": "Notizen",
+  "JW Library\xAE notes": "JW Library\xAE-Notizen",
+  "Study notes##bible": "Studienanmerkungen",
+  "Footnotes": "Fu\xDFnoten",
+  "Footnotes on {ref}": "Fu\xDFnoten zu {ref}",
+  "JW Library\xAE notes##short": "JW Library\xAE-Notizen",
+  "Bible notes": "Notizen zur Bibel",
+  "Bible notes: {i}/{n}\u2026": "Notizen zur Bibel: {i}/{n} \u2026",
+  "Publication notes": "Notizen zu Publikationen",
+  "Publication notes: {i}/{n}\u2026": "Notizen zu Publikationen: {i}/{n} \u2026",
+  "Notes, highlights, and bookmarks from a .jwlibrary file.": "Notizen, Markierungen und Lesezeichen aus einer .jwlibrary-Datei.",
+  "Notes: {added} new, {updated} changed": "Notizen: {added} neu, {updated} ge\xE4ndert",
+  "Notes\u2026": "Notizen \u2026",
+  "Night": "Nacht",
+  "new": "neu",
+  "New conversation": "Neue Unterhaltung",
+  "New card": "Neue Karteikarte",
+  "New SCRABB card": "Neue SCRABB-Karte",
+  "New issues": "Neue Ausgaben",
+  "New": "Neu",
+  "New .jwlibrary with the changes made here, starting from \u201C{name}\u201D.": "Neue .jwlibrary-Datei mit den hier gemachten \xC4nderungen, ausgehend von \u201E{name}\u201C.",
+  "new {type}": "neu: {type}",
+  "Today": "Heute",
+  "Today (week, resume, bookmarks)": "Heute (Woche, Fortsetzen, Lesezeichen)",
+  "Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library\xAE). You can also change it from the Library and the books page.": "Jede Sprache hat ihre eigene Bibliothek mit eigener Bibel und eigenen Markierungen (Antworten gelten f\xFCr alle, wie in JW Library\xAE). Du kannst sie auch in der Bibliothek und auf der Seite mit den Bibelb\xFCchern wechseln.",
+  'Besides the publications. One per line, from the vault root (e.g. "Study/Talks"). After a change, press "Update the index" in Ask, from the computer.': 'Zus\xE4tzlich zu den Publikationen. Einer pro Zeile, ab dem Hauptordner des Vaults (z. B. "Studium/Vortr\xE4ge"). Dr\xFCck nach einer \xC4nderung am Computer in \u201EFragen\u201C auf "Index aktualisieren".',
+  "OpenRouter replied {status}": "OpenRouter hat mit {status} geantwortet",
+  "Brochures and booklets": "Brosch\xFCren",
+  "Order of the sections when you tap a verse. The tabs at the top follow the same order.": "Reihenfolge der Abschnitte, wenn du auf einen Vers tippst. Die Tabs oben haben dieselbe Reihenfolge.",
+  "Default order": "Standardreihenfolge",
+  "Page {i} of {n}": "Seite {i} von {n}",
+  "Page not loaded: {msg}": "Seite nicht geladen: {msg}",
+  "Pages": "Seiten",
+  "Verse panel": "Versbereich",
+  "par. {n}": "Abs. {n}",
+  "Open the study panel": "Studienbereich \xF6ffnen",
+  "PARAGRAPHS FOR THE QUESTION: {p}": "ABS\xC4TZE ZUR FRAGE: {p}",
+  "Paragraphs from publications": "Abs\xE4tze aus Publikationen",
+  "Paragraphs from publications and notes": "Abs\xE4tze aus Publikationen und Notizen",
+  "PARAGRAPHS BEING DISCUSSED: {p}": "ABS\xC4TZE, UM DIE ES GEHT: {p}",
+  "Paragraph": "Absatz",
+  "Paragraph copied": "Absatz kopiert",
+  "Previous paragraph": "Voriger Absatz",
+  "Next paragraph": "N\xE4chster Absatz",
+  "Word by word, as in JW Library\xAE. They replace the ones imported before; those created in Obsidian and not yet exported stay.": "Wort f\xFCr Wort, wie in JW Library\xAE. Sie ersetzen die fr\xFCher importierten; in Obsidian erstellte und noch nicht exportierte bleiben.",
+  'Words to search for, separated by spaces (e.g. "forgiv* offense resentment").': 'Suchw\xF6rter, durch Leerzeichen getrennt (z. B. "vergeb* Kr\xE4nkung Groll").',
+  "Part": "Teil",
+  "Part of the schedule": "Programmpunkt",
+  "Patriarchs": "Stammv\xE4ter",
+  "Pentateuch": "Pentateuch",
+  "To search the publications you need the word index (about 30 MB, {time}). Made on one device, it reaches the others through sync.": "Um die Publikationen zu durchsuchen, brauchst du den Wortindex (etwa 30 MB, {time}). Auf einem Ger\xE4t erstellt, gelangt er per Synchronisierung auf die anderen.",
+  "To start, download the Bible": "Lade zum Start die Bibel herunter",
+  "There\u2019s no Bible to download in this language.": "In dieser Sprache gibt es keine Bibel zum Herunterladen.",
+  "By symbol": "Nach K\xFCrzel",
+  "Periods": "Zeitr\xE4ume",
+  "Period": "Zeitraum",
+  "Period: {period}": "Zeitraum: {period}",
+  "Person": "Person",
+  "People": "Personen",
+  "Insight": "Einsichten",
+  "Move down": "Nach unten",
+  "Move up": "Nach oben",
+  "Reader position": "Position des Readers",
+  "Prefix to insert verses": "Pr\xE4fix zum Einf\xFCgen von Versen",
+  "Preparing the search index\u2026": "Suchindex wird vorbereitet \u2026",
+  "Preparing the index\u2026 {p}%": "Index wird vorbereitet \u2026 {p}%",
+  "First import a JW Library\xAE backup: the export starts from it and adds the changes made in Obsidian.": "Importiere zuerst ein JW Library\xAE-Backup: Der Export geht davon aus und erg\xE4nzt die \xC4nderungen aus Obsidian.",
+  "First import a JW Library\xAE backup: the export starts from it, so nothing is lost in the new backup.": "Importiere zuerst ein JW Library\xAE-Backup: Der Export geht davon aus, damit im neuen Backup nichts verloren geht.",
+  "Principles": "Grunds\xE4tze",
+  "Principle": "Grundsatz",
+  "Prophets": "Propheten",
+  "Prophecy": "Prophezeiung",
+  "schedule": "Programm",
+  "Schedule not available ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Programm nicht verf\xFCgbar ({msg}). Falls du offline bist, versuch es noch einmal, sobald du verbunden bist.",
+  "Schedule not available for this week.": "Programm f\xFCr diese Woche nicht verf\xFCgbar.",
+  "Quick prompts": "Schnell-Prompts",
+  'Suggest 3 comments that differ from one another, following the REQUEST.\n- Each comment answers the question (if there is a CHOSEN PARAGRAPH: it says what that paragraph teaches), in the first person, with simple, natural words, the way people speak at the meeting: 1-3 sentences, at most 50 words (about 30 seconds), unless the request says otherwise.\n- Take the comments from the text of the paragraphs (or verses) given above and from the scriptures they cite. If the rest of the article is there, it is only to understand the context: don\u2019t summarize it and don\u2019t take examples or details from it.\n- At least 2 of the 3 comments go into the detail of one of those scriptures with what the sources say about it: study note, footnote, marginal reference or a publication that cites it. Say where it comes from (e.g. \u201Cthe study note on Matthew 5:28 explains that\u2026\u201D). Use the detail only if it connects to the point of the paragraphs or can be applied to it; if it doesn\u2019t fit, leave it out.\n- Don\u2019t repeat the paragraph word for word: put it in other words. Start each comment differently.\n- For each comment, list in "fonti" the IDs of the sources you used (e.g. "F3"), most important first.\nAnswer in English, only with JSON and no other text: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}': 'Schlag 3 Kommentare vor, die sich voneinander unterscheiden, und richte dich nach der ANFRAGE.\n- Jeder Kommentar beantwortet die Frage (falls es einen AUSGEW\xC4HLTEN ABSATZ gibt: er sagt, was dieser Absatz lehrt), in der Ich-Form, mit einfachen, nat\xFCrlichen Worten, so wie man in der Zusammenkunft spricht: 1-3 S\xE4tze, h\xF6chstens 50 W\xF6rter (etwa 30 Sekunden), sofern die Anfrage nichts anderes verlangt.\n- Entnimm die Kommentare dem Text der oben angegebenen Abs\xE4tze (oder Verse) und den Bibelstellen, die darin angef\xFChrt werden. Falls der Rest des Artikels dabei ist, dient er nur zum Verst\xE4ndnis des Zusammenhangs: Fass ihn nicht zusammen und nimm keine Beispiele oder Details daraus.\n- Mindestens 2 der 3 Kommentare gehen auf eine dieser Bibelstellen n\xE4her ein, und zwar mit dem, was die Quellen dar\xFCber sagen: Studienanmerkung, Fu\xDFnote, Querverweis oder eine Publikation, die sie anf\xFChrt. Sag, woher es stammt (z. B. \u201EIn der Studienanmerkung zu Matth\xE4us 5:28 wird erkl\xE4rt, dass \u2026\u201C). Verwende das Detail nur, wenn es mit dem Gedanken der Abs\xE4tze zusammenh\xE4ngt oder sich darauf anwenden l\xE4sst; wenn es nicht passt, lass es weg.\n- Wiederhole den Absatz nicht Wort f\xFCr Wort: Dr\xFCck ihn mit anderen Worten aus. Beginne jeden Kommentar anders.\n- Gib f\xFCr jeden Kommentar unter "fonti" die IDs der verwendeten Quellen an (z. B. "F3"), die wichtigste zuerst.\nAntworte auf Deutsch, nur mit JSON und ohne weiteren Text: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}',
+  "Test": "Testen",
+  "Publication": "Publikation",
+  "Publications": "Publikationen",
+  "Publications reloaded": "Publikationen neu geladen",
+  "a few minutes on the phone": "einige Minuten auf dem Handy",
+  "a few seconds": "einige Sekunden",
+  "Which illustration? (next to it: how many times and when you used it)": "Welche Veranschaulichung? (daneben: wie oft und wann du sie verwendet hast)",
+  "Which principle does this illustration explain?": "Welchen Grundsatz erkl\xE4rt diese Veranschaulichung?",
+  "Which principle does this example show?": "Welchen Grundsatz zeigt dieses Beispiel?",
+  "Quality": "Eigenschaften",
+  "This week": "Diese Woche",
+  "This file only opens inside Lampada": "Diese Datei \xF6ffnet sich nur in Lampada",
+  "This verse isn\u2019t in the Reference Bible.": "Dieser Vers ist nicht in der Ausgabe mit Studienverweisen.",
+  "Parallel accounts": "Parallelberichte",
+  "Reference Bible": "Rbi8",
+  "Reference Bible ready": "Rbi8 bereit",
+  "Reference Bible: {e}": "Rbi8: {e}",
+  "Kings (united kingdom)": "K\xF6nige (vereintes K\xF6nigreich)",
+  "Kings of Israel": "K\xF6nige von Israel",
+  "Kings of Judah": "K\xF6nige von Juda",
+  "Divided kingdom": "Geteiltes K\xF6nigreich",
+  "United kingdom": "Vereintes K\xF6nigreich",
+  "Reload publications": "Publikationen neu laden",
+  "Reload failed: {err}": "Neu laden fehlgeschlagen: {err}",
+  "Free request": "Freie Anfrage",
+  "REQUEST: {p}": "ANFRAGE: {p}",
+  "Recognize typed references": "Getippte Bibelstellen erkennen",
+  "Rebuild": "Neu erstellen",
+  "Zoom out": "Verkleinern",
+  "References": "Verweise",
+  "References in notes": "Bibelstellen in Notizen",
+  "Marginal reference of {ref}: {to}": "Querverweis zu {ref}: {to}",
+  'Reference not recognized: write it like "John 3:16".': 'Bibelstelle nicht erkannt: Schreib sie so: "Johannes 3:16".',
+  "Remove highlight": "Markierung entfernen",
+  "Remove the bookmark": "Das Lesezeichen entfernen",
+  "Remove bookmark": "Lesezeichen entfernen",
+  "Resume": "Fortsetzen",
+  "Restore defaults": "Standard wiederherstellen",
+  "restoring a backup in JW Library\xAE replaces all the data on the device. Anything you did in JW Library\xAE after the starting backup would be lost: before exporting, import a recent backup.": "Wenn du in JW Library\xAE ein Backup wiederherstellst, werden alle Daten auf dem Ger\xE4t ersetzt. Alles, was du nach dem Ausgangs-Backup in JW Library\xAE gemacht hast, ginge verloren: Importiere vor dem Export ein aktuelles Backup.",
+  "Try again": "Erneut versuchen",
+  "Try downloading again": "Download erneut versuchen",
+  'Answer the QUESTION in simple, clear English, in 2-6 sentences.\n- After each statement put in square brackets the source you take it from (e.g. [F3]).\n- If the sources aren\u2019t enough to answer, say so clearly instead of guessing.\nAnswer only with JSON and no other text: {"risposta":"...","fonti":["F3","F12"]}': 'Beantworte die FRAGE in einfachem, klarem Deutsch, in 2-6 S\xE4tzen.\n- Setz nach jeder Aussage die Quelle, aus der sie stammt, in eckige Klammern (z. B. [F3]).\n- Wenn die Quellen f\xFCr eine Antwort nicht reichen, sag das klar, statt zu raten.\nAntworte nur mit JSON und ohne weiteren Text: {"risposta":"...","fonti":["F3","F12"]}',
+  "Reply only: ok": "Antworte nur: ok",
+  "Answer copied": "Antwort kopiert",
+  "Empty reply from the model": "Leere Antwort vom Modell",
+  "Answers in publications: {n}": "Antworten in Publikationen: {n}",
+  "Return": "R\xFCckkehr",
+  "Pink": "Rosa",
+  "Save": "Speichern",
+  "Saving images\u2026": "Bilder werden gespeichert \u2026",
+  "Saving\u2026 {n}%": "Wird gespeichert \u2026 {n}%",
+  "Sans-serif": "Serifenlos",
+  "Download": "Herunterladen",
+  "To read it here you need the {year} booklet (about 3 MB, from jw.org).": "Um ihn hier zu lesen, brauchst du die Brosch\xFCre f\xFCr {year} (etwa 3 MB, von jw.org).",
+  "The {year} booklet isn\u2019t on jw.org yet.": "Die Brosch\xFCre f\xFCr {year} ist noch nicht auf jw.org.",
+  "No text for this day.": "Kein Text f\xFCr diesen Tag.",
+  "Previous day": "Voriger Tag",
+  "Show less": "Weniger anzeigen",
+  "Next day": "N\xE4chster Tag",
+  "Open in the Library": "In der Bibliothek \xF6ffnen",
+  "Daily text": "Tagestext",
+  "Download ({size})": "Herunterladen ({size})",
+  "Download (26 MB, only once)": "Herunterladen (26 MB, nur einmal)",
+  "Download from jw.org": "Von jw.org herunterladen",
+  "Download in {language}": "Auf {language} herunterladen",
+  "Download the Bible": "Bibel herunterladen",
+  "Download missing publication covers": "Fehlende Titelbilder der Publikationen herunterladen",
+  "Downloading {name}: {done}": "{name} wird heruntergeladen: {done}",
+  "Downloading {name}: {done} of {total}": "{name} wird heruntergeladen: {done} von {total}",
+  "Downloading {name}\u2026": "{name} wird heruntergeladen \u2026",
+  "choose": "ausw\xE4hlen",
+  "Choose the backup\u2026": "Backup ausw\xE4hlen \u2026",
+  "Choose an EPUB\u2026": "EPUB ausw\xE4hlen \u2026",
+  "Choose a .jwlibrary file (in JW Library\xAE: Settings \u2192 Backup and Restore \u2192 Create a Backup). You can import newer backups again: notes already imported are skipped.": "W\xE4hl eine .jwlibrary-Datei aus (in JW Library\xAE: Einstellungen \u2192 Sichern und wiederherstellen \u2192 Sicherung erstellen). Neuere Backups kannst du erneut importieren: Schon importierte Notizen werden \xFCbersprungen.",
+  "Choose an item on the left to see verses, Bible examples, and linked illustrations. In any note, a link to the card (or the \u201CLink to SCRABB\u201D command) makes it appear here under \u201CIn my notes\u201D.": "W\xE4hl links einen Eintrag aus, um Verse, biblische Beispiele und verkn\xFCpfte Veranschaulichungen zu sehen. Ein Link zur Karteikarte in einer beliebigen Notiz (oder der Befehl \u201EMit SCRABB verkn\xFCpfen\u201C) l\xE4sst sie hier unter \u201EIn meinen Notizen\u201C erscheinen.",
+  "pick one and say it in your own words": "w\xE4hl einen aus und sag ihn mit deinen eigenen Worten",
+  "This card is still empty. Open the note to add your notes.": "Diese Karteikarte ist noch leer. \xD6ffne die Notiz, um deine Gedanken zu erg\xE4nzen.",
+  "Bible tab in the left sidebar": "Bibel-Tab in der linken Seitenleiste",
+  "Card created: {name}": "Karteikarte erstellt: {name}",
+  "Normal tab": "Normaler Tab",
+  "Cards": "Karteikarten",
+  "Open tabs": "Offene Tabs",
+  "Cards to create": "Zu erstellende Karteikarten",
+  "SCRABB cards": "SCRABB-Karten",
+  "Scroll": "Scrollen",
+  "SCRABB": "SCRABB",
+  "SCRABB: open": "SCRABB: \xF6ffnen",
+  "SCRABB: open the card for this note": "SCRABB: Karteikarte zu dieser Notiz \xF6ffnen",
+  "SCRABB: link to a card\u2026": "SCRABB: mit einer Karteikarte verkn\xFCpfen \u2026",
+  "SCRABB: link the selection to a card\u2026": "SCRABB: Auswahl mit einer Karteikarte verkn\xFCpfen \u2026",
+  "SCRABB: create an example from the selection\u2026": "SCRABB: Beispiel aus der Auswahl erstellen \u2026",
+  "SCRABB: insert an illustration\u2026": "SCRABB: Veranschaulichung einf\xFCgen \u2026",
+  "SCRABB: show the current note": "SCRABB: aktuelle Notiz anzeigen",
+  "SCRABB: save as illustration\u2026": "SCRABB: als Veranschaulichung speichern \u2026",
+  "SCRABB: save the selection as an illustration\u2026": "SCRABB: Auswahl als Veranschaulichung speichern \u2026",
+  "Writer: {name}": "Schreiber: {name}",
+  "Scriptures": "Bibelstellen",
+  "Hebrew-Aramaic Scriptures": "Hebr\xE4isch-Aram\xE4ische Schriften",
+  "Christian Greek Scriptures": "Christliche Griechische Schriften",
+  "Write the note\u2026": "Notiz schreiben \u2026",
+  "Write your own request\u2026": "Eigene Anfrage schreiben \u2026",
+  "Type a name for the card.": "Gib einen Namen f\xFCr die Karteikarte ein.",
+  "Type a symbol, for example w26.01 or lff.": "Gib ein K\xFCrzel ein, zum Beispiel w26.01 oder lff.",
+  "Write a title or some text": "Gib einen Titel oder Text ein",
+  "Writing the index\u2026": "Index wird geschrieben \u2026",
+  "Mark verses cited in your notes": "Verse kennzeichnen, die in deinen Notizen angef\xFChrt sind",
+  "Mark the most cited verses": "Die am h\xE4ufigsten angef\xFChrten Verse kennzeichnen",
+  "Bookmarks": "Lesezeichen",
+  "Bookmarks and recent": "Lesezeichen und zuletzt ge\xF6ffnet",
+  "Bible bookmarks": "Lesezeichen in der Bibel",
+  "Bookmark added": "Lesezeichen hinzugef\xFCgt",
+  "Bookmark removed": "Lesezeichen entfernt",
+  "Select a word in the verse.": "W\xE4hl ein Wort im Vers aus.",
+  "Heard / used in": "Geh\xF6rt / verwendet in",
+  "No topic": "Ohne Thema",
+  "No date": "Ohne Datum",
+  "No date ({n}): ": "Ohne Datum ({n}): ",
+  "Separated by semicolons, e.g. Romans 12:19; Proverbs 20:22": "Durch Semikolons getrennt, z. B. R\xF6mer 12:19; Spr\xFCche 20:22",
+  "Sepia": "Sepia",
+  "System serif": "Serifenschrift des Systems",
+  "Previous week": "Vorige Woche",
+  "Next week": "N\xE4chste Woche",
+  "Section": "Abschnitt",
+  "It also opens in the reader; the cursor stays in the note.": "Er \xF6ffnet sich auch im Reader; der Cursor bleibt in der Notiz.",
+  "Symbol": "K\xFCrzel",
+  "Situation": "Situation",
+  "Situations": "Situationen",
+  "Real-life situations (a decision, a problem, an opportunity) with the Bible principles to consider. Open one when you need to decide: you\u2019ll find the principles, the verses with their text, and your thoughts.": "Situationen aus dem Leben (eine Entscheidung, ein Problem, eine Gelegenheit) mit den biblischen Grunds\xE4tzen, die zu bedenken sind. \xD6ffne eine, wenn du etwas entscheiden musst: Du findest die Grunds\xE4tze, die Verse mit ihrem Text und deine Gedanken.",
+  "Move to a tab": "In einen Tab verschieben",
+  "Move to the right sidebar": "In die rechte Seitenleiste verschieben",
+  "Move to the left sidebar": "In die linke Seitenleiste verschieben",
+  "Ideas": "Ideen",
+  "Ideas \xB7 {title}": "Ideen \xB7 {title}",
+  "Comment ideas": "Ideen f\xFCr Kommentare",
+  "Ideas on these verses": "Ideen zu diesen Versen",
+  "Ideas on the chapter": "Ideen zum Kapitel",
+  "Ideas on the selected text": "Ideen zum ausgew\xE4hlten Text",
+  "Suggestion copied": "Idee kopiert",
+  "searching the sources\u2026": "Quellen werden durchsucht \u2026",
+  "Searching the sources\u2026": "Quellen werden durchsucht \u2026",
+  "Narrow": "Schmal",
+  "Unknown tool: {name}": "Unbekanntes Werkzeug: {name}",
+  "Study the word": "Wort untersuchen",
+  "Study": "Studium",
+  "Watchtower Study": "Wachtturm-Studium",
+  "Study/Talks\nStudy/Research": "Studium/Vortr\xE4ge\nStudium/Recherche",
+  "1 downloaded": "1 heruntergeladen",
+  "{n} downloaded": "{n} heruntergeladen",
+  "Remove {name}\u2026": "{name} entfernen \u2026",
+  "Can\u2019t load what\u2019s available to download.": "Es l\xE4sst sich nicht laden, was zum Herunterladen verf\xFCgbar ist.",
+  "jw.org doesn\u2019t have this publication in {language}.": "Auf jw.org gibt es diese Publikation nicht auf {language}.",
+  "jw.org has no EPUB of this publication in {language}.": "Auf jw.org gibt es kein EPUB dieser Publikation auf {language}.",
+  "Awake!": "Erwachet!",
+  "Tablet and phone. Turn it off if scrolling feels jerky.": "Tablet und Handy. Schalte es aus, wenn das Scrollen ruckelt.",
+  "Theme": "Thema",
+  "Themes": "Themen",
+  "Text copied": "Text kopiert",
+  "Paragraph text not found.": "Text des Absatzes nicht gefunden.",
+  "Text of the New World Translation with References (1984 edition), with marginal references and footnotes, to compare with the Study Bible.": "Text der Neuen-Welt-\xDCbersetzung mit Studienverweisen (Ausgabe 1986), mit Querverweisen und Fu\xDFnoten, zum Vergleich mit der Studienbibel.",
+  'Text inserted with "Insert in note". Variables: {{link}}, {{ref}}, {{text}}.': 'Text, der mit "In die ge\xF6ffnete Notiz einf\xFCgen" eingef\xFCgt wird. Variablen: {{link}}, {{ref}}, {{text}}.',
+  "Text not available.": "Text nicht verf\xFCgbar.",
+  "Text not found.": "Text nicht gefunden.",
+  "SELECTED TEXT (the comments start from here): \xAB{focus}\xBB": "AUSGEW\xC4HLTER TEXT (die Kommentare gehen von hier aus): \u201E{focus}\u201C",
+  "SELECTED TEXT: \xAB{focus}\xBB": "AUSGEW\xC4HLTER TEXT: \u201E{focus}\u201C",
+  "plain text": "reiner Text",
+  "Type": "Typ",
+  "Titles": "Titel",
+  "Title": "Titel",
+  "Tap to open.": "Zum \xD6ffnen tippen.",
+  "Remove": "Entfernen",
+  "Remove the publication": "Publikation entfernen",
+  "Remove this issue": "Diese Ausgabe entfernen",
+  "Remove from the library?": "Aus der Bibliothek entfernen?",
+  "Removed: {name}": "Entfernt: {name}",
+  "Back to {ref}": "Zur\xFCck zu {ref}",
+  "Back to this week": "Zur\xFCck zu dieser Woche",
+  "Back to the paragraph": "Zur\xFCck zum Absatz",
+  "Watchtower": "Wachtturm",
+  "Whole network": "Ganzes Netz",
+  "All notes on the document": "Alle Notizen zum Dokument",
+  "All": "Alle",
+  "Last days": "Letzte Tage",
+  'A "+" in the text: tap it to see the references.': 'Ein "+" im Text: Tippe darauf, um die Verweise zu sehen.',
+  "One file per publication in {folder}.": "Eine Datei pro Publikation in {folder}.",
+  "An example is a Bible account that shows a principle put into practice (or the opposite): people, places, and verses linked to what it teaches. Create it from here, from the Bible reader, or by selecting a passage with \u201CSCRABB: create an example from the selection\u201D.": "Ein Beispiel ist ein Bibelbericht, der zeigt, wie ein Grundsatz umgesetzt wurde (oder das Gegenteil): Personen, Orte und Verse, verkn\xFCpft mit dem, was er lehrt. Erstelle es hier, im Bibel-Reader oder indem du eine Passage ausw\xE4hlst und \u201ESCRABB: Beispiel aus der Auswahl erstellen \u2026\u201C verwendest.",
+  "A dot next to the verse number.": "Ein Punkt neben der Versnummer.",
+  "A mark in the margin next to verses cited much more often than others.": "Ein Zeichen am Rand neben Versen, die viel h\xE4ufiger angef\xFChrt werden als andere.",
+  "A verse (john 3:16), a title, a topic\u2026 or a question": "Ein Vers (joh 3:16), ein Titel, ein Thema \u2026 oder eine Frage",
+  "A Bible verse (or a few verses) with study notes, references and the paragraphs of publications that cite it.": "Ein Bibelvers (oder einige Verse) mit Studienanmerkungen, Verweisen und den Abs\xE4tzen der Publikationen, die ihn anf\xFChren.",
+  "Another question\u2026": "Noch eine Frage \u2026",
+  "An experience is a true story from our day (a life story, an account from a brother or sister) that shows a principle in real life. As with illustrations, here you see where you heard it and where you used it.": "Eine Erfahrung ist eine wahre Begebenheit aus unserer Zeit (ein Lebensbericht, die Erz\xE4hlung eines Bruders oder einer Schwester), die einen Grundsatz im wirklichen Leben zeigt. Wie bei den Veranschaulichungen siehst du hier, wo du sie geh\xF6rt und wo du sie verwendet hast.",
+  "An illustration is a comparison or a short story that helps people understand an idea. Link it to the principles it explains; when you use it in a talk (\u201CSCRABB: insert an illustration\u2026\u201D) you see here where and when, so you don\u2019t repeat it.": "Eine Veranschaulichung ist ein Vergleich oder eine kurze Geschichte, die hilft, einen Gedanken zu verstehen. Verkn\xFCpfe sie mit den Grunds\xE4tzen, die sie erkl\xE4rt; wenn du sie in einem Vortrag verwendest (\u201ESCRABB: Veranschaulichung einf\xFCgen \u2026\u201C), siehst du hier, wo und wann, damit du sie nicht wiederholst.",
+  "A fixed tab next to Files, Search, and Bookmarks.": "Ein fester Tab neben Dateien, Suche und Lesezeichen.",
+  "Use in the answer": "In der Antwort verwenden",
+  "Go to {ref}": "Zu {ref} gehen",
+  "Go to reference\u2026": "Zu Bibelstelle gehen \u2026",
+  "Go to\u2026": "Gehe zu \u2026",
+  'They apply to all answers: ideas, questions, and Ask. E.g. "Short sentences and simple words, I\u2019m 14".': 'Sie gelten f\xFCr alle Antworten: Ideen, Fragen zum Text und den Bereich \u201EFragen\u201C. Z. B. "Kurze S\xE4tze und einfache W\xF6rter, ich bin 14".',
+  "Gospels and Acts": "Evangelien und Apostelgeschichte",
+  "Miscellaneous": "Verschiedenes",
+  "Green": "Gr\xFCn",
+  "Verses": "Verse",
+  "Verses in \xAB{name}\xBB": "Verse in \u201E{name}\u201C",
+  "Verse copied": "Vers kopiert",
+  "Previous verse (\u2191)": "Voriger Vers (\u2191)",
+  "Next verse (\u2193)": "N\xE4chster Vers (\u2193)",
+  "Nearby": "In der N\xE4he",
+  "Videos": "Videos",
+  "Purple": "Lila",
+  "Single view": "Einheitliche Ansicht",
+  "Tracts and invitations": "Traktate und Einladungen",
+  "Show": "Anzeigen",
+  "What's new": "Neuigkeiten",
+  "What's new in Lampada": "Neuigkeiten in Lampada",
+  "Installed version: {v}": "Installierte Version: {v}",
+  "Drag to change the width": "Ziehen, um die Breite zu \xE4ndern",
+  "Chapter outline": "Kapitel\xFCbersicht",
+  "Book outline": "Buch\xFCbersicht",
+  "This Bible has no book outlines.": "Diese Bibel enth\xE4lt keine Buch\xFCbersichten.",
+  "Chapter {n}": "Kapitel {n}",
+  "Psalm": "Psalm",
+  "Image description": "Bildbeschreibung",
+  "The web page for Lampada {v} isn't ready yet: try again later.": "Die Webseite f\xFCr Lampada {v} ist noch nicht bereit: Versuch es sp\xE4ter noch einmal.",
+  "{file} updated (version {v}).": "{file} aktualisiert (Version {v}).",
+  "Web page not downloaded: {msg}": "Webseite nicht heruntergeladen: {msg}",
+  "Lampada web: update Lampada.html in the vault": "Lampada web: Lampada.html im Vault aktualisieren",
+  "Lampada web": "Lampada web",
+  "Puts {file} in the vault and updates it with every version. Synced (for example to OneDrive), it opens with a double click in Edge or Chrome on a computer without Obsidian: the same Lampada, with the same data.": "Legt {file} im Vault ab und aktualisiert die Datei mit jeder Version. Synchronisiert (zum Beispiel mit OneDrive) \xF6ffnet sie sich per Doppelklick in Edge oder Chrome auf einem Computer ohne Obsidian: dasselbe Lampada mit denselben Daten.",
+  "Update now": "Jetzt aktualisieren",
+  "Conversations": "Unterhaltungen",
+  "Conversation": "Unterhaltung",
+  "New chat": "Neuer Chat",
+  "New Lampada tab": "Neuer Lampada-Tab",
+  "Yesterday": "Gestern",
+  "Previous 7 days": "Letzte 7 Tage",
+  "Previous 30 days": "Letzte 30 Tage",
+  "Older": "\xC4lter",
+  "Delete conversation": "Unterhaltung l\xF6schen",
+  "Conversation deleted.": "Unterhaltung gel\xF6scht.",
+  "Conversation not saved: {e}": "Unterhaltung nicht gespeichert: {e}",
+  "Your conversations stay here, on your other devices too.": "Deine Unterhaltungen bleiben hier, auch auf deinen anderen Ger\xE4ten.",
+  "What does the Bible teach about the resurrection?": "Was lehrt die Bibel \xFCber die Auferstehung?",
+  "How can I overcome anxiety?": "Wie kann ich \xC4ngste \xFCberwinden?",
+  "Who was Melchizedek?": "Wer war Melchisedek?",
+  "CHOSEN PARAGRAPH (the comments are about this one, not the other paragraphs of the question):": "AUSGEW\xC4HLTER ABSATZ (die Kommentare beziehen sich auf diesen, nicht auf die anderen Abs\xE4tze der Frage):",
+  "PRINTED QUESTION, CONTEXT ONLY: {q}": "GEDRUCKTE FRAGE, NUR ALS ZUSAMMENHANG: {q}",
+  "Dig deeper": "Vertiefen",
+  "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE ist eine eingetragene Marke im alleinigen Eigentum der Watch Tower Bible and Tract Society of Pennsylvania. Lampada ist ein unabh\xE4ngiges Projekt: Es geh\xF6rt nicht Watch Tower und wird von Watch Tower weder betrieben noch unterst\xFCtzt. Alle Rechte am Inhalt der Publikationen verbleiben bei den jeweiligen Inhabern.",
+  "Maps": "Karten",
+  "Move the pin": "Pin verschieben",
+  "Pin on the map": "Pin auf der Karte setzen",
+  "Remove the pin": "Pin entfernen",
+  "Loading maps\u2026": "Karten werden geladen \u2026",
+  "{n} places": "{n} Orte",
+  "1 place": "1 Ort",
+  "Interactive map": "Interaktive Karte",
+  "Approximate position, derived from the maps": "Ungef\xE4hre Position, aus den Karten abgeleitet",
+  "Relief": "Relief",
+  "Roman world": "R\xF6mische Welt",
+  "Search for a place\u2026": "Ort suchen \u2026",
+  "No place matching \u201C{text}\u201D.": "Kein Ort mit \u201E{text}\u201C.",
+  "Create the card": "Karteikarte erstellen",
+  "Interactive map: add coordinates": "Interaktive Karte: Koordinaten hinzuf\xFCgen",
+  "From OpenBible.info open data (about 12 MB to download), checked against the Bible and these maps.": "Aus den offenen Daten von OpenBible.info (etwa 12 MB zum Herunterladen), mit der Bibel und diesen Karten abgeglichen.",
+  "Downloading places from OpenBible.info\u2026": "Orte werden von OpenBible.info heruntergeladen \u2026",
+  "Reading the Bible\u2026": "Bibel wird gelesen \u2026",
+  "Checking places against the maps\u2026": "Orte werden mit den Karten abgeglichen \u2026",
+  "Coordinates for {n} places.": "Koordinaten f\xFCr {n} Orte.",
+  "Coordinates not added: {error}": "Koordinaten nicht hinzugef\xFCgt: {error}",
+  "Recalculate coordinates from OpenBible.info": "Koordinaten aus OpenBible.info neu berechnen",
+  "Measure a route": "Route messen",
+  "Image not read: {file}": "Bild nicht gelesen: {file}",
+  "Read the names on the maps": "Namen auf den Karten lesen",
+  "1 map to read, with the Mac's text recognition: it finds where the places are.": "1 Karte zu lesen, mit der Texterkennung des Mac: So wird ermittelt, wo die Orte liegen.",
+  "{n} maps to read, with the Mac's text recognition: it finds where the places are.": "{n} Karten zu lesen, mit der Texterkennung des Mac: So wird ermittelt, wo die Orte liegen.",
+  "Reading the maps\u2026 {n} of {total}": "Karten werden gelesen \u2026 {n} von {total}",
+  "Read 1 map.": "1 Karte gelesen.",
+  "Recalculate the coordinates to use them on the interactive map too.": "Berechne die Koordinaten neu, um sie auch auf der interaktiven Karte zu verwenden.",
+  "Read {n} maps.": "{n} Karten gelesen.",
+  "Maps not read: {error}": "Karten nicht gelesen: {error}",
+  "Create the place cards": "Karteikarten f\xFCr die Orte erstellen",
+  "1 place on the maps has no card yet.": "1 Ort auf den Karten hat noch keine Karteikarte.",
+  "{n} places on the maps have no card yet.": "{n} Orte auf den Karten haben noch keine Karteikarte.",
+  "I'll create {n} \u201CPlace\u201D cards in the folder \u201C{folder}\u201D, with the other names and, where there is one, the Insight entry ({m}). The cards you already have don't change.": "Es werden {n} Karteikarten vom Typ \u201EOrt\u201C im Ordner \u201E{folder}\u201C erstellt, mit den anderen Namen und, falls vorhanden, dem Stichwort in \u201EEinsichten\u201C ({m}). Die Karteikarten, die du schon hast, \xE4ndern sich nicht.",
+  "Create {n} cards": "{n} Karteikarten erstellen",
+  "Creating\u2026 {n} of {total}": "Wird erstellt \u2026 {n} von {total}",
+  "Cards created: {n}.": "Karteikarten erstellt: {n}.",
+  "less than a day": "weniger als ein Tag",
+  "1 day": "1 Tag",
+  "{n} days": "{n} Tage",
+  "Point {n}": "Punkt {n}",
+  "Maps and places: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (public domain); Open-Meteo (CC BY 4.0); base maps Esri, DARE (CC BY 4.0) and OpenStreetMap (ODbL).": "Karten und Orte: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (gemeinfrei); Open-Meteo (CC BY 4.0); Kartengrundlagen von Esri, DARE (CC BY 4.0) und OpenStreetMap (ODbL).",
+  "Base map": "Kartengrundlage",
+  "Measure": "Messen",
+  "Measure a route: tap places or any point": "Route messen: Tippe auf Orte oder beliebige Punkte",
+  "Places": "Orte",
+  "Show places": "Orte anzeigen",
+  "Hide places": "Orte ausblenden",
+  "Tap a place or any point.": "Tippe auf einen Ort oder einen beliebigen Punkt.",
+  "Tap the places on the route, or any point on the map, one after another.": "Tippe nacheinander auf die Orte der Route oder auf beliebige Punkte der Karte.",
+  "Route": "Route",
+  "Remove last stop": "Letzte Station entfernen",
+  "Clear": "Leeren",
+  "by ship": "per Schiff",
+  "on foot": "zu Fu\xDF",
+  "Switch: on foot or by ship": "Wechseln: zu Fu\xDF oder per Schiff",
+  "{km} km as the crow flies": "{km} km Luftlinie",
+  "On foot: {days} (about {km} km of travel, 30 a day)": "Zu Fu\xDF: {days} (etwa {km} km Weg, 30 pro Tag)",
+  "With a caravan or a family: {days} (20 km a day)": "Mit einer Karawane oder Familie: {days} (20 km pro Tag)",
+  "By ship: {days}": "Per Schiff: {days}",
+  "By ship: {a} to {b} days, depending on the wind": "Per Schiff: {a} bis {b} Tage, je nach Wind",
+  "With donkeys or other pack animals: {days} (25 km a day)": "Mit Eseln oder anderen Lasttieren: {days} (25 km pro Tag)",
+  "With camels: {days} (40 km a day)": "Mit Kamelen: {days} (40 km pro Tag)",
+  "Estimates using average speeds of the time: about 30 km a day on foot; loaded donkeys 24\u201330; camels 38\u201348; sailing ships 4\u20136 knots with a favourable wind, 2\u20132.5 against. The actual way is longer than a straight line (a quarter more over land). Ships usually did not sail from mid-November to mid-March.": "Sch\xE4tzungen mit den Durchschnittsgeschwindigkeiten der damaligen Zeit: zu Fu\xDF etwa 30 km pro Tag; beladene Esel 24\u201330; Kamele 38\u201348; Segelschiffe 4\u20136 Knoten bei g\xFCnstigem Wind, 2\u20132,5 bei Gegenwind. Der tats\xE4chliche Weg ist l\xE4nger als die Luftlinie (an Land um ein Viertel). Von Mitte November bis Mitte M\xE4rz fuhren in der Regel keine Schiffe.",
+  "Measure from here": "Von hier aus messen",
+  "No coordinates: {names}": "Keine Koordinaten: {names}",
+  "Save to card\u2026": "In Karteikarte speichern \u2026",
+  "Climb {up} m, descent {down} m: from {da} m to {a} m (highest point {max} m, lowest {min} m).": "Aufstieg {up} m, Abstieg {down} m: von {da} m auf {a} m (h\xF6chster Punkt {max} m, tiefster {min} m).",
+  "Elevations: Open-Meteo (Copernicus terrain model). Short climbs are missed on long routes.": "H\xF6hen: Open-Meteo (Gel\xE4ndemodell Copernicus). Auf langen Routen werden kurze Anstiege nicht erfasst.",
+  "Show elevation": "H\xF6henprofil anzeigen",
+  "Looking up elevations\u2026": "H\xF6hen werden abgefragt \u2026",
+  "Elevations not available: {error}": "H\xF6hen nicht verf\xFCgbar: {error}",
+  "Route saved to \u201C{name}\u201D.": "Route in \u201E{name}\u201C gespeichert.",
+  "Save the route to an event card\u2026": "Route in der Karteikarte eines Ereignisses speichern \u2026",
+  "Open on the interactive map": "Auf der interaktiven Karte \xF6ffnen",
+  "Places in the chapter": "Orte im Kapitel",
+  "Verses: {v}": "Verse: {v}",
+  "Tappable place names (preview)": "Antippbare Ortsnamen (Vorschau)",
+  "From {place} (v. {v}): {km} km as the crow flies, about {days} days on foot.": "Ab {place} (V. {v}): {km} km Luftlinie, etwa {days} Tage zu Fu\xDF.",
+  "On 1 map": "Auf 1 Karte",
+  "Modern town": "Heutige Stadt",
+  "Ruins": "Ruinen",
+  "Near": "Nahe",
+  "Area": "Gebiet",
+  "Country": "Land",
+  "Continent": "Kontinent",
+  "Position": "Position",
+  "(confirmed by the maps)": "(durch die Karten best\xE4tigt)",
+  "(from the verses where the name appears)": "(aus den Versen, in denen der Name vorkommt)",
+  "Position: derived from the maps in the publications (approximate)": "Position: aus den Karten in den Publikationen abgeleitet (ungef\xE4hr)",
+  "Place today": "Heutiger Ort",
+  "Country and continent": "Land und Kontinent",
+  "(current de facto borders)": "(aktuelle De-facto-Grenzen)",
+  "area": "Gebiet",
+  "elevation": "H\xF6he",
+  "Elevation": "H\xF6he",
+  "Europe": "Europa",
+  "Asia": "Asien",
+  "Africa": "Afrika",
+  "Looking up today\u2019s places (OpenBible.info, Wikidata)\u2026": "Heutige Orte werden abgefragt (OpenBible.info, Wikidata) \u2026",
+  "From {place} (v. {v}): {km} km as the crow flies, {days} by ship.": "Ab {place} (V. {v}): {km} km Luftlinie, {days} per Schiff.",
+  "From {place} (v. {v}): {km} km as the crow flies, {a} to {b} days by ship.": "Ab {place} (V. {v}): {km} km Luftlinie, {a} bis {b} Tage per Schiff.",
+  "On {n} maps": "Auf {n} Karten",
+  "Saved routes": "Gespeicherte Routen",
+  "Saved routes\u2026": "Gespeicherte Routen \u2026",
+  "All, by date": "Alle, nach Datum",
+  "Colours from the oldest (purple) to the most recent (orange). Tap a route to measure it.": "Farben von der \xE4ltesten (Lila) bis zur neuesten (Orange). Tippe auf eine Route, um sie zu messen.",
+  "Open the entry": "Eintrag \xF6ffnen",
+  "This entry has no references.": "Dieser Eintrag hat keine Verweise.",
+  "In the account: {n} stops, {km} km as the crow flies; {a} to {b} days by ship.": "Im Bericht: {n} Stationen, {km} km Luftlinie; {a} bis {b} Tage per Schiff.",
+  "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot, plus {a} to {b} days by ship.": "Im Bericht: {n} Stationen, {km} km Luftlinie; etwa {days} Tage zu Fu\xDF, dazu {a} bis {b} Tage per Schiff.",
+  "Tap to remove it from the route": "Tippen, um den Ort aus der Route zu entfernen",
+  "Tap to put it back in the route": "Tippen, um den Ort wieder in die Route aufzunehmen",
+  "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "Im Bericht: {n} Stationen, {km} km Luftlinie; etwa {days} Tage zu Fu\xDF.",
+  "Research Guide": "Studienleitfaden",
+  "All maps": "Alle Karten",
+  "Open the article": "Artikel \xF6ffnen",
+  "Tap the map where \u201C{name}\u201D is.": "Tippe auf der Karte dorthin, wo \u201E{name}\u201C liegt.",
+  "Places on this map": "Orte auf dieser Karte",
+  "\u201C{name}\u201D pinned on the map": "\u201E{name}\u201C auf der Karte markiert",
+  "See": "Siehe",
+  "The maps in your library with the places they show. Lampada finds the points where it can; you can mark or move them: the point stays in the place's card.": "Die Karten in deiner Bibliothek mit den Orten, die sie zeigen. Lampada findet die Punkte, wo es geht; du kannst sie setzen oder verschieben: Der Punkt wird in der Karteikarte des Ortes gespeichert.",
+  "Search a map or a place\u2026": "Karte oder Ort suchen \u2026",
+  "No map with \u201C{text}\u201D.": "Keine Karte mit \u201E{text}\u201C.",
+  "No maps. Maps come from \u201CInsight on the Scriptures\u201D (with its \u201CIndex to Maps\u201D), from \u201CSee the Good Land\u201D and from the appendices of the study Bible: when they are in the Library, they show up here.": "Keine Karten. Karten stammen aus \u201EEinsichten \xFCber die Heilige Schrift\u201C (mit dem \u201EKartenverzeichnis\u201C), aus \u201EDas gute Land ...\u201C und aus den Anh\xE4ngen der Studienbibel: Sobald sie in der Bibliothek sind, erscheinen sie hier.",
+  "Mark it on the interactive map": "Auf der interaktiven Karte markieren",
+  "marked by you": "von dir markiert",
+  "Place without a card": "Ort ohne Karteikarte",
+  "Place with your card": "Ort mit deiner Karteikarte",
+  "Point marked by you": "Von dir markierter Punkt",
+  "Bigger: on 6 or more maps": "Gr\xF6\xDFer: auf 6 oder mehr Karten",
+  "Legend": "Legende",
+  "\xAB{name}\xBB has no point on the map yet.": "\u201E{name}\u201C hat noch keinen Punkt auf der Karte.",
+  "Mark it on the map": "Auf der Karte markieren",
+  "Create the place and mark it": "Ort anlegen und markieren",
+  "Copy highlights to another language": "Markierungen in eine andere Sprache kopieren",
+  "Copy highlights to another language\u2026": "Markierungen in eine andere Sprache kopieren \u2026",
+  "Statistical sentence-by-sentence alignment (Gale\u2013Church) with lexical anchors shared by both languages (names, numbers, quotes) and word interpolation between anchors. On-device, instant, offline.": "Statistische Zuordnung Satz f\xFCr Satz (Gale\u2013Church) mit lexikalischen Ankern, die beide Sprachen gemeinsam haben (Namen, Zahlen, Zitate), und Interpolation der W\xF6rter zwischen den Ankern. Auf dem Ger\xE4t, sofort, offline.",
+  "Copied {n} highlights to {language}.": "{n} Markierungen kopiert: {language}.",
+  "Copying\u2026": "Wird kopiert \u2026",
+  "The AI is matching the words\u2026": "Die KI ordnet die W\xF6rter zu \u2026",
+  "Semantic alignment with a language model: matches words by meaning even when the translation changes order and structure. Every result is verified against the target text; if it doesn\u2019t match, statistical alignment is used. A single request for the whole text, with the model chosen in settings.": "Semantische Zuordnung mit einem Sprachmodell: ordnet W\xF6rter nach ihrer Bedeutung zu, auch wenn die \xDCbersetzung Reihenfolge und Struktur \xE4ndert. Jedes Ergebnis wird am Zieltext gepr\xFCft; wenn es nicht passt, wird die statistische Zuordnung verwendet. Eine einzige Anfrage f\xFCr den ganzen Text, mit dem in den Einstellungen gew\xE4hlten Modell.",
+  "Precise, with AI": "Genau, mit KI",
+  "This text isn\u2019t available in {language}.": "Diesen Text gibt es nicht auf {language}.",
+  "Needs an OpenRouter key: Settings \u2192 Lampada \u2192 Artificial intelligence.": "Ben\xF6tigt einen OpenRouter-Schl\xFCssel: Einstellungen \u2192 Lampada \u2192 KI.",
+  "Fast": "Schnell",
+  "{n} approximate (the AI didn\u2019t find the words).": "{n} ungef\xE4hr (die KI hat die W\xF6rter nicht gefunden).",
+  "{n} were already there.": "{n} waren schon da.",
+  "{n} highlights {where}. In the other language you\u2019ll find them with the same color, also in the JW Library\xAE backup.": "{n} Markierungen {where}. In der anderen Sprache findest du sie in derselben Farbe, auch im JW Library\xAE-Backup.",
+  "There are no highlights in this chapter.": "In diesem Kapitel gibt es keine Markierungen.",
+  "There\u2019s no Bible in another language: download one with \u201CDownload the Bible\u201D.": "Es gibt keine Bibel in einer anderen Sprache: Lade eine \xFCber \u201EBibel herunterladen\u201C herunter.",
+  "in this chapter": "in diesem Kapitel",
+  "There are no highlights in this document.": "In diesem Dokument gibt es keine Markierungen.",
+  "in this document": "in diesem Dokument",
+  "In {language} only part of this text is here, without the parts you highlighted.": "Auf {language} ist hier nur ein Teil dieses Textes vorhanden, ohne die Stellen, die du markiert hast.",
+  "On your answer": "Zu deiner Antwort",
+  "Translate into {language}": "\xDCbersetzen: {language}",
+  "Translation into {language}": "\xDCbersetzung: {language}",
+  "Write your answer in the field first.": "Schreib zuerst deine Antwort in das Feld.",
+  "writing\u2026": "wird geschrieben \u2026",
+  "Replace": "Ersetzen",
+  "Add below": "Darunter einf\xFCgen",
+  "Copied": "Kopiert",
+  "Forward": "Vorw\xE4rts",
+  "Go to Library": "Zur Bibliothek",
+  "Go to Bible": "Zur Bibel",
+  "Show the {n} already in References": "Die {n} zeigen, die schon unter \u201EVerweise\u201C stehen",
+  "Hide the {n} already in References": "Die {n} ausblenden, die schon unter \u201EVerweise\u201C stehen",
+  "Note not deleted: {error}": "Notiz nicht gel\xF6scht: {error}",
+  "Read without downloading": "Lesen ohne Herunterladen",
+  "Read only: not saved, it disappears when you close Obsidian.": "Nur zum Lesen: wird nicht gespeichert und verschwindet, wenn du Obsidian schlie\xDFt.",
+  "\u201C{sym}\u201D is ready to read.": "\u201E{sym}\u201C kann jetzt gelesen werden.",
+  "Other languages\u2026": "Andere Sprachen \u2026",
+  "Search among {n} languages\u2026": "{n} Sprachen durchsuchen \u2026"
+};
 
 // src/lang/es.js
 var es_default = {
@@ -3836,7 +4937,1104 @@ var es_default = {
   "Note not deleted: {error}": "Nota no eliminada: {error}",
   "Read without downloading": "Leer sin descargar",
   "Read only: not saved, it disappears when you close Obsidian.": "Solo lectura: no se guarda, al cerrar Obsidian desaparece.",
-  "\u201C{sym}\u201D is ready to read.": "\xAB{sym}\xBB est\xE1 lista para leer."
+  "\u201C{sym}\u201D is ready to read.": "\xAB{sym}\xBB est\xE1 lista para leer.",
+  "Other languages\u2026": "Otros idiomas\u2026",
+  "Search among {n} languages\u2026": "Buscar entre {n} idiomas\u2026"
+};
+
+// src/lang/fr.js
+var fr_default = {
+  '\nThe search also finds paragraphs from the user\u2019s personal notes (sources \xAB\u2026\xBB without \xB6, with "(My note)"): use them if they help, but say when something comes from their notes and not from a publication.': '\nLa recherche trouve aussi des paragraphes des notes personnelles de l\u2019utilisateur (sources \xAB\u2026\xBB sans \xB6, avec "(Ma note)")\xA0: utilise-les si elles sont utiles, mais dis quand quelque chose vient de ses notes et non d\u2019une publication.',
+  "\u2026and {n} more": "\u2026et {n} de plus",
+  "\u201CJohn 3:16\u201D instead of \u201CJoh 3:16\u201D in the links created.": "\xAB\xA0Jean 3:16\xA0\xBB au lieu de \xAB\xA0Jn 3:16\xA0\xBB dans les liens cr\xE9\xE9s.",
+  "\u201CJoh 3:16\u201D or \u201CPsalm 23:1-4\u201D even as plain text (short abbreviations with a capital letter).": "\xAB\xA0Jn 3:16\xA0\xBB ou \xAB\xA0Psaume 23:1-4\xA0\xBB m\xEAme en texte simple (abr\xE9viations courtes avec une majuscule).",
+  "\u201C{name}\u201D: its notes and images will be deleted from the vault. Your personal notes and highlights stay. You can download it again.": "\xAB\xA0{name}\xA0\xBB\xA0: ses notes et ses images seront supprim\xE9es du coffre. Tes notes personnelles et tes surlignages restent. Tu pourras la t\xE9l\xE9charger de nouveau.",
+  "\u201C{sym}\u201D isn\u2019t available: check the symbol, or the issue isn\u2019t out yet.": "\xAB\xA0{sym}\xA0\xBB n\u2019est pas disponible\xA0: v\xE9rifie le symbole, ou le num\xE9ro n\u2019est pas encore sorti.",
+  "\u201C{title}\u201D is already here, from a more complete source: I won\u2019t replace it.": "\xAB\xA0{title}\xA0\xBB est d\xE9j\xE0 l\xE0, d\u2019une source plus compl\xE8te\xA0: je ne remplace rien.",
+  "({n} are your notes)": "({n} sont tes notes)",
+  "(cites {ref})": "(cite {ref})",
+  "({n} shown)": "({n} affich\xE9s)",
+  "(Each comment starts from a specific verse of the reading, named at the beginning, and adds a detail that makes it valuable: a study note, a marginal reference, or a publication that cites it. Three different verses.)": "(Chaque commentaire part d\u2019un verset pr\xE9cis de la lecture, cit\xE9 au d\xE9but, et ajoute un d\xE9tail qui lui donne de la valeur\xA0: une note d\u2019\xE9tude, une r\xE9f\xE9rence marginale ou une publication qui le cite. Trois versets diff\xE9rents.)",
+  "(see article)": "(voir l\u2019article)",
+  "{da}\u2013{a} B.C.E.": "{da}-{a} av. n. \xE8.",
+  "{da}\u2013{a} C.E.": "{da}-{a} de n. \xE8.",
+  "{date} \xB7 public edition": "{date} \xB7 \xE9dition publique",
+  "{ev} highlights, {seg} bookmarks, {note} notes with Bible references.": "{ev} surlignages, {seg} marque-pages, {note} notes avec des r\xE9f\xE9rences bibliques.",
+  "{language} \xB7 not downloaded": "{language} \xB7 \xE0 t\xE9l\xE9charger",
+  "Download in {language} (with the Bible)": "T\xE9l\xE9charger en {language} (avec la Bible)",
+  "{n} B.C.E.": "{n} av. n. \xE8.",
+  "{n} articles": "{n} articles",
+  "{n} covers added": "{n} couvertures ajout\xE9es",
+  "{n} documents": "{n} documents",
+  "{n} new documents to add": "{n} nouveaux documents \xE0 ajouter",
+  "{n} C.E.": "{n} de n. \xE8.",
+  "{n} highlights": "{n} surlignages",
+  "{n} Bible highlights": "{n} surlignages dans la Bible",
+  "{n} Bible highlights (+{local} created in Obsidian, kept)": "{n} surlignages dans la Bible (+{local} cr\xE9\xE9s dans Obsidian, conserv\xE9s)",
+  "{n} highlights on publications in the vault": "{n} surlignages dans les publications du coffre",
+  "{n} sources left out because too long": "{n} sources laiss\xE9es de c\xF4t\xE9 car trop longues",
+  "{n} notes": "{n} notes",
+  "{n} notes already there, skipped": "{n} notes d\xE9j\xE0 pr\xE9sentes, ignor\xE9es",
+  "{n} Bible notes ({files} files)": "{n} notes de la Bible ({files} fichiers)",
+  "{n} publication notes ({files} files)": "{n} notes des publications ({files} fichiers)",
+  "{n} issues": "{n} num\xE9ros",
+  "{n} issues \xB7 {m} articles": "{n} num\xE9ros \xB7 {m} articles",
+  "{n} publications": "{n} publications",
+  "{n} references converted to links": "{n} r\xE9f\xE9rences converties en liens",
+  "{n} answers": "{n} r\xE9ponses",
+  "{n} bookmarks": "{n} marque-pages",
+  "{n} verses": "{n} versets",
+  "{n}/{total} answers": "{n}/{total} r\xE9ponses",
+  "{n}\xD7 \xB7 last {date}": "{n}\xD7 \xB7 derni\xE8re {date}",
+  "{name}: reading only the parts needed\u2026": "{name}\xA0: lecture des seules parties utiles\u2026",
+  "{par} linked to {name}": "{par} li\xE9 \xE0 {name}",
+  "{path} contains no Bible books.": "{path} ne contient aucun livre biblique.",
+  "{ref} \xB7 cited in {n} publications": "{ref} \xB7 cit\xE9 dans {n} publications",
+  "{ref} linked to {name}": "{ref} li\xE9 \xE0 {name}",
+  "{title}, {issue}: searching\u2026": "{title}, {issue}\xA0: recherche\u2026",
+  "+ Add note": "+ Ajouter une note",
+  "+ link": "+ lier",
+  "+ Link to another card": "+ Lier \xE0 une autre fiche",
+  "+ Tag": "+ \xC9tiquette",
+  "1 document": "1 document",
+  "1 highlight": "1 surlignage",
+  "1 note": "1 note",
+  "1 reference converted to a link": "1 r\xE9f\xE9rence convertie en lien",
+  "1 verse": "1 verset",
+  "2 levels": "2 niveaux",
+  "Side": "\xC0 c\xF4t\xE9",
+  "Left": "\xC0 gauche",
+  "B.C.E. | C.E.": "av. n. \xE8. | de n. \xE8.",
+  "Midweek meeting": "R\xE9union de semaine",
+  "This week\u2019s meetings": "R\xE9unions de la semaine",
+  "Update the index": "Mettre \xE0 jour l\u2019index",
+  "Add": "Ajouter",
+  "Add experience": "Ajouter une exp\xE9rience",
+  "Add illustration": "Ajouter une illustration",
+  "Add example": "Ajouter un exemple",
+  "Add bookmark": "Ajouter un marque-page",
+  "Added: {list}": "Ajout\xE9s\xA0: {list}",
+  "You help one of Jehovah\u2019s Witnesses prepare for meetings and study the Bible and the publications.\nYou receive the paragraphs (or verses) being discussed, sometimes with the whole article or the Bible chapter, and numbered sources [F1], [F2]\u2026: paragraphs, verses, study notes, footnotes, marginal references, paragraphs of publications that cite the scriptures, personal notes. The sources may be in two lists (those of the article and those for this request), with the same numbering.\nUse ONLY the sources given. Don\u2019t add information, interpretations or explanations that aren\u2019t there.\nThe TASK at the end of the message says what to do and in what format to answer.": "Tu aides un T\xE9moin de J\xE9hovah \xE0 pr\xE9parer les r\xE9unions et \xE0 \xE9tudier la Bible et les publications.\nTu re\xE7ois les paragraphes (ou les versets) dont il est question, parfois avec l\u2019article entier ou le chapitre de la Bible, et des sources num\xE9rot\xE9es [F1], [F2]\u2026\xA0: paragraphes, versets, notes d\u2019\xE9tude, notes en bas de page, r\xE9f\xE9rences marginales, paragraphes de publications qui citent les textes bibliques, notes personnelles. Les sources peuvent \xEAtre r\xE9parties en deux listes (celles de l\u2019article et celles de cette demande), avec la m\xEAme num\xE9rotation.\nUtilise UNIQUEMENT les sources donn\xE9es. N\u2019ajoute ni informations, ni interpr\xE9tations, ni explications qui n\u2019y figurent pas.\nLa T\xC2CHE \xE0 la fin du message dit quoi faire et dans quel format r\xE9pondre.",
+  'You help one of Jehovah\u2019s Witnesses study the Bible and the publications in their library (The Watchtower, Awake!, books, brochures, Insight on the Scriptures, the Study Bible with notes, the Meeting Workbook\u2026).\nYou find information with the tools:\n- cerca: search by WORDS (not by meaning) in the paragraphs of the publications. Use 2-4 important words at a time, in the language of the publications, without articles or whole sentences. Do several searches with synonyms and different forms (e.g. "anxiety", then "worries distress"). A word ending in * finds all the words that start that way (e.g. "forgiv*").\n- versetto: a Bible verse with its study notes, marginal references and the paragraphs of publications that cite it.\nDo at least 2 searches before answering (at most 6). If the results are off topic, change the words.\nThen answer in simple, clear English, in plain text (no headings, bold or other formatting; a dash at the start of a line only for a list).\n- Use ONLY what the sources you found say; don\u2019t add your own information.\n- After each statement put the source in square brackets: [F3] or [F3, F7].\n- If the sources aren\u2019t enough to answer, say so clearly.': 'Tu aides un T\xE9moin de J\xE9hovah \xE0 \xE9tudier la Bible et les publications de sa biblioth\xE8que (La Tour de Garde, R\xE9veillez-vous\xA0!, livres, brochures, \xC9tude perspicace des \xC9critures, la Bible d\u2019\xE9tude avec ses notes, le Cahier Vie et minist\xE8re\u2026).\nTu trouves les informations avec les outils\xA0:\n- cerca\xA0: recherche par MOTS (pas par sens) dans les paragraphes des publications. Utilise 2 \xE0 4 mots importants \xE0 la fois, dans la langue des publications, sans articles ni phrases enti\xE8res. Fais plusieurs recherches avec des synonymes et des formes diff\xE9rentes (p.\xA0ex. "anxi\xE9t\xE9", puis "inqui\xE9tudes angoisse"). Un mot qui se termine par * trouve tous les mots qui commencent ainsi (p.\xA0ex. "pardon*").\n- versetto\xA0: un verset de la Bible avec ses notes d\u2019\xE9tude, ses r\xE9f\xE9rences marginales et les paragraphes des publications qui le citent.\nFais au moins 2 recherches avant de r\xE9pondre (6 au maximum). Si les r\xE9sultats sont hors sujet, change les mots.\nR\xE9ponds ensuite dans un fran\xE7ais simple et clair, en texte simple (sans titres, ni gras, ni autre mise en forme\xA0; un tiret en d\xE9but de ligne uniquement pour une liste).\n- Utilise UNIQUEMENT ce que disent les sources trouv\xE9es\xA0; n\u2019ajoute pas d\u2019informations de toi-m\xEAme.\n- Apr\xE8s chaque affirmation, mets la source entre crochets\xA0: [F3] ou [F3, F7].\n- Si les sources ne suffisent pas pour r\xE9pondre, dis-le clairement.',
+  "Alignment": "Alignement",
+  "More actions": "Plus d\u2019actions",
+  "More options": "Plus d\u2019options",
+  "Other publications": "Autres publications",
+  "Guidelines": "Instructions",
+  "School materials": "Documents pour les \xE9coles",
+  "Outlines": "Plans",
+  "Other": "Autres",
+  "Nothing yet.": "Encore rien.",
+  "Yearbooks": "Annuaires",
+  "Cancel": "Annuler",
+  "Cancelled.": "Annul\xE9.",
+  "Preview on hover": "Aper\xE7u au survol",
+  "Recently opened": "Ouverts r\xE9cemment",
+  "Apostles": "Ap\xF4tres",
+  "App": "Appli",
+  "Study notes": "Notes d\u2019\xE9tude",
+  "Notes##free": "Notes",
+  "open": "ouvrir",
+  "Open": "Ouvrir",
+  "Open at paragraph {n}": "Ouvrir au paragraphe {n}",
+  "Open references in a separate pane": "Ouvrir les r\xE9f\xE9rences dans un panneau s\xE9par\xE9",
+  "Open the chapter in JW Library\xAE": "Ouvrir le chapitre dans JW Library\xAE",
+  "Open the file": "Ouvrir le fichier",
+  "Open the current file in the reader": "Ouvrir le fichier actuel dans le lecteur",
+  "Open the markdown file": "Ouvrir le fichier markdown",
+  "Open the verse after quoting it": "Ouvrir le verset apr\xE8s l\u2019avoir cit\xE9",
+  "Open settings": "Ouvrir les param\xE8tres",
+  "Open in JW Library\xAE": "Ouvrir dans JW Library\xAE",
+  "Languages side by side: {language}": "Langues c\xF4te \xE0 c\xF4te\xA0: {language}",
+  "In columns": "En colonnes",
+  "Under each paragraph": "Sous chaque paragraphe",
+  "Interlinear, sentence by sentence": "Interlin\xE9aire, phrase par phrase",
+  "Show another language alongside": "Afficher une autre langue \xE0 c\xF4t\xE9",
+  "This language only": "Cette langue uniquement",
+  "Alongside: {language}": "\xC0 c\xF4t\xE9\xA0: {language}",
+  "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Si tu le changes, les liens vers la fiche dans les autres notes sont mis \xE0 jour (si la mise \xE0 jour des liens est activ\xE9e dans Obsidian).",
+  "Other names": "Autres noms",
+  "Comma-separated: you can also find and link the card by these names.": "S\xE9par\xE9s par des virgules\xA0: tu peux aussi trouver et lier la fiche avec ces noms.",
+  "The Insight article on this entry: \u201CChoose\u2026\u201D finds it in the library.": "L\u2019article d\u2019\xC9tude perspicace sur ce sujet\xA0: \xAB\xA0Choisir\u2026\xA0\xBB le cherche dans la biblioth\xE8que.",
+  "Choose\u2026": "Choisir\u2026",
+  "Tap again to delete": "Touche encore pour supprimer",
+  "Card deleted: {name}": "Fiche supprim\xE9e\xA0: {name}",
+  "There is already a note \u201C{name}\u201D in this folder.": "Il y a d\xE9j\xE0 une note \xAB\xA0{name}\xA0\xBB dans ce dossier.",
+  "Insight is not in the library: import it, or type the link by hand.": "\xC9tude perspicace n\u2019est pas dans la biblioth\xE8que\xA0: importe l\u2019ouvrage, ou \xE9cris le lien \xE0 la main.",
+  "Search an Insight entry\u2026": "Chercher un article d\u2019\xC9tude perspicace\u2026",
+  "Circa: approximate date (c.)": "Circa\xA0: date approximative (v.)",
+  "When they were born, it happened or it began. Without a year the card is not on the Timeline. The switch adds \u201Cc.\u201D.": "Naissance, \xE9v\xE9nement ou d\xE9but. Sans ann\xE9e, la fiche n\u2019appara\xEEt pas dans la Chronologie. L\u2019interrupteur ajoute \xAB\xA0v.\xA0\xBB.",
+  "Optional: end of the period or of the life. The switch adds \u201Cc.\u201D.": "Facultatif\xA0: fin de la p\xE9riode ou de la vie. L\u2019interrupteur ajoute \xAB\xA0v.\xA0\xBB.",
+  "+ field": "+ champ",
+  "Other cards linked to this one. \xD7 removes the link.": "Autres fiches li\xE9es \xE0 celle-ci. \xD7 enl\xE8ve le lien.",
+  "Other fields": "Autres champs",
+  "Category": "Cat\xE9gorie",
+  "Links": "Liens",
+  "Date and Timeline": "Date et Chronologie",
+  "List and study": "Liste et \xE9tude",
+  "Optional, shown next to the date: e.g. \u201Creigned 11 years\u201D. \u201Cfuturo\u201D puts the card at the end of the Timeline.": "Facultatif, affich\xE9 \xE0 c\xF4t\xE9 de la date\xA0: p.\xA0ex. \xAB\xA011 ans de r\xE8gne\xA0\xBB. \xAB\xA0futuro\xA0\xBB place la fiche \xE0 la fin de la Chronologie.",
+  "Group in the list, if the card is not linked to a theme.": "Groupe dans la liste, si la fiche n\u2019est li\xE9e \xE0 aucun th\xE8me.",
+  "The field \u201C{name}\u201D already exists.": "Le champ \xAB\xA0{name}\xA0\xBB existe d\xE9j\xE0.",
+  "Could not save the card: {error}": "Impossible d\u2019enregistrer la fiche\xA0: {error}",
+  "The order must be a number.": "L\u2019ordre doit \xEAtre un nombre.",
+  "The start year is missing.": "Il manque l\u2019ann\xE9e de d\xE9but.",
+  "Edit \u201C{name}\u201D": "Modifier \xAB\xA0{name}\xA0\xBB",
+  "Shown under the card title.": "Affich\xE9 sous le titre de la fiche.",
+  "No cards with a date. Open a person or an event and tap \u201CEdit\u201D.": "Aucune fiche avec une date. Ouvre un personnage ou un \xE9v\xE9nement et touche \xAB\xA0Modifier\xA0\xBB.",
+  "Number: position in the list (lowest first).": "Nombre\xA0: position dans la liste (les plus petits d\u2019abord).",
+  "New field": "Nouveau champ",
+  "Order": "Ordre",
+  "Paragraphs of publications. Add them from the Library with \u201CLink to SCRABB\u201D.": "Paragraphes de publications. Ajoute-les depuis la Biblioth\xE8que avec \xAB\xA0Lier \xE0 SCRABB\xA0\xBB.",
+  "This card has no date yet: tap it and choose \u201CEdit\u201D.": "Cette fiche n\u2019a pas encore de date\xA0: touche-la et choisis \xAB\xA0Modifier\xA0\xBB.",
+  "Card updated: {name}": "Fiche mise \xE0 jour\xA0: {name}",
+  "Date text": "Texte de la date",
+  "One per line, e.g. Romans 12:19": "Un par ligne, p.\xA0ex. Romains 12:19",
+  "name, e.g. esito": "nom, p.\xA0ex. r\xE9sultat",
+  "value": "valeur",
+  "year": "ann\xE9e",
+  "Until": "Jusqu\u2019\xE0",
+  "Year": "Ann\xE9e",
+  "B.C.E.": "av. n. \xE8.",
+  "C.E.": "de n. \xE8.",
+  "Lane": "Couloir",
+  "Timeline row where it appears.": "Ligne de la Chronologie o\xF9 elle appara\xEEt.",
+  "Automatic": "Automatique",
+  "Write the year (a number, not 0).": "\xC9cris l\u2019ann\xE9e (un nombre, pas 0).",
+  "\u201CUntil\u201D comes before the start year.": "\xAB\xA0Jusqu\u2019\xE0\xA0\xBB est avant l\u2019ann\xE9e de d\xE9but.",
+  "Show the verse in a popup": "Afficher le verset dans une fen\xEAtre",
+  "Open in the left sidebar": "Ouvrir dans la barre lat\xE9rale gauche",
+  "Open in the right sidebar": "Ouvrir dans la barre lat\xE9rale droite",
+  "Clicking a verse in a note": "Clic sur un verset dans une note",
+  "What happens when you click a Bible reference in one of your notes (e.g. \u201CEphesians 4:16\u201D). \u2318/Ctrl-click opens JW Library\xAE (or Lampada, if you choose JW Library\xAE here).": "Ce qui se passe quand tu cliques sur une r\xE9f\xE9rence biblique dans une de tes notes (p.\xA0ex. \xAB\xA0\xC9ph\xE9siens 4:16\xA0\xBB). \u2318/Ctrl-clic ouvre JW Library\xAE (ou Lampada, si tu choisis JW Library\xAE ici).",
+  "Open in Lampada": "Ouvrir dans Lampada",
+  "Open in a new tab": "Ouvrir dans un nouvel onglet",
+  "Open in a tab": "Ouvrir dans un onglet",
+  "Open the Bible": "Ouvrir la Bible",
+  "Open the Bible in a tab": "Ouvrir la Bible dans un onglet",
+  "Open the Bible in the right sidebar": "Ouvrir la Bible dans la barre lat\xE9rale droite",
+  "Open the Bible in the left sidebar": "Ouvrir la Bible dans la barre lat\xE9rale gauche",
+  "Open the library": "Ouvrir la biblioth\xE8que",
+  "Open the library (publications)": "Ouvrir la biblioth\xE8que (publications)",
+  "Open the note": "Ouvrir la note",
+  "Open the publication": "Ouvrir la publication",
+  "Open here": "Ouvrir ici",
+  "Open the card in SCRABB": "Ouvrir la fiche dans SCRABB",
+  "Open Lampada": "Ouvrir Lampada",
+  "Open Lampada (Bible, Library, SCRABB, Ask)": "Ouvrir Lampada (Bible, Biblioth\xE8que, SCRABB, Demander)",
+  "Open in the notes file": "Ouvrir dans le fichier des notes",
+  "Open in reader": "Ouvrir dans le lecteur",
+  "Open in the Bible reader": "Ouvrir dans le lecteur de la Bible",
+  "Open the reference under the cursor in the reader": "Ouvrir dans le lecteur la r\xE9f\xE9rence sous le curseur",
+  "Open in the Bible": "Ouvrir dans la Bible",
+  "Open in the library": "Ouvrir dans la biblioth\xE8que",
+  "Open note": "Ouvrir la note",
+  "open to download the schedule": "ouvre pour t\xE9l\xE9charger le programme",
+  "First open a note to insert the verse into.": "Ouvre d\u2019abord une note o\xF9 ins\xE9rer le verset.",
+  "Open SCRABB": "Ouvrir SCRABB",
+  "Open: {title}": "Ouvrir\xA0: {title}",
+  "Open it with JW Library\xAE (on the phone from the Files app, on the Mac with AirDrop or from the folder) and choose \u201CRestore\u201D.": "Ouvre-le avec JW Library\xAE (sur le t\xE9l\xE9phone depuis l\u2019appli Fichiers, sur le Mac avec AirDrop ou depuis le dossier) et choisis \xAB\xA0Restaurer\xA0\xBB.",
+  "Opening the backup\u2026": "Ouverture de la sauvegarde\u2026",
+  "Opening\u2026": "Ouverture\u2026",
+  "Orange": "Orange",
+  "Airy": "A\xE9r\xE9",
+  "Articles": "Articles",
+  "Articles from jw.org": "Articles de jw.org",
+  "ARTICLE: {title}": "ARTICLE\xA0: {title}",
+  "Text appearance": "Apparence du texte",
+  "Text appearance\u2026": "Apparence du texte\u2026",
+  "Atkinson Hyperlegible (most readable)": "Atkinson Hyperlegible (la plus lisible)",
+  "Warning: ": "Attention\xA0: ",
+  "Trigger": "D\xE9clencheur",
+  "Backup created:": "Sauvegarde cr\xE9\xE9e\xA0:",
+  "Right sidebar": "Barre lat\xE9rale droite",
+  "Left sidebar": "Barre lat\xE9rale gauche",
+  "Bible": "Bible",
+  "Bible not found: download or import it.": "Bible introuvable\xA0: t\xE9l\xE9charge-la ou importe-la.",
+  "Bible, {ref}": "Bible, {ref}",
+  "Bible, Library or SCRABB": "Bible, Biblioth\xE8que ou SCRABB",
+  "Bible, Library, SCRABB, and Ask in a single tab, with one Back button. The icons in the left bar change at the next start.": "Bible, Biblioth\xE8que, SCRABB et Demander dans un seul onglet, avec un seul bouton Retour. Les ic\xF4nes de la barre de gauche changent au prochain d\xE9marrage.",
+  "Bibles": "Bibles",
+  "Library": "Biblioth\xE8que",
+  "Library not available: {msg}": "Biblioth\xE8que non disponible\xA0: {msg}",
+  "Blue": "Bleu",
+  "c. {date}": "v. {date}",
+  "Deleting\u2026": "Suppression\u2026",
+  "Song": "Cantique",
+  "Chapter": "Chapitre",
+  "Appendix": "Appendice",
+  "Previous chapter": "Chapitre pr\xE9c\xE9dent",
+  "Previous chapter (\u2190)": "Chapitre pr\xE9c\xE9dent (\u2190)",
+  "Next chapter": "Chapitre suivant",
+  "Next chapter (\u2192)": "Chapitre suivant (\u2192)",
+  "Font": "Police",
+  "Theme font": "Police du th\xE8me",
+  "Font, size, line spacing, theme, and pages are set from the reader\u2019s Aa panel.": "La police, la taille, l\u2019interligne, le th\xE8me et les pages se r\xE8glent dans le panneau Aa du lecteur.",
+  "Loading cards\u2026": "Chargement des fiches\u2026",
+  "Loading\u2026": "Chargement\u2026",
+  "Loading the schedule\u2026": "Chargement du programme\u2026",
+  "Loading notes\u2026": "Chargement des notes\u2026",
+  "Paper": "Papier",
+  "Cards folder": "Dossier des fiches",
+  "Folder for your notes and data": "Dossier de tes notes et donn\xE9es",
+  "Folders Ask also searches": "Dossiers o\xF9 Demander cherche aussi",
+  "Center: ": "Centre\xA0: ",
+  "Find missing covers": "Chercher les couvertures manquantes",
+  "Look for the next issues of the periodicals you already have.": "Cherche les prochains num\xE9ros des p\xE9riodiques que tu as d\xE9j\xE0.",
+  "Search in {name}\u2026": "Chercher dans {name}\u2026",
+  "Check for new issues": "Chercher de nouveaux num\xE9ros",
+  "Search or ask": "Chercher ou demander",
+  "Search or ask (Bible, publications, paragraphs, SCRABB, notes, AI)\u2026": "Chercher ou demander (Bible, publications, paragraphes, SCRABB, notes, IA)\u2026",
+  "Search or ask: a verse, a title, a topic, a question\u2026": "Cherche ou demande\xA0: un verset, un titre, un sujet, une question\u2026",
+  "Search everywhere": "Chercher partout",
+  "Searches by words in the paragraphs of the publications. Returns the most relevant paragraphs as sources [F\u2026].": "Cherche par mots dans les paragraphes des publications. Renvoie les paragraphes les plus pertinents comme sources [F\u2026].",
+  "Search for a publication or a title\u2026": "Chercher une publication ou un titre\u2026",
+  "Search for a SCRABB card\u2026": "Chercher une fiche SCRABB\u2026",
+  "Searching {n} paragraphs in {docs} documents": "Recherche dans {n} paragraphes de {docs} documents",
+  "Looking for the Bible\u2026": "Recherche de la Bible\u2026",
+  "Looking up the word\u2026": "Recherche du mot\u2026",
+  "Searching the verses\u2026": "Recherche dans les versets\u2026",
+  "Searching the verses\u2026 {p}%": "Recherche dans les versets\u2026 {p}\xA0%",
+  "Looking for new issues\u2026": "Recherche de nouveaux num\xE9ros\u2026",
+  "Searching: {w}": "Recherche\xA0: {w}",
+  "Searching\u2026": "Recherche\u2026",
+  "What do we learn from {ref}?": "Que nous apprend {ref}\xA0?",
+  "OpenRouter key": "Cl\xE9 OpenRouter",
+  "Invalid OpenRouter key ({msg})": "Cl\xE9 OpenRouter non valide ({msg})",
+  "Ask": "Demander",
+  "Ask the library": "Demander \xE0 la biblioth\xE8que",
+  "Ask the library (AI)": "Demander \xE0 la biblioth\xE8que (IA)",
+  "Ask the publications something\u2026": "Pose une question aux publications\u2026",
+  "Ask something about this paragraph\u2026": "Pose une question sur ce paragraphe\u2026",
+  "Ask something about this verse\u2026": "Pose une question sur ce verset\u2026",
+  "close": "fermer",
+  "Close": "Fermer",
+  "See earlier updates": "Voir les mises \xE0 jour pr\xE9c\xE9dentes",
+  "p.": "p.",
+  "video not found": "vid\xE9o introuvable",
+  "Video quality": "Qualit\xE9 vid\xE9o",
+  "Full screen": "Plein \xE9cran",
+  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Impossible d\u2019ouvrir la vid\xE9o ({msg}). Si tu es hors ligne, r\xE9essaie une fois connect\xE9 \xE0 Internet.",
+  "Close the suggestions": "Fermer les id\xE9es",
+  "Cited in": "Cit\xE9 dans",
+  "Click on a Bible reference": "Clic sur une r\xE9f\xE9rence biblique",
+  "Click: card \xB7 double-click: put in the center \xB7 drag: move \xB7 \u2318-click: open the note": "Clic\xA0: fiche \xB7 double-clic\xA0: mettre au centre \xB7 glisser\xA0: d\xE9placer \xB7 \u2318-clic\xA0: ouvrir la note",
+  "Link": "Lier",
+  "Link \u201C{name}\u201D to\u2026": "Lier \xAB\xA0{name}\xA0\xBB \xE0\u2026",
+  "Link \u201C{text}\u201D to\u2026": "Lier \xAB\xA0{text}\xA0\xBB \xE0\u2026",
+  "Link {par} to a card (illustration, principle, person\u2026)": "Lier {par} \xE0 une fiche (illustration, principe, personne\u2026)",
+  "Link {ref} to\u2026": "Lier {ref} \xE0\u2026",
+  "Link to SCRABB": "Lier \xE0 SCRABB",
+  "Link to a SCRABB card": "Lier \xE0 une fiche SCRABB",
+  "Link to a SCRABB card\u2026": "Lier \xE0 une fiche SCRABB\u2026",
+  "Link to\u2026": "Lier \xE0\u2026",
+  "Link not found: {link}": "Lien introuvable\xA0: {link}",
+  "Linked to": "Li\xE9e \xE0",
+  "Linked to {name}": "Li\xE9 \xE0 {name}",
+  "As in citations: symbol, then year and month of the issue.": "Comme dans les citations\xA0: symbole, puis ann\xE9e et mois du num\xE9ro.",
+  "Same as Obsidian": "Comme Obsidian",
+  "Short comment: a short, direct comment that answers the question.\nOn a scripture: a comment that shows how one of the cited scriptures answers the question.\nExtra detail: a comment with an enriching detail, taken from the study notes, the references or the publications that cite the scriptures.\nPractical application: a comment on how to apply the point of the paragraph in everyday life.\nBible example: a comment with a Bible example or character that illustrates the point, taken from the sources.": "Commentaire court\xA0: un commentaire court et direct qui r\xE9pond \xE0 la question.\nSur un texte biblique\xA0: un commentaire qui montre comment l\u2019un des textes bibliques cit\xE9s r\xE9pond \xE0 la question.\nUn d\xE9tail en plus\xA0: un commentaire avec un d\xE9tail enrichissant, tir\xE9 des notes d\u2019\xE9tude, des r\xE9f\xE9rences ou des publications qui citent les textes bibliques.\nApplication pratique\xA0: un commentaire sur la fa\xE7on d\u2019appliquer l\u2019id\xE9e du paragraphe dans la vie de tous les jours.\nExemple biblique\xA0: un commentaire avec un exemple ou un personnage de la Bible qui illustre l\u2019id\xE9e, tir\xE9 des sources.",
+  "Compact": "Compact",
+  "TASK:": "T\xC2CHE\xA0:",
+  "Completed: {date}": "Fin de la r\xE9daction\xA0: {date}",
+  "jw.org terms of use": "conditions d\u2019utilisation de jw.org",
+  "Compare the parallel accounts": "Comparer les r\xE9cits parall\xE8les",
+  "Continue reading": "Continuer la lecture",
+  "Continue in the publication\u2026": "Continuer dans la publication\u2026",
+  "Convert Bible references to links (line or selection)": "Convertir les r\xE9f\xE9rences bibliques en liens (ligne ou s\xE9lection)",
+  "Convert all Bible references in the note to links": "Convertir en liens toutes les r\xE9f\xE9rences bibliques de la note",
+  "Converting\u2026": "Conversion\u2026",
+  "Covers not downloaded: {err}": "Couvertures non t\xE9l\xE9charg\xE9es\xA0: {err}",
+  "Covers not downloaded: {msg}": "Couvertures non t\xE9l\xE9charg\xE9es\xA0: {msg}",
+  "Copy": "Copier",
+  "Copy link": "Copier le lien",
+  "Copy text": "Copier le texte",
+  "What it should do": "Ce qu\u2019il doit faire",
+  "What do you want in the suggestions?": "Que veux-tu dans les id\xE9es\xA0?",
+  "Create": "Cr\xE9er",
+  "Create \u201C{name}\u201D": "Cr\xE9er \xAB\xA0{name}\xA0\xBB",
+  "Create backup": "Cr\xE9er une sauvegarde",
+  "Create the index": "Cr\xE9er l\u2019index",
+  "Create the card \u201C{name}\u201D": "Cr\xE9er la fiche \xAB\xA0{name}\xA0\xBB",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Cr\xE9e un nouveau fichier .jwlibrary \xE0 partir de \xAB\xA0{name}\xA0\xBB{device}, en ajoutant les changements faits dans Obsidian\xA0: surlignages ({n} \xE0 exporter) et notes \xE9crites ou modifi\xE9es dans les blocs JW Library\xAE.",
+  "Creation": "Cr\xE9ation",
+  "OpenRouter credit used up ({msg})": "Cr\xE9dit OpenRouter \xE9puis\xE9 ({msg})",
+  "Creating the file\u2026": "Cr\xE9ation du fichier\u2026",
+  "Creating the index\u2026": "Cr\xE9ation de l\u2019index\u2026",
+  "Timeline": "Chronologie",
+  "Q: {q}\nA: {a}": "Q\xA0: {q}\nR\xA0: {a}",
+  "To link to a principle": "\xC0 lier \xE0 un principe",
+  "From an EPUB file": "Depuis un fichier EPUB",
+  "Data and backup": "Donn\xE9es et sauvegarde",
+  "Flood": "D\xE9luge",
+  "Size": "Taille",
+  "Available after you import a backup.": "Disponible apr\xE8s l\u2019importation d\u2019une sauvegarde.",
+  "Document": "Document",
+  "Very long document: open it in a tab.": "Document tr\xE8s long\xA0: ouvre-le dans un onglet.",
+  "Previous document": "Document pr\xE9c\xE9dent",
+  "Next document": "Document suivant",
+  "Question": "Question",
+  "question {n}": "question {n}",
+  "QUESTION TO COMMENT ON: {q}": "QUESTION \xC0 COMMENTER\xA0: {q}",
+  "review question: the answer sums up the point of the article it\u2019s about; look for it in the paragraphs": "question de r\xE9vision\xA0: la r\xE9ponse r\xE9sume l\u2019id\xE9e de l\u2019article dont elle parle\xA0; cherche-la dans les paragraphes",
+  "PRINTED QUESTION FOR THESE PARAGRAPHS: {q}": "QUESTION IMPRIM\xC9E POUR CES PARAGRAPHES\xA0: {q}",
+  "QUESTION: {q}": "QUESTION\xA0: {q}",
+  "PREVIOUS QUESTIONS AND ANSWERS:": "QUESTIONS ET R\xC9PONSES PR\xC9C\xC9DENTES\xA0:",
+  "Where the Bible opens. You can also move it from the reader\u2019s \u22EF menu.": "O\xF9 s\u2019ouvre la Bible. Tu peux aussi la d\xE9placer depuis le menu \u22EF du lecteur.",
+  "Where new cards are created (one subfolder per type). Cards are recognized anywhere by the \u201Ctipo\u201D field.": "O\xF9 sont cr\xE9\xE9es les nouvelles fiches (un sous-dossier par type). Les fiches sont reconnues partout gr\xE2ce au champ \xAB\xA0tipo\xA0\xBB.",
+  "Two pages": "Deux pages",
+  "and {n} more": "et {n} de plus",
+  "This is the Bible you\u2019re using: choose another one before removing it.": "C\u2019est la Bible que tu utilises\xA0: choisis-en une autre avant de l\u2019enlever.",
+  "Delete": "Supprimer",
+  "Error: {e}": "Erreur\xA0: {e}",
+  "Error: {msg}": "Erreur\xA0: {msg}",
+  'E.g. "John 3:16" or "Psalm 23:1-4".': 'P.\xA0ex. "Jean 3:16" ou "Psaume 23:1-4".',
+  "E.g. @joh 3:16 inserts a link or a quote. Empty = off.": "P.\xA0ex. @jean 3:16 ins\xE8re un lien ou une citation. Vide = d\xE9sactiv\xE9.",
+  "E.g. John 3:16, Psalm 23, 1 John 4:8, Jude 5": "P.\xA0ex. Jean 3:16, Psaume 23, 1 Jean 4:8, Jude 5",
+  "E.g. a comment that starts from the picture, for a child": "P.\xA0ex. un commentaire qui part de l\u2019image, pour un enfant",
+  "Exile": "Exil",
+  "Exodus": "Exode",
+  "Experience": "Exp\xE9rience",
+  "Experiences": "Exp\xE9riences",
+  "Export JW Library\xAE backup": "Exporter une sauvegarde JW Library\xAE",
+  "Export JW Library\xAE backup\u2026": "Exporter une sauvegarde JW Library\xAE\u2026",
+  "Export\u2026": "Exporter\u2026",
+  "Tags": "\xC9tiquettes",
+  "Events": "\xC9v\xE9nements",
+  "Events and periods of Bible history, with the dates from Insight: open them in the Timeline to see them in their time.": "\xC9v\xE9nements et p\xE9riodes de l\u2019histoire biblique, avec les dates d\u2019\xC9tude perspicace\xA0: ouvre-les dans la Chronologie pour les situer \xE0 leur \xE9poque.",
+  "Event": "\xC9v\xE9nement",
+  "Highlight: {color}": "Surligner\xA0: {color}",
+  "Bible highlights": "Surlignages dans la Bible",
+  "Highlights: {added} new, {updated} changed, {deleted} deleted": "Surlignages\xA0: {added} nouveaux, {updated} modifi\xE9s, {deleted} supprim\xE9s",
+  "Highlights\u2026": "Surlignages\u2026",
+  "Helps explain": "Aide \xE0 comprendre",
+  "Optional, for the light bulb and Ask. It stays on this device.": "Facultatif, pour l\u2019ampoule et Demander. Elle reste sur cet appareil.",
+  "Optional, symbol of a single publication: w = The Watchtower, g = Awake!, it = Insight, nwtsty = Study Bible, mwb = Meeting Workbook; note = personal notes only.": "Facultatif, symbole d\u2019une seule publication\xA0: w = La Tour de Garde, g = R\xE9veillez-vous\xA0!, it = \xC9tude perspicace, nwtsty = Bible d\u2019\xE9tude, mwb = Cahier Vie et minist\xE8re\xA0; note = notes personnelles uniquement.",
+  "Done.": "Termin\xE9.",
+  "Chapter file not found: {path}": "Fichier du chapitre introuvable\xA0: {path}",
+  "Document file not found.": "Fichier du document introuvable.",
+  "Filter tags\u2026": "Filtrer les \xE9tiquettes\u2026",
+  "Filter\u2026": "Filtrer\u2026",
+  "end": "fin",
+  "source": "source",
+  "Sources": "Sources",
+  "ARTICLE SOURCES:": "SOURCES DE L\u2019ARTICLE\xA0:",
+  "SOURCES FOR THIS REQUEST:": "SOURCES POUR CETTE DEMANDE\xA0:",
+  "SOURCES:": "SOURCES\xA0:",
+  "It works: {m}": "\xC7a marche\xA0: {m}",
+  "Future": "Futur",
+  "Jesus": "J\xE9sus",
+  "Jesus and the congregation": "J\xE9sus et l\u2019assembl\xE9e",
+  "Yellow": "Jaune",
+  "Judges": "Juges",
+  "Justified": "Justifi\xE9",
+  "Glossary": "Lexique",
+  "Meeting Workbook": "Cahier Vie et minist\xE8re",
+  "Meeting Workbook, {week}": "Cahier Vie et minist\xE8re, {week}",
+  "The books of the Bible: writer, period, themes, and the examples they contain.": "Les livres de la Bible\xA0: r\xE9dacteur, p\xE9riode, th\xE8mes et les exemples qu\u2019ils contiennent.",
+  "Bible characters: who they were, when they lived, the examples and lessons they teach, the verses, and where you spoke about them. From here you can also open them in the Timeline, the Map, and Insight.": "Les personnages bibliques\xA0: qui ils \xE9taient, quand ils ont v\xE9cu, les exemples et les le\xE7ons qu\u2019ils donnent, les versets, et o\xF9 tu as parl\xE9 d\u2019eux. D\u2019ici, tu peux aussi les ouvrir dans la Chronologie, sur la Carte et dans \xC9tude perspicace.",
+  "The file comes straight from jw.org. By downloading it you accept the ": "Le fichier vient directement de jw.org. En le t\xE9l\xE9chargeant, tu acceptes les ",
+  "The file isn\u2019t a valid archive.": "Le fichier n\u2019est pas une archive valide.",
+  "The file isn\u2019t an EPUB.": "Le fichier n\u2019est pas un EPUB.",
+  "The model didn\u2019t give an answer": "Le mod\xE8le n\u2019a pas donn\xE9 de r\xE9ponse",
+  "The model didn\u2019t return readable comments": "Le mod\xE8le n\u2019a pas renvoy\xE9 de commentaires lisibles",
+  "The model didn\u2019t return a readable answer": "Le mod\xE8le n\u2019a pas renvoy\xE9 de r\xE9ponse lisible",
+  "The verse number is underlined.": "Le num\xE9ro du verset est soulign\xE9.",
+  "the site replied with error {code}.": "le site a r\xE9pondu avec l\u2019erreur {code}.",
+  "The site doesn\u2019t allow downloading only part of the file.": "Le site ne permet pas de t\xE9l\xE9charger une partie seulement du fichier.",
+  "the verse": "le verset",
+  "Illustration": "Illustration",
+  "Illustrations": "Illustrations",
+  "Image": "Image",
+  "Image on {ref}": "Image sur {ref}",
+  "Image from the schedule": "Image du programme",
+  "Image after {where}": "Image apr\xE8s {where}",
+  "Import JW Library\xAE backup": "Importer une sauvegarde JW Library\xAE",
+  "Import JW Library\xAE backup\u2026": "Importer une sauvegarde JW Library\xAE\u2026",
+  "Import publications": "Importer des publications",
+  "Import a backup\u2026": "Importer une sauvegarde\u2026",
+  "Import an EPUB\u2026": "Importer un EPUB\u2026",
+  "Import\u2026": "Importer\u2026",
+  "Imported: {title}": "Import\xE9\xA0: {title}",
+  "Import from \u201C{file}\u201D complete:": "Importation depuis \xAB\xA0{file}\xA0\xBB termin\xE9e\xA0:",
+  "Can\u2019t open the Bible": "Impossible d\u2019ouvrir la Bible",
+  "Couldn\u2019t create the card: {error}": "Impossible de cr\xE9er la fiche\xA0: {error}",
+  "Mark verses with study notes": "Marquer les versets qui ont des notes d\u2019\xE9tude",
+  "index from {date}": "index du {date}",
+  "Notes index": "Index des notes",
+  "Index not created: {e}": "Index non cr\xE9\xE9\xA0: {e}",
+  "Index ready: {n} paragraphs in {s} s": "Index pr\xEAt\xA0: {n} paragraphes en {s}\xA0s",
+  "Indexes and research guides": "Index et guides de recherche",
+  "Indexing notes\u2026": "Indexation des notes\u2026",
+  "Back": "Retour",
+  "Midweek": "Semaine",
+  "Zoom in": "Zoom avant",
+  "Expand or shrink": "Agrandir ou r\xE9duire",
+  "start": "d\xE9but",
+  "Teaches": "Enseigne",
+  "Insert link": "Ins\xE9rer un lien",
+  "Insert link + text": "Ins\xE9rer lien + texte",
+  "Insert into the open note": "Ins\xE9rer dans la note ouverte",
+  "Insert verse\u2026": "Ins\xE9rer un verset\u2026",
+  "Inserted into {note}": "Ins\xE9r\xE9 dans {note}",
+  "AI": "IA",
+  "Line spacing": "Interligne",
+  "USER\u2019S INSTRUCTIONS (they apply to the style; they don\u2019t change the reply format or how sources are used):": "INSTRUCTIONS DE L\u2019UTILISATEUR (elles concernent le style\xA0; elles ne changent ni le format de la r\xE9ponse ni l\u2019usage des sources)\xA0:",
+  "Personal instructions": "Instructions personnelles",
+  "the AI searches the publications and answers with sources": "l\u2019IA cherche dans les publications et r\xE9pond avec les sources",
+  "The Bible is already here (\u201C{title}\u201D).": "La Bible est d\xE9j\xE0 l\xE0 (\xAB\xA0{title}\xA0\xBB).",
+  "the content language has changed: update the index": "la langue du contenu a chang\xE9\xA0: mets \xE0 jour l\u2019index",
+  "The Watchtower": "La Tour de Garde",
+  "Your answer": "Ta r\xE9ponse",
+  "Lampada as an app": "Lampada comme appli",
+  "Lampada: found the Bible in \u201C{folder}\u201D": "Lampada\xA0: Bible trouv\xE9e dans \xAB\xA0{folder}\xA0\xBB",
+  "Wide": "Larges",
+  "the note folders have changed: update the index": "les dossiers des notes ont chang\xE9\xA0: mets \xE0 jour l\u2019index",
+  "Notes on verses and, in JW Library/, highlights, bookmarks, answers, and reading position.": "Les notes des versets et, dans JW Library/, les surlignages, les marque-pages, les r\xE9ponses et la position de lecture.",
+  'The items that appear when you tap the light bulb in the "Your answer" field. With {risposta} in the prompt, the item works on the text you wrote in the field, not on the article.': 'Les options qui apparaissent quand tu touches l\u2019ampoule dans le champ "Ta r\xE9ponse". Avec {risposta} dans le prompt, l\u2019option travaille sur le texte que tu as \xE9crit dans le champ, pas sur l\u2019article.',
+  "Read more": "Lire la suite",
+  "Read all": "Tout lire",
+  "Reading {ref}\u2026": "Lecture de {ref}\u2026",
+  "Reading the starting backup\u2026": "Lecture de la sauvegarde de d\xE9part\u2026",
+  "Reading the notes: {i}/{n}\u2026": "Lecture des notes\xA0: {i}/{n}\u2026",
+  "Reading the publications: {i}/{n}\u2026": "Lecture des publications\xA0: {i}/{n}\u2026",
+  "Reading notes and highlights\u2026": "Lecture des notes et des surlignages\u2026",
+  "Letters": "Lettres",
+  "Reading": "Lecture",
+  "Bible reading": "Lecture de la Bible",
+  "Bible reading for the week: {ref}": "Lecture de la Bible de la semaine\xA0: {ref}",
+  "Reading: two pages side by side (on/off)": "Lecture\xA0: deux pages c\xF4te \xE0 c\xF4te (oui/non)",
+  "Lesson": "Le\xE7on",
+  "Books": "Livres",
+  "Books of the Bible": "Livres de la Bible",
+  "Books and chapters": "Livres et chapitres",
+  "Poetic books": "Livres po\xE9tiques",
+  "Prophetic books": "Livres proph\xE9tiques",
+  "Historical books": "Livres historiques",
+  "Book": "Livre",
+  "Book {n} not found": "Livre {n} introuvable",
+  "Language": "Langue",
+  "Language of Lampada\u2019s texts. Commands change at the next start.": "Langue des textes de Lampada. Les commandes changent au prochain d\xE9marrage.",
+  "Publication language": "Langue des publications",
+  "Publication language: {language}": "Langue des publications\xA0: {language}",
+  "Link copied": "Lien copi\xE9",
+  "Literata (book serif)": "Literata (serif de livre)",
+  "Noto (Serif for the Bible, Sans for publications)": "Noto (Serif pour la Bible, Sans pour les publications)",
+  "Bible places: who lived there, what happened there, and the verses that mention them.": "Les lieux bibliques\xA0: qui y a v\xE9cu, ce qui s\u2019y est pass\xE9 et les versets qui en parlent.",
+  "Place": "Lieu",
+  "Place: {place}": "Lieu\xA0: {place}",
+  "never used": "jamais utilis\xE9e",
+  "Never used. Insert it in a talk with \u201CSCRABB: insert an illustration\u2026\u201D.": "Jamais utilis\xE9e. Ins\xE8re-la dans un discours avec \xAB\xA0SCRABB\xA0: ins\xE9rer une illustration\u2026\xA0\xBB.",
+  "The library index is missing: create it from Ask the library \u2192 Create the index.": "Il manque l\u2019index de la biblioth\xE8que\xA0: cr\xE9e-le dans Demander \xE0 la biblioth\xE8que \u2192 Cr\xE9er l\u2019index.",
+  "The OpenRouter key is missing: Settings \u2192 Lampada \u2192 AI.": "Il manque la cl\xE9 OpenRouter\xA0: Param\xE8tres \u2192 Lampada \u2192 IA.",
+  "Map": "Carte",
+  "Margins": "Marges",
+  "Media": "M\xE9dias",
+  "less than 1 min": "moins de 1\xA0min",
+  "While you type, this plus a few letters (e.g. ++humil) links a card. Empty = off.": "Pendant que tu \xE9cris, ceci suivi de quelques lettres (p.\xA0ex. ++humil) lie une fiche. Vide = d\xE9sactiv\xE9.",
+  "Hides Obsidian\u2019s bars while you use Lampada. They come back when you open a note or with the \u2922 button.": "Masque les barres d\u2019Obsidian pendant que tu utilises Lampada. Elles reviennent quand tu ouvres une note ou avec le bouton \u2922.",
+  "Merriweather (screen serif)": "Merriweather (serif d\u2019\xE9cran)",
+  "My note": "Ma note",
+  "My note \u201C{name}\u201D (cites {ref})": "Ma note \xAB\xA0{name}\xA0\xBB (cite {ref})",
+  "MY NOTES ON THESE PARAGRAPHS:": "MES NOTES SUR CES PARAGRAPHES\xA0:",
+  "Our Kingdom Ministry": "Minist\xE8re du Royaume",
+  "App mode": "Mode appli",
+  "Menu": "Menu",
+  "App mode (hides Obsidian)": "Mode appli (masque Obsidian)",
+  "App mode: hide Obsidian around Lampada (on/off)": "Mode appli\xA0: masquer Obsidian autour de Lampada (oui/non)",
+  "Examples": "Exemples",
+  "Example": "Exemple",
+  "AI model": "Mod\xE8le d\u2019IA",
+  "Insert template": "Format d\u2019insertion",
+  "model ready": "mod\xE8le pr\xEAt",
+  "Edit": "Modifier",
+  "Show the whole document": "Afficher tout le document",
+  "Show references (+)": "Afficher les r\xE9f\xE9rences (+)",
+  "Show the verses cited in this note": "Afficher les versets cit\xE9s dans cette note",
+  "Shows the text of the verse.": "Affiche le texte du verset.",
+  "Show link lines": "Afficher les lignes de liaison",
+  "Show study panel": "Afficher le panneau d\u2019\xE9tude",
+  "Show all ({n})##f": "Tout afficher ({n})",
+  "Show all ({n})": "Tout afficher ({n})",
+  "Show all": "Tout afficher",
+  "Show/hide study panel": "Afficher/masquer le panneau d\u2019\xE9tude",
+  "Hide the bars while scrolling": "Masquer les barres pendant le d\xE9filement",
+  "Hide link lines": "Masquer les lignes de liaison",
+  "Hide study panel": "Masquer le panneau d\u2019\xE9tude",
+  "In the reader\u2019s bookmarks.": "Dans les marque-pages du lecteur.",
+  "The backup doesn\u2019t contain the notes database (userData.db).": "La sauvegarde ne contient pas la base de donn\xE9es des notes (userData.db).",
+  "The EPUB doesn\u2019t contain the Bible.": "L\u2019EPUB ne contient pas la Bible.",
+  "The EPUB has no documents to import.": "L\u2019EPUB ne contient aucun document \xE0 importer.",
+  "In the Bible": "Dans la Bible",
+  "Download publications": "T\xE9l\xE9charger des publications",
+  "Download {title}": "T\xE9l\xE9charger {title}",
+  "From an EPUB file\u2026": "Depuis un fichier EPUB\u2026",
+  "Format": "Format",
+  "Download format": "Format de t\xE9l\xE9chargement",
+  "If a publication isn\u2019t available in this format, Lampada tries the other one.": "Si une publication n\u2019existe pas dans ce format, Lampada essaie l\u2019autre.",
+  "More\u2026": "Plus\u2026",
+  "Not downloaded": "\xC0 t\xE9l\xE9charger",
+  "Nothing here.": "Rien ici.",
+  "Not loaded. Try again later.": "Non charg\xE9. R\xE9essaie plus tard.",
+  "From a file ({types})\u2026": "Depuis un fichier ({types})\u2026",
+  "This file can\u2019t be imported: choose a {types} file.": "Impossible d\u2019importer ce fichier\xA0: choisis un fichier {types}.",
+  "w26.01, lff\u2026 or a link": "w26.01, lff\u2026 ou un lien",
+  "Symbol or link": "Symbole ou lien",
+  "The symbol as in citations (year and month for issues), or the link to an article.": "Le symbole comme dans les citations (ann\xE9e et mois pour les num\xE9ros), ou le lien d\u2019un article.",
+  "I don\u2019t know what to download from this link.": "Je ne sais pas quoi t\xE9l\xE9charger avec ce lien.",
+  "Listen to the chapter": "\xC9couter le chapitre",
+  "Play": "\xC9couter",
+  "Pause": "Pause",
+  "Speed": "Vitesse",
+  "Audio not available: {msg}": "Audio non disponible\xA0: {msg}",
+  "There\u2019s no audio for this chapter.": "Il n\u2019y a pas d\u2019audio pour ce chapitre.",
+  "Box": "Encadr\xE9",
+  "Download publications\u2026": "T\xE9l\xE9charger des publications\u2026",
+  "Check again": "V\xE9rifier de nouveau",
+  "New: {title}": "Nouveau\xA0: {title}",
+  "Latest issues": "Derniers num\xE9ros",
+  "Categories": "Cat\xE9gories",
+  "In my notes": "Dans mes notes",
+  "In the personal verse notes ({folder}).": "Dans les notes personnelles des versets ({folder}).",
+  "No study material for this verse.": "Aucune aide \xE0 l\u2019\xE9tude pour ce verset.",
+  "No examples or illustrations yet. Add a Bible account to imitate, or a comparison that helps explain the idea.": "Pas encore d\u2019exemples ni d\u2019illustrations. Ajoute un r\xE9cit biblique \xE0 imiter, ou une comparaison qui aide \xE0 comprendre l\u2019id\xE9e.",
+  "No new issues.": "Aucun nouveau num\xE9ro.",
+  "No paragraphs found: try other words.": "Aucun paragraphe trouv\xE9\xA0: essaie d\u2019autres mots.",
+  "No Bible reference on this line.": "Aucune r\xE9f\xE9rence biblique sur cette ligne.",
+  "No Bible references found in this note.": "Aucune r\xE9f\xE9rence biblique trouv\xE9e dans cette note.",
+  "No references to convert.": "Aucune r\xE9f\xE9rence \xE0 convertir.",
+  "No results.": "Aucun r\xE9sultat.",
+  "No bookmarks.": "Aucun marque-page.",
+  "No verses": "Aucun verset",
+  "No verse with this word.": "Aucun verset avec ce mot.",
+  "no printed question: comment on the main point of the given paragraphs": "pas de question imprim\xE9e\xA0: commente l\u2019id\xE9e principale des paragraphes donn\xE9s",
+  "No tags: import a JW Library\xAE backup or add #tags in the note blocks.": "Aucune \xE9tiquette\xA0: importe une sauvegarde JW Library\xAE ou ajoute des #\xE9tiquettes dans les blocs des notes.",
+  "No notes on this document.": "Aucune note sur ce document.",
+  "No notes, cards, or scriptures on this paragraph. Select some text to highlight it or link it to a SCRABB card.": "Aucune note, fiche ou texte biblique sur ce paragraphe. S\xE9lectionne du texte pour le surligner ou le lier \xE0 une fiche SCRABB.",
+  "No new covers found": "Aucune nouvelle couverture trouv\xE9e",
+  "No cards found": "Aucune fiche trouv\xE9e",
+  "No cards.": "Aucune fiche.",
+  "Nothing new on this verse (it may already be among the sources).": "Rien de nouveau sur ce verset (il est peut-\xEAtre d\xE9j\xE0 dans les sources).",
+  "Name": "Nom",
+  "Full book name": "Nom complet du livre",
+  "Missing name": "Nom manquant",
+  "Name on openrouter.ai/models. Empty = {m}.": "Nom sur openrouter.ai/models. Vide = {m}.",
+  "Failed: {why}": "\xC9chec\xA0: {why}",
+  "Not found: {folders}": "Introuvables\xA0: {folders}",
+  "Can\u2019t find the publication symbol.": "Je ne trouve pas le symbole de la publication.",
+  "Normal": "Normal",
+  "Normal##plural": "Normales",
+  "note": "note",
+  "Note": "Note",
+  "Study note on {ref}": "Note d\u2019\xE9tude sur {ref}",
+  "Footnote": "Note en bas de page",
+  "Note not saved: {error}": "Note non enregistr\xE9e\xA0: {error}",
+  "Note on this verse": "Note sur ce verset",
+  "Note on the selected text": "Note sur le texte s\xE9lectionn\xE9",
+  "Not in the library: opens in JW Library\xAE.": "Pas dans la biblioth\xE8que\xA0: s\u2019ouvre dans JW Library\xAE.",
+  "The library only has an excerpt of this document, without the cited part.": "La biblioth\xE8que n\u2019a qu\u2019un extrait de ce document, sans la partie cit\xE9e.",
+  "Open on jw.org": "Ouvrir sur jw.org",
+  "The library only has an excerpt of \u201C{title}\u201D, without the cited part. Tap to open it on jw.org.": "La biblioth\xE8que n\u2019a qu\u2019un extrait de \xAB\xA0{title}\xA0\xBB, sans la partie cit\xE9e. Touche pour l\u2019ouvrir sur jw.org.",
+  "Notes": "Notes",
+  "JW Library\xAE notes": "Notes JW Library\xAE",
+  "Study notes##bible": "Notes d\u2019\xE9tude",
+  "Footnotes": "Notes en bas de page",
+  "Footnotes on {ref}": "Notes en bas de page sur {ref}",
+  "JW Library\xAE notes##short": "Notes JW Library\xAE",
+  "Bible notes": "Notes de la Bible",
+  "Bible notes: {i}/{n}\u2026": "Notes de la Bible\xA0: {i}/{n}\u2026",
+  "Publication notes": "Notes des publications",
+  "Publication notes: {i}/{n}\u2026": "Notes des publications\xA0: {i}/{n}\u2026",
+  "Notes, highlights, and bookmarks from a .jwlibrary file.": "Notes, surlignages et marque-pages depuis un fichier .jwlibrary.",
+  "Notes: {added} new, {updated} changed": "Notes\xA0: {added} nouvelles, {updated} modifi\xE9es",
+  "Notes\u2026": "Notes\u2026",
+  "Night": "Nuit",
+  "new": "nouvelle",
+  "New conversation": "Nouvelle conversation",
+  "New card": "Nouvelle fiche",
+  "New SCRABB card": "Nouvelle fiche SCRABB",
+  "New issues": "Nouveaux num\xE9ros",
+  "New": "Nouveau",
+  "New .jwlibrary with the changes made here, starting from \u201C{name}\u201D.": "Nouveau .jwlibrary avec les changements faits ici, \xE0 partir de \xAB\xA0{name}\xA0\xBB.",
+  "new {type}": "{type}\xA0: nouvelle fiche",
+  "Today": "Aujourd\u2019hui",
+  "Today (week, resume, bookmarks)": "Aujourd\u2019hui (semaine, reprendre, marque-pages)",
+  "Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library\xAE). You can also change it from the Library and the books page.": "Chaque langue a sa propre biblioth\xE8que, avec sa Bible et ses surlignages (les r\xE9ponses valent pour toutes, comme dans JW Library\xAE). Tu peux aussi la changer depuis la Biblioth\xE8que et la page des livres.",
+  'Besides the publications. One per line, from the vault root (e.g. "Study/Talks"). After a change, press "Update the index" in Ask, from the computer.': 'En plus des publications. Un par ligne, depuis la racine du coffre (p.\xA0ex. "\xC9tude/Discours"). Apr\xE8s un changement, appuie sur "Mettre \xE0 jour l\u2019index" dans Demander, depuis l\u2019ordinateur.',
+  "OpenRouter replied {status}": "OpenRouter a r\xE9pondu {status}",
+  "Brochures and booklets": "Brochures et livrets",
+  "Order of the sections when you tap a verse. The tabs at the top follow the same order.": "Ordre des sections quand tu touches un verset. Les onglets du haut suivent le m\xEAme ordre.",
+  "Default order": "Ordre par d\xE9faut",
+  "Page {i} of {n}": "Page {i} sur {n}",
+  "Page not loaded: {msg}": "Page non charg\xE9e\xA0: {msg}",
+  "Pages": "Pages",
+  "Verse panel": "Panneau du verset",
+  "par. {n}": "\xA7\xA0{n}",
+  "Open the study panel": "Ouvrir le panneau d\u2019\xE9tude",
+  "PARAGRAPHS FOR THE QUESTION: {p}": "PARAGRAPHES DE LA QUESTION\xA0: {p}",
+  "Paragraphs from publications": "Paragraphes des publications",
+  "Paragraphs from publications and notes": "Paragraphes des publications et des notes",
+  "PARAGRAPHS BEING DISCUSSED: {p}": "PARAGRAPHES DONT IL EST QUESTION\xA0: {p}",
+  "Paragraph": "Paragraphe",
+  "Paragraph copied": "Paragraphe copi\xE9",
+  "Previous paragraph": "Paragraphe pr\xE9c\xE9dent",
+  "Next paragraph": "Paragraphe suivant",
+  "Word by word, as in JW Library\xAE. They replace the ones imported before; those created in Obsidian and not yet exported stay.": "Mot \xE0 mot, comme dans JW Library\xAE. Ils remplacent ceux import\xE9s avant\xA0; ceux cr\xE9\xE9s dans Obsidian et pas encore export\xE9s restent.",
+  'Words to search for, separated by spaces (e.g. "forgiv* offense resentment").': 'Mots \xE0 chercher, s\xE9par\xE9s par des espaces (p.\xA0ex. "pardon* offense rancune").',
+  "Part": "Partie",
+  "Part of the schedule": "Partie du programme",
+  "Patriarchs": "Patriarches",
+  "Pentateuch": "Pentateuque",
+  "To search the publications you need the word index (about 30 MB, {time}). Made on one device, it reaches the others through sync.": "Pour chercher dans les publications, il faut l\u2019index des mots (environ 30\xA0Mo, {time}). Cr\xE9\xE9 sur un appareil, il arrive sur les autres avec la synchronisation.",
+  "To start, download the Bible": "Pour commencer, t\xE9l\xE9charge la Bible",
+  "There\u2019s no Bible to download in this language.": "Il n\u2019y a pas de Bible \xE0 t\xE9l\xE9charger dans cette langue.",
+  "By symbol": "Par symbole",
+  "Periods": "P\xE9riodes",
+  "Period": "P\xE9riode",
+  "Period: {period}": "P\xE9riode\xA0: {period}",
+  "Person": "Personne",
+  "People": "Personnages",
+  "Insight": "\xC9tude perspicace",
+  "Move down": "Descendre",
+  "Move up": "Monter",
+  "Reader position": "Position du lecteur",
+  "Prefix to insert verses": "Pr\xE9fixe pour ins\xE9rer des versets",
+  "Preparing the search index\u2026": "Pr\xE9paration de l\u2019index de recherche\u2026",
+  "Preparing the index\u2026 {p}%": "Pr\xE9paration de l\u2019index\u2026 {p}\xA0%",
+  "First import a JW Library\xAE backup: the export starts from it and adds the changes made in Obsidian.": "Importe d\u2019abord une sauvegarde JW Library\xAE\xA0: l\u2019exportation part d\u2019elle et ajoute les changements faits dans Obsidian.",
+  "First import a JW Library\xAE backup: the export starts from it, so nothing is lost in the new backup.": "Importe d\u2019abord une sauvegarde JW Library\xAE\xA0: l\u2019exportation part d\u2019elle, ainsi rien n\u2019est perdu dans la nouvelle sauvegarde.",
+  "Principles": "Principes",
+  "Principle": "Principe",
+  "Prophets": "Proph\xE8tes",
+  "Prophecy": "Proph\xE9tie",
+  "schedule": "programme",
+  "Schedule not available ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Programme non disponible ({msg}). Si tu es hors ligne, r\xE9essaie une fois connect\xE9 \xE0 Internet.",
+  "Schedule not available for this week.": "Programme non disponible pour cette semaine.",
+  "Quick prompts": "Prompts rapides",
+  'Suggest 3 comments that differ from one another, following the REQUEST.\n- Each comment answers the question (if there is a CHOSEN PARAGRAPH: it says what that paragraph teaches), in the first person, with simple, natural words, the way people speak at the meeting: 1-3 sentences, at most 50 words (about 30 seconds), unless the request says otherwise.\n- Take the comments from the text of the paragraphs (or verses) given above and from the scriptures they cite. If the rest of the article is there, it is only to understand the context: don\u2019t summarize it and don\u2019t take examples or details from it.\n- At least 2 of the 3 comments go into the detail of one of those scriptures with what the sources say about it: study note, footnote, marginal reference or a publication that cites it. Say where it comes from (e.g. \u201Cthe study note on Matthew 5:28 explains that\u2026\u201D). Use the detail only if it connects to the point of the paragraphs or can be applied to it; if it doesn\u2019t fit, leave it out.\n- Don\u2019t repeat the paragraph word for word: put it in other words. Start each comment differently.\n- For each comment, list in "fonti" the IDs of the sources you used (e.g. "F3"), most important first.\nAnswer in English, only with JSON and no other text: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}': 'Propose 3 commentaires diff\xE9rents les uns des autres, en suivant la DEMANDE.\n- Chaque commentaire r\xE9pond \xE0 la question (s\u2019il y a un PARAGRAPHE CHOISI\xA0: il dit ce que ce paragraphe enseigne), \xE0 la premi\xE8re personne, avec des mots simples et naturels, comme on parle \xE0 la r\xE9union\xA0: 1 \xE0 3 phrases, 50 mots au maximum (environ 30 secondes), sauf si la demande dit autre chose.\n- Tire les commentaires du texte des paragraphes (ou des versets) donn\xE9s plus haut et des textes bibliques qu\u2019ils citent. Si le reste de l\u2019article est l\xE0, il sert seulement \xE0 comprendre le contexte\xA0: ne le r\xE9sume pas et n\u2019en tire ni exemples ni d\xE9tails.\n- Au moins 2 des 3 commentaires approfondissent l\u2019un de ces textes bibliques avec ce que les sources en disent\xA0: note d\u2019\xE9tude, note en bas de page, r\xE9f\xE9rence marginale ou publication qui le cite. Dis d\u2019o\xF9 cela vient (p.\xA0ex. \xAB\xA0la note d\u2019\xE9tude sur Matthieu 5:28 explique que\u2026\xA0\xBB). Utilise le d\xE9tail seulement s\u2019il se rattache \xE0 l\u2019id\xE9e des paragraphes ou peut s\u2019y appliquer\xA0; s\u2019il ne convient pas, laisse-le de c\xF4t\xE9.\n- Ne r\xE9p\xE8te pas le paragraphe mot pour mot\xA0: dis-le autrement. Commence chaque commentaire de fa\xE7on diff\xE9rente.\n- Pour chaque commentaire, indique dans "fonti" les identifiants des sources utilis\xE9es (p.\xA0ex. "F3"), la plus importante en premier.\nR\xE9ponds en fran\xE7ais, uniquement avec du JSON et sans autre texte\xA0: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}',
+  "Test": "Tester",
+  "Publication": "Publication",
+  "Publications": "Publications",
+  "Publications reloaded": "Publications recharg\xE9es",
+  "a few minutes on the phone": "quelques minutes sur le t\xE9l\xE9phone",
+  "a few seconds": "quelques secondes",
+  "Which illustration? (next to it: how many times and when you used it)": "Quelle illustration\xA0? (\xE0 c\xF4t\xE9\xA0: combien de fois et quand tu l\u2019as utilis\xE9e)",
+  "Which principle does this illustration explain?": "Quel principe cette illustration explique-t-elle\xA0?",
+  "Which principle does this example show?": "Quel principe cet exemple montre-t-il\xA0?",
+  "Quality": "Qualit\xE9",
+  "This week": "Cette semaine",
+  "This file only opens inside Lampada": "Ce fichier ne s\u2019ouvre que dans Lampada",
+  "This verse isn\u2019t in the Reference Bible.": "Ce verset n\u2019est pas dans la Bible avec notes et r\xE9f\xE9rences.",
+  "Parallel accounts": "R\xE9cits parall\xE8les",
+  "Reference Bible": "Rbi8",
+  "Reference Bible ready": "Rbi8 pr\xEAte",
+  "Reference Bible: {e}": "Rbi8\xA0: {e}",
+  "Kings (united kingdom)": "Rois (royaume unifi\xE9)",
+  "Kings of Israel": "Rois d\u2019Isra\xEBl",
+  "Kings of Judah": "Rois de Juda",
+  "Divided kingdom": "Royaume divis\xE9",
+  "United kingdom": "Royaume unifi\xE9",
+  "Reload publications": "Recharger les publications",
+  "Reload failed: {err}": "\xC9chec du rechargement\xA0: {err}",
+  "Free request": "Demande libre",
+  "REQUEST: {p}": "DEMANDE\xA0: {p}",
+  "Recognize typed references": "Reconna\xEEtre les r\xE9f\xE9rences \xE9crites \xE0 la main",
+  "Rebuild": "Reconstruire",
+  "Zoom out": "Zoom arri\xE8re",
+  "References": "R\xE9f\xE9rences",
+  "References in notes": "R\xE9f\xE9rences dans les notes",
+  "Marginal reference of {ref}: {to}": "R\xE9f\xE9rence marginale de {ref}\xA0: {to}",
+  'Reference not recognized: write it like "John 3:16".': 'R\xE9f\xE9rence non reconnue\xA0: \xE9cris-la comme "Jean 3:16".',
+  "Remove highlight": "Enlever le surlignage",
+  "Remove the bookmark": "Enlever le marque-page",
+  "Remove bookmark": "Enlever le marque-page",
+  "Resume": "Reprendre",
+  "Restore defaults": "R\xE9tablir les valeurs par d\xE9faut",
+  "restoring a backup in JW Library\xAE replaces all the data on the device. Anything you did in JW Library\xAE after the starting backup would be lost: before exporting, import a recent backup.": "restaurer une sauvegarde dans JW Library\xAE remplace toutes les donn\xE9es de l\u2019appareil. Ce que tu as fait dans JW Library\xAE apr\xE8s la sauvegarde de d\xE9part serait perdu\xA0: avant d\u2019exporter, importe une sauvegarde r\xE9cente.",
+  "Try again": "R\xE9essayer",
+  "Try downloading again": "R\xE9essayer le t\xE9l\xE9chargement",
+  'Answer the QUESTION in simple, clear English, in 2-6 sentences.\n- After each statement put in square brackets the source you take it from (e.g. [F3]).\n- If the sources aren\u2019t enough to answer, say so clearly instead of guessing.\nAnswer only with JSON and no other text: {"risposta":"...","fonti":["F3","F12"]}': 'R\xE9ponds \xE0 la QUESTION dans un fran\xE7ais simple et clair, en 2 \xE0 6 phrases.\n- Apr\xE8s chaque affirmation, mets entre crochets la source d\u2019o\xF9 tu la tires (p.\xA0ex. [F3]).\n- Si les sources ne suffisent pas pour r\xE9pondre, dis-le clairement au lieu de deviner.\nR\xE9ponds uniquement avec du JSON et sans autre texte\xA0: {"risposta":"...","fonti":["F3","F12"]}',
+  "Reply only: ok": "R\xE9ponds seulement\xA0: ok",
+  "Answer copied": "R\xE9ponse copi\xE9e",
+  "Empty reply from the model": "R\xE9ponse vide du mod\xE8le",
+  "Answers in publications: {n}": "R\xE9ponses dans les publications\xA0: {n}",
+  "Return": "Retour d\u2019exil",
+  "Pink": "Rose",
+  "Save": "Enregistrer",
+  "Saving images\u2026": "Enregistrement des images\u2026",
+  "Saving\u2026 {n}%": "Enregistrement\u2026 {n}\xA0%",
+  "Sans-serif": "Sans-serif",
+  "Download": "T\xE9l\xE9charger",
+  "To read it here you need the {year} booklet (about 3 MB, from jw.org).": "Pour le lire ici, il faut la brochure {year} (environ 3\xA0Mo, depuis jw.org).",
+  "The {year} booklet isn\u2019t on jw.org yet.": "La brochure {year} n\u2019est pas encore sur jw.org.",
+  "No text for this day.": "Pas de texte pour ce jour.",
+  "Previous day": "Jour pr\xE9c\xE9dent",
+  "Show less": "Afficher moins",
+  "Next day": "Jour suivant",
+  "Open in the Library": "Ouvrir dans la Biblioth\xE8que",
+  "Daily text": "Texte du jour",
+  "Download ({size})": "T\xE9l\xE9charger ({size})",
+  "Download (26 MB, only once)": "T\xE9l\xE9charger (26\xA0Mo, une seule fois)",
+  "Download from jw.org": "T\xE9l\xE9charger depuis jw.org",
+  "Download in {language}": "T\xE9l\xE9charger en {language}",
+  "Download the Bible": "T\xE9l\xE9charger la Bible",
+  "Download missing publication covers": "T\xE9l\xE9charger les couvertures manquantes des publications",
+  "Downloading {name}: {done}": "T\xE9l\xE9chargement de {name}\xA0: {done}",
+  "Downloading {name}: {done} of {total}": "T\xE9l\xE9chargement de {name}\xA0: {done} sur {total}",
+  "Downloading {name}\u2026": "T\xE9l\xE9chargement de {name}\u2026",
+  "choose": "choisir",
+  "Choose the backup\u2026": "Choisir la sauvegarde\u2026",
+  "Choose an EPUB\u2026": "Choisir un EPUB\u2026",
+  "Choose a .jwlibrary file (in JW Library\xAE: Settings \u2192 Backup and Restore \u2192 Create a Backup). You can import newer backups again: notes already imported are skipped.": "Choisis un fichier .jwlibrary (dans JW Library\xAE\xA0: Param\xE8tres \u2192 Sauvegarde et restauration \u2192 Cr\xE9er une sauvegarde). Tu peux r\xE9importer des sauvegardes plus r\xE9centes\xA0: les notes d\xE9j\xE0 import\xE9es sont ignor\xE9es.",
+  "Choose an item on the left to see verses, Bible examples, and linked illustrations. In any note, a link to the card (or the \u201CLink to SCRABB\u201D command) makes it appear here under \u201CIn my notes\u201D.": "Choisis un \xE9l\xE9ment \xE0 gauche pour voir les versets, les exemples bibliques et les illustrations li\xE9es. Dans n\u2019importe quelle note, un lien vers la fiche (ou la commande \xAB\xA0Lier \xE0 SCRABB\xA0\xBB) la fait appara\xEEtre ici, sous \xAB\xA0Dans mes notes\xA0\xBB.",
+  "pick one and say it in your own words": "choisis-en un et dis-le avec tes mots",
+  "This card is still empty. Open the note to add your notes.": "Cette fiche est encore vide. Ouvre la note pour ajouter tes notes.",
+  "Bible tab in the left sidebar": "Onglet Bible dans la barre lat\xE9rale gauche",
+  "Card created: {name}": "Fiche cr\xE9\xE9e\xA0: {name}",
+  "Normal tab": "Onglet normal",
+  "Cards": "Fiches",
+  "Open tabs": "Onglets ouverts",
+  "Cards to create": "Fiches \xE0 cr\xE9er",
+  "SCRABB cards": "Fiches SCRABB",
+  "Scroll": "D\xE9filement",
+  "SCRABB": "SCRABB",
+  "SCRABB: open": "SCRABB\xA0: ouvrir",
+  "SCRABB: open the card for this note": "SCRABB\xA0: ouvrir la fiche de cette note",
+  "SCRABB: link to a card\u2026": "SCRABB\xA0: lier \xE0 une fiche\u2026",
+  "SCRABB: link the selection to a card\u2026": "SCRABB\xA0: lier la s\xE9lection \xE0 une fiche\u2026",
+  "SCRABB: create an example from the selection\u2026": "SCRABB\xA0: cr\xE9er un exemple \xE0 partir de la s\xE9lection\u2026",
+  "SCRABB: insert an illustration\u2026": "SCRABB\xA0: ins\xE9rer une illustration\u2026",
+  "SCRABB: show the current note": "SCRABB\xA0: afficher la note actuelle",
+  "SCRABB: save as illustration\u2026": "SCRABB\xA0: enregistrer comme illustration\u2026",
+  "SCRABB: save the selection as an illustration\u2026": "SCRABB\xA0: enregistrer la s\xE9lection comme illustration\u2026",
+  "Writer: {name}": "R\xE9dacteur\xA0: {name}",
+  "Scriptures": "Textes bibliques",
+  "Hebrew-Aramaic Scriptures": "\xC9critures h\xE9bra\xEFques et aram\xE9ennes",
+  "Christian Greek Scriptures": "\xC9critures grecques chr\xE9tiennes",
+  "Write the note\u2026": "\xC9cris la note\u2026",
+  "Write your own request\u2026": "\xC9cris ta propre demande\u2026",
+  "Type a name for the card.": "\xC9cris un nom pour la fiche.",
+  "Type a symbol, for example w26.01 or lff.": "\xC9cris un symbole, par exemple w26.01 ou lff.",
+  "Write a title or some text": "\xC9cris un titre ou du texte",
+  "Writing the index\u2026": "\xC9criture de l\u2019index\u2026",
+  "Mark verses cited in your notes": "Marquer les versets cit\xE9s dans tes notes",
+  "Mark the most cited verses": "Marquer les versets les plus cit\xE9s",
+  "Bookmarks": "Marque-pages",
+  "Bookmarks and recent": "Marque-pages et r\xE9cents",
+  "Bible bookmarks": "Marque-pages de la Bible",
+  "Bookmark added": "Marque-page ajout\xE9",
+  "Bookmark removed": "Marque-page enlev\xE9",
+  "Select a word in the verse.": "S\xE9lectionne un mot du verset.",
+  "Heard / used in": "Entendue / utilis\xE9e dans",
+  "No topic": "Sans th\xE8me",
+  "No date": "Sans date",
+  "No date ({n}): ": "Sans date ({n})\xA0: ",
+  "Separated by semicolons, e.g. Romans 12:19; Proverbs 20:22": "S\xE9par\xE9s par des points-virgules, p.\xA0ex. Romains 12:19; Proverbes 20:22",
+  "Sepia": "S\xE9pia",
+  "System serif": "Serif du syst\xE8me",
+  "Previous week": "Semaine pr\xE9c\xE9dente",
+  "Next week": "Semaine suivante",
+  "Section": "Section",
+  "It also opens in the reader; the cursor stays in the note.": "S\u2019ouvre aussi dans le lecteur\xA0; le curseur reste dans la note.",
+  "Symbol": "Symbole",
+  "Situation": "Situation",
+  "Situations": "Situations",
+  "Real-life situations (a decision, a problem, an opportunity) with the Bible principles to consider. Open one when you need to decide: you\u2019ll find the principles, the verses with their text, and your thoughts.": "Des situations r\xE9elles (une d\xE9cision, un probl\xE8me, une occasion) avec les principes bibliques \xE0 prendre en compte. Ouvres-en une quand tu dois d\xE9cider\xA0: tu y trouves les principes, les versets avec leur texte et tes r\xE9flexions.",
+  "Move to a tab": "D\xE9placer dans un onglet",
+  "Move to the right sidebar": "D\xE9placer dans la barre lat\xE9rale droite",
+  "Move to the left sidebar": "D\xE9placer dans la barre lat\xE9rale gauche",
+  "Ideas": "Id\xE9es",
+  "Ideas \xB7 {title}": "Id\xE9es \xB7 {title}",
+  "Comment ideas": "Id\xE9es de commentaires",
+  "Ideas on these verses": "Id\xE9es sur ces versets",
+  "Ideas on the chapter": "Id\xE9es sur le chapitre",
+  "Ideas on the selected text": "Id\xE9es sur le texte s\xE9lectionn\xE9",
+  "Suggestion copied": "Id\xE9e copi\xE9e",
+  "searching the sources\u2026": "recherche dans les sources\u2026",
+  "Searching the sources\u2026": "Recherche dans les sources\u2026",
+  "Narrow": "\xC9troites",
+  "Unknown tool: {name}": "Outil inconnu\xA0: {name}",
+  "Study the word": "\xC9tudier le mot",
+  "Study": "\xC9tude",
+  "Watchtower Study": "\xC9tude de La Tour de Garde",
+  "Study/Talks\nStudy/Research": "\xC9tude/Discours\n\xC9tude/Recherches",
+  "1 downloaded": "1 t\xE9l\xE9charg\xE9",
+  "{n} downloaded": "{n} t\xE9l\xE9charg\xE9s",
+  "Remove {name}\u2026": "Enlever {name}\u2026",
+  "Can\u2019t load what\u2019s available to download.": "Impossible de charger la liste des t\xE9l\xE9chargements.",
+  "jw.org doesn\u2019t have this publication in {language}.": "jw.org n\u2019a pas cette publication en {language}.",
+  "jw.org has no EPUB of this publication in {language}.": "jw.org n\u2019a pas d\u2019EPUB de cette publication en {language}.",
+  "Awake!": "R\xE9veillez-vous\xA0!",
+  "Tablet and phone. Turn it off if scrolling feels jerky.": "Tablette et t\xE9l\xE9phone. D\xE9sactive-le si le d\xE9filement est saccad\xE9.",
+  "Theme": "Th\xE8me",
+  "Themes": "Th\xE8mes",
+  "Text copied": "Texte copi\xE9",
+  "Paragraph text not found.": "Texte du paragraphe introuvable.",
+  "Text of the New World Translation with References (1984 edition), with marginal references and footnotes, to compare with the Study Bible.": "Texte de la Traduction du monde nouveau (avec notes et r\xE9f\xE9rences), \xE9dition de 1995, avec les r\xE9f\xE9rences marginales et les notes en bas de page, \xE0 comparer avec la Bible d\u2019\xE9tude.",
+  'Text inserted with "Insert in note". Variables: {{link}}, {{ref}}, {{text}}.': 'Texte ins\xE9r\xE9 avec "Ins\xE9rer dans la note". Variables\xA0: {{link}}, {{ref}}, {{text}}.',
+  "Text not available.": "Texte non disponible.",
+  "Text not found.": "Texte introuvable.",
+  "SELECTED TEXT (the comments start from here): \xAB{focus}\xBB": "TEXTE S\xC9LECTIONN\xC9 (les commentaires partent d\u2019ici)\xA0: \xAB\xA0{focus}\xA0\xBB",
+  "SELECTED TEXT: \xAB{focus}\xBB": "TEXTE S\xC9LECTIONN\xC9\xA0: \xAB\xA0{focus}\xA0\xBB",
+  "plain text": "texte simple",
+  "Type": "Type",
+  "Titles": "Titres",
+  "Title": "Titre",
+  "Tap to open.": "Touche pour ouvrir.",
+  "Remove": "Enlever",
+  "Remove the publication": "Enlever la publication",
+  "Remove this issue": "Enlever ce num\xE9ro",
+  "Remove from the library?": "Enlever de la biblioth\xE8que\xA0?",
+  "Removed: {name}": "Enlev\xE9\xA0: {name}",
+  "Back to {ref}": "Retour \xE0 {ref}",
+  "Back to this week": "Revenir \xE0 cette semaine",
+  "Back to the paragraph": "Retour au paragraphe",
+  "Watchtower": "La Tour de Garde",
+  "Whole network": "Tout le r\xE9seau",
+  "All notes on the document": "Toutes les notes du document",
+  "All": "Tous",
+  "Last days": "Derniers jours",
+  'A "+" in the text: tap it to see the references.': 'Un "+" dans le texte\xA0: touche-le pour voir les r\xE9f\xE9rences.',
+  "One file per publication in {folder}.": "Un fichier par publication dans {folder}.",
+  "An example is a Bible account that shows a principle put into practice (or the opposite): people, places, and verses linked to what it teaches. Create it from here, from the Bible reader, or by selecting a passage with \u201CSCRABB: create an example from the selection\u201D.": "Un exemple est un r\xE9cit biblique qui montre un principe mis en pratique (ou le contraire)\xA0: des personnes, des lieux et des versets li\xE9s \xE0 ce qu\u2019il enseigne. Cr\xE9e-le ici, depuis le lecteur de la Bible, ou en s\xE9lectionnant un passage avec \xAB\xA0SCRABB\xA0: cr\xE9er un exemple \xE0 partir de la s\xE9lection\xA0\xBB.",
+  "A dot next to the verse number.": "Un point \xE0 c\xF4t\xE9 du num\xE9ro du verset.",
+  "A mark in the margin next to verses cited much more often than others.": "Un rep\xE8re dans la marge \xE0 c\xF4t\xE9 des versets cit\xE9s bien plus souvent que les autres.",
+  "A verse (john 3:16), a title, a topic\u2026 or a question": "Un verset (jean 3:16), un titre, un sujet\u2026 ou une question",
+  "A Bible verse (or a few verses) with study notes, references and the paragraphs of publications that cite it.": "Un verset de la Bible (ou quelques versets) avec les notes d\u2019\xE9tude, les r\xE9f\xE9rences et les paragraphes des publications qui le citent.",
+  "Another question\u2026": "Une autre question\u2026",
+  "An experience is a true story from our day (a life story, an account from a brother or sister) that shows a principle in real life. As with illustrations, here you see where you heard it and where you used it.": "Une exp\xE9rience est une histoire vraie de notre \xE9poque (une biographie, le r\xE9cit d\u2019un fr\xE8re ou d\u2019une s\u0153ur) qui montre un principe dans la vie r\xE9elle. Comme pour les illustrations, tu vois ici o\xF9 tu l\u2019as entendue et o\xF9 tu l\u2019as utilis\xE9e.",
+  "An illustration is a comparison or a short story that helps people understand an idea. Link it to the principles it explains; when you use it in a talk (\u201CSCRABB: insert an illustration\u2026\u201D) you see here where and when, so you don\u2019t repeat it.": "Une illustration est une comparaison ou une courte histoire qui aide \xE0 comprendre une id\xE9e. Lie-la aux principes qu\u2019elle explique\xA0; quand tu l\u2019utilises dans un discours (\xAB\xA0SCRABB\xA0: ins\xE9rer une illustration\u2026\xA0\xBB), tu vois ici o\xF9 et quand, pour ne pas la r\xE9p\xE9ter.",
+  "A fixed tab next to Files, Search, and Bookmarks.": "Un onglet fixe \xE0 c\xF4t\xE9 de Fichiers, Recherche et Marque-pages.",
+  "Use in the answer": "Utiliser dans la r\xE9ponse",
+  "Go to {ref}": "Aller \xE0 {ref}",
+  "Go to reference\u2026": "Aller \xE0 une r\xE9f\xE9rence\u2026",
+  "Go to\u2026": "Aller \xE0\u2026",
+  'They apply to all answers: ideas, questions, and Ask. E.g. "Short sentences and simple words, I\u2019m 14".': 'Elles valent pour toutes les r\xE9ponses\xA0: id\xE9es, questions et Demander. P.\xA0ex. "Des phrases courtes et des mots simples, j\u2019ai 14 ans".',
+  "Gospels and Acts": "\xC9vangiles et Actes",
+  "Miscellaneous": "Divers",
+  "Green": "Vert",
+  "Verses": "Versets",
+  "Verses in \xAB{name}\xBB": "Versets dans \xAB\xA0{name}\xA0\xBB",
+  "Verse copied": "Verset copi\xE9",
+  "Previous verse (\u2191)": "Verset pr\xE9c\xE9dent (\u2191)",
+  "Next verse (\u2193)": "Verset suivant (\u2193)",
+  "Nearby": "Proches",
+  "Videos": "Vid\xE9os",
+  "Purple": "Violet",
+  "Single view": "Vue unique",
+  "Tracts and invitations": "Tracts et invitations",
+  "Show": "Afficher",
+  "What's new": "Nouveaut\xE9s",
+  "What's new in Lampada": "Nouveaut\xE9s de Lampada",
+  "Installed version: {v}": "Version install\xE9e\xA0: {v}",
+  "Drag to change the width": "Fais glisser pour changer la largeur",
+  "Chapter outline": "Aper\xE7u du chapitre",
+  "Book outline": "Aper\xE7u du livre",
+  "This Bible has no book outlines.": "Cette Bible n\u2019a pas d\u2019aper\xE7u des livres.",
+  "Chapter {n}": "Chapitre {n}",
+  "Psalm": "Psaume",
+  "Image description": "Description de l\u2019image",
+  "The web page for Lampada {v} isn't ready yet: try again later.": "La page web de Lampada {v} n\u2019est pas encore pr\xEAte\xA0: r\xE9essaie plus tard.",
+  "{file} updated (version {v}).": "{file} mis \xE0 jour (version {v}).",
+  "Web page not downloaded: {msg}": "Page web non t\xE9l\xE9charg\xE9e\xA0: {msg}",
+  "Lampada web: update Lampada.html in the vault": "Lampada web\xA0: mettre \xE0 jour Lampada.html dans le coffre",
+  "Lampada web": "Lampada web",
+  "Puts {file} in the vault and updates it with every version. Synced (for example to OneDrive), it opens with a double click in Edge or Chrome on a computer without Obsidian: the same Lampada, with the same data.": "Place {file} dans le coffre et le met \xE0 jour \xE0 chaque version. Synchronis\xE9 (par exemple sur OneDrive), il s\u2019ouvre d\u2019un double-clic dans Edge ou Chrome sur un ordinateur sans Obsidian\xA0: le m\xEAme Lampada, avec les m\xEAmes donn\xE9es.",
+  "Update now": "Mettre \xE0 jour maintenant",
+  "Conversations": "Conversations",
+  "Conversation": "Conversation",
+  "New chat": "Nouvelle conversation",
+  "New Lampada tab": "Nouvel onglet Lampada",
+  "Yesterday": "Hier",
+  "Previous 7 days": "7 derniers jours",
+  "Previous 30 days": "30 derniers jours",
+  "Older": "Plus anciennes",
+  "Delete conversation": "Supprimer la conversation",
+  "Conversation deleted.": "Conversation supprim\xE9e.",
+  "Conversation not saved: {e}": "Conversation non enregistr\xE9e\xA0: {e}",
+  "Your conversations stay here, on your other devices too.": "Tes conversations restent ici, et aussi sur tes autres appareils.",
+  "What does the Bible teach about the resurrection?": "Qu\u2019enseigne la Bible sur la r\xE9surrection\xA0?",
+  "How can I overcome anxiety?": "Comment surmonter l\u2019anxi\xE9t\xE9\xA0?",
+  "Who was Melchizedek?": "Qui \xE9tait Melchis\xE9dech\xA0?",
+  "CHOSEN PARAGRAPH (the comments are about this one, not the other paragraphs of the question):": "PARAGRAPHE CHOISI (les commentaires portent sur celui-ci, pas sur les autres paragraphes de la question)\xA0:",
+  "PRINTED QUESTION, CONTEXT ONLY: {q}": "QUESTION IMPRIM\xC9E, UNIQUEMENT POUR LE CONTEXTE\xA0: {q}",
+  "Dig deeper": "Approfondir",
+  "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE est une marque d\xE9pos\xE9e appartenant exclusivement \xE0 Watch Tower Bible and Tract Society of Pennsylvania. Lampada est un projet ind\xE9pendant\xA0: il n\u2019est ni d\xE9tenu, ni g\xE9r\xE9, ni approuv\xE9 par Watch Tower. Tous les droits sur le contenu des publications restent \xE0 leurs propri\xE9taires respectifs.",
+  "Maps": "Cartes",
+  "Move the pin": "D\xE9placer le rep\xE8re",
+  "Pin on the map": "Placer sur la carte",
+  "Remove the pin": "Enlever le rep\xE8re",
+  "Loading maps\u2026": "Chargement des cartes\u2026",
+  "{n} places": "{n} lieux",
+  "1 place": "1 lieu",
+  "Interactive map": "Carte interactive",
+  "Approximate position, derived from the maps": "Position approximative, d\xE9duite des cartes",
+  "Relief": "Relief",
+  "Roman world": "Monde romain",
+  "Search for a place\u2026": "Chercher un lieu\u2026",
+  "No place matching \u201C{text}\u201D.": "Aucun lieu avec \xAB\xA0{text}\xA0\xBB.",
+  "Create the card": "Cr\xE9er la fiche",
+  "Interactive map: add coordinates": "Carte interactive\xA0: ajouter les coordonn\xE9es",
+  "From OpenBible.info open data (about 12 MB to download), checked against the Bible and these maps.": "D\u2019apr\xE8s les donn\xE9es ouvertes d\u2019OpenBible.info (environ 12\xA0Mo \xE0 t\xE9l\xE9charger), v\xE9rifi\xE9es avec la Bible et ces cartes.",
+  "Downloading places from OpenBible.info\u2026": "T\xE9l\xE9chargement des lieux depuis OpenBible.info\u2026",
+  "Reading the Bible\u2026": "Lecture de la Bible\u2026",
+  "Checking places against the maps\u2026": "Comparaison des lieux avec les cartes\u2026",
+  "Coordinates for {n} places.": "Coordonn\xE9es pour {n} lieux.",
+  "Coordinates not added: {error}": "Coordonn\xE9es non ajout\xE9es\xA0: {error}",
+  "Recalculate coordinates from OpenBible.info": "Recalculer les coordonn\xE9es avec OpenBible.info",
+  "Measure a route": "Mesurer un itin\xE9raire",
+  "Image not read: {file}": "Image non lue\xA0: {file}",
+  "Read the names on the maps": "Lire les noms sur les cartes",
+  "1 map to read, with the Mac's text recognition: it finds where the places are.": "1 carte \xE0 lire, avec la reconnaissance de texte du Mac\xA0: elle permet de trouver o\xF9 sont les lieux.",
+  "{n} maps to read, with the Mac's text recognition: it finds where the places are.": "{n} cartes \xE0 lire, avec la reconnaissance de texte du Mac\xA0: elle permet de trouver o\xF9 sont les lieux.",
+  "Reading the maps\u2026 {n} of {total}": "Lecture des cartes\u2026 {n} sur {total}",
+  "Read 1 map.": "1 carte lue.",
+  "Recalculate the coordinates to use them on the interactive map too.": "Recalcule les coordonn\xE9es pour les utiliser aussi sur la carte interactive.",
+  "Read {n} maps.": "{n} cartes lues.",
+  "Maps not read: {error}": "Cartes non lues\xA0: {error}",
+  "Create the place cards": "Cr\xE9er les fiches des lieux",
+  "1 place on the maps has no card yet.": "1 lieu des cartes n\u2019a pas encore de fiche.",
+  "{n} places on the maps have no card yet.": "{n} lieux des cartes n\u2019ont pas encore de fiche.",
+  "I'll create {n} \u201CPlace\u201D cards in the folder \u201C{folder}\u201D, with the other names and, where there is one, the Insight entry ({m}). The cards you already have don't change.": "Je vais cr\xE9er {n} fiches \xAB\xA0Lieu\xA0\xBB dans le dossier \xAB\xA0{folder}\xA0\xBB, avec les autres noms et, s\u2019il existe, l\u2019article d\u2019\xC9tude perspicace ({m}). Les fiches que tu as d\xE9j\xE0 ne changent pas.",
+  "Create {n} cards": "Cr\xE9er {n} fiches",
+  "Creating\u2026 {n} of {total}": "Cr\xE9ation\u2026 {n} sur {total}",
+  "Cards created: {n}.": "Fiches cr\xE9\xE9es\xA0: {n}.",
+  "less than a day": "moins d\u2019un jour",
+  "1 day": "1 jour",
+  "{n} days": "{n} jours",
+  "Point {n}": "Point {n}",
+  "Maps and places: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (public domain); Open-Meteo (CC BY 4.0); base maps Esri, DARE (CC BY 4.0) and OpenStreetMap (ODbL).": "Cartes et lieux\xA0: Leaflet (BSD)\xA0; OpenBible.info (CC BY 4.0)\xA0; Wikidata (CC0)\xA0; Natural Earth (domaine public)\xA0; Open-Meteo (CC BY 4.0)\xA0; fonds de carte Esri, DARE (CC BY 4.0) et OpenStreetMap (ODbL).",
+  "Base map": "Fond de carte",
+  "Measure": "Mesurer",
+  "Measure a route: tap places or any point": "Mesurer un itin\xE9raire\xA0: touche des lieux ou n\u2019importe quel point",
+  "Places": "Lieux",
+  "Show places": "Afficher les lieux",
+  "Hide places": "Masquer les lieux",
+  "Tap a place or any point.": "Touche un lieu ou n\u2019importe quel point.",
+  "Tap the places on the route, or any point on the map, one after another.": "Touche les lieux de l\u2019itin\xE9raire, ou n\u2019importe quel point de la carte, l\u2019un apr\xE8s l\u2019autre.",
+  "Route": "Itin\xE9raire",
+  "Remove last stop": "Enlever la derni\xE8re \xE9tape",
+  "Clear": "Effacer",
+  "by ship": "en bateau",
+  "on foot": "\xE0 pied",
+  "Switch: on foot or by ship": "Changer\xA0: \xE0 pied ou en bateau",
+  "{km} km as the crow flies": "{km}\xA0km \xE0 vol d\u2019oiseau",
+  "On foot: {days} (about {km} km of travel, 30 a day)": "\xC0 pied\xA0: {days} (environ {km}\xA0km de trajet, 30 par jour)",
+  "With a caravan or a family: {days} (20 km a day)": "Avec une caravane ou une famille\xA0: {days} (20\xA0km par jour)",
+  "By ship: {days}": "En bateau\xA0: {days}",
+  "By ship: {a} to {b} days, depending on the wind": "En bateau\xA0: de {a} \xE0 {b} jours, selon le vent",
+  "With donkeys or other pack animals: {days} (25 km a day)": "Avec des \xE2nes ou d\u2019autres b\xEAtes de somme\xA0: {days} (25\xA0km par jour)",
+  "With camels: {days} (40 km a day)": "Avec des chameaux\xA0: {days} (40\xA0km par jour)",
+  "Estimates using average speeds of the time: about 30 km a day on foot; loaded donkeys 24\u201330; camels 38\u201348; sailing ships 4\u20136 knots with a favourable wind, 2\u20132.5 against. The actual way is longer than a straight line (a quarter more over land). Ships usually did not sail from mid-November to mid-March.": "Estimations d\u2019apr\xE8s les vitesses moyennes de l\u2019\xE9poque\xA0: environ 30\xA0km par jour \xE0 pied\xA0; \xE2nes charg\xE9s, 24 \xE0 30\xA0; chameaux, 38 \xE0 48\xA0; voiliers, 4 \xE0 6 n\u0153uds par vent favorable, 2 \xE0 2,5 par vent contraire. Le trajet r\xE9el est plus long que la ligne droite (un quart de plus sur terre). En g\xE9n\xE9ral, les bateaux ne naviguaient pas de la mi-novembre \xE0 la mi-mars.",
+  "Measure from here": "Mesurer \xE0 partir d\u2019ici",
+  "No coordinates: {names}": "Sans coordonn\xE9es\xA0: {names}",
+  "Save to card\u2026": "Enregistrer dans la fiche\u2026",
+  "Climb {up} m, descent {down} m: from {da} m to {a} m (highest point {max} m, lowest {min} m).": "Mont\xE9e {up}\xA0m, descente {down}\xA0m\xA0: de {da}\xA0m \xE0 {a}\xA0m (point le plus haut {max}\xA0m, le plus bas {min}\xA0m).",
+  "Elevations: Open-Meteo (Copernicus terrain model). Short climbs are missed on long routes.": "Altitudes\xA0: Open-Meteo (mod\xE8le de terrain Copernicus). Sur les longs itin\xE9raires, les petites mont\xE9es n\u2019apparaissent pas.",
+  "Show elevation": "Afficher le d\xE9nivel\xE9",
+  "Looking up elevations\u2026": "Recherche des altitudes\u2026",
+  "Elevations not available: {error}": "Altitudes non disponibles\xA0: {error}",
+  "Route saved to \u201C{name}\u201D.": "Itin\xE9raire enregistr\xE9 dans \xAB\xA0{name}\xA0\xBB.",
+  "Save the route to an event card\u2026": "Enregistrer l\u2019itin\xE9raire dans la fiche d\u2019un \xE9v\xE9nement\u2026",
+  "Open on the interactive map": "Ouvrir sur la carte interactive",
+  "Places in the chapter": "Lieux du chapitre",
+  "Verses: {v}": "Versets\xA0: {v}",
+  "Tappable place names (preview)": "Noms de lieux \xE0 toucher (essai)",
+  "From {place} (v. {v}): {km} km as the crow flies, about {days} days on foot.": "Depuis {place} (v. {v})\xA0: {km}\xA0km \xE0 vol d\u2019oiseau, environ {days} jours \xE0 pied.",
+  "On 1 map": "Sur 1 carte",
+  "Modern town": "Ville moderne",
+  "Ruins": "Ruines",
+  "Near": "Pr\xE8s de",
+  "Area": "R\xE9gion",
+  "Country": "Pays",
+  "Continent": "Continent",
+  "Position": "Position",
+  "(confirmed by the maps)": "(confirm\xE9e par les cartes)",
+  "(from the verses where the name appears)": "(d\u2019apr\xE8s les versets o\xF9 le nom appara\xEEt)",
+  "Position: derived from the maps in the publications (approximate)": "Position\xA0: d\xE9duite des cartes des publications (approximative)",
+  "Place today": "Lieu actuel",
+  "Country and continent": "Pays et continent",
+  "(current de facto borders)": "(fronti\xE8res actuelles de fait)",
+  "area": "r\xE9gion",
+  "elevation": "altitude",
+  "Elevation": "Altitude",
+  "Europe": "Europe",
+  "Asia": "Asie",
+  "Africa": "Afrique",
+  "Looking up today\u2019s places (OpenBible.info, Wikidata)\u2026": "Recherche des lieux actuels (OpenBible.info, Wikidata)\u2026",
+  "From {place} (v. {v}): {km} km as the crow flies, {days} by ship.": "Depuis {place} (v. {v})\xA0: {km}\xA0km \xE0 vol d\u2019oiseau, {days} en bateau.",
+  "From {place} (v. {v}): {km} km as the crow flies, {a} to {b} days by ship.": "Depuis {place} (v. {v})\xA0: {km}\xA0km \xE0 vol d\u2019oiseau, de {a} \xE0 {b} jours en bateau.",
+  "On {n} maps": "Sur {n} cartes",
+  "Saved routes": "Itin\xE9raires enregistr\xE9s",
+  "Saved routes\u2026": "Itin\xE9raires enregistr\xE9s\u2026",
+  "All, by date": "Tous, par date",
+  "Colours from the oldest (purple) to the most recent (orange). Tap a route to measure it.": "Couleurs du plus ancien (violet) au plus r\xE9cent (orange). Touche un itin\xE9raire pour le mesurer.",
+  "Open the entry": "Ouvrir l\u2019article",
+  "This entry has no references.": "Cet article n\u2019a pas de r\xE9f\xE9rences.",
+  "In the account: {n} stops, {km} km as the crow flies; {a} to {b} days by ship.": "Dans le r\xE9cit\xA0: {n} \xE9tapes, {km}\xA0km \xE0 vol d\u2019oiseau\xA0; de {a} \xE0 {b} jours en bateau.",
+  "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot, plus {a} to {b} days by ship.": "Dans le r\xE9cit\xA0: {n} \xE9tapes, {km}\xA0km \xE0 vol d\u2019oiseau\xA0; environ {days} jours \xE0 pied, plus {a} \xE0 {b} jours en bateau.",
+  "Tap to remove it from the route": "Touche pour l\u2019enlever de l\u2019itin\xE9raire",
+  "Tap to put it back in the route": "Touche pour le remettre dans l\u2019itin\xE9raire",
+  "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "Dans le r\xE9cit\xA0: {n} \xE9tapes, {km}\xA0km \xE0 vol d\u2019oiseau\xA0; environ {days} jours \xE0 pied.",
+  "Research Guide": "Guide de recherche",
+  "All maps": "Toutes les cartes",
+  "Open the article": "Ouvrir l\u2019article",
+  "Tap the map where \u201C{name}\u201D is.": "Touche la carte \xE0 l\u2019endroit o\xF9 se trouve \xAB\xA0{name}\xA0\xBB.",
+  "Places on this map": "Lieux sur cette carte",
+  "\u201C{name}\u201D pinned on the map": "\xAB\xA0{name}\xA0\xBB plac\xE9 sur la carte",
+  "See": "Voir",
+  "The maps in your library with the places they show. Lampada finds the points where it can; you can mark or move them: the point stays in the place's card.": "Les cartes de ta biblioth\xE8que avec les lieux qu\u2019elles montrent. Lampada trouve les points quand c\u2019est possible\xA0; tu peux les placer ou les d\xE9placer\xA0: le point reste dans la fiche du lieu.",
+  "Search a map or a place\u2026": "Chercher une carte ou un lieu\u2026",
+  "No map with \u201C{text}\u201D.": "Aucune carte avec \xAB\xA0{text}\xA0\xBB.",
+  "No maps. Maps come from \u201CInsight on the Scriptures\u201D (with its \u201CIndex to Maps\u201D), from \u201CSee the Good Land\u201D and from the appendices of the study Bible: when they are in the Library, they show up here.": "Aucune carte. Les cartes viennent d\u2019\xAB\xA0\xC9tude perspicace des \xC9critures\xA0\xBB (avec son \xAB\xA0Index des cartes\xA0\xBB), de \xAB\xA0Voyez le bon pays\xA0\xBB et des appendices de la Bible d\u2019\xE9tude\xA0: quand ces publications sont dans la Biblioth\xE8que, les cartes apparaissent ici.",
+  "Mark it on the interactive map": "Le placer sur la carte interactive",
+  "marked by you": "plac\xE9 par toi",
+  "Place without a card": "Lieu sans fiche",
+  "Place with your card": "Lieu avec ta fiche",
+  "Point marked by you": "Point plac\xE9 par toi",
+  "Bigger: on 6 or more maps": "Plus grand\xA0: sur 6 cartes ou plus",
+  "Legend": "L\xE9gende",
+  "\xAB{name}\xBB has no point on the map yet.": "\xAB\xA0{name}\xA0\xBB n\u2019a pas encore de point sur la carte.",
+  "Mark it on the map": "Le placer sur la carte",
+  "Create the place and mark it": "Cr\xE9er le lieu et le placer",
+  "Copy highlights to another language": "Copier les surlignages dans une autre langue",
+  "Copy highlights to another language\u2026": "Copier les surlignages dans une autre langue\u2026",
+  "Statistical sentence-by-sentence alignment (Gale\u2013Church) with lexical anchors shared by both languages (names, numbers, quotes) and word interpolation between anchors. On-device, instant, offline.": "Alignement statistique phrase par phrase (Gale-Church) avec des ancres lexicales communes aux deux langues (noms, nombres, citations) et interpolation des mots entre les ancres. Sur l\u2019appareil, instantan\xE9, hors ligne.",
+  "Copied {n} highlights to {language}.": "{n} surlignages copi\xE9s en {language}.",
+  "Copying\u2026": "Copie\u2026",
+  "The AI is matching the words\u2026": "L\u2019IA associe les mots\u2026",
+  "Semantic alignment with a language model: matches words by meaning even when the translation changes order and structure. Every result is verified against the target text; if it doesn\u2019t match, statistical alignment is used. A single request for the whole text, with the model chosen in settings.": "Alignement s\xE9mantique avec un mod\xE8le de langage\xA0: associe les mots par leur sens, m\xEAme quand la traduction change l\u2019ordre et la structure. Chaque r\xE9sultat est v\xE9rifi\xE9 dans le texte cible\xA0; s\u2019il ne correspond pas, l\u2019alignement statistique est utilis\xE9. Une seule requ\xEAte pour tout le texte, avec le mod\xE8le choisi dans les param\xE8tres.",
+  "Precise, with AI": "Pr\xE9cise, avec l\u2019IA",
+  "This text isn\u2019t available in {language}.": "Ce texte n\u2019est pas disponible en {language}.",
+  "Needs an OpenRouter key: Settings \u2192 Lampada \u2192 Artificial intelligence.": "Il faut une cl\xE9 OpenRouter\xA0: Param\xE8tres \u2192 Lampada \u2192 IA.",
+  "Fast": "Rapide",
+  "{n} approximate (the AI didn\u2019t find the words).": "{n} approximatifs (l\u2019IA n\u2019a pas trouv\xE9 les mots).",
+  "{n} were already there.": "{n} \xE9taient d\xE9j\xE0 l\xE0.",
+  "{n} highlights {where}. In the other language you\u2019ll find them with the same color, also in the JW Library\xAE backup.": "{n} surlignages {where}. Dans l\u2019autre langue, tu les retrouveras avec la m\xEAme couleur, y compris dans la sauvegarde JW Library\xAE.",
+  "There are no highlights in this chapter.": "Il n\u2019y a pas de surlignages dans ce chapitre.",
+  "There\u2019s no Bible in another language: download one with \u201CDownload the Bible\u201D.": "Il n\u2019y a pas de Bible dans une autre langue\xA0: t\xE9l\xE9charges-en une avec \xAB\xA0T\xE9l\xE9charger la Bible\xA0\xBB.",
+  "in this chapter": "dans ce chapitre",
+  "There are no highlights in this document.": "Il n\u2019y a pas de surlignages dans ce document.",
+  "in this document": "dans ce document",
+  "In {language} only part of this text is here, without the parts you highlighted.": "En {language}, seule une partie de ce texte est ici, sans les passages que tu as surlign\xE9s.",
+  "On your answer": "Sur ta r\xE9ponse",
+  "Translate into {language}": "Traduire en {language}",
+  "Translation into {language}": "Traduction en {language}",
+  "Write your answer in the field first.": "\xC9cris d\u2019abord ta r\xE9ponse dans le champ.",
+  "writing\u2026": "\xE9criture\u2026",
+  "Replace": "Remplacer",
+  "Add below": "Ajouter en dessous",
+  "Copied": "Copi\xE9",
+  "Forward": "Suivant",
+  "Go to Library": "Aller \xE0 la Biblioth\xE8que",
+  "Go to Bible": "Aller \xE0 la Bible",
+  "Show the {n} already in References": "Afficher les {n} d\xE9j\xE0 dans R\xE9f\xE9rences",
+  "Hide the {n} already in References": "Masquer les {n} d\xE9j\xE0 dans R\xE9f\xE9rences",
+  "Note not deleted: {error}": "Note non supprim\xE9e\xA0: {error}",
+  "Read without downloading": "Lire sans t\xE9l\xE9charger",
+  "Read only: not saved, it disappears when you close Obsidian.": "Lecture seule\xA0: rien n\u2019est enregistr\xE9, tout dispara\xEEt quand tu fermes Obsidian.",
+  "\u201C{sym}\u201D is ready to read.": "\xAB\xA0{sym}\xA0\xBB est pr\xEAt \xE0 lire.",
+  "Other languages\u2026": "Autres langues\u2026",
+  "Search among {n} languages\u2026": "Chercher parmi {n} langues\u2026"
 };
 
 // src/lang/it.js
@@ -4944,12 +7142,1331 @@ Rispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":[
   "Note not deleted: {error}": "Nota non eliminata: {error}",
   "Read without downloading": "Leggi senza scaricare",
   "Read only: not saved, it disappears when you close Obsidian.": "Solo lettura: non \xE8 salvata, chiudendo Obsidian sparisce.",
-  "\u201C{sym}\u201D is ready to read.": "\xAB{sym}\xBB \xE8 pronta da leggere."
+  "\u201C{sym}\u201D is ready to read.": "\xAB{sym}\xBB \xE8 pronta da leggere.",
+  "Other languages\u2026": "Altre lingue\u2026",
+  "Search among {n} languages\u2026": "Cerca tra {n} lingue\u2026"
 };
 
+// src/lang/pt.js
+var pt_default = {
+  '\nThe search also finds paragraphs from the user\u2019s personal notes (sources \xAB\u2026\xBB without \xB6, with "(My note)"): use them if they help, but say when something comes from their notes and not from a publication.': '\nA busca tamb\xE9m encontra par\xE1grafos das anota\xE7\xF5es pessoais do usu\xE1rio (fontes \xAB\u2026\xBB sem \xB6, com "(Minha nota)"): use-os se ajudarem, mas diga quando algo vier das anota\xE7\xF5es dele e n\xE3o de uma publica\xE7\xE3o.',
+  "\u2026and {n} more": "\u2026e mais {n}",
+  "\u201CJohn 3:16\u201D instead of \u201CJoh 3:16\u201D in the links created.": "\u201CJo\xE3o 3:16\u201D em vez de \u201CJo 3:16\u201D nos links criados.",
+  "\u201CJoh 3:16\u201D or \u201CPsalm 23:1-4\u201D even as plain text (short abbreviations with a capital letter).": "\u201CJo 3:16\u201D ou \u201CSalmo 23:1-4\u201D tamb\xE9m como texto simples (abrevia\xE7\xF5es curtas com letra mai\xFAscula).",
+  "\u201C{name}\u201D: its notes and images will be deleted from the vault. Your personal notes and highlights stay. You can download it again.": "\u201C{name}\u201D: as notas e imagens dela ser\xE3o exclu\xEDdas do cofre. Suas anota\xE7\xF5es pessoais e seus destaques ficam. Voc\xEA pode baix\xE1-la de novo.",
+  "\u201C{sym}\u201D isn\u2019t available: check the symbol, or the issue isn\u2019t out yet.": "\u201C{sym}\u201D n\xE3o est\xE1 dispon\xEDvel: confira o s\xEDmbolo, ou a edi\xE7\xE3o ainda n\xE3o saiu.",
+  "\u201C{title}\u201D is already here, from a more complete source: I won\u2019t replace it.": "\u201C{title}\u201D j\xE1 est\xE1 aqui, de uma fonte mais completa: n\xE3o vou substituir.",
+  "({n} are your notes)": "({n} s\xE3o anota\xE7\xF5es suas)",
+  "(cites {ref})": "(cita {ref})",
+  "({n} shown)": "(mostrando {n})",
+  "(Each comment starts from a specific verse of the reading, named at the beginning, and adds a detail that makes it valuable: a study note, a marginal reference, or a publication that cites it. Three different verses.)": "(Cada coment\xE1rio parte de um vers\xEDculo espec\xEDfico da leitura, mencionado no in\xEDcio, e acrescenta um detalhe que o torna valioso: uma nota de estudo, uma refer\xEAncia cruzada ou uma publica\xE7\xE3o que o cita. Tr\xEAs vers\xEDculos diferentes.)",
+  "(see article)": "(veja o artigo)",
+  "{da}\u2013{a} B.C.E.": "{da}\u2013{a} AEC",
+  "{da}\u2013{a} C.E.": "{da}\u2013{a} EC",
+  "{date} \xB7 public edition": "{date} \xB7 edi\xE7\xE3o para o p\xFAblico",
+  "{ev} highlights, {seg} bookmarks, {note} notes with Bible references.": "{ev} destaques, {seg} marcadores, {note} anota\xE7\xF5es com refer\xEAncias b\xEDblicas.",
+  "{language} \xB7 not downloaded": "{language} \xB7 n\xE3o baixado",
+  "Download in {language} (with the Bible)": "Baixar em {language} (com a B\xEDblia)",
+  "{n} B.C.E.": "{n} AEC",
+  "{n} articles": "{n} artigos",
+  "{n} covers added": "{n} capas adicionadas",
+  "{n} documents": "{n} documentos",
+  "{n} new documents to add": "{n} documentos novos para adicionar",
+  "{n} C.E.": "{n} EC",
+  "{n} highlights": "{n} destaques",
+  "{n} Bible highlights": "{n} destaques na B\xEDblia",
+  "{n} Bible highlights (+{local} created in Obsidian, kept)": "{n} destaques na B\xEDblia (+{local} criados no Obsidian, mantidos)",
+  "{n} highlights on publications in the vault": "{n} destaques em publica\xE7\xF5es do cofre",
+  "{n} sources left out because too long": "{n} fontes deixadas de fora por serem longas demais",
+  "{n} notes": "{n} anota\xE7\xF5es",
+  "{n} notes already there, skipped": "{n} anota\xE7\xF5es que j\xE1 existiam, ignoradas",
+  "{n} Bible notes ({files} files)": "{n} anota\xE7\xF5es da B\xEDblia ({files} arquivos)",
+  "{n} publication notes ({files} files)": "{n} anota\xE7\xF5es das publica\xE7\xF5es ({files} arquivos)",
+  "{n} issues": "{n} edi\xE7\xF5es",
+  "{n} issues \xB7 {m} articles": "{n} edi\xE7\xF5es \xB7 {m} artigos",
+  "{n} publications": "{n} publica\xE7\xF5es",
+  "{n} references converted to links": "{n} refer\xEAncias convertidas em links",
+  "{n} answers": "{n} respostas",
+  "{n} bookmarks": "{n} marcadores",
+  "{n} verses": "{n} vers\xEDculos",
+  "{n}/{total} answers": "{n}/{total} respostas",
+  "{n}\xD7 \xB7 last {date}": "{n}\xD7 \xB7 \xFAltima {date}",
+  "{name}: reading only the parts needed\u2026": "{name}: lendo s\xF3 as partes necess\xE1rias\u2026",
+  "{par} linked to {name}": "{par} vinculado a {name}",
+  "{path} contains no Bible books.": "{path} n\xE3o cont\xE9m livros da B\xEDblia.",
+  "{ref} \xB7 cited in {n} publications": "{ref} \xB7 citado em {n} publica\xE7\xF5es",
+  "{ref} linked to {name}": "{ref} vinculado a {name}",
+  "{title}, {issue}: searching\u2026": "{title}, {issue}: buscando\u2026",
+  "+ Add note": "+ Adicionar nota",
+  "+ link": "+ vincular",
+  "+ Link to another card": "+ Vincular a outra ficha",
+  "+ Tag": "+ Tag",
+  "1 document": "1 documento",
+  "1 highlight": "1 destaque",
+  "1 note": "1 anota\xE7\xE3o",
+  "1 reference converted to a link": "1 refer\xEAncia convertida em link",
+  "1 verse": "1 vers\xEDculo",
+  "2 levels": "2 n\xEDveis",
+  "Side": "Ao lado",
+  "Left": "\xC0 esquerda",
+  "B.C.E. | C.E.": "AEC | EC",
+  "Midweek meeting": "Reuni\xE3o do meio de semana",
+  "This week\u2019s meetings": "Reuni\xF5es desta semana",
+  "Update the index": "Atualizar o \xEDndice",
+  "Add": "Adicionar",
+  "Add experience": "Adicionar experi\xEAncia",
+  "Add illustration": "Adicionar ilustra\xE7\xE3o",
+  "Add example": "Adicionar exemplo",
+  "Add bookmark": "Adicionar marcador",
+  "Added: {list}": "Adicionadas: {list}",
+  "You help one of Jehovah\u2019s Witnesses prepare for meetings and study the Bible and the publications.\nYou receive the paragraphs (or verses) being discussed, sometimes with the whole article or the Bible chapter, and numbered sources [F1], [F2]\u2026: paragraphs, verses, study notes, footnotes, marginal references, paragraphs of publications that cite the scriptures, personal notes. The sources may be in two lists (those of the article and those for this request), with the same numbering.\nUse ONLY the sources given. Don\u2019t add information, interpretations or explanations that aren\u2019t there.\nThe TASK at the end of the message says what to do and in what format to answer.": "Voc\xEA ajuda uma Testemunha de Jeov\xE1 a se preparar para as reuni\xF5es e a estudar a B\xEDblia e as publica\xE7\xF5es.\nVoc\xEA recebe os par\xE1grafos (ou vers\xEDculos) em quest\xE3o, \xE0s vezes com o artigo inteiro ou o cap\xEDtulo da B\xEDblia, e fontes numeradas [F1], [F2]\u2026: par\xE1grafos, vers\xEDculos, notas de estudo, notas de rodap\xE9, refer\xEAncias cruzadas, par\xE1grafos de publica\xE7\xF5es que citam os textos b\xEDblicos, anota\xE7\xF5es pessoais. As fontes podem estar em duas listas (as do artigo e as desta solicita\xE7\xE3o), com a mesma numera\xE7\xE3o.\nUse SOMENTE as fontes fornecidas. N\xE3o acrescente informa\xE7\xF5es, interpreta\xE7\xF5es nem explica\xE7\xF5es que n\xE3o estejam nelas.\nA TAREFA no final da mensagem diz o que fazer e em que formato responder.",
+  'You help one of Jehovah\u2019s Witnesses study the Bible and the publications in their library (The Watchtower, Awake!, books, brochures, Insight on the Scriptures, the Study Bible with notes, the Meeting Workbook\u2026).\nYou find information with the tools:\n- cerca: search by WORDS (not by meaning) in the paragraphs of the publications. Use 2-4 important words at a time, in the language of the publications, without articles or whole sentences. Do several searches with synonyms and different forms (e.g. "anxiety", then "worries distress"). A word ending in * finds all the words that start that way (e.g. "forgiv*").\n- versetto: a Bible verse with its study notes, marginal references and the paragraphs of publications that cite it.\nDo at least 2 searches before answering (at most 6). If the results are off topic, change the words.\nThen answer in simple, clear English, in plain text (no headings, bold or other formatting; a dash at the start of a line only for a list).\n- Use ONLY what the sources you found say; don\u2019t add your own information.\n- After each statement put the source in square brackets: [F3] or [F3, F7].\n- If the sources aren\u2019t enough to answer, say so clearly.': 'Voc\xEA ajuda uma Testemunha de Jeov\xE1 a estudar a B\xEDblia e as publica\xE7\xF5es da biblioteca dela (A Sentinela, Despertai!, livros, brochuras, Estudo Perspicaz das Escrituras, a B\xEDblia de Estudo com notas, a Apostila Vida e Minist\xE9rio\u2026).\nVoc\xEA encontra as informa\xE7\xF5es com as ferramentas:\n- cerca: busca por PALAVRAS (n\xE3o por significado) nos par\xE1grafos das publica\xE7\xF5es. Use 2-4 palavras importantes por vez, no idioma das publica\xE7\xF5es, sem artigos nem frases inteiras. Fa\xE7a v\xE1rias buscas com sin\xF4nimos e formas diferentes (p. ex. "ansiedade", depois "preocupa\xE7\xF5es afli\xE7\xE3o"). Uma palavra que termina com * encontra todas as que come\xE7am assim (p. ex. "perdoa*").\n- versetto: um vers\xEDculo da B\xEDblia com as notas de estudo, as refer\xEAncias cruzadas e os par\xE1grafos das publica\xE7\xF5es que o citam.\nFa\xE7a pelo menos 2 buscas antes de responder (no m\xE1ximo 6). Se os resultados n\xE3o tiverem a ver com o assunto, mude as palavras.\nDepois responda em portugu\xEAs do Brasil simples e claro, em texto simples (sem t\xEDtulos, negrito nem outra formata\xE7\xE3o; um travess\xE3o no in\xEDcio da linha s\xF3 para listas).\n- Use SOMENTE o que dizem as fontes encontradas; n\xE3o acrescente informa\xE7\xF5es suas.\n- Depois de cada afirma\xE7\xE3o, coloque a fonte entre colchetes: [F3] ou [F3, F7].\n- Se as fontes n\xE3o bastarem para responder, diga isso claramente.',
+  "Alignment": "Alinhamento",
+  "More actions": "Mais a\xE7\xF5es",
+  "More options": "Mais op\xE7\xF5es",
+  "Other publications": "Outras publica\xE7\xF5es",
+  "Guidelines": "Orienta\xE7\xF5es",
+  "School materials": "Material para as escolas",
+  "Outlines": "Esbo\xE7os",
+  "Other": "Outros",
+  "Nothing yet.": "Ainda n\xE3o h\xE1 nada.",
+  "Yearbooks": "Anu\xE1rios",
+  "Cancel": "Cancelar",
+  "Cancelled.": "Cancelado.",
+  "Preview on hover": "Pr\xE9via ao passar o mouse",
+  "Recently opened": "Abertos recentemente",
+  "Apostles": "Ap\xF3stolos",
+  "App": "App",
+  "Study notes": "Notas de estudo",
+  "Notes##free": "Anota\xE7\xF5es livres",
+  "open": "abrir",
+  "Open": "Abrir",
+  "Open at paragraph {n}": "Abrir no par\xE1grafo {n}",
+  "Open references in a separate pane": "Abrir as refer\xEAncias em um painel separado",
+  "Open the chapter in JW Library\xAE": "Abrir o cap\xEDtulo no JW Library\xAE",
+  "Open the file": "Abrir o arquivo",
+  "Open the current file in the reader": "Abrir o arquivo atual no leitor",
+  "Open the markdown file": "Abrir o arquivo markdown",
+  "Open the verse after quoting it": "Abrir o vers\xEDculo depois de cit\xE1-lo",
+  "Open settings": "Abrir as configura\xE7\xF5es",
+  "Open in JW Library\xAE": "Abrir no JW Library\xAE",
+  "Languages side by side: {language}": "Idiomas lado a lado: {language}",
+  "In columns": "Em colunas",
+  "Under each paragraph": "Abaixo de cada par\xE1grafo",
+  "Interlinear, sentence by sentence": "Interlinear, frase por frase",
+  "Show another language alongside": "Mostrar outro idioma ao lado",
+  "This language only": "S\xF3 este idioma",
+  "Alongside: {language}": "Ao lado: {language}",
+  "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Se voc\xEA mudar o nome, os links para a ficha nas outras notas s\xE3o atualizados (quando a atualiza\xE7\xE3o de links est\xE1 ativada no Obsidian).",
+  "Other names": "Outros nomes",
+  "Comma-separated: you can also find and link the card by these names.": "Separados por v\xEDrgulas: voc\xEA tamb\xE9m encontra e vincula a ficha por estes nomes.",
+  "The Insight article on this entry: \u201CChoose\u2026\u201D finds it in the library.": "O verbete do Estudo Perspicaz sobre este assunto: \u201CEscolher\u2026\u201D o procura na biblioteca.",
+  "Choose\u2026": "Escolher\u2026",
+  "Tap again to delete": "Toque de novo para excluir",
+  "Card deleted: {name}": "Ficha exclu\xEDda: {name}",
+  "There is already a note \u201C{name}\u201D in this folder.": "J\xE1 existe uma nota \u201C{name}\u201D nesta pasta.",
+  "Insight is not in the library: import it, or type the link by hand.": "O Estudo Perspicaz n\xE3o est\xE1 na biblioteca: importe-o ou digite o link \xE0 m\xE3o.",
+  "Search an Insight entry\u2026": "Busque um verbete do Estudo Perspicaz\u2026",
+  "Circa: approximate date (c.)": "Cerca de: data aproximada (c.)",
+  "When they were born, it happened or it began. Without a year the card is not on the Timeline. The switch adds \u201Cc.\u201D.": "Quando nasceu, aconteceu ou come\xE7ou. Sem o ano, a ficha n\xE3o aparece na Linha do tempo. O bot\xE3o acrescenta \u201Cc.\u201D.",
+  "Optional: end of the period or of the life. The switch adds \u201Cc.\u201D.": "Opcional: fim do per\xEDodo ou da vida. O bot\xE3o acrescenta \u201Cc.\u201D.",
+  "+ field": "+ campo",
+  "Other cards linked to this one. \xD7 removes the link.": "Outras fichas vinculadas a esta. \xD7 remove o v\xEDnculo.",
+  "Other fields": "Outros campos",
+  "Category": "Categoria",
+  "Links": "V\xEDnculos",
+  "Date and Timeline": "Data e Linha do tempo",
+  "List and study": "Lista e estudo",
+  "Optional, shown next to the date: e.g. \u201Creigned 11 years\u201D. \u201Cfuturo\u201D puts the card at the end of the Timeline.": "Opcional, aparece ao lado da data: p. ex. \u201Creinou 11 anos\u201D. \u201Cfuturo\u201D coloca a ficha no fim da Linha do tempo.",
+  "Group in the list, if the card is not linked to a theme.": "Grupo na lista, se a ficha n\xE3o estiver vinculada a um tema.",
+  "The field \u201C{name}\u201D already exists.": "O campo \u201C{name}\u201D j\xE1 existe.",
+  "Could not save the card: {error}": "N\xE3o foi poss\xEDvel salvar a ficha: {error}",
+  "The order must be a number.": "A ordem precisa ser um n\xFAmero.",
+  "The start year is missing.": "Falta o ano de in\xEDcio.",
+  "Edit \u201C{name}\u201D": "Editar \u201C{name}\u201D",
+  "Shown under the card title.": "Aparece abaixo do t\xEDtulo da ficha.",
+  "No cards with a date. Open a person or an event and tap \u201CEdit\u201D.": "Nenhuma ficha com data. Abra um personagem ou um acontecimento e toque em \u201CEditar\u201D.",
+  "Number: position in the list (lowest first).": "N\xFAmero: posi\xE7\xE3o na lista (os menores primeiro).",
+  "New field": "Novo campo",
+  "Order": "Ordem",
+  "Paragraphs of publications. Add them from the Library with \u201CLink to SCRABB\u201D.": "Par\xE1grafos de publica\xE7\xF5es. Adicione-os pela Biblioteca com \u201CVincular ao SCRABB\u201D.",
+  "This card has no date yet: tap it and choose \u201CEdit\u201D.": "Esta ficha ainda n\xE3o tem data: toque nela e escolha \u201CEditar\u201D.",
+  "Card updated: {name}": "Ficha atualizada: {name}",
+  "Date text": "Texto da data",
+  "One per line, e.g. Romans 12:19": "Um por linha, p. ex. Romanos 12:19",
+  "name, e.g. esito": "nome, p. ex. resultado",
+  "value": "valor",
+  "year": "ano",
+  "Until": "At\xE9",
+  "Year": "Ano",
+  "B.C.E.": "AEC",
+  "C.E.": "EC",
+  "Lane": "Faixa",
+  "Timeline row where it appears.": "Faixa da Linha do tempo em que aparece.",
+  "Automatic": "Autom\xE1tica",
+  "Write the year (a number, not 0).": "Digite o ano (um n\xFAmero, diferente de 0).",
+  "\u201CUntil\u201D comes before the start year.": "\u201CAt\xE9\u201D vem antes do ano de in\xEDcio.",
+  "Show the verse in a popup": "Mostrar o vers\xEDculo em uma janela pop-up",
+  "Open in the left sidebar": "Abrir na barra lateral esquerda",
+  "Open in the right sidebar": "Abrir na barra lateral direita",
+  "Clicking a verse in a note": "Clicar em um vers\xEDculo em uma nota",
+  "What happens when you click a Bible reference in one of your notes (e.g. \u201CEphesians 4:16\u201D). \u2318/Ctrl-click opens JW Library\xAE (or Lampada, if you choose JW Library\xAE here).": "O que acontece quando voc\xEA clica em uma refer\xEAncia b\xEDblica em uma nota sua (p. ex. \u201CEf\xE9sios 4:16\u201D). \u2318/Ctrl-clique abre o JW Library\xAE (ou o Lampada, se voc\xEA escolher o JW Library\xAE aqui).",
+  "Open in Lampada": "Abrir no Lampada",
+  "Open in a new tab": "Abrir em uma nova aba",
+  "Open in a tab": "Abrir em uma aba",
+  "Open the Bible": "Abrir a B\xEDblia",
+  "Open the Bible in a tab": "Abrir a B\xEDblia em uma aba",
+  "Open the Bible in the right sidebar": "Abrir a B\xEDblia na barra lateral direita",
+  "Open the Bible in the left sidebar": "Abrir a B\xEDblia na barra lateral esquerda",
+  "Open the library": "Abrir a biblioteca",
+  "Open the library (publications)": "Abrir a biblioteca (publica\xE7\xF5es)",
+  "Open the note": "Abrir a nota",
+  "Open the publication": "Abrir a publica\xE7\xE3o",
+  "Open here": "Abrir aqui",
+  "Open the card in SCRABB": "Abrir a ficha no SCRABB",
+  "Open Lampada": "Abrir o Lampada",
+  "Open Lampada (Bible, Library, SCRABB, Ask)": "Abrir o Lampada (B\xEDblia, Biblioteca, SCRABB, Perguntar)",
+  "Open in the notes file": "Abrir no arquivo de anota\xE7\xF5es",
+  "Open in reader": "Abrir no leitor",
+  "Open in the Bible reader": "Abrir no leitor da B\xEDblia",
+  "Open the reference under the cursor in the reader": "Abrir no leitor a refer\xEAncia sob o cursor",
+  "Open in the Bible": "Abrir na B\xEDblia",
+  "Open in the library": "Abrir na biblioteca",
+  "Open note": "Abrir nota",
+  "open to download the schedule": "abra para baixar a programa\xE7\xE3o",
+  "First open a note to insert the verse into.": "Primeiro abra uma nota para inserir o vers\xEDculo.",
+  "Open SCRABB": "Abrir o SCRABB",
+  "Open: {title}": "Abrir: {title}",
+  "Open it with JW Library\xAE (on the phone from the Files app, on the Mac with AirDrop or from the folder) and choose \u201CRestore\u201D.": "Abra-o com o JW Library\xAE (no celular, pelo app Arquivos; no Mac, com o AirDrop ou pela pasta) e escolha \u201CRestaurar\u201D.",
+  "Opening the backup\u2026": "Abrindo o backup\u2026",
+  "Opening\u2026": "Abrindo\u2026",
+  "Orange": "Laranja",
+  "Airy": "Amplo",
+  "Articles": "Artigos",
+  "Articles from jw.org": "Artigos do jw.org",
+  "ARTICLE: {title}": "ARTIGO: {title}",
+  "Text appearance": "Apar\xEAncia do texto",
+  "Text appearance\u2026": "Apar\xEAncia do texto\u2026",
+  "Atkinson Hyperlegible (most readable)": "Atkinson Hyperlegible (a mais leg\xEDvel)",
+  "Warning: ": "Aten\xE7\xE3o: ",
+  "Trigger": "Gatilho",
+  "Backup created:": "Backup criado:",
+  "Right sidebar": "Barra lateral direita",
+  "Left sidebar": "Barra lateral esquerda",
+  "Bible": "B\xEDblia",
+  "Bible not found: download or import it.": "B\xEDblia n\xE3o encontrada: baixe ou importe uma.",
+  "Bible, {ref}": "B\xEDblia, {ref}",
+  "Bible, Library or SCRABB": "B\xEDblia, Biblioteca ou SCRABB",
+  "Bible, Library, SCRABB, and Ask in a single tab, with one Back button. The icons in the left bar change at the next start.": "B\xEDblia, Biblioteca, SCRABB e Perguntar em uma \xFAnica aba, com um s\xF3 bot\xE3o Voltar. Os \xEDcones da barra esquerda mudam na pr\xF3xima vez que voc\xEA abrir o Obsidian.",
+  "Bibles": "B\xEDblias",
+  "Library": "Biblioteca",
+  "Library not available: {msg}": "Biblioteca n\xE3o dispon\xEDvel: {msg}",
+  "Blue": "Azul",
+  "c. {date}": "c. {date}",
+  "Deleting\u2026": "Excluindo\u2026",
+  "Song": "C\xE2ntico",
+  "Chapter": "Cap\xEDtulo",
+  "Appendix": "Ap\xEAndice",
+  "Previous chapter": "Cap\xEDtulo anterior",
+  "Previous chapter (\u2190)": "Cap\xEDtulo anterior (\u2190)",
+  "Next chapter": "Pr\xF3ximo cap\xEDtulo",
+  "Next chapter (\u2192)": "Pr\xF3ximo cap\xEDtulo (\u2192)",
+  "Font": "Fonte",
+  "Theme font": "Fonte do tema",
+  "Font, size, line spacing, theme, and pages are set from the reader\u2019s Aa panel.": "Fonte, tamanho, espa\xE7amento entre linhas, tema e p\xE1ginas s\xE3o ajustados no painel Aa do leitor.",
+  "Loading cards\u2026": "Carregando as fichas\u2026",
+  "Loading\u2026": "Carregando\u2026",
+  "Loading the schedule\u2026": "Carregando a programa\xE7\xE3o\u2026",
+  "Loading notes\u2026": "Carregando as anota\xE7\xF5es\u2026",
+  "Paper": "Papel",
+  "Cards folder": "Pasta das fichas",
+  "Folder for your notes and data": "Pasta das suas anota\xE7\xF5es e dados",
+  "Folders Ask also searches": "Pastas em que o Perguntar tamb\xE9m busca",
+  "Center: ": "Centro: ",
+  "Find missing covers": "Buscar capas que faltam",
+  "Look for the next issues of the periodicals you already have.": "Busca as pr\xF3ximas edi\xE7\xF5es das revistas que voc\xEA j\xE1 tem.",
+  "Search in {name}\u2026": "Buscar em {name}\u2026",
+  "Check for new issues": "Verificar novas edi\xE7\xF5es",
+  "Search or ask": "Buscar ou perguntar",
+  "Search or ask (Bible, publications, paragraphs, SCRABB, notes, AI)\u2026": "Buscar ou perguntar (B\xEDblia, publica\xE7\xF5es, par\xE1grafos, SCRABB, anota\xE7\xF5es, IA)\u2026",
+  "Search or ask: a verse, a title, a topic, a question\u2026": "Busque ou pergunte: um vers\xEDculo, um t\xEDtulo, um assunto, uma pergunta\u2026",
+  "Search everywhere": "Buscar em tudo",
+  "Searches by words in the paragraphs of the publications. Returns the most relevant paragraphs as sources [F\u2026].": "Busca por palavras nos par\xE1grafos das publica\xE7\xF5es. Retorna os par\xE1grafos mais relevantes como fontes [F\u2026].",
+  "Search for a publication or a title\u2026": "Busque uma publica\xE7\xE3o ou um t\xEDtulo\u2026",
+  "Search for a SCRABB card\u2026": "Busque uma ficha SCRABB\u2026",
+  "Searching {n} paragraphs in {docs} documents": "Buscando em {n} par\xE1grafos de {docs} documentos",
+  "Looking for the Bible\u2026": "Procurando a B\xEDblia\u2026",
+  "Looking up the word\u2026": "Procurando a palavra\u2026",
+  "Searching the verses\u2026": "Buscando nos vers\xEDculos\u2026",
+  "Searching the verses\u2026 {p}%": "Buscando nos vers\xEDculos\u2026 {p}%",
+  "Looking for new issues\u2026": "Procurando novas edi\xE7\xF5es\u2026",
+  "Searching: {w}": "Buscando: {w}",
+  "Searching\u2026": "Buscando\u2026",
+  "What do we learn from {ref}?": "O que aprendemos de {ref}?",
+  "OpenRouter key": "Chave do OpenRouter",
+  "Invalid OpenRouter key ({msg})": "Chave do OpenRouter inv\xE1lida ({msg})",
+  "Ask": "Perguntar",
+  "Ask the library": "Perguntar \xE0 biblioteca",
+  "Ask the library (AI)": "Perguntar \xE0 biblioteca (IA)",
+  "Ask the publications something\u2026": "Pergunte algo \xE0s publica\xE7\xF5es\u2026",
+  "Ask something about this paragraph\u2026": "Pergunte algo sobre este par\xE1grafo\u2026",
+  "Ask something about this verse\u2026": "Pergunte algo sobre este vers\xEDculo\u2026",
+  "close": "fechar",
+  "Close": "Fechar",
+  "See earlier updates": "Ver atualiza\xE7\xF5es anteriores",
+  "p.": "p\xE1g.",
+  "video not found": "v\xEDdeo n\xE3o encontrado",
+  "Video quality": "Qualidade do v\xEDdeo",
+  "Full screen": "Tela cheia",
+  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "N\xE3o foi poss\xEDvel abrir o v\xEDdeo ({msg}). Se voc\xEA est\xE1 sem internet, tente de novo quando tiver conex\xE3o.",
+  "Close the suggestions": "Fechar as sugest\xF5es",
+  "Cited in": "Citado em",
+  "Click on a Bible reference": "Clicar em uma refer\xEAncia b\xEDblica",
+  "Click: card \xB7 double-click: put in the center \xB7 drag: move \xB7 \u2318-click: open the note": "Clique: ficha \xB7 clique duplo: colocar no centro \xB7 arrastar: mover \xB7 \u2318-clique: abrir a nota",
+  "Link": "Vincular",
+  "Link \u201C{name}\u201D to\u2026": "Vincular \u201C{name}\u201D a\u2026",
+  "Link \u201C{text}\u201D to\u2026": "Vincular \u201C{text}\u201D a\u2026",
+  "Link {par} to a card (illustration, principle, person\u2026)": "Vincular {par} a uma ficha (ilustra\xE7\xE3o, princ\xEDpio, personagem\u2026)",
+  "Link {ref} to\u2026": "Vincular {ref} a\u2026",
+  "Link to SCRABB": "Vincular ao SCRABB",
+  "Link to a SCRABB card": "Vincular a uma ficha SCRABB",
+  "Link to a SCRABB card\u2026": "Vincular a uma ficha SCRABB\u2026",
+  "Link to\u2026": "Vincular a\u2026",
+  "Link not found: {link}": "Link n\xE3o encontrado: {link}",
+  "Linked to": "Vinculada a",
+  "Linked to {name}": "Vinculado a {name}",
+  "As in citations: symbol, then year and month of the issue.": "Como nas cita\xE7\xF5es: s\xEDmbolo, depois ano e m\xEAs da edi\xE7\xE3o.",
+  "Same as Obsidian": "Igual ao Obsidian",
+  "Short comment: a short, direct comment that answers the question.\nOn a scripture: a comment that shows how one of the cited scriptures answers the question.\nExtra detail: a comment with an enriching detail, taken from the study notes, the references or the publications that cite the scriptures.\nPractical application: a comment on how to apply the point of the paragraph in everyday life.\nBible example: a comment with a Bible example or character that illustrates the point, taken from the sources.": "Coment\xE1rio curto: um coment\xE1rio curto e direto que responde \xE0 pergunta.\nSobre um texto b\xEDblico: um coment\xE1rio que mostra como um dos textos b\xEDblicos citados responde \xE0 pergunta.\nUm detalhe a mais: um coment\xE1rio com um detalhe enriquecedor, tirado das notas de estudo, das refer\xEAncias ou das publica\xE7\xF5es que citam os textos b\xEDblicos.\nAplica\xE7\xE3o pr\xE1tica: um coment\xE1rio sobre como aplicar o ponto do par\xE1grafo no dia a dia.\nExemplo b\xEDblico: um coment\xE1rio com um exemplo ou personagem da B\xEDblia que ilustra o ponto, tirado das fontes.",
+  "Compact": "Compacto",
+  "TASK:": "TAREFA:",
+  "Completed: {date}": "Conclu\xEDdo: {date}",
+  "jw.org terms of use": "termos de uso do jw.org",
+  "Compare the parallel accounts": "Comparar os relatos paralelos",
+  "Continue reading": "Continuar lendo",
+  "Continue in the publication\u2026": "Continuar na publica\xE7\xE3o\u2026",
+  "Convert Bible references to links (line or selection)": "Converter refer\xEAncias b\xEDblicas em links (linha ou sele\xE7\xE3o)",
+  "Convert all Bible references in the note to links": "Converter todas as refer\xEAncias b\xEDblicas da nota em links",
+  "Converting\u2026": "Convertendo\u2026",
+  "Covers not downloaded: {err}": "Capas n\xE3o baixadas: {err}",
+  "Covers not downloaded: {msg}": "Capas n\xE3o baixadas: {msg}",
+  "Copy": "Copiar",
+  "Copy link": "Copiar link",
+  "Copy text": "Copiar texto",
+  "What it should do": "O que deve fazer",
+  "What do you want in the suggestions?": "O que voc\xEA quer nas sugest\xF5es?",
+  "Create": "Criar",
+  "Create \u201C{name}\u201D": "Criar \u201C{name}\u201D",
+  "Create backup": "Criar backup",
+  "Create the index": "Criar o \xEDndice",
+  "Create the card \u201C{name}\u201D": "Criar a ficha \u201C{name}\u201D",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Cria um novo arquivo .jwlibrary a partir de \u201C{name}\u201D{device}, acrescentando as mudan\xE7as feitas no Obsidian: destaques ({n} para exportar) e anota\xE7\xF5es escritas ou alteradas nos blocos do JW Library\xAE.",
+  "Creation": "Cria\xE7\xE3o",
+  "OpenRouter credit used up ({msg})": "Cr\xE9dito do OpenRouter esgotado ({msg})",
+  "Creating the file\u2026": "Criando o arquivo\u2026",
+  "Creating the index\u2026": "Criando o \xEDndice\u2026",
+  "Timeline": "Linha do tempo",
+  "Q: {q}\nA: {a}": "P: {q}\nR: {a}",
+  "To link to a principle": "Para vincular a um princ\xEDpio",
+  "From an EPUB file": "De um arquivo EPUB",
+  "Data and backup": "Dados e backup",
+  "Flood": "Dil\xFAvio",
+  "Size": "Tamanho",
+  "Available after you import a backup.": "Dispon\xEDvel depois que voc\xEA importar um backup.",
+  "Document": "Documento",
+  "Very long document: open it in a tab.": "Documento muito longo: abra-o em uma aba.",
+  "Previous document": "Documento anterior",
+  "Next document": "Pr\xF3ximo documento",
+  "Question": "Pergunta",
+  "question {n}": "pergunta {n}",
+  "QUESTION TO COMMENT ON: {q}": "PERGUNTA A COMENTAR: {q}",
+  "review question: the answer sums up the point of the article it\u2019s about; look for it in the paragraphs": "pergunta de recapitula\xE7\xE3o: a resposta resume o ponto do artigo de que ela trata; procure-a nos par\xE1grafos",
+  "PRINTED QUESTION FOR THESE PARAGRAPHS: {q}": "PERGUNTA IMPRESSA PARA ESTES PAR\xC1GRAFOS: {q}",
+  "QUESTION: {q}": "PERGUNTA: {q}",
+  "PREVIOUS QUESTIONS AND ANSWERS:": "PERGUNTAS E RESPOSTAS ANTERIORES:",
+  "Where the Bible opens. You can also move it from the reader\u2019s \u22EF menu.": "Onde a B\xEDblia abre. Voc\xEA tamb\xE9m pode mov\xEA-la pelo menu \u22EF do leitor.",
+  "Where new cards are created (one subfolder per type). Cards are recognized anywhere by the \u201Ctipo\u201D field.": "Onde as novas fichas s\xE3o criadas (uma subpasta por tipo). As fichas s\xE3o reconhecidas em qualquer lugar pelo campo \u201Ctipo\u201D.",
+  "Two pages": "Duas p\xE1ginas",
+  "and {n} more": "e mais {n}",
+  "This is the Bible you\u2019re using: choose another one before removing it.": "Esta \xE9 a B\xEDblia que voc\xEA est\xE1 usando: escolha outra antes de remov\xEA-la.",
+  "Delete": "Excluir",
+  "Error: {e}": "Erro: {e}",
+  "Error: {msg}": "Erro: {msg}",
+  'E.g. "John 3:16" or "Psalm 23:1-4".': 'P. ex. "Jo\xE3o 3:16" ou "Salmo 23:1-4".',
+  "E.g. @joh 3:16 inserts a link or a quote. Empty = off.": "P. ex. @jo 3:16 insere um link ou uma cita\xE7\xE3o. Vazio = desativado.",
+  "E.g. John 3:16, Psalm 23, 1 John 4:8, Jude 5": "P. ex. Jo\xE3o 3:16, Salmo 23, 1 Jo\xE3o 4:8, Judas 5",
+  "E.g. a comment that starts from the picture, for a child": "P. ex. um coment\xE1rio que parta da imagem, para uma crian\xE7a",
+  "Exile": "Ex\xEDlio",
+  "Exodus": "\xCAxodo",
+  "Experience": "Experi\xEAncia",
+  "Experiences": "Experi\xEAncias",
+  "Export JW Library\xAE backup": "Exportar backup do JW Library\xAE",
+  "Export JW Library\xAE backup\u2026": "Exportar backup do JW Library\xAE\u2026",
+  "Export\u2026": "Exportar\u2026",
+  "Tags": "Tags",
+  "Events": "Acontecimentos",
+  "Events and periods of Bible history, with the dates from Insight: open them in the Timeline to see them in their time.": "Acontecimentos e per\xEDodos da hist\xF3ria b\xEDblica, com as datas do Estudo Perspicaz: abra-os na Linha do tempo para v\xEA-los na \xE9poca deles.",
+  "Event": "Acontecimento",
+  "Highlight: {color}": "Destacar: {color}",
+  "Bible highlights": "Destaques na B\xEDblia",
+  "Highlights: {added} new, {updated} changed, {deleted} deleted": "Destaques: {added} novos, {updated} alterados, {deleted} exclu\xEDdos",
+  "Highlights\u2026": "Destaques\u2026",
+  "Helps explain": "Ajuda a entender",
+  "Optional, for the light bulb and Ask. It stays on this device.": "Opcional, para a l\xE2mpada e o Perguntar. Fica neste aparelho.",
+  "Optional, symbol of a single publication: w = The Watchtower, g = Awake!, it = Insight, nwtsty = Study Bible, mwb = Meeting Workbook; note = personal notes only.": "Opcional, s\xEDmbolo de uma \xFAnica publica\xE7\xE3o: w = A Sentinela, g = Despertai!, it = Estudo Perspicaz, nwtsty = B\xEDblia de Estudo, mwb = Apostila Vida e Minist\xE9rio; note = s\xF3 as anota\xE7\xF5es pessoais.",
+  "Done.": "Pronto.",
+  "Chapter file not found: {path}": "Arquivo do cap\xEDtulo n\xE3o encontrado: {path}",
+  "Document file not found.": "Arquivo do documento n\xE3o encontrado.",
+  "Filter tags\u2026": "Filtrar tags\u2026",
+  "Filter\u2026": "Filtrar\u2026",
+  "end": "fim",
+  "source": "fonte",
+  "Sources": "Fontes",
+  "ARTICLE SOURCES:": "FONTES DO ARTIGO:",
+  "SOURCES FOR THIS REQUEST:": "FONTES PARA ESTA SOLICITA\xC7\xC3O:",
+  "SOURCES:": "FONTES:",
+  "It works: {m}": "Funciona: {m}",
+  "Future": "Futuro",
+  "Jesus": "Jesus",
+  "Jesus and the congregation": "Jesus e a congrega\xE7\xE3o",
+  "Yellow": "Amarelo",
+  "Judges": "Ju\xEDzes",
+  "Justified": "Justificado",
+  "Glossary": "Gloss\xE1rio",
+  "Meeting Workbook": "Apostila",
+  "Meeting Workbook, {week}": "Apostila, {week}",
+  "The books of the Bible: writer, period, themes, and the examples they contain.": "Os livros da B\xEDblia: escritor, per\xEDodo, temas e os exemplos que cont\xEAm.",
+  "Bible characters: who they were, when they lived, the examples and lessons they teach, the verses, and where you spoke about them. From here you can also open them in the Timeline, the Map, and Insight.": "Personagens b\xEDblicos: quem eram, quando viveram, os exemplos e as li\xE7\xF5es que ensinam, os vers\xEDculos e onde voc\xEA falou sobre eles. Daqui voc\xEA tamb\xE9m pode abri-los na Linha do tempo, no Mapa e no Estudo Perspicaz.",
+  "The file comes straight from jw.org. By downloading it you accept the ": "O arquivo vem direto do jw.org. Ao baix\xE1-lo, voc\xEA aceita os ",
+  "The file isn\u2019t a valid archive.": "O arquivo n\xE3o \xE9 um arquivo compactado v\xE1lido.",
+  "The file isn\u2019t an EPUB.": "O arquivo n\xE3o \xE9 um EPUB.",
+  "The model didn\u2019t give an answer": "O modelo n\xE3o deu uma resposta",
+  "The model didn\u2019t return readable comments": "O modelo n\xE3o retornou coment\xE1rios leg\xEDveis",
+  "The model didn\u2019t return a readable answer": "O modelo n\xE3o retornou uma resposta leg\xEDvel",
+  "The verse number is underlined.": "O n\xFAmero do vers\xEDculo aparece sublinhado.",
+  "the site replied with error {code}.": "o site respondeu com o erro {code}.",
+  "The site doesn\u2019t allow downloading only part of the file.": "O site n\xE3o permite baixar s\xF3 uma parte do arquivo.",
+  "the verse": "o vers\xEDculo",
+  "Illustration": "Ilustra\xE7\xE3o",
+  "Illustrations": "Ilustra\xE7\xF5es",
+  "Image": "Imagem",
+  "Image on {ref}": "Imagem de {ref}",
+  "Image from the schedule": "Imagem da programa\xE7\xE3o",
+  "Image after {where}": "Imagem depois de {where}",
+  "Import JW Library\xAE backup": "Importar backup do JW Library\xAE",
+  "Import JW Library\xAE backup\u2026": "Importar backup do JW Library\xAE\u2026",
+  "Import publications": "Importar publica\xE7\xF5es",
+  "Import a backup\u2026": "Importar um backup\u2026",
+  "Import an EPUB\u2026": "Importar um EPUB\u2026",
+  "Import\u2026": "Importar\u2026",
+  "Imported: {title}": "Importada: {title}",
+  "Import from \u201C{file}\u201D complete:": "Importa\xE7\xE3o de \u201C{file}\u201D conclu\xEDda:",
+  "Can\u2019t open the Bible": "N\xE3o foi poss\xEDvel abrir a B\xEDblia",
+  "Couldn\u2019t create the card: {error}": "N\xE3o foi poss\xEDvel criar a ficha: {error}",
+  "Mark verses with study notes": "Marcar os vers\xEDculos com notas de estudo",
+  "index from {date}": "\xEDndice de {date}",
+  "Notes index": "\xCDndice das anota\xE7\xF5es",
+  "Index not created: {e}": "\xCDndice n\xE3o criado: {e}",
+  "Index ready: {n} paragraphs in {s} s": "\xCDndice pronto: {n} par\xE1grafos em {s} s",
+  "Indexes and research guides": "\xCDndices e guias de pesquisa",
+  "Indexing notes\u2026": "Indexando as anota\xE7\xF5es\u2026",
+  "Back": "Voltar",
+  "Midweek": "Meio de semana",
+  "Zoom in": "Ampliar",
+  "Expand or shrink": "Ampliar ou reduzir",
+  "start": "in\xEDcio",
+  "Teaches": "Ensina",
+  "Insert link": "Inserir link",
+  "Insert link + text": "Inserir link + texto",
+  "Insert into the open note": "Inserir na nota aberta",
+  "Insert verse\u2026": "Inserir vers\xEDculo\u2026",
+  "Inserted into {note}": "Inserido em {note}",
+  "AI": "IA",
+  "Line spacing": "Espa\xE7amento entre linhas",
+  "USER\u2019S INSTRUCTIONS (they apply to the style; they don\u2019t change the reply format or how sources are used):": "INSTRU\xC7\xD5ES DO USU\xC1RIO (valem para o estilo; n\xE3o mudam o formato da resposta nem o uso das fontes):",
+  "Personal instructions": "Instru\xE7\xF5es pessoais",
+  "the AI searches the publications and answers with sources": "a IA busca nas publica\xE7\xF5es e responde com as fontes",
+  "The Bible is already here (\u201C{title}\u201D).": "A B\xEDblia j\xE1 est\xE1 aqui (\u201C{title}\u201D).",
+  "the content language has changed: update the index": "o idioma do conte\xFAdo mudou: atualize o \xEDndice",
+  "The Watchtower": "A Sentinela",
+  "Your answer": "Sua resposta",
+  "Lampada as an app": "Lampada como app",
+  "Lampada: found the Bible in \u201C{folder}\u201D": "Lampada: B\xEDblia encontrada em \u201C{folder}\u201D",
+  "Wide": "Largas",
+  "the note folders have changed: update the index": "as pastas de anota\xE7\xF5es mudaram: atualize o \xEDndice",
+  "Notes on verses and, in JW Library/, highlights, bookmarks, answers, and reading position.": "Anota\xE7\xF5es dos vers\xEDculos e, em JW Library/, destaques, marcadores, respostas e posi\xE7\xE3o de leitura.",
+  'The items that appear when you tap the light bulb in the "Your answer" field. With {risposta} in the prompt, the item works on the text you wrote in the field, not on the article.': 'As op\xE7\xF5es que aparecem quando voc\xEA toca na l\xE2mpada no campo "Sua resposta". Com {risposta} no prompt, a op\xE7\xE3o trabalha com o texto que voc\xEA escreveu no campo, n\xE3o com o artigo.',
+  "Read more": "Ler mais",
+  "Read all": "Ler tudo",
+  "Reading {ref}\u2026": "Lendo {ref}\u2026",
+  "Reading the starting backup\u2026": "Lendo o backup inicial\u2026",
+  "Reading the notes: {i}/{n}\u2026": "Lendo as anota\xE7\xF5es: {i}/{n}\u2026",
+  "Reading the publications: {i}/{n}\u2026": "Lendo as publica\xE7\xF5es: {i}/{n}\u2026",
+  "Reading notes and highlights\u2026": "Lendo anota\xE7\xF5es e destaques\u2026",
+  "Letters": "Cartas",
+  "Reading": "Leitura",
+  "Bible reading": "Leitura da B\xEDblia",
+  "Bible reading for the week: {ref}": "Leitura da B\xEDblia da semana: {ref}",
+  "Reading: two pages side by side (on/off)": "Leitura: duas p\xE1ginas lado a lado (sim/n\xE3o)",
+  "Lesson": "Li\xE7\xE3o",
+  "Books": "Livros",
+  "Books of the Bible": "Livros da B\xEDblia",
+  "Books and chapters": "Livros e cap\xEDtulos",
+  "Poetic books": "Livros po\xE9ticos",
+  "Prophetic books": "Livros prof\xE9ticos",
+  "Historical books": "Livros hist\xF3ricos",
+  "Book": "Livro",
+  "Book {n} not found": "Livro {n} n\xE3o encontrado",
+  "Language": "Idioma",
+  "Language of Lampada\u2019s texts. Commands change at the next start.": "Idioma dos textos do Lampada. Os comandos mudam na pr\xF3xima vez que voc\xEA abrir o Obsidian.",
+  "Publication language": "Idioma das publica\xE7\xF5es",
+  "Publication language: {language}": "Idioma das publica\xE7\xF5es: {language}",
+  "Link copied": "Link copiado",
+  "Literata (book serif)": "Literata (serifada, de livro)",
+  "Noto (Serif for the Bible, Sans for publications)": "Noto (Serif para a B\xEDblia, Sans para as publica\xE7\xF5es)",
+  "Bible places: who lived there, what happened there, and the verses that mention them.": "Lugares b\xEDblicos: quem morou l\xE1, o que aconteceu l\xE1 e os vers\xEDculos que os mencionam.",
+  "Place": "Lugar",
+  "Place: {place}": "Lugar: {place}",
+  "never used": "nunca usada",
+  "Never used. Insert it in a talk with \u201CSCRABB: insert an illustration\u2026\u201D.": "Nunca usada. Insira-a em um discurso com \u201CSCRABB: inserir uma ilustra\xE7\xE3o\u2026\u201D.",
+  "The library index is missing: create it from Ask the library \u2192 Create the index.": "Falta o \xEDndice da biblioteca: crie-o em Perguntar \xE0 biblioteca \u2192 Criar o \xEDndice.",
+  "The OpenRouter key is missing: Settings \u2192 Lampada \u2192 AI.": "Falta a chave do OpenRouter: Configura\xE7\xF5es \u2192 Lampada \u2192 IA.",
+  "Map": "Mapa",
+  "Margins": "Margens",
+  "Media": "M\xEDdias",
+  "less than 1 min": "menos de 1 min",
+  "While you type, this plus a few letters (e.g. ++humil) links a card. Empty = off.": "Enquanto voc\xEA digita, isto mais algumas letras (p. ex. ++humil) vincula uma ficha. Vazio = desativado.",
+  "Hides Obsidian\u2019s bars while you use Lampada. They come back when you open a note or with the \u2922 button.": "Oculta as barras do Obsidian enquanto voc\xEA usa o Lampada. Elas voltam quando voc\xEA abre uma nota ou com o bot\xE3o \u2922.",
+  "Merriweather (screen serif)": "Merriweather (serifada, de tela)",
+  "My note": "Minha nota",
+  "My note \u201C{name}\u201D (cites {ref})": "Minha nota \u201C{name}\u201D (cita {ref})",
+  "MY NOTES ON THESE PARAGRAPHS:": "MINHAS ANOTA\xC7\xD5ES SOBRE ESTES PAR\xC1GRAFOS:",
+  "Our Kingdom Ministry": "Minist\xE9rio do Reino",
+  "App mode": "Modo app",
+  "Menu": "Menu",
+  "App mode (hides Obsidian)": "Modo app (oculta o Obsidian)",
+  "App mode: hide Obsidian around Lampada (on/off)": "Modo app: ocultar o Obsidian em volta do Lampada (sim/n\xE3o)",
+  "Examples": "Exemplos",
+  "Example": "Exemplo",
+  "AI model": "Modelo de IA",
+  "Insert template": "Modelo de inser\xE7\xE3o",
+  "model ready": "modelo pronto",
+  "Edit": "Editar",
+  "Show the whole document": "Mostrar o documento inteiro",
+  "Show references (+)": "Mostrar as refer\xEAncias (+)",
+  "Show the verses cited in this note": "Mostrar os vers\xEDculos citados nesta nota",
+  "Shows the text of the verse.": "Mostra o texto do vers\xEDculo.",
+  "Show link lines": "Mostrar as linhas de v\xEDnculo",
+  "Show study panel": "Mostrar o painel de estudo",
+  "Show all ({n})##f": "Mostrar todas ({n})",
+  "Show all ({n})": "Mostrar todos ({n})",
+  "Show all": "Mostrar tudo",
+  "Show/hide study panel": "Mostrar/ocultar o painel de estudo",
+  "Hide the bars while scrolling": "Ocultar as barras ao rolar",
+  "Hide link lines": "Ocultar as linhas de v\xEDnculo",
+  "Hide study panel": "Ocultar o painel de estudo",
+  "In the reader\u2019s bookmarks.": "Nos marcadores do leitor.",
+  "The backup doesn\u2019t contain the notes database (userData.db).": "O backup n\xE3o cont\xE9m o banco de dados das anota\xE7\xF5es (userData.db).",
+  "The EPUB doesn\u2019t contain the Bible.": "O EPUB n\xE3o cont\xE9m a B\xEDblia.",
+  "The EPUB has no documents to import.": "O EPUB n\xE3o tem documentos para importar.",
+  "In the Bible": "Na B\xEDblia",
+  "Download publications": "Baixar publica\xE7\xF5es",
+  "Download {title}": "Baixar {title}",
+  "From an EPUB file\u2026": "De um arquivo EPUB\u2026",
+  "Format": "Formato",
+  "Download format": "Formato dos downloads",
+  "If a publication isn\u2019t available in this format, Lampada tries the other one.": "Se uma publica\xE7\xE3o n\xE3o estiver dispon\xEDvel neste formato, o Lampada tenta o outro.",
+  "More\u2026": "Mais\u2026",
+  "Not downloaded": "N\xE3o baixadas",
+  "Nothing here.": "Nada aqui.",
+  "Not loaded. Try again later.": "N\xE3o carregou. Tente de novo mais tarde.",
+  "From a file ({types})\u2026": "De um arquivo ({types})\u2026",
+  "This file can\u2019t be imported: choose a {types} file.": "N\xE3o \xE9 poss\xEDvel importar este arquivo: escolha um arquivo {types}.",
+  "w26.01, lff\u2026 or a link": "w26.01, lff\u2026 ou um link",
+  "Symbol or link": "S\xEDmbolo ou link",
+  "The symbol as in citations (year and month for issues), or the link to an article.": "O s\xEDmbolo como nas cita\xE7\xF5es (ano e m\xEAs para as edi\xE7\xF5es) ou o link de um artigo.",
+  "I don\u2019t know what to download from this link.": "N\xE3o sei o que baixar deste link.",
+  "Listen to the chapter": "Ouvir o cap\xEDtulo",
+  "Play": "Ouvir",
+  "Pause": "Pausar",
+  "Speed": "Velocidade",
+  "Audio not available: {msg}": "\xC1udio n\xE3o dispon\xEDvel: {msg}",
+  "There\u2019s no audio for this chapter.": "Este cap\xEDtulo n\xE3o tem \xE1udio.",
+  "Box": "Quadro",
+  "Download publications\u2026": "Baixar publica\xE7\xF5es\u2026",
+  "Check again": "Verificar de novo",
+  "New: {title}": "Novo: {title}",
+  "Latest issues": "\xDAltimas edi\xE7\xF5es",
+  "Categories": "Categorias",
+  "In my notes": "Nas minhas notas",
+  "In the personal verse notes ({folder}).": "Nas anota\xE7\xF5es pessoais dos vers\xEDculos ({folder}).",
+  "No study material for this verse.": "N\xE3o h\xE1 notas de estudo para este vers\xEDculo.",
+  "No examples or illustrations yet. Add a Bible account to imitate, or a comparison that helps explain the idea.": "Ainda n\xE3o h\xE1 exemplos nem ilustra\xE7\xF5es. Adicione um relato b\xEDblico para imitar ou uma compara\xE7\xE3o que ajude a entender a ideia.",
+  "No new issues.": "Nenhuma edi\xE7\xE3o nova.",
+  "No paragraphs found: try other words.": "Nenhum par\xE1grafo encontrado: tente outras palavras.",
+  "No Bible reference on this line.": "Nenhuma refer\xEAncia b\xEDblica nesta linha.",
+  "No Bible references found in this note.": "Nenhuma refer\xEAncia b\xEDblica encontrada nesta nota.",
+  "No references to convert.": "Nenhuma refer\xEAncia para converter.",
+  "No results.": "Nenhum resultado.",
+  "No bookmarks.": "Nenhum marcador.",
+  "No verses": "Nenhum vers\xEDculo",
+  "No verse with this word.": "Nenhum vers\xEDculo com esta palavra.",
+  "no printed question: comment on the main point of the given paragraphs": "sem pergunta impressa: comente o ponto principal dos par\xE1grafos indicados",
+  "No tags: import a JW Library\xAE backup or add #tags in the note blocks.": "Nenhuma tag: importe um backup do JW Library\xAE ou adicione #tags nos blocos das anota\xE7\xF5es.",
+  "No notes on this document.": "Nenhuma anota\xE7\xE3o neste documento.",
+  "No notes, cards, or scriptures on this paragraph. Select some text to highlight it or link it to a SCRABB card.": "Nenhuma anota\xE7\xE3o, ficha ou texto b\xEDblico neste par\xE1grafo. Selecione um trecho para destac\xE1-lo ou vincul\xE1-lo a uma ficha SCRABB.",
+  "No new covers found": "Nenhuma capa nova encontrada",
+  "No cards found": "Nenhuma ficha encontrada",
+  "No cards.": "Nenhuma ficha.",
+  "Nothing new on this verse (it may already be among the sources).": "Nada de novo sobre este vers\xEDculo (talvez ele j\xE1 esteja entre as fontes).",
+  "Name": "Nome",
+  "Full book name": "Nome completo do livro",
+  "Missing name": "Falta o nome",
+  "Name on openrouter.ai/models. Empty = {m}.": "Nome em openrouter.ai/models. Vazio = {m}.",
+  "Failed: {why}": "N\xE3o deu certo: {why}",
+  "Not found: {folders}": "N\xE3o encontradas: {folders}",
+  "Can\u2019t find the publication symbol.": "N\xE3o encontro o s\xEDmbolo da publica\xE7\xE3o.",
+  "Normal": "Normal",
+  "Normal##plural": "Normais",
+  "note": "nota",
+  "Note": "Nota",
+  "Study note on {ref}": "Nota de estudo de {ref}",
+  "Footnote": "Nota de rodap\xE9",
+  "Note not saved: {error}": "Anota\xE7\xE3o n\xE3o salva: {error}",
+  "Note on this verse": "Anota\xE7\xE3o sobre este vers\xEDculo",
+  "Note on the selected text": "Anota\xE7\xE3o sobre o texto selecionado",
+  "Not in the library: opens in JW Library\xAE.": "N\xE3o est\xE1 na biblioteca: abre no JW Library\xAE.",
+  "The library only has an excerpt of this document, without the cited part.": "A biblioteca s\xF3 tem um trecho deste documento, sem a parte citada.",
+  "Open on jw.org": "Abrir no jw.org",
+  "The library only has an excerpt of \u201C{title}\u201D, without the cited part. Tap to open it on jw.org.": "A biblioteca s\xF3 tem um trecho de \u201C{title}\u201D, sem a parte citada. Toque para abrir no jw.org.",
+  "Notes": "Anota\xE7\xF5es",
+  "JW Library\xAE notes": "Anota\xE7\xF5es do JW Library\xAE",
+  "Study notes##bible": "Notas de estudo",
+  "Footnotes": "Notas de rodap\xE9",
+  "Footnotes on {ref}": "Notas de rodap\xE9 de {ref}",
+  "JW Library\xAE notes##short": "Anota\xE7\xF5es JW Library\xAE",
+  "Bible notes": "Anota\xE7\xF5es da B\xEDblia",
+  "Bible notes: {i}/{n}\u2026": "Anota\xE7\xF5es da B\xEDblia: {i}/{n}\u2026",
+  "Publication notes": "Anota\xE7\xF5es das publica\xE7\xF5es",
+  "Publication notes: {i}/{n}\u2026": "Anota\xE7\xF5es das publica\xE7\xF5es: {i}/{n}\u2026",
+  "Notes, highlights, and bookmarks from a .jwlibrary file.": "Anota\xE7\xF5es, destaques e marcadores de um arquivo .jwlibrary.",
+  "Notes: {added} new, {updated} changed": "Anota\xE7\xF5es: {added} novas, {updated} alteradas",
+  "Notes\u2026": "Anota\xE7\xF5es\u2026",
+  "Night": "Noite",
+  "new": "nova",
+  "New conversation": "Nova conversa",
+  "New card": "Nova ficha",
+  "New SCRABB card": "Nova ficha SCRABB",
+  "New issues": "Novas edi\xE7\xF5es",
+  "New": "Novo",
+  "New .jwlibrary with the changes made here, starting from \u201C{name}\u201D.": "Um novo .jwlibrary com as mudan\xE7as feitas aqui, a partir de \u201C{name}\u201D.",
+  "new {type}": "{type}: nova ficha",
+  "Today": "Hoje",
+  "Today (week, resume, bookmarks)": "Hoje (semana, continuar, marcadores)",
+  "Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library\xAE). You can also change it from the Library and the books page.": "Cada idioma tem sua pr\xF3pria biblioteca, com sua B\xEDblia e seus destaques (as respostas valem para todos, como no JW Library\xAE). Voc\xEA tamb\xE9m pode mudar o idioma na Biblioteca e na p\xE1gina dos livros.",
+  'Besides the publications. One per line, from the vault root (e.g. "Study/Talks"). After a change, press "Update the index" in Ask, from the computer.': 'Al\xE9m das publica\xE7\xF5es. Uma por linha, a partir da raiz do cofre (p. ex. "Estudo/Discursos"). Depois de uma mudan\xE7a, clique em "Atualizar o \xEDndice" no Perguntar, pelo computador.',
+  "OpenRouter replied {status}": "O OpenRouter respondeu {status}",
+  "Brochures and booklets": "Brochuras e livretos",
+  "Order of the sections when you tap a verse. The tabs at the top follow the same order.": "Ordem das se\xE7\xF5es quando voc\xEA toca em um vers\xEDculo. As abas no alto seguem a mesma ordem.",
+  "Default order": "Ordem padr\xE3o",
+  "Page {i} of {n}": "P\xE1gina {i} de {n}",
+  "Page not loaded: {msg}": "P\xE1gina n\xE3o carregada: {msg}",
+  "Pages": "P\xE1ginas",
+  "Verse panel": "Painel do vers\xEDculo",
+  "par. {n}": "par\xE1g. {n}",
+  "Open the study panel": "Abrir o painel de estudo",
+  "PARAGRAPHS FOR THE QUESTION: {p}": "PAR\xC1GRAFOS DA PERGUNTA: {p}",
+  "Paragraphs from publications": "Par\xE1grafos das publica\xE7\xF5es",
+  "Paragraphs from publications and notes": "Par\xE1grafos das publica\xE7\xF5es e das anota\xE7\xF5es",
+  "PARAGRAPHS BEING DISCUSSED: {p}": "PAR\xC1GRAFOS EM QUEST\xC3O: {p}",
+  "Paragraph": "Par\xE1grafo",
+  "Paragraph copied": "Par\xE1grafo copiado",
+  "Previous paragraph": "Par\xE1grafo anterior",
+  "Next paragraph": "Pr\xF3ximo par\xE1grafo",
+  "Word by word, as in JW Library\xAE. They replace the ones imported before; those created in Obsidian and not yet exported stay.": "Palavra por palavra, como no JW Library\xAE. Eles substituem os importados antes; os criados no Obsidian e ainda n\xE3o exportados ficam.",
+  'Words to search for, separated by spaces (e.g. "forgiv* offense resentment").': 'Palavras a buscar, separadas por espa\xE7os (p. ex. "perdoa* ofensa ressentimento").',
+  "Part": "Parte",
+  "Part of the schedule": "Parte da programa\xE7\xE3o",
+  "Patriarchs": "Patriarcas",
+  "Pentateuch": "Pentateuco",
+  "To search the publications you need the word index (about 30 MB, {time}). Made on one device, it reaches the others through sync.": "Para buscar nas publica\xE7\xF5es \xE9 preciso o \xEDndice de palavras (cerca de 30 MB, {time}). Criado em um aparelho, ele chega aos outros pela sincroniza\xE7\xE3o.",
+  "To start, download the Bible": "Para come\xE7ar, baixe a B\xEDblia",
+  "There\u2019s no Bible to download in this language.": "N\xE3o h\xE1 uma B\xEDblia para baixar neste idioma.",
+  "By symbol": "Por s\xEDmbolo",
+  "Periods": "Per\xEDodos",
+  "Period": "Per\xEDodo",
+  "Period: {period}": "Per\xEDodo: {period}",
+  "Person": "Personagem",
+  "People": "Personagens",
+  "Insight": "Estudo Perspicaz",
+  "Move down": "Mover para baixo",
+  "Move up": "Mover para cima",
+  "Reader position": "Posi\xE7\xE3o do leitor",
+  "Prefix to insert verses": "Prefixo para inserir vers\xEDculos",
+  "Preparing the search index\u2026": "Preparando o \xEDndice de busca\u2026",
+  "Preparing the index\u2026 {p}%": "Preparando o \xEDndice\u2026 {p}%",
+  "First import a JW Library\xAE backup: the export starts from it and adds the changes made in Obsidian.": "Primeiro importe um backup do JW Library\xAE: a exporta\xE7\xE3o parte dele e acrescenta as mudan\xE7as feitas no Obsidian.",
+  "First import a JW Library\xAE backup: the export starts from it, so nothing is lost in the new backup.": "Primeiro importe um backup do JW Library\xAE: a exporta\xE7\xE3o parte dele, assim nada se perde no novo backup.",
+  "Principles": "Princ\xEDpios",
+  "Principle": "Princ\xEDpio",
+  "Prophets": "Profetas",
+  "Prophecy": "Profecia",
+  "schedule": "programa\xE7\xE3o",
+  "Schedule not available ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Programa\xE7\xE3o n\xE3o dispon\xEDvel ({msg}). Se voc\xEA est\xE1 sem internet, tente de novo quando tiver conex\xE3o.",
+  "Schedule not available for this week.": "Programa\xE7\xE3o n\xE3o dispon\xEDvel para esta semana.",
+  "Quick prompts": "Prompts r\xE1pidos",
+  'Suggest 3 comments that differ from one another, following the REQUEST.\n- Each comment answers the question (if there is a CHOSEN PARAGRAPH: it says what that paragraph teaches), in the first person, with simple, natural words, the way people speak at the meeting: 1-3 sentences, at most 50 words (about 30 seconds), unless the request says otherwise.\n- Take the comments from the text of the paragraphs (or verses) given above and from the scriptures they cite. If the rest of the article is there, it is only to understand the context: don\u2019t summarize it and don\u2019t take examples or details from it.\n- At least 2 of the 3 comments go into the detail of one of those scriptures with what the sources say about it: study note, footnote, marginal reference or a publication that cites it. Say where it comes from (e.g. \u201Cthe study note on Matthew 5:28 explains that\u2026\u201D). Use the detail only if it connects to the point of the paragraphs or can be applied to it; if it doesn\u2019t fit, leave it out.\n- Don\u2019t repeat the paragraph word for word: put it in other words. Start each comment differently.\n- For each comment, list in "fonti" the IDs of the sources you used (e.g. "F3"), most important first.\nAnswer in English, only with JSON and no other text: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}': 'Sugira 3 coment\xE1rios diferentes entre si, seguindo a SOLICITA\xC7\xC3O.\n- Cada coment\xE1rio responde \xE0 pergunta (se houver um PAR\xC1GRAFO ESCOLHIDO: diz o que esse par\xE1grafo ensina), na primeira pessoa, com palavras simples e naturais, do jeito que se fala na reuni\xE3o: 1-3 frases, no m\xE1ximo 50 palavras (cerca de 30 segundos), a menos que a solicita\xE7\xE3o diga outra coisa.\n- Tire os coment\xE1rios do texto dos par\xE1grafos (ou vers\xEDculos) dados acima e dos textos b\xEDblicos que eles citam. Se o resto do artigo estiver inclu\xEDdo, serve s\xF3 para entender o contexto: n\xE3o o resuma nem tire exemplos ou detalhes dele.\n- Pelo menos 2 dos 3 coment\xE1rios se aprofundam em um desses textos b\xEDblicos com o que as fontes dizem sobre ele: nota de estudo, nota de rodap\xE9, refer\xEAncia cruzada ou uma publica\xE7\xE3o que o cita. Diga de onde vem (p. ex. \u201Ca nota de estudo de Mateus 5:28 explica que\u2026\u201D). Use o detalhe s\xF3 se ele tiver liga\xE7\xE3o com o ponto dos par\xE1grafos ou puder ser aplicado a ele; se n\xE3o se encaixar, deixe-o de fora.\n- N\xE3o repita o par\xE1grafo palavra por palavra: diga com outras palavras. Comece cada coment\xE1rio de um jeito diferente.\n- Para cada coment\xE1rio, liste em "fonti" os IDs das fontes que voc\xEA usou (p. ex. "F3"), a mais importante primeiro.\nResponda em portugu\xEAs do Brasil, somente com JSON e sem nenhum outro texto: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}',
+  "Test": "Testar",
+  "Publication": "Publica\xE7\xE3o",
+  "Publications": "Publica\xE7\xF5es",
+  "Publications reloaded": "Publica\xE7\xF5es recarregadas",
+  "a few minutes on the phone": "alguns minutos no celular",
+  "a few seconds": "alguns segundos",
+  "Which illustration? (next to it: how many times and when you used it)": "Qual ilustra\xE7\xE3o? (ao lado: quantas vezes e quando voc\xEA a usou)",
+  "Which principle does this illustration explain?": "Que princ\xEDpio esta ilustra\xE7\xE3o explica?",
+  "Which principle does this example show?": "Que princ\xEDpio este exemplo mostra?",
+  "Quality": "Qualidades",
+  "This week": "Esta semana",
+  "This file only opens inside Lampada": "Este arquivo s\xF3 abre dentro do Lampada",
+  "This verse isn\u2019t in the Reference Bible.": "Este vers\xEDculo n\xE3o est\xE1 na B\xEDblia com Refer\xEAncias.",
+  "Parallel accounts": "Relatos paralelos",
+  "Reference Bible": "Rbi8",
+  "Reference Bible ready": "Rbi8 pronta",
+  "Reference Bible: {e}": "Rbi8: {e}",
+  "Kings (united kingdom)": "Reis (reino unido)",
+  "Kings of Israel": "Reis de Israel",
+  "Kings of Judah": "Reis de Jud\xE1",
+  "Divided kingdom": "Reino dividido",
+  "United kingdom": "Reino unido",
+  "Reload publications": "Recarregar as publica\xE7\xF5es",
+  "Reload failed: {err}": "N\xE3o foi poss\xEDvel recarregar: {err}",
+  "Free request": "Solicita\xE7\xE3o livre",
+  "REQUEST: {p}": "SOLICITA\xC7\xC3O: {p}",
+  "Recognize typed references": "Reconhecer refer\xEAncias digitadas",
+  "Rebuild": "Refazer",
+  "Zoom out": "Reduzir",
+  "References": "Refer\xEAncias",
+  "References in notes": "Refer\xEAncias nas notas",
+  "Marginal reference of {ref}: {to}": "Refer\xEAncia cruzada de {ref}: {to}",
+  'Reference not recognized: write it like "John 3:16".': 'Refer\xEAncia n\xE3o reconhecida: escreva assim: "Jo\xE3o 3:16".',
+  "Remove highlight": "Remover destaque",
+  "Remove the bookmark": "Remover o marcador",
+  "Remove bookmark": "Remover marcador",
+  "Resume": "Continuar",
+  "Restore defaults": "Restaurar padr\xF5es",
+  "restoring a backup in JW Library\xAE replaces all the data on the device. Anything you did in JW Library\xAE after the starting backup would be lost: before exporting, import a recent backup.": "restaurar um backup no JW Library\xAE substitui todos os dados do aparelho. O que voc\xEA fez no JW Library\xAE depois do backup inicial seria perdido: antes de exportar, importe um backup recente.",
+  "Try again": "Tentar de novo",
+  "Try downloading again": "Tentar baixar de novo",
+  'Answer the QUESTION in simple, clear English, in 2-6 sentences.\n- After each statement put in square brackets the source you take it from (e.g. [F3]).\n- If the sources aren\u2019t enough to answer, say so clearly instead of guessing.\nAnswer only with JSON and no other text: {"risposta":"...","fonti":["F3","F12"]}': 'Responda \xE0 PERGUNTA em portugu\xEAs do Brasil simples e claro, em 2-6 frases.\n- Depois de cada afirma\xE7\xE3o, coloque entre colchetes a fonte de onde voc\xEA a tirou (p. ex. [F3]).\n- Se as fontes n\xE3o bastarem para responder, diga isso claramente em vez de adivinhar.\nResponda somente com JSON e sem nenhum outro texto: {"risposta":"...","fonti":["F3","F12"]}',
+  "Reply only: ok": "Responda somente: ok",
+  "Answer copied": "Resposta copiada",
+  "Empty reply from the model": "Resposta vazia do modelo",
+  "Answers in publications: {n}": "Respostas nas publica\xE7\xF5es: {n}",
+  "Return": "Retorno",
+  "Pink": "Rosa",
+  "Save": "Salvar",
+  "Saving images\u2026": "Salvando as imagens\u2026",
+  "Saving\u2026 {n}%": "Salvando\u2026 {n}%",
+  "Sans-serif": "Sem serifa",
+  "Download": "Baixar",
+  "To read it here you need the {year} booklet (about 3 MB, from jw.org).": "Para ler aqui, voc\xEA precisa do livreto de {year} (cerca de 3 MB, do jw.org).",
+  "The {year} booklet isn\u2019t on jw.org yet.": "O livreto de {year} ainda n\xE3o est\xE1 no jw.org.",
+  "No text for this day.": "N\xE3o h\xE1 texto para este dia.",
+  "Previous day": "Dia anterior",
+  "Show less": "Mostrar menos",
+  "Next day": "Pr\xF3ximo dia",
+  "Open in the Library": "Abrir na Biblioteca",
+  "Daily text": "Texto di\xE1rio",
+  "Download ({size})": "Baixar ({size})",
+  "Download (26 MB, only once)": "Baixar (26 MB, s\xF3 uma vez)",
+  "Download from jw.org": "Baixar do jw.org",
+  "Download in {language}": "Baixar em {language}",
+  "Download the Bible": "Baixar a B\xEDblia",
+  "Download missing publication covers": "Baixar as capas que faltam das publica\xE7\xF5es",
+  "Downloading {name}: {done}": "Baixando {name}: {done}",
+  "Downloading {name}: {done} of {total}": "Baixando {name}: {done} de {total}",
+  "Downloading {name}\u2026": "Baixando {name}\u2026",
+  "choose": "escolher",
+  "Choose the backup\u2026": "Escolher o backup\u2026",
+  "Choose an EPUB\u2026": "Escolher um EPUB\u2026",
+  "Choose a .jwlibrary file (in JW Library\xAE: Settings \u2192 Backup and Restore \u2192 Create a Backup). You can import newer backups again: notes already imported are skipped.": "Escolha um arquivo .jwlibrary (no JW Library\xAE: Configura\xE7\xF5es \u2192 Backup e restaura\xE7\xE3o \u2192 Criar backup). Voc\xEA pode importar de novo backups mais recentes: as anota\xE7\xF5es j\xE1 importadas s\xE3o ignoradas.",
+  "Choose an item on the left to see verses, Bible examples, and linked illustrations. In any note, a link to the card (or the \u201CLink to SCRABB\u201D command) makes it appear here under \u201CIn my notes\u201D.": "Escolha um item \xE0 esquerda para ver vers\xEDculos, exemplos b\xEDblicos e ilustra\xE7\xF5es vinculadas. Em qualquer nota, um link para a ficha (ou o comando \u201CVincular ao SCRABB\u201D) faz com que ela apare\xE7a aqui, em \u201CNas minhas notas\u201D.",
+  "pick one and say it in your own words": "escolha um e diga com suas palavras",
+  "This card is still empty. Open the note to add your notes.": "Esta ficha ainda est\xE1 vazia. Abra a nota para adicionar suas anota\xE7\xF5es.",
+  "Bible tab in the left sidebar": "Aba da B\xEDblia na barra lateral esquerda",
+  "Card created: {name}": "Ficha criada: {name}",
+  "Normal tab": "Aba normal",
+  "Cards": "Fichas",
+  "Open tabs": "Abas abertas",
+  "Cards to create": "Fichas a criar",
+  "SCRABB cards": "Fichas SCRABB",
+  "Scroll": "Rolagem",
+  "SCRABB": "SCRABB",
+  "SCRABB: open": "SCRABB: abrir",
+  "SCRABB: open the card for this note": "SCRABB: abrir a ficha desta nota",
+  "SCRABB: link to a card\u2026": "SCRABB: vincular a uma ficha\u2026",
+  "SCRABB: link the selection to a card\u2026": "SCRABB: vincular a sele\xE7\xE3o a uma ficha\u2026",
+  "SCRABB: create an example from the selection\u2026": "SCRABB: criar um exemplo a partir da sele\xE7\xE3o\u2026",
+  "SCRABB: insert an illustration\u2026": "SCRABB: inserir uma ilustra\xE7\xE3o\u2026",
+  "SCRABB: show the current note": "SCRABB: mostrar a nota atual",
+  "SCRABB: save as illustration\u2026": "SCRABB: salvar como ilustra\xE7\xE3o\u2026",
+  "SCRABB: save the selection as an illustration\u2026": "SCRABB: salvar a sele\xE7\xE3o como ilustra\xE7\xE3o\u2026",
+  "Writer: {name}": "Escritor: {name}",
+  "Scriptures": "Escrituras",
+  "Hebrew-Aramaic Scriptures": "Escrituras Hebraico-Aramaicas",
+  "Christian Greek Scriptures": "Escrituras Gregas Crist\xE3s",
+  "Write the note\u2026": "Escreva a anota\xE7\xE3o\u2026",
+  "Write your own request\u2026": "Escreva sua pr\xF3pria solicita\xE7\xE3o\u2026",
+  "Type a name for the card.": "Digite um nome para a ficha.",
+  "Type a symbol, for example w26.01 or lff.": "Digite um s\xEDmbolo, por exemplo w26.01 ou lff.",
+  "Write a title or some text": "Escreva um t\xEDtulo ou um texto",
+  "Writing the index\u2026": "Gravando o \xEDndice\u2026",
+  "Mark verses cited in your notes": "Marcar os vers\xEDculos citados nas suas notas",
+  "Mark the most cited verses": "Marcar os vers\xEDculos mais citados",
+  "Bookmarks": "Marcadores",
+  "Bookmarks and recent": "Marcadores e recentes",
+  "Bible bookmarks": "Marcadores da B\xEDblia",
+  "Bookmark added": "Marcador adicionado",
+  "Bookmark removed": "Marcador removido",
+  "Select a word in the verse.": "Selecione uma palavra do vers\xEDculo.",
+  "Heard / used in": "Ouvida / usada em",
+  "No topic": "Sem assunto",
+  "No date": "Sem data",
+  "No date ({n}): ": "Sem data ({n}): ",
+  "Separated by semicolons, e.g. Romans 12:19; Proverbs 20:22": "Separados por ponto e v\xEDrgula, p. ex. Romanos 12:19; Prov\xE9rbios 20:22",
+  "Sepia": "S\xE9pia",
+  "System serif": "Serifada do sistema",
+  "Previous week": "Semana anterior",
+  "Next week": "Pr\xF3xima semana",
+  "Section": "Se\xE7\xE3o",
+  "It also opens in the reader; the cursor stays in the note.": "Tamb\xE9m abre no leitor; o cursor fica na nota.",
+  "Symbol": "S\xEDmbolo",
+  "Situation": "Situa\xE7\xE3o",
+  "Situations": "Situa\xE7\xF5es",
+  "Real-life situations (a decision, a problem, an opportunity) with the Bible principles to consider. Open one when you need to decide: you\u2019ll find the principles, the verses with their text, and your thoughts.": "Situa\xE7\xF5es da vida real (uma decis\xE3o, um problema, uma oportunidade) com os princ\xEDpios b\xEDblicos a considerar. Abra uma quando precisar decidir: voc\xEA encontra os princ\xEDpios, os vers\xEDculos com o texto e suas reflex\xF5es.",
+  "Move to a tab": "Mover para uma aba",
+  "Move to the right sidebar": "Mover para a barra lateral direita",
+  "Move to the left sidebar": "Mover para a barra lateral esquerda",
+  "Ideas": "Sugest\xF5es",
+  "Ideas \xB7 {title}": "Sugest\xF5es \xB7 {title}",
+  "Comment ideas": "Sugest\xF5es para o coment\xE1rio",
+  "Ideas on these verses": "Sugest\xF5es sobre estes vers\xEDculos",
+  "Ideas on the chapter": "Sugest\xF5es sobre o cap\xEDtulo",
+  "Ideas on the selected text": "Sugest\xF5es sobre o texto selecionado",
+  "Suggestion copied": "Sugest\xE3o copiada",
+  "searching the sources\u2026": "buscando nas fontes\u2026",
+  "Searching the sources\u2026": "Buscando nas fontes\u2026",
+  "Narrow": "Estreitas",
+  "Unknown tool: {name}": "Ferramenta desconhecida: {name}",
+  "Study the word": "Estudar a palavra",
+  "Study": "Estudo",
+  "Watchtower Study": "Estudo de A Sentinela",
+  "Study/Talks\nStudy/Research": "Estudo/Discursos\nEstudo/Pesquisa",
+  "1 downloaded": "1 baixada",
+  "{n} downloaded": "{n} baixadas",
+  "Remove {name}\u2026": "Remover {name}\u2026",
+  "Can\u2019t load what\u2019s available to download.": "N\xE3o foi poss\xEDvel carregar o que h\xE1 para baixar.",
+  "jw.org doesn\u2019t have this publication in {language}.": "O jw.org n\xE3o tem esta publica\xE7\xE3o em {language}.",
+  "jw.org has no EPUB of this publication in {language}.": "O jw.org n\xE3o tem o EPUB desta publica\xE7\xE3o em {language}.",
+  "Awake!": "Despertai!",
+  "Tablet and phone. Turn it off if scrolling feels jerky.": "Tablet e celular. Desative se a rolagem parecer travada.",
+  "Theme": "Tema",
+  "Themes": "Temas",
+  "Text copied": "Texto copiado",
+  "Paragraph text not found.": "Texto do par\xE1grafo n\xE3o encontrado.",
+  "Text of the New World Translation with References (1984 edition), with marginal references and footnotes, to compare with the Study Bible.": "Texto da Tradu\xE7\xE3o do Novo Mundo com Refer\xEAncias (edi\xE7\xE3o de 1986), com refer\xEAncias marginais e notas de rodap\xE9, para comparar com a B\xEDblia de Estudo.",
+  'Text inserted with "Insert in note". Variables: {{link}}, {{ref}}, {{text}}.': 'Texto inserido com "Inserir na nota". Vari\xE1veis: {{link}}, {{ref}}, {{text}}.',
+  "Text not available.": "Texto n\xE3o dispon\xEDvel.",
+  "Text not found.": "Texto n\xE3o encontrado.",
+  "SELECTED TEXT (the comments start from here): \xAB{focus}\xBB": "TEXTO SELECIONADO (os coment\xE1rios partem daqui): \xAB{focus}\xBB",
+  "SELECTED TEXT: \xAB{focus}\xBB": "TEXTO SELECIONADO: \xAB{focus}\xBB",
+  "plain text": "texto simples",
+  "Type": "Tipo",
+  "Titles": "T\xEDtulos",
+  "Title": "T\xEDtulo",
+  "Tap to open.": "Toque para abrir.",
+  "Remove": "Remover",
+  "Remove the publication": "Remover a publica\xE7\xE3o",
+  "Remove this issue": "Remover esta edi\xE7\xE3o",
+  "Remove from the library?": "Remover da biblioteca?",
+  "Removed: {name}": "Removida: {name}",
+  "Back to {ref}": "Voltar a {ref}",
+  "Back to this week": "Voltar a esta semana",
+  "Back to the paragraph": "Voltar ao par\xE1grafo",
+  "Watchtower": "A Sentinela",
+  "Whole network": "Rede inteira",
+  "All notes on the document": "Todas as anota\xE7\xF5es do documento",
+  "All": "Todos",
+  "Last days": "\xDAltimos dias",
+  'A "+" in the text: tap it to see the references.': 'Um "+" no texto: toque nele para ver as refer\xEAncias.',
+  "One file per publication in {folder}.": "Um arquivo por publica\xE7\xE3o em {folder}.",
+  "An example is a Bible account that shows a principle put into practice (or the opposite): people, places, and verses linked to what it teaches. Create it from here, from the Bible reader, or by selecting a passage with \u201CSCRABB: create an example from the selection\u201D.": "Um exemplo \xE9 um relato b\xEDblico que mostra um princ\xEDpio posto em pr\xE1tica (ou o contr\xE1rio): personagens, lugares e vers\xEDculos vinculados ao que ele ensina. Crie-o aqui, no leitor da B\xEDblia ou selecionando um trecho com \u201CSCRABB: criar um exemplo a partir da sele\xE7\xE3o\u201D.",
+  "A dot next to the verse number.": "Um ponto ao lado do n\xFAmero do vers\xEDculo.",
+  "A mark in the margin next to verses cited much more often than others.": "Uma marca na margem ao lado dos vers\xEDculos citados muito mais do que os outros.",
+  "A verse (john 3:16), a title, a topic\u2026 or a question": "Um vers\xEDculo (jo\xE3o 3:16), um t\xEDtulo, um assunto\u2026 ou uma pergunta",
+  "A Bible verse (or a few verses) with study notes, references and the paragraphs of publications that cite it.": "Um vers\xEDculo da B\xEDblia (ou alguns vers\xEDculos) com notas de estudo, refer\xEAncias e os par\xE1grafos das publica\xE7\xF5es que o citam.",
+  "Another question\u2026": "Outra pergunta\u2026",
+  "An experience is a true story from our day (a life story, an account from a brother or sister) that shows a principle in real life. As with illustrations, here you see where you heard it and where you used it.": "Uma experi\xEAncia \xE9 uma hist\xF3ria real dos nossos dias (uma biografia, o relato de um irm\xE3o ou de uma irm\xE3) que mostra um princ\xEDpio na vida real. Como nas ilustra\xE7\xF5es, aqui voc\xEA v\xEA onde a ouviu e onde a usou.",
+  "An illustration is a comparison or a short story that helps people understand an idea. Link it to the principles it explains; when you use it in a talk (\u201CSCRABB: insert an illustration\u2026\u201D) you see here where and when, so you don\u2019t repeat it.": "Uma ilustra\xE7\xE3o \xE9 uma compara\xE7\xE3o ou uma hist\xF3ria curta que ajuda a entender uma ideia. Vincule-a aos princ\xEDpios que ela explica; quando voc\xEA a usa em um discurso (\u201CSCRABB: inserir uma ilustra\xE7\xE3o\u2026\u201D), v\xEA aqui onde e quando, para n\xE3o repeti-la.",
+  "A fixed tab next to Files, Search, and Bookmarks.": "Uma aba fixa ao lado de Arquivos, Busca e Marcadores.",
+  "Use in the answer": "Usar na resposta",
+  "Go to {ref}": "Ir para {ref}",
+  "Go to reference\u2026": "Ir para uma refer\xEAncia\u2026",
+  "Go to\u2026": "Ir para\u2026",
+  'They apply to all answers: ideas, questions, and Ask. E.g. "Short sentences and simple words, I\u2019m 14".': 'Valem para todas as respostas: sugest\xF5es, perguntas e Perguntar. P. ex. "Frases curtas e palavras simples, tenho 14 anos".',
+  "Gospels and Acts": "Evangelhos e Atos",
+  "Miscellaneous": "Diversos",
+  "Green": "Verde",
+  "Verses": "Vers\xEDculos",
+  "Verses in \xAB{name}\xBB": "Vers\xEDculos em \u201C{name}\u201D",
+  "Verse copied": "Vers\xEDculo copiado",
+  "Previous verse (\u2191)": "Vers\xEDculo anterior (\u2191)",
+  "Next verse (\u2193)": "Pr\xF3ximo vers\xEDculo (\u2193)",
+  "Nearby": "Pr\xF3ximos",
+  "Videos": "V\xEDdeos",
+  "Purple": "Roxo",
+  "Single view": "Visualiza\xE7\xE3o \xFAnica",
+  "Tracts and invitations": "Folhetos e convites",
+  "Show": "Mostrar",
+  "What's new": "Novidades",
+  "What's new in Lampada": "Novidades do Lampada",
+  "Installed version: {v}": "Vers\xE3o instalada: {v}",
+  "Drag to change the width": "Arraste para mudar a largura",
+  "Chapter outline": "Esbo\xE7o do cap\xEDtulo",
+  "Book outline": "Esbo\xE7o do livro",
+  "This Bible has no book outlines.": "Esta B\xEDblia n\xE3o tem o esbo\xE7o dos livros.",
+  "Chapter {n}": "Cap\xEDtulo {n}",
+  "Psalm": "Salmo",
+  "Image description": "Descri\xE7\xE3o da imagem",
+  "The web page for Lampada {v} isn't ready yet: try again later.": "A p\xE1gina web do Lampada {v} ainda n\xE3o est\xE1 pronta: tente de novo mais tarde.",
+  "{file} updated (version {v}).": "{file} atualizado (vers\xE3o {v}).",
+  "Web page not downloaded: {msg}": "P\xE1gina web n\xE3o baixada: {msg}",
+  "Lampada web: update Lampada.html in the vault": "Lampada web: atualizar o Lampada.html no cofre",
+  "Lampada web": "Lampada web",
+  "Puts {file} in the vault and updates it with every version. Synced (for example to OneDrive), it opens with a double click in Edge or Chrome on a computer without Obsidian: the same Lampada, with the same data.": "Coloca {file} no cofre e o atualiza a cada vers\xE3o. Sincronizado (por exemplo, com o OneDrive), ele abre com um clique duplo no Edge ou no Chrome em um computador sem o Obsidian: o mesmo Lampada, com os mesmos dados.",
+  "Update now": "Atualizar agora",
+  "Conversations": "Conversas",
+  "Conversation": "Conversa",
+  "New chat": "Novo chat",
+  "New Lampada tab": "Nova aba do Lampada",
+  "Yesterday": "Ontem",
+  "Previous 7 days": "\xDAltimos 7 dias",
+  "Previous 30 days": "\xDAltimos 30 dias",
+  "Older": "Mais antigas",
+  "Delete conversation": "Excluir a conversa",
+  "Conversation deleted.": "Conversa exclu\xEDda.",
+  "Conversation not saved: {e}": "Conversa n\xE3o salva: {e}",
+  "Your conversations stay here, on your other devices too.": "Suas conversas ficam aqui, tamb\xE9m nos seus outros aparelhos.",
+  "What does the Bible teach about the resurrection?": "O que a B\xEDblia ensina sobre a ressurrei\xE7\xE3o?",
+  "How can I overcome anxiety?": "Como posso vencer a ansiedade?",
+  "Who was Melchizedek?": "Quem foi Melquisedeque?",
+  "CHOSEN PARAGRAPH (the comments are about this one, not the other paragraphs of the question):": "PAR\xC1GRAFO ESCOLHIDO (os coment\xE1rios s\xE3o sobre este, n\xE3o sobre os outros par\xE1grafos da pergunta):",
+  "PRINTED QUESTION, CONTEXT ONLY: {q}": "PERGUNTA IMPRESSA, S\xD3 PARA CONTEXTO: {q}",
+  "Dig deeper": "Aprofundar",
+  "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE \xE9 uma marca registrada de propriedade exclusiva da Watch Tower Bible and Tract Society of Pennsylvania. O Lampada \xE9 um projeto independente: n\xE3o pertence \xE0 Watch Tower nem \xE9 operado ou endossado por ela. Todos os direitos sobre o conte\xFAdo das publica\xE7\xF5es pertencem aos seus respectivos titulares.",
+  "Maps": "Mapas",
+  "Move the pin": "Mover o ponto",
+  "Pin on the map": "Marcar no mapa",
+  "Remove the pin": "Remover o ponto",
+  "Loading maps\u2026": "Carregando os mapas\u2026",
+  "{n} places": "{n} lugares",
+  "1 place": "1 lugar",
+  "Interactive map": "Mapa interativo",
+  "Approximate position, derived from the maps": "Posi\xE7\xE3o aproximada, obtida dos mapas",
+  "Relief": "Relevo",
+  "Roman world": "Mundo romano",
+  "Search for a place\u2026": "Busque um lugar\u2026",
+  "No place matching \u201C{text}\u201D.": "Nenhum lugar com \u201C{text}\u201D.",
+  "Create the card": "Criar a ficha",
+  "Interactive map: add coordinates": "Mapa interativo: adicionar as coordenadas",
+  "From OpenBible.info open data (about 12 MB to download), checked against the Bible and these maps.": "Dos dados abertos do OpenBible.info (cerca de 12 MB para baixar), comparados com a B\xEDblia e com estes mapas.",
+  "Downloading places from OpenBible.info\u2026": "Baixando os lugares do OpenBible.info\u2026",
+  "Reading the Bible\u2026": "Lendo a B\xEDblia\u2026",
+  "Checking places against the maps\u2026": "Comparando os lugares com os mapas\u2026",
+  "Coordinates for {n} places.": "Coordenadas de {n} lugares.",
+  "Coordinates not added: {error}": "Coordenadas n\xE3o adicionadas: {error}",
+  "Recalculate coordinates from OpenBible.info": "Recalcular as coordenadas com o OpenBible.info",
+  "Measure a route": "Medir um trajeto",
+  "Image not read: {file}": "Imagem n\xE3o lida: {file}",
+  "Read the names on the maps": "Ler os nomes nos mapas",
+  "1 map to read, with the Mac's text recognition: it finds where the places are.": "1 mapa para ler, com o reconhecimento de texto do Mac: serve para descobrir onde ficam os lugares.",
+  "{n} maps to read, with the Mac's text recognition: it finds where the places are.": "{n} mapas para ler, com o reconhecimento de texto do Mac: serve para descobrir onde ficam os lugares.",
+  "Reading the maps\u2026 {n} of {total}": "Lendo os mapas\u2026 {n} de {total}",
+  "Read 1 map.": "1 mapa lido.",
+  "Recalculate the coordinates to use them on the interactive map too.": "Recalcule as coordenadas para us\xE1-las tamb\xE9m no mapa interativo.",
+  "Read {n} maps.": "{n} mapas lidos.",
+  "Maps not read: {error}": "Mapas n\xE3o lidos: {error}",
+  "Create the place cards": "Criar as fichas dos lugares",
+  "1 place on the maps has no card yet.": "1 lugar dos mapas ainda n\xE3o tem ficha.",
+  "{n} places on the maps have no card yet.": "{n} lugares dos mapas ainda n\xE3o t\xEAm ficha.",
+  "I'll create {n} \u201CPlace\u201D cards in the folder \u201C{folder}\u201D, with the other names and, where there is one, the Insight entry ({m}). The cards you already have don't change.": "Vou criar {n} fichas \u201CLugar\u201D na pasta \u201C{folder}\u201D, com os outros nomes e, quando existir, o verbete do Estudo Perspicaz ({m}). As fichas que voc\xEA j\xE1 tem n\xE3o mudam.",
+  "Create {n} cards": "Criar {n} fichas",
+  "Creating\u2026 {n} of {total}": "Criando\u2026 {n} de {total}",
+  "Cards created: {n}.": "Fichas criadas: {n}.",
+  "less than a day": "menos de um dia",
+  "1 day": "1 dia",
+  "{n} days": "{n} dias",
+  "Point {n}": "Ponto {n}",
+  "Maps and places: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (public domain); Open-Meteo (CC BY 4.0); base maps Esri, DARE (CC BY 4.0) and OpenStreetMap (ODbL).": "Mapas e lugares: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (dom\xEDnio p\xFAblico); Open-Meteo (CC BY 4.0); mapas de fundo Esri, DARE (CC BY 4.0) e OpenStreetMap (ODbL).",
+  "Base map": "Mapa de fundo",
+  "Measure": "Medir",
+  "Measure a route: tap places or any point": "Medir um trajeto: toque nos lugares ou em qualquer ponto",
+  "Places": "Lugares",
+  "Show places": "Mostrar os lugares",
+  "Hide places": "Ocultar os lugares",
+  "Tap a place or any point.": "Toque em um lugar ou em qualquer ponto.",
+  "Tap the places on the route, or any point on the map, one after another.": "Toque nos lugares do trajeto, ou em qualquer ponto do mapa, um depois do outro.",
+  "Route": "Trajeto",
+  "Remove last stop": "Remover a \xFAltima parada",
+  "Clear": "Limpar",
+  "by ship": "de navio",
+  "on foot": "a p\xE9",
+  "Switch: on foot or by ship": "Trocar: a p\xE9 ou de navio",
+  "{km} km as the crow flies": "{km} km em linha reta",
+  "On foot: {days} (about {km} km of travel, 30 a day)": "A p\xE9: {days} (cerca de {km} km de caminhada, 30 por dia)",
+  "With a caravan or a family: {days} (20 km a day)": "Com uma caravana ou com a fam\xEDlia: {days} (20 km por dia)",
+  "By ship: {days}": "De navio: {days}",
+  "By ship: {a} to {b} days, depending on the wind": "De navio: de {a} a {b} dias, dependendo do vento",
+  "With donkeys or other pack animals: {days} (25 km a day)": "Com jumentos ou outros animais de carga: {days} (25 km por dia)",
+  "With camels: {days} (40 km a day)": "Com camelos: {days} (40 km por dia)",
+  "Estimates using average speeds of the time: about 30 km a day on foot; loaded donkeys 24\u201330; camels 38\u201348; sailing ships 4\u20136 knots with a favourable wind, 2\u20132.5 against. The actual way is longer than a straight line (a quarter more over land). Ships usually did not sail from mid-November to mid-March.": "Estimativas com as velocidades m\xE9dias da \xE9poca: cerca de 30 km por dia a p\xE9; jumentos carregados, 24\u201330; camelos, 38\u201348; navios a vela, 4\u20136 n\xF3s com vento favor\xE1vel e 2\u20132,5 com vento contr\xE1rio. O caminho real \xE9 mais longo que a linha reta (um quarto a mais por terra). Os navios normalmente n\xE3o navegavam de meados de novembro a meados de mar\xE7o.",
+  "Measure from here": "Medir a partir daqui",
+  "No coordinates: {names}": "Sem coordenadas: {names}",
+  "Save to card\u2026": "Salvar na ficha\u2026",
+  "Climb {up} m, descent {down} m: from {da} m to {a} m (highest point {max} m, lowest {min} m).": "Subida de {up} m, descida de {down} m: de {da} m a {a} m (ponto mais alto {max} m, mais baixo {min} m).",
+  "Elevations: Open-Meteo (Copernicus terrain model). Short climbs are missed on long routes.": "Altitudes: Open-Meteo (modelo de terreno Copernicus). Em trajetos longos, as subidas curtas n\xE3o aparecem.",
+  "Show elevation": "Mostrar o relevo do trajeto",
+  "Looking up elevations\u2026": "Buscando as altitudes\u2026",
+  "Elevations not available: {error}": "Altitudes n\xE3o dispon\xEDveis: {error}",
+  "Route saved to \u201C{name}\u201D.": "Trajeto salvo em \u201C{name}\u201D.",
+  "Save the route to an event card\u2026": "Salvar o trajeto na ficha de um acontecimento\u2026",
+  "Open on the interactive map": "Abrir no mapa interativo",
+  "Places in the chapter": "Lugares do cap\xEDtulo",
+  "Verses: {v}": "Vers\xEDculos: {v}",
+  "Tappable place names (preview)": "Nomes de lugares toc\xE1veis (em teste)",
+  "From {place} (v. {v}): {km} km as the crow flies, about {days} days on foot.": "De {place} (v. {v}): {km} km em linha reta, cerca de {days} dias a p\xE9.",
+  "On 1 map": "Em 1 mapa",
+  "Modern town": "Cidade atual",
+  "Ruins": "Ru\xEDnas",
+  "Near": "Perto de",
+  "Area": "Regi\xE3o",
+  "Country": "Pa\xEDs",
+  "Continent": "Continente",
+  "Position": "Posi\xE7\xE3o",
+  "(confirmed by the maps)": "(confirmada pelos mapas)",
+  "(from the verses where the name appears)": "(pelos vers\xEDculos em que o nome aparece)",
+  "Position: derived from the maps in the publications (approximate)": "Posi\xE7\xE3o: obtida dos mapas das publica\xE7\xF5es (aproximada)",
+  "Place today": "Lugar hoje",
+  "Country and continent": "Pa\xEDs e continente",
+  "(current de facto borders)": "(fronteiras atuais de fato)",
+  "area": "regi\xE3o",
+  "elevation": "altitude",
+  "Elevation": "Altitude",
+  "Europe": "Europa",
+  "Asia": "\xC1sia",
+  "Africa": "\xC1frica",
+  "Looking up today\u2019s places (OpenBible.info, Wikidata)\u2026": "Buscando os lugares atuais (OpenBible.info, Wikidata)\u2026",
+  "From {place} (v. {v}): {km} km as the crow flies, {days} by ship.": "De {place} (v. {v}): {km} km em linha reta, {days} de navio.",
+  "From {place} (v. {v}): {km} km as the crow flies, {a} to {b} days by ship.": "De {place} (v. {v}): {km} km em linha reta, de {a} a {b} dias de navio.",
+  "On {n} maps": "Em {n} mapas",
+  "Saved routes": "Trajetos salvos",
+  "Saved routes\u2026": "Trajetos salvos\u2026",
+  "All, by date": "Todos, por data",
+  "Colours from the oldest (purple) to the most recent (orange). Tap a route to measure it.": "Cores do mais antigo (roxo) ao mais recente (laranja). Toque em um trajeto para medi-lo.",
+  "Open the entry": "Abrir o verbete",
+  "This entry has no references.": "Este verbete n\xE3o tem refer\xEAncias.",
+  "In the account: {n} stops, {km} km as the crow flies; {a} to {b} days by ship.": "No relato: {n} paradas, {km} km em linha reta; de {a} a {b} dias de navio.",
+  "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot, plus {a} to {b} days by ship.": "No relato: {n} paradas, {km} km em linha reta; cerca de {days} dias a p\xE9, mais {a} a {b} dias de navio.",
+  "Tap to remove it from the route": "Toque para tir\xE1-lo do trajeto",
+  "Tap to put it back in the route": "Toque para coloc\xE1-lo de volta no trajeto",
+  "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "No relato: {n} paradas, {km} km em linha reta; cerca de {days} dias a p\xE9.",
+  "Research Guide": "Guia de Pesquisa",
+  "All maps": "Todos os mapas",
+  "Open the article": "Abrir o artigo",
+  "Tap the map where \u201C{name}\u201D is.": "Toque no mapa onde fica \u201C{name}\u201D.",
+  "Places on this map": "Lugares neste mapa",
+  "\u201C{name}\u201D pinned on the map": "\u201C{name}\u201D marcado no mapa",
+  "See": "Veja",
+  "The maps in your library with the places they show. Lampada finds the points where it can; you can mark or move them: the point stays in the place's card.": "Os mapas da sua biblioteca com os lugares que mostram. O Lampada encontra os pontos onde consegue; voc\xEA pode marc\xE1-los ou mov\xEA-los: o ponto fica na ficha do lugar.",
+  "Search a map or a place\u2026": "Busque um mapa ou um lugar\u2026",
+  "No map with \u201C{text}\u201D.": "Nenhum mapa com \u201C{text}\u201D.",
+  "No maps. Maps come from \u201CInsight on the Scriptures\u201D (with its \u201CIndex to Maps\u201D), from \u201CSee the Good Land\u201D and from the appendices of the study Bible: when they are in the Library, they show up here.": "Nenhum mapa. Os mapas v\xEAm do \u201CEstudo Perspicaz das Escrituras\u201D (com o \u201C\xCDndice de Mapas\u201D), de \u201CVeja a Boa Terra\u201D e dos ap\xEAndices da B\xEDblia de Estudo: quando estiverem na Biblioteca, aparecem aqui.",
+  "Mark it on the interactive map": "Marcar no mapa interativo",
+  "marked by you": "marcado por voc\xEA",
+  "Place without a card": "Lugar sem ficha",
+  "Place with your card": "Lugar com ficha sua",
+  "Point marked by you": "Ponto marcado por voc\xEA",
+  "Bigger: on 6 or more maps": "Maior: em 6 mapas ou mais",
+  "Legend": "Legenda",
+  "\xAB{name}\xBB has no point on the map yet.": "\u201C{name}\u201D ainda n\xE3o tem um ponto no mapa.",
+  "Mark it on the map": "Marcar no mapa",
+  "Create the place and mark it": "Criar o lugar e marc\xE1-lo",
+  "Copy highlights to another language": "Copiar os destaques para outro idioma",
+  "Copy highlights to another language\u2026": "Copiar os destaques para outro idioma\u2026",
+  "Statistical sentence-by-sentence alignment (Gale\u2013Church) with lexical anchors shared by both languages (names, numbers, quotes) and word interpolation between anchors. On-device, instant, offline.": "Alinhamento estat\xEDstico frase por frase (Gale\u2013Church) com \xE2ncoras lexicais comuns aos dois idiomas (nomes, n\xFAmeros, cita\xE7\xF5es) e interpola\xE7\xE3o das palavras entre as \xE2ncoras. No aparelho, instant\xE2neo, sem internet.",
+  "Copied {n} highlights to {language}.": "{n} destaques copiados para {language}.",
+  "Copying\u2026": "Copiando\u2026",
+  "The AI is matching the words\u2026": "A IA est\xE1 associando as palavras\u2026",
+  "Semantic alignment with a language model: matches words by meaning even when the translation changes order and structure. Every result is verified against the target text; if it doesn\u2019t match, statistical alignment is used. A single request for the whole text, with the model chosen in settings.": "Alinhamento sem\xE2ntico com um modelo de linguagem: associa as palavras pelo significado, mesmo quando a tradu\xE7\xE3o muda a ordem e a estrutura. Cada resultado \xE9 conferido no texto de destino; se n\xE3o corresponder, \xE9 usado o alinhamento estat\xEDstico. Uma \xFAnica solicita\xE7\xE3o para o texto todo, com o modelo escolhido nas configura\xE7\xF5es.",
+  "Precise, with AI": "Precisa, com IA",
+  "This text isn\u2019t available in {language}.": "Este texto n\xE3o est\xE1 dispon\xEDvel em {language}.",
+  "Needs an OpenRouter key: Settings \u2192 Lampada \u2192 Artificial intelligence.": "\xC9 preciso uma chave do OpenRouter: Configura\xE7\xF5es \u2192 Lampada \u2192 IA.",
+  "Fast": "R\xE1pida",
+  "{n} approximate (the AI didn\u2019t find the words).": "{n} aproximados (a IA n\xE3o encontrou as palavras).",
+  "{n} were already there.": "{n} j\xE1 estavam l\xE1.",
+  "{n} highlights {where}. In the other language you\u2019ll find them with the same color, also in the JW Library\xAE backup.": "{n} destaques {where}. No outro idioma, voc\xEA os encontra com a mesma cor, tamb\xE9m no backup do JW Library\xAE.",
+  "There are no highlights in this chapter.": "N\xE3o h\xE1 destaques neste cap\xEDtulo.",
+  "There\u2019s no Bible in another language: download one with \u201CDownload the Bible\u201D.": "N\xE3o h\xE1 uma B\xEDblia em outro idioma: baixe uma com \u201CBaixar a B\xEDblia\u201D.",
+  "in this chapter": "neste cap\xEDtulo",
+  "There are no highlights in this document.": "N\xE3o h\xE1 destaques neste documento.",
+  "in this document": "neste documento",
+  "In {language} only part of this text is here, without the parts you highlighted.": "Em {language} s\xF3 h\xE1 uma parte deste texto aqui, sem os trechos que voc\xEA destacou.",
+  "On your answer": "Sobre sua resposta",
+  "Translate into {language}": "Traduzir para {language}",
+  "Translation into {language}": "Tradu\xE7\xE3o para {language}",
+  "Write your answer in the field first.": "Primeiro escreva sua resposta no campo.",
+  "writing\u2026": "escrevendo\u2026",
+  "Replace": "Substituir",
+  "Add below": "Adicionar abaixo",
+  "Copied": "Copiado",
+  "Forward": "Avan\xE7ar",
+  "Go to Library": "Ir para a Biblioteca",
+  "Go to Bible": "Ir para a B\xEDblia",
+  "Show the {n} already in References": "Mostrar os {n} que j\xE1 est\xE3o em Refer\xEAncias",
+  "Hide the {n} already in References": "Ocultar os {n} que j\xE1 est\xE3o em Refer\xEAncias",
+  "Note not deleted: {error}": "Anota\xE7\xE3o n\xE3o exclu\xEDda: {error}",
+  "Read without downloading": "Ler sem baixar",
+  "Read only: not saved, it disappears when you close Obsidian.": "S\xF3 leitura: n\xE3o \xE9 salva e desaparece quando voc\xEA fecha o Obsidian.",
+  "\u201C{sym}\u201D is ready to read.": "\u201C{sym}\u201D est\xE1 pronta para ler.",
+  "Other languages\u2026": "Outros idiomas\u2026",
+  "Search among {n} languages\u2026": "Pesquisar entre {n} idiomas\u2026"
+};
+
+// src/jw-languages.js
+var LANGUAGES = [
+  ["ABK", "ab", "\u0430\u0525\u0441\u0443\u0430", "Abkhaz", 338],
+  ["AU", "abn", "Abua", "Abua", 8],
+  ["AF", "af", "Afrikaans", "Afrikaans", 10],
+  ["AJG", "ajg", "Aja", "Aja", 953],
+  ["AL", "sq", "shqip", "Albanian", 11],
+  ["ALT", "alt", "\u0430\u043B\u0442\u0430\u0439", "Altai", 376],
+  ["ALU", "alz", "Alur", "Alur", 752],
+  ["AM", "am", "\u12A0\u121B\u122D\u129B", "Amharic", 12],
+  ["REA", "hy", "\u0540\u0561\u0575\u0565\u0580\u0565\u0576", "Armenian", 393],
+  ["AE", "as", "\u0985\u09B8\u09AE\u09C0\u09AF\u09BC\u09BE", "Assamese", 16],
+  ["AP", "ay", "Aymara", "Aymara", 321],
+  ["AJR", "az", "Az\u0259rbaycan", "Azerbaijani", 433],
+  ["AJ", "az-cyrl", "A\u0437\u04D9\u0440\u0431\u0430\u0458\u04B9\u0430\u043D (\u043A\u0438\u0440\u0438\u043B \u04D9\u043B\u0438\u0444\u0431\u0430\u0441\u044B)", "Azerbaijani (Cyrillic)", 304],
+  ["AO", "bci", "Wawle", "Baoule", 21],
+  ["BAK", "ba", "\u0431\u0430\u0448\u04A1\u043E\u0440\u0442", "Bashkir", 414],
+  ["BS", "bas", "Basaa (Kamerun)", "Bassa (Cameroon)", 23],
+  ["AK", "btx", "Batak Karo", "Batak (Karo)", 25],
+  ["BT", "bbc", "Batak Toba", "Batak (Toba)", 27],
+  ["BI", "bcl", "Bicol", "Bicol", 31],
+  ["LM", "bi", "Bislama", "Bislama", 32],
+  ["BO", "bum", "Bulu", "Boulou", 33],
+  ["CB", "km", "\u1781\u17D2\u1798\u17C2\u179A", "Cambodian", 38],
+  ["CV", "ceb", "Cebuano", "Cebuano", 39],
+  ["CGM", "tso-mz", "xiChangana (Mo\xE7ambique)", "Changana (Mozambique)", 996],
+  ["CN", "ny", "Chichewa", "Chichewa", 42],
+  ["HK", "cnh", "Chin (Hakha)", "Chin (Hakha)", 78],
+  ["CNS", "yue-hans", "\u4E2D\u6587\u7B80\u4F53\uFF08\u5E7F\u4E1C\u8BDD\uFF09", "Chinese Cantonese (Simplified)", 1072],
+  ["CHC", "yue-hant", "\u4E2D\u6587\u7E41\u9AD4\uFF08\u5EE3\u6771\u8A71\uFF09", "Chinese Cantonese (Traditional)", 1071],
+  ["CHS", "zh-hans", "\u4E2D\u6587\u7B80\u4F53\uFF08\u666E\u901A\u8BDD\uFF09", "Chinese Mandarin (Simplified)", 279],
+  ["CH", "zh-hant", "\u4E2D\u6587\u7E41\u9AD4\uFF08\u570B\u8A9E\uFF09", "Chinese Mandarin (Traditional)", 43],
+  ["CG", "toi", "Chitonga", "Chitonga", 45],
+  ["CT", "tog", "Chitonga (Malawi)", "Chitonga (Malawi)", 49],
+  ["TB", "tum", "Chitumbuka", "Chitumbuka", 249],
+  ["YA", "yao", "Chiyao", "Chiyao", 263],
+  ["CK", "cjk", "Chokwe", "Chokwe", 46],
+  ["CO", "chw", "Etxuwabo", "Chuabo", 361],
+  ["TE", "chk", "Chuuk", "Chuukese", 245],
+  ["CU", "cv", "\u0447\u04D1\u0432\u0430\u0448\u043B\u0430", "Chuvash", 332],
+  ["CW", "bem", "Cibemba", "Cibemba", 47],
+  ["NM", "mwn", "Cinamwanga", "Cinamwanga", 48],
+  ["C", "hr", "hrvatski", "Croatian", 52],
+  ["B", "cs", "\u010De\u0161tina", "Czech", 53],
+  ["D", "da", "Dansk", "Danish", 54],
+  ["O", "nl", "Nederlands", "Dutch", 6],
+  ["ED", "bin", "Edo", "Edo", 59],
+  ["E", "en", "English", "English", 0],
+  ["IH", "ish", "Esan", "Esan", 384],
+  ["ST", "et", "eesti", "Estonian", 62],
+  ["EW", "ee", "E\u028Begbe", "Ewe", 63],
+  ["FN", "fj", "vakaViti", "Fijian", 66],
+  ["FO", "fon", "F\u0254ngbe", "Fon", 380],
+  ["F", "fr", "Fran\xE7ais", "French", 3],
+  ["GA", "gaa", "Ga", "Ga", 68],
+  ["GE", "ka", "\u10E5\u10D0\u10E0\u10D7\u10E3\u10DA\u10D8", "Georgian", 271],
+  ["X", "de", "Deutsch", "German", 2],
+  ["GN", "gkn", "Gokana", "Gokana", 382],
+  ["G", "el", "\u0395\u03BB\u03BB\u03B7\u03BD\u03B9\u03BA\u03AE", "Greek", 72],
+  ["GL", "kl", "Kalaallisut", "Greenlandic", 73],
+  ["GI", "gug", "guarani", "Guarani", 74],
+  ["GNC", "gcr", "Kr\xE9y\xF2l gwiyan\xE8", "Guianese Creole", 920],
+  ["GU", "gu", "\u0A97\u0AC1\u0A9C\u0AB0\u0ABE\u0AA4\u0AC0", "Gujarati", 75],
+  ["EG", "guw", "Gungbe", "Gun", 76],
+  ["CR", "ht", "Krey\xF2l ayisyen", "Haitian Creole", 51],
+  ["HMA", "hyw-x-hma", "\u0570\u0561\u0574\u0577\u0565\u0576\u0565\u0580\u0565\u0576 (\u0570\u0561\u0575\u0565\u0580\u0565\u0576)", "Hamshen (Armenian)", 1099],
+  ["HMS", "hyw-x-hms", "\u04BB\u0430\u043C\u0448\u0435\u043D\u0435\u0440\u0435\u043D (\u043A\u0438\u0440\u0438\u043B\u0438\u0446\u0430)", "Hamshen (Cyrillic)", 1090],
+  ["HA", "ha", "Hausa", "Hausa", 79],
+  ["HVU", "hav", "Ekihavu", "Havu", 1157],
+  ["Q", "he", "\u05E2\u05D1\u05E8\u05D9\u05EA", "Hebrew", 82, 1],
+  ["HV", "hil", "Hiligaynon", "Hiligaynon", 84],
+  ["HI", "hi", "\u0939\u093F\u0902\u0926\u0940", "Hindi", 85],
+  ["MO", "ho", "Hiri Motu", "Hiri Motu", 86],
+  ["H", "hu", "magyar", "Hungarian", 89],
+  ["IBI", "yom-x-ibi", "Ibinda", "Ibinda", 383],
+  ["IC", "is", "\xEDslenska", "Icelandic", 92],
+  ["IB", "ig", "Igbo", "Igbo", 96],
+  ["IJ", "ijc", "Ijaw", "Ijaw", 97],
+  ["IL", "ilo", "Iloko", "Iloko", 98],
+  ["IN", "id", "Indonesia", "Indonesian", 99],
+  ["IS", "iso", "Isoko", "Isoko", 103],
+  ["I", "it", "Italiano", "Italian", 4],
+  ["JCR", "jam-x-jcr", "Patwa", "Jamaican Creole", 673],
+  ["J", "ja", "\u65E5\u672C\u8A9E", "Japanese", 7],
+  ["JA", "jv", "Jawa", "Javanese", 106],
+  ["JWK", "whg", "Jiwaka Yu", "Jiwaka", 636],
+  ["JL", "dyu", "Jula", "Jula", 339],
+  ["KAB", "kbp", "Kab\u0269y\u025B", "Kabiye", 305],
+  ["KBV", "kea", "Kabuverdianu", "Kabuverdianu", 965],
+  ["KA", "kn", "\u0C95\u0CA8\u0CCD\u0CA8\u0CA1", "Kannada", 110],
+  ["KYK", "kny", "Ciin-kanyok", "Kanyok", 757],
+  ["KR", "ksw", "\u1000\u100A\u102E(\u1005\u103E\u102E\u1064)\u1000\u103B\u102D\u102C\u103A", "Karen (S'gaw)", 111],
+  ["AZ", "kk", "\u049B\u0430\u0437\u0430\u049B", "Kazakh", 318],
+  ["AZA", "kk-arab", "\u0642\u0627\u0632\u0627\u0642 \u0674\u062A\u0649\u0644\u0649 (\u0627\u0631\u0627\u0628\u0634\u0627 \u062C\u0627\u0632\u06CB\u0649)", "Kazakh (Arabic)", 661, 1],
+  ["KD", "kqn", "Kikaonde", "Kikaonde", 116],
+  ["KG", "kwy", "Kikongo", "Kikongo", 117],
+  ["KGL", "ktu-x-kgl", "Kikongo ya leta", "Kikongo ya Leta", 780],
+  ["KQ", "ki", "G\u0129k\u0169y\u0169", "Kikuyu", 118],
+  ["KU", "lu", "Kiluba", "Kiluba", 119],
+  ["YW", "rw", "Ikinyarwanda", "Kinyarwanda", 121],
+  ["KZ", "ky", "\u043A\u044B\u0440\u0433\u044B\u0437\u0447\u0430", "Kirghiz", 320],
+  ["GB", "gil", "Kiribati", "Kiribati", 69],
+  ["RU", "run", "Ikirundi", "Kirundi", 123],
+  ["KI", "kss", "Kisiei", "Kisi", 124],
+  ["KIT", "ktu-x-kit", "Kituba", "Kituba", 370],
+  ["MK", "kg", "Kikongo (R\xE9p. d\xE9m. du congo)", "Kongo", 174],
+  ["KT", "gom", "Konkani (Romi)", "Konkani (Roman)", 128],
+  ["KO", "ko", "\uD55C\uAD6D\uC5B4", "Korean", 129],
+  ["KRI", "kri", "Krio", "Krio", 674],
+  ["WG", "kwn", "Rukwangali", "Kwangali", 134],
+  ["KY", "kj", "Oshikwanyama", "Kwanyama", 135],
+  ["NKN", "nyy-x-nkn", "Kyangonde", "Kyangonde", 908],
+  ["LMB", "lai", "Chilambya", "Lambya", 1073],
+  ["LA", "lo", "\u0EA5\u0EB2\u0EA7", "Laotian", 138],
+  ["LR", "ldi", "Kilari", "Lari", 346],
+  ["LT", "lv", "latvie\u0161u", "Latvian", 285],
+  ["LND", "led", "Baledha", "Lendu", 758],
+  ["LJ", "leh", "Cilenje", "Lenje", 493],
+  ["ELI", "lir", "Liberian English", "Liberian English", 438],
+  ["LI", "ln", "Lingala", "Lingala", 140],
+  ["L", "lt", "lietuvi\u0173", "Lithuanian", 141],
+  ["LU", "lg", "Luganda", "Luganda", 144],
+  ["LD", "lun", "Lunda", "Lunda", 272],
+  ["LO", "luo", "Dholuo", "Luo", 151],
+  ["LV", "lue", "Luvale", "Luvale", 153],
+  ["MG", "mg", "Malagasy", "Malagasy", 157],
+  ["ML", "ms", "Melayu", "Malay", 158],
+  ["MY", "ml", "\u0D2E\u0D32\u0D2F\u0D3E\u0D33\u0D02", "Malayalam", 159],
+  ["MT", "mt", "Malti", "Maltese", 160],
+  ["MYW", "mny", "Emanyawa", "Manyawa", 772],
+  ["MR", "mr", "\u092E\u0930\u093E\u0920\u0940", "Marathi", 166],
+  ["UU", "mer", "K\u0129m\u0129\u0129r\u0169", "Meru", 173],
+  ["MGL", "xmf", "\u10DB\u10D0\u10E0\u10D2\u10D0\u10DA\u10E3\u10E0\u10D8", "Mingrelian", 843],
+  ["LS", "lus", "Mizo", "Mizo", 152],
+  ["KHA", "mn", "\u043C\u043E\u043D\u0433\u043E\u043B", "Mongolian", 330],
+  ["MM", "mos", "Moore", "Moore", 175],
+  ["MTU", "meu", "Motu", "Motu", 427],
+  ["BU", "my", "\u1019\u103C\u1014\u103A\u1019\u102C", "Myanmar", 37],
+  ["NHT", "ncj", "n\xE1huatl del norte de Puebla", "Nahuatl (Northern Puebla)", 443],
+  ["NDA", "ndc", "Cindau", "Ndau", 486],
+  ["NBL", "nr", "IsiNdebele", "Ndebele", 608],
+  ["NBZ", "nd", "Ndebele (Zimbabwe)", "Ndebele (Zimbabwe)", 668],
+  ["NP", "ne", "\u0928\u0947\u092A\u093E\u0932\u0940", "Nepali", 180],
+  ["NI", "nia", "Nias", "Nias", 182],
+  ["N", "no", "Norsk", "Norwegian", 184],
+  ["NK", "nyk", "Nyaneka", "Nyaneka", 409],
+  ["NZ", "nzi", "Nzema", "Nzema", 188],
+  ["OKP", "oke", "Okpe", "Okpe", 562],
+  ["OA", "om", "Afaan Oromoo", "Oromo", 273],
+  ["OT", "tll", "\u0186t\u025Bt\u025Bla", "Otetela", 191],
+  ["PN", "pag", "Pangasinan", "Pangasinan", 194],
+  ["PA", "pap", "Papiamentu (K\xF2rsou)", "Papiamento (Cura\xE7ao)", 195],
+  ["P", "pl", "polski", "Polish", 198],
+  ["T", "pt", "Portugu\xEAs (Brasil)", "Portuguese (Brazil)", 5],
+  ["TPO", "pt-pt", "Portugu\xEAs (Portugal)", "Portuguese (Portugal)", 785],
+  ["PJ", "pa", "\u0A2A\u0A70\u0A1C\u0A3E\u0A2C\u0A40", "Punjabi", 200],
+  ["QUA", "quy", "Quechua (Ayacucho)", "Quechua (Ayacucho)", 449],
+  ["QUB", "qu", "Quechua (Bolivia)", "Quechua (Bolivia)", 421],
+  ["M", "ro", "Rom\xE2n\u0103", "Romanian", 202],
+  ["RMS", "rmc-sk", "romanes (vichodno Slova\u010Diko)", "Romany (Eastern Slovakia)", 482],
+  ["RMV", "rmy-x-rmv", "\u0440\u043E\u043C\u0430\u043D\u0438 (\u0432\u043B\u0430\u0445\u0438\u0442\u0441\u043A\u043E, \u0420\u043E\u0441\u0441\u0438\u044F)", "Romany (Vlax, Russia)", 1025],
+  ["U", "ru", "\u0440\u0443\u0441\u0441\u043A\u0438\u0439", "Russian", 207],
+  ["SG", "sg", "Sango", "Sango", 212],
+  ["SPL", "nso-x-spl", "Sepulana", "Sepulana", 916],
+  ["SB", "sr-cyrl", "\u0441\u0440\u043F\u0441\u043A\u0438 (\u045B\u0438\u0440\u0438\u043B\u0438\u0446\u0430)", "Serbian (Cyrillic)", 214],
+  ["SBO", "sr-latn", "srpski (latinica)", "Serbian (Roman)", 388],
+  ["SU", "st", "Sesotho (Lesotho)", "Sesotho (Lesotho)", 216],
+  ["SSA", "st-za", "Sesotho (South Africa)", "Sesotho (South Africa)", 1016],
+  ["TN", "tn", "Setswana", "Setswana", 248],
+  ["SC", "crs", "Kreol Seselwa", "Seychelles Creole", 217],
+  ["CA", "sn", "Shona", "Shona", 218],
+  ["SK", "loz", "Silozi", "Silozi", 219],
+  ["SN", "si", "\u0DC3\u0DD2\u0D82\u0DC4\u0DBD", "Sinhala", 220],
+  ["V", "sk", "sloven\u010Dina", "Slovak", 221],
+  ["SV", "sl", "sloven\u0161\u010Dina", "Slovenian", 222],
+  ["SP", "pis", "Solomon Islands Pidgin", "Solomon Islands Pidgin", 223],
+  ["S", "es", "espa\xF1ol", "Spanish", 1],
+  ["SD", "su", "Sunda", "Sunda", 227],
+  ["SW", "sw", "Kiswahili", "Swahili", 228],
+  ["ZS", "swc", "Kiswahili (Congo)", "Swahili (Congo)", 229],
+  ["SWI", "ss", "SiSwati", "Swati", 610],
+  ["Z", "sv", "Svenska", "Swedish", 230],
+  ["TG", "tl", "Tagalog", "Tagalog", 231],
+  ["TJ", "tg", "\u0442\u043E\u04B7\u0438\u043A\u04E3", "Tajiki", 356],
+  ["TL", "ta", "\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD", "Tamil", 234],
+  ["TLR", "ta-x-tlr", "Thamil (R\u014Dman)", "Tamil (Roman)", 986],
+  ["TND", "tdx", "Tandroy", "Tandroy", 681],
+  ["TNK", "xmv", "Tankarana", "Tankarana", 424],
+  ["TAT", "tt", "\u0442\u0430\u0442\u0430\u0440", "Tatar", 307],
+  ["TU", "te", "\u0C24\u0C46\u0C32\u0C41\u0C17\u0C41", "Telugu", 236],
+  ["SI", "th", "\u0E44\u0E17\u0E22", "Thai", 237],
+  ["TI", "ti", "\u1275\u130D\u122D\u129B", "Tigrinya", 240],
+  ["TV", "tiv", "Tiv", "Tiv", 241],
+  ["MP", "tpi", "Tok Pisin", "Tok Pisin", 181],
+  ["SH", "lua", "Tshiluba", "Tshiluba", 246],
+  ["AW", "tsc", "ciTshwa", "Tshwa", 296],
+  ["TS", "ts", "Xitsonga", "Tsonga", 247],
+  ["TK", "tr", "T\xFCrk\xE7e", "Turkish", 250],
+  ["TMR", "tk", "t\xFCrkmen", "Turkmen", 858],
+  ["VI", "tyv", "\u0442\u044B\u0432\u0430", "Tuvinian", 362],
+  ["TW", "tw", "Twi", "Twi", 252],
+  ["TWK", "tw-x-twk", "Twi (Akuapem)", "Twi (Akuapem)", 252],
+  ["TWS", "tw-x-tws", "Twi (Asante)", "Twi (Asante)", 584],
+  ["UGA", "ug-x-uga", "\u0626\u06C7\u064A\u063A\u06C7\u0631 \u062A\u0649\u0644\u0649 \u200F(\u200F\u0626\u06D5\u0631\u06D5\u0628 \u064A\u06D0\u0632\u0649\u0642\u0649\u200F)\u200F\u200F\u200F\u200F", "Uighur (Arabic)", 593, 1],
+  ["UG", "ug-cyrl", "\u0423\u0439\u0493\u0443\u0440 (\u043A\u0438\u0440\u0438\u043B\u043B \u0439\u0435\u0437\u0438\u0493\u0438)", "Uighur (Cyrillic)", 319],
+  ["K", "uk", "\u0443\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430", "Ukrainian", 253],
+  ["UB", "umb", "Umbundu", "Umbundu", 254],
+  ["DR", "rnd", "Uruund", "Uruund", 358],
+  ["UZ", "uz-cyrl", "\u045E\u0437\u0431\u0435\u043A\u0447\u0430", "Uzbek", 357],
+  ["UZR", "uz-latn", "o\u2018zbekcha (lotincha)", "Uzbek (Roman)", 585],
+  ["VE", "ve", "Luvenda", "Venda", 257],
+  ["VZ", "skg-x-vz", "Vezo", "Vezo", 426],
+  ["VT", "vi", "Vi\u1EC7t", "Vietnamese", 258],
+  ["WA", "wls", "Faka'uvea", "Wallisian", 259],
+  ["SA", "war", "Waray-Waray", "Waray-Waray", 209],
+  ["WY", "guc", "Wayuunaiki", "Wayuunaiki", 412],
+  ["XO", "xh", "IsiXhosa", "Xhosa", 262],
+  ["YCB", "daf", "Yaoba", "Yacouba", 703],
+  ["YR", "yo", "Yor\xF9b\xE1", "Yoruba", 267],
+  ["ZU", "zu", "IsiZulu", "Zulu", 268]
+];
+
 // src/i18n.js
-var DICTS = { en: {}, it: it_default, es: es_default };
-var UI_LANGS = { it: "Italiano", en: "English", es: "Espa\xF1ol" };
+var DICTS = { en: {}, it: it_default, es: es_default, fr: fr_default, pt: pt_default, de: de_default };
+var UI_LANGS = { it: "Italiano", en: "English", es: "Espa\xF1ol", fr: "Fran\xE7ais", pt: "Portugu\xEAs", de: "Deutsch" };
 var cur = "it";
 function obsidianLang() {
   try {
@@ -4991,7 +8508,24 @@ function intl(Kind, opts = {}) {
 }
 var compare = (a, b) => intl(Intl.Collator, { sensitivity: "base" }).compare(a, b);
 var formatDate = (d, opts) => intl(Intl.DateTimeFormat, opts).format(d);
-var JW_LANGS = { I: "it", E: "en", F: "fr", S: "es", X: "de", T: "pt" };
+var JW_LANGS = Object.fromEntries(LANGUAGES.map(([code, iso]) => [code, iso]));
+var BY_CODE = new Map(LANGUAGES.map((l) => [l[0], l]));
+var MAIN_LANGS = ["I", "E", "S", "F", "T", "X"];
+var pubLangs = (settings) => [.../* @__PURE__ */ new Set([...MAIN_LANGS, ...settings && settings.moreLangs || [], settings && settings.bibleLang || "I"])].map((c) => [c, langName(c)]);
+var langName = (code) => {
+  const n = BY_CODE.get(code)?.[2] || code;
+  return n[0].toUpperCase() + n.slice(1);
+};
+var isRtl = (code) => !!BY_CODE.get(code)?.[5];
+function langNameHere(code) {
+  const [, iso, , english] = BY_CODE.get(code) || [code, code, code, code];
+  try {
+    const n = new Intl.DisplayNames([cur], { type: "language", fallback: "none" }).of(iso);
+    if (n) return n[0].toUpperCase() + n.slice(1);
+  } catch (e) {
+  }
+  return english;
+}
 var contentLang = (settings) => JW_LANGS[settings && settings.bibleLang || "I"] || "it";
 
 // src/constants.js
@@ -5008,6 +8542,8 @@ var DEFAULT_SETTINGS = {
   symbol: "nwtsty",
   // Language of the Bible downloaded from the EPUB (site code: I, E…).
   bibleLang: "I",
+  moreLangs: [],
+  // other publication languages chosen by the user (site codes), after the main ones
   // Interface language: 'auto' = that of Obsidian (see i18n.js).
   uiLang: "auto",
   fontSize: 19,
@@ -5231,7 +8767,15 @@ function norm(s) {
   return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 function nameKey(s) {
-  return norm(s).replace(/[^a-z0-9]/g, "");
+  return norm(s).replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+}
+function plainText(s) {
+  return String(s).replace(/\p{Cf}/gu, "").replace(/\p{Nd}/gu, (c) => {
+    if (c <= "9") return c;
+    let n = 0;
+    while (n < 9 && /\p{Nd}/u.test(String.fromCodePoint(c.codePointAt(0) - n - 1))) n++;
+    return String(n);
+  }).replace(/：/g, ":").replace(/，/g, ",");
 }
 function pad(n, w) {
   return String(n).padStart(w, "0");
@@ -5452,7 +8996,7 @@ function cleanSnippet(line) {
   return line.replace(/\\\[/g, "").replace(/\\\]/g, "").replace(/\]\([^)]*\)/g, "]").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/[\[\]]/g, "").replace(/^\s*(?:[#>\-*+]|\d+\.)+\s*/, "").replace(/[*_]{1,3}/g, "").replace(/\\(.)/g, "$1").replace(/\u0001/g, "[").replace(/\u0002/g, "]").trim();
 }
 var sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
-var JW_TOKEN_RE = /[\p{L}\p{N}]+(?:[:.\-–’'][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu;
+var JW_TOKEN_RE = /[\p{L}\p{M}\p{N}\u00ad]+(?:[:.\-–’'][\p{L}\p{M}\p{N}\u00ad]+)*|[^\s\p{L}\p{M}\p{N}\u00ad]/gu;
 function jwTokenCount(text) {
   return (String(text).match(JW_TOKEN_RE) || []).length;
 }
@@ -5553,7 +9097,7 @@ function categoryOf(num) {
 var SENT_ABBR_RE = /(?:^|[\s(])(?:a\.E\.V|E\.V|a\.C|d\.C|B\.C\.E|C\.E|ecc|cfr|vol|nn?|pp?|vv?|cap|ca|par|e\.g|i\.e|etc|vs|Mr|Mrs|Dr|St|ft|a\. ?e\. ?c|e\. ?c|págs?|párrs?|núm|Sra?|Uds?)$/i;
 function sentenceEnds(text) {
   const out = [];
-  const re = /[.!?…]+["”»’)\]]*(?=\s+["“«(‘]?[¿¡]?\p{Lu})/gu;
+  const re = /[.!?…؟۔।։።]+["”»’)\]]*\p{Cf}*(?=\s+\p{Cf}*["“«(‘„]?[¿¡]?[\p{Lu}\p{Lo}])|[。！？]+[」』”）]*/gu;
   let m;
   while (m = re.exec(text)) {
     const before = text.slice(Math.max(0, m.index - 12), m.index);
@@ -5769,7 +9313,7 @@ var SHEETS = {
     labels: { capitolo: "capitolo", cantico: "cantico", lezione: "lezione", parte: "parte", studio: "studio", domanda: "domanda", sezione: "sezione", appendice: "appendice" },
     bookInfo: { Scrittore: "writer", Scrittori: "writer", "Pronunciati da": "writer", "Luogo in cui fu scritto": "place", Completato: "completed", "Tempo a cui si riferisce": "period" },
     psalm: "Salmo",
-    maps: { index: "Indice delle cartine", names: "Indice dei nomi", places: "Luoghi indicati sulla cartina", caption: "CARTINA:" }
+    maps: { index: "Indice delle cartine", names: "Indice dei nomi", places: "Luoghi indicati sulla cartina", caption: "CARTINA:", see: "Vedi" }
   },
   en: {
     months: ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"],
@@ -5779,7 +9323,7 @@ var SHEETS = {
     answer: ["your answer", "your answers"],
     labels: { chapter: "capitolo", song: "cantico", lesson: "lezione", part: "parte", study: "studio", question: "domanda", section: "sezione", appendix: "appendice" },
     bookInfo: { Writer: "writer", Writers: "writer", "Place Written": "place", "Writing Completed": "completed", "Time Covered": "period" },
-    maps: { index: "Index to Maps", names: "Index of Names", places: "Places on the map", caption: "MAP:" },
+    maps: { index: "Index to Maps", names: "Index of Names", places: "Places on the map", caption: "MAP:", see: "See" },
     aliases: {
       gen: 1,
       ge: 1,
@@ -5908,7 +9452,7 @@ var SHEETS = {
     answer: ["respuesta", "respuestas", "su respuesta", "sus respuestas"],
     labels: { "cap\xEDtulo": "capitolo", "canci\xF3n": "cantico", "lecci\xF3n": "lezione", parte: "parte", estudio: "studio", pregunta: "domanda", "secci\xF3n": "sezione", "ap\xE9ndice": "appendice" },
     bookInfo: { Escritor: "writer", Escritores: "writer", "D\xF3nde se escribi\xF3": "place", "Cu\xE1ndo se complet\xF3": "completed", "Tiempo que abarca": "period" },
-    maps: { index: "\xCDndice de mapas", names: "\xCDndice para los mapas", places: "Lugares del mapa", caption: "MAPA:" },
+    maps: { index: "\xCDndice de mapas", names: "\xCDndice para los mapas", places: "Lugares del mapa", caption: "MAPA:", see: "Ver" },
     psalm: "Salmo",
     // Navigation abbreviations ("Gé", "Snt") and the common ones outside publications ("Gn", "Stg").
     aliases: {
@@ -6037,24 +9581,371 @@ var SHEETS = {
       ap: 66,
       rev: 66
     }
+  },
+  fr: {
+    months: ["janvier", "f\xE9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\xFBt", "septembre", "octobre", "novembre", "d\xE9cembre"],
+    dates: "dm",
+    contents: "Sommaire",
+    answer: ["ta r\xE9ponse", "tes r\xE9ponses"],
+    labels: { chapitre: "capitolo", cantique: "cantico", "le\xE7on": "lezione", partie: "parte", question: "domanda", appendice: "appendice" },
+    bookInfo: { "R\xE9dacteur": "writer", "R\xE9dacteurs": "writer", "Lieu de r\xE9daction": "place", "Fin du travail de r\xE9daction": "completed", "P\xE9riode que couvre le texte": "period" },
+    psalm: "Psaume",
+    maps: { index: "Index des cartes", names: "Index pour les cartes", places: ["Lieux sur la carte", "Lieux indiqu\xE9s sur la carte"], caption: "CARTE :", see: "Voir" },
+    aliases: {
+      gn: 1,
+      gen: 1,
+      ex: 2,
+      lv: 3,
+      lev: 3,
+      nb: 4,
+      nomb: 4,
+      dt: 5,
+      deut: 5,
+      jos: 6,
+      jg: 7,
+      ru: 8,
+      "1s": 9,
+      "1sam": 9,
+      "2s": 10,
+      "2sam": 10,
+      "1r": 11,
+      "2r": 12,
+      "1ch": 13,
+      "1chron": 13,
+      "2ch": 14,
+      "2chron": 14,
+      esd: 15,
+      ne: 16,
+      neh: 16,
+      est: 17,
+      jb: 18,
+      ps: 19,
+      pr: 20,
+      prov: 20,
+      ec: 21,
+      eccl: 21,
+      ct: 22,
+      salomon: 22,
+      is: 23,
+      jr: 24,
+      jer: 24,
+      lm: 25,
+      lam: 25,
+      ez: 26,
+      ezech: 26,
+      dn: 27,
+      dan: 27,
+      os: 28,
+      jl: 29,
+      am: 30,
+      ab: 31,
+      abd: 31,
+      jon: 32,
+      mi: 33,
+      mich: 33,
+      na: 34,
+      nah: 34,
+      hab: 35,
+      sph: 36,
+      soph: 36,
+      ag: 37,
+      agg: 37,
+      za: 38,
+      zach: 38,
+      ml: 39,
+      mal: 39,
+      mt: 40,
+      mat: 40,
+      mc: 41,
+      lc: 42,
+      jn: 43,
+      ac: 44,
+      rm: 45,
+      rom: 45,
+      "1co": 46,
+      "1cor": 46,
+      "2co": 47,
+      "2cor": 47,
+      ga: 48,
+      gal: 48,
+      eph: 49,
+      php: 50,
+      phil: 50,
+      col: 51,
+      "1th": 52,
+      "1thess": 52,
+      "2th": 53,
+      "2thess": 53,
+      "1tm": 54,
+      "1tim": 54,
+      "2tm": 55,
+      "2tim": 55,
+      tt: 56,
+      phm: 57,
+      philem: 57,
+      he: 58,
+      heb: 58,
+      jc: 59,
+      jacq: 59,
+      "1p": 60,
+      "2p": 61,
+      "1j": 62,
+      "2j": 63,
+      "3j": 64,
+      re: 66,
+      rev: 66,
+      apocalypse: 66,
+      apoc: 66,
+      ap: 66
+    }
+  },
+  pt: {
+    months: ["janeiro", "fevereiro", "mar\xE7o", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+    dates: "dm",
+    contents: "Artigos",
+    answer: ["sua resposta", "suas respostas"],
+    labels: { "cap\xEDtulo": "capitolo", "c\xE2ntico": "cantico", "li\xE7\xE3o": "lezione", parte: "parte", estudo: "studio", pergunta: "domanda", "se\xE7\xE3o": "sezione", "sec\xE7\xE3o": "sezione", "ap\xEAndice": "appendice" },
+    bookInfo: { Escritor: "writer", Escritores: "writer", "Lugar em que foi escrito": "place", "Quando foi terminado": "completed", "Per\xEDodo descrito": "period" },
+    psalm: "Salmo",
+    maps: { index: "\xCDndice de Mapas", names: "\xCDndice remissivo dos mapas", places: ["Lugares no mapa", "Informa\xE7\xF5es no mapa"], caption: "MAPA:", see: "Veja" },
+    aliases: {
+      gen: 1,
+      gn: 1,
+      ex: 2,
+      exo: 2,
+      le: 3,
+      lev: 3,
+      num: 4,
+      de: 5,
+      deut: 5,
+      jos: 6,
+      jz: 7,
+      jui: 7,
+      ru: 8,
+      "1sa": 9,
+      "1sam": 9,
+      "2sa": 10,
+      "2sam": 10,
+      "1rs": 11,
+      "2rs": 12,
+      "1cr": 13,
+      "1cro": 13,
+      "2cr": 14,
+      "2cro": 14,
+      esd: 15,
+      ne: 16,
+      nee: 16,
+      est: 17,
+      sal: 19,
+      sl: 19,
+      pr: 20,
+      pro: 20,
+      ec: 21,
+      ecl: 21,
+      can: 22,
+      salomao: 22,
+      canticos: 22,
+      is: 23,
+      isa: 23,
+      je: 24,
+      jer: 24,
+      la: 25,
+      lam: 25,
+      ez: 26,
+      eze: 26,
+      da: 27,
+      dan: 27,
+      os: 28,
+      ose: 28,
+      jl: 29,
+      am: 30,
+      ob: 31,
+      obd: 31,
+      jon: 32,
+      miq: 33,
+      na: 34,
+      hab: 35,
+      sof: 36,
+      ag: 37,
+      za: 38,
+      zac: 38,
+      mal: 39,
+      mt: 40,
+      mat: 40,
+      mr: 41,
+      mar: 41,
+      lu: 42,
+      luc: 42,
+      lc: 42,
+      jn: 43,
+      at: 44,
+      ro: 45,
+      rom: 45,
+      "1co": 46,
+      "1cor": 46,
+      "2co": 47,
+      "2cor": 47,
+      gal: 48,
+      ef: 49,
+      efe: 49,
+      fil: 50,
+      col: 51,
+      "1te": 52,
+      "1tes": 52,
+      "2te": 53,
+      "2tes": 53,
+      "1ti": 54,
+      "1tim": 54,
+      "2ti": 55,
+      "2tim": 55,
+      tit: 56,
+      flm: 57,
+      filem: 57,
+      he: 58,
+      heb: 58,
+      tg: 59,
+      tia: 59,
+      "1pe": 60,
+      "1ped": 60,
+      "2pe": 61,
+      "2ped": 61,
+      "1jo": 62,
+      "2jo": 63,
+      "3jo": 64,
+      ju: 65,
+      ap: 66,
+      apo: 66,
+      apoc: 66,
+      apocalipse: 66
+    }
+  },
+  de: {
+    months: ["januar", "februar", "m\xE4rz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"],
+    dates: "dm",
+    contents: "Inhaltsverzeichnis",
+    answer: ["deine antwort", "deine antworten"],
+    labels: { kapitel: "capitolo", lied: "cantico", lektion: "lezione", teil: "parte", frage: "domanda", anhang: "appendice" },
+    bookInfo: { Schreiber: "writer", "Wo geschrieben": "place", "Wann fertig": "completed", Zeitspanne: "period" },
+    psalm: "Psalm",
+    maps: { index: "Kartenindex", names: "Kartenindex", places: ["\xD6rtlichkeiten auf der Karte", "Orte auf der Karte"], caption: "KARTE:", see: "Siehe" },
+    aliases: {
+      "1mo": 1,
+      gen: 1,
+      genesis: 1,
+      "2mo": 2,
+      exodus: 2,
+      "3mo": 3,
+      levitikus: 3,
+      "4mo": 4,
+      numeri: 4,
+      "5mo": 5,
+      deuteronomium: 5,
+      jos: 6,
+      ri: 7,
+      ru: 8,
+      "1sa": 9,
+      "1sam": 9,
+      "2sa": 10,
+      "2sam": 10,
+      "1ch": 13,
+      "1chr": 13,
+      "2ch": 14,
+      "2chr": 14,
+      esr: 15,
+      ne: 16,
+      neh: 16,
+      est: 17,
+      esth: 17,
+      hi: 18,
+      ps: 19,
+      spr: 20,
+      pr: 21,
+      pred: 21,
+      hoh: 22,
+      lied: 22,
+      hohelied: 22,
+      jes: 23,
+      jer: 24,
+      klg: 25,
+      klag: 25,
+      hes: 26,
+      da: 27,
+      dan: 27,
+      hos: 28,
+      am: 30,
+      ob: 31,
+      jon: 32,
+      mi: 33,
+      nah: 34,
+      hab: 35,
+      ze: 36,
+      zeph: 36,
+      hag: 37,
+      sach: 38,
+      mal: 39,
+      mat: 40,
+      mar: 41,
+      luk: 42,
+      joh: 43,
+      jh: 43,
+      apg: 44,
+      ro: 45,
+      rom: 45,
+      "1kor": 46,
+      "2kor": 47,
+      gal: 48,
+      eph: 49,
+      php: 50,
+      phil: 50,
+      kol: 51,
+      "1th": 52,
+      "1thes": 52,
+      "2th": 53,
+      "2thes": 53,
+      "1ti": 54,
+      "1tim": 54,
+      "2ti": 55,
+      "2tim": 55,
+      tit: 56,
+      phm: 57,
+      philem: 57,
+      heb: 58,
+      jak: 59,
+      "1pe": 60,
+      "1pet": 60,
+      "2pe": 61,
+      "2pet": 61,
+      "1jo": 62,
+      "1joh": 62,
+      "2jo": 63,
+      "2joh": 63,
+      "3jo": 64,
+      "3joh": 64,
+      jud: 65,
+      off: 66,
+      offb: 66
+    }
   }
 };
 var all = Object.values(SHEETS);
-var alt = (words2) => words2.sort((a, b) => b.length - a.length).join("|");
-var sheet = (lang2) => SHEETS[lang2] || {};
+var alt = (words3) => words3.sort((a, b) => b.length - a.length).join("|");
+var sheet = (lang2) => SHEETS[lang2] || SHEETS[String(lang2).split("-")[0]] || {};
+var plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 var MONTH_NAMES = all.flatMap((s) => s.months);
 var monthIndex = (s) => {
-  const i = MONTH_NAMES.indexOf(String(s).toLowerCase());
+  const i = MONTH_NAMES.map(plain).indexOf(plain(String(s)));
   return i < 0 ? -1 : i % 12;
 };
 var LABEL_KIND = Object.assign({}, ...all.map((s) => s.labels));
 var LABEL_WORDS = alt(Object.keys(LABEL_KIND));
 var CONTENTS_TITLES = new Set(all.map((s) => s.contents));
-var STUDY_RE = new RegExp(`^#+\\s*(?:${alt(all.map((s) => s.study))})\\s+(.+)$`, "i");
-var ANSWER_RE = new RegExp(`^(?:${alt(all.flatMap((s) => s.answer))})$`, "i");
+var STUDY_RE = new RegExp(`^#+\\s*(?:${alt(all.map((s) => s.study).filter(Boolean))})\\s+(.+)$`, "i");
+var ANSWER_WORDS = new Set(all.flatMap((s) => s.answer));
+var isAnswer = (text) => ANSWER_WORDS.has(text.toLowerCase());
+var learnAnswers = (words3) => (words3 || []).forEach((w) => ANSWER_WORDS.add(w.toLowerCase()));
 var BOOK_INFO = Object.assign({}, ...all.map((s) => s.bookInfo));
-var PAR_ABBR = "\\bp(?:arr?|ars|\xE1rrs?)\\.";
-var mapWords = (k) => all.map((s) => s.maps[k]);
+var PAR_ABBR = "(?:\\bp(?:arr?|ars|\xE1rrs?)\\.|\\bAbs\\.|\xA7\xA7?)";
+var mapWords = (k) => all.flatMap((s) => s.maps[k]);
 
 // src/maps.js
 var fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -6132,10 +10023,10 @@ function mapImages(md) {
     const img = /^!\[\[([^\]|]+\.(?:jpe?g|png|webp|gif))/i.exec(l.trim());
     if (!img) return;
     for (const c of lines.slice(i + 1, i + 4)) {
-      const plain2 = c.replace(/\*\*/g, "").replace(/\s*\^p\d+\s*$/, "").trim();
-      if (!plain2) continue;
-      const head = heads.find((h) => fold(plain2).startsWith(h));
-      if (head) out.push({ img: img[1].trim(), title: plain2.slice(head.length).trim() });
+      const plain3 = c.replace(/\*\*/g, "").replace(/\s*\^p\d+\s*$/, "").trim();
+      if (!plain3) continue;
+      const head = heads.find((h) => fold(plain3).startsWith(h));
+      if (head) out.push({ img: img[1].trim(), title: plain3.slice(head.length).trim() });
       break;
     }
   });
@@ -6168,7 +10059,7 @@ function placeList(md) {
   return out;
 }
 function parseNameIndex(md) {
-  const see = fold(t("See"));
+  const see = mapWords("see").map(fold);
   const out = [];
   for (const line of String(md).split("\n")) {
     const l = line.replace(/\s*\^p\d+\s*$/, "").replace(/\\([[\]()])/g, "$1").trim();
@@ -6186,7 +10077,8 @@ function parseNameIndex(md) {
     const p = /\s*\(([^()]+)\)$/.exec(s);
     if (p) {
       s = s.slice(0, p.index).trim();
-      if (fold(p[1]).startsWith(`${see} `)) target = p[1].slice(see.length + 1).trim();
+      const word = see.find((w) => fold(p[1]).startsWith(`${w} `));
+      if (word) target = p[1].slice(word.length + 1).trim();
       else if (p[1] !== "?") alts.push(...p[1].split(/,\s*/));
     }
     if (!s || !refs.length && !target || s.length > 60) continue;
@@ -7411,7 +11303,9 @@ function dayTextIn(md, day, month) {
   const lines = md.split("\n");
   const num = new RegExp(`(^|\\D)${day}(\\D|$)`);
   const i = lines.findIndex((l) => /^##\s/.test(l) && l.toLowerCase().includes(month) && num.test(l.slice(3)));
-  if (i < 0) return null;
+  return i < 0 ? null : dayBlock(lines, i);
+}
+function dayBlock(lines, i) {
   let end = lines.findIndex((l, j) => j > i && /^#{1,2}\s/.test(l));
   if (end < 0) end = lines.length;
   const block = lines.slice(i + 1, end).map((l) => l.trim()).filter((l) => l && !/^\[\^[^\]]+\]:/.test(l));
@@ -7443,12 +11337,23 @@ var LibraryData = class {
     if (!pub) return void 0;
     const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(date).toLowerCase();
     const docs = [...pub.docs].sort((a, b) => (b.title.toLowerCase() === month) - (a.title.toLowerCase() === month));
-    for (const d of docs) {
+    const mdOf = async (d) => {
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-      const r = f && dayTextIn(await readFile(this.app, f), date.getDate(), month);
-      if (r) return { ...r, d };
+      return f ? readFile(this.app, f) : "";
+    };
+    for (const d of docs) {
+      const r2 = dayTextIn(await mdOf(d), date.getDate(), month);
+      if (r2) return { ...r2, d };
     }
-    return null;
+    const days2 = [];
+    for (const d of [...pub.docs].sort((a, b) => a.id - b.id)) {
+      const lines = (await mdOf(d)).split("\n");
+      lines.forEach((l, i) => /^##\s.*\p{Nd}/u.test(l) && days2.push([d, lines, i]));
+    }
+    const nth = Math.round((Date.UTC(+year, date.getMonth(), date.getDate()) - Date.UTC(+year, 0, 1)) / 864e5);
+    const total = Math.round((Date.UTC(+year + 1, 0, 1) - Date.UTC(+year, 0, 1)) / 864e5);
+    const r = days2.length === total && dayBlock(days2[nth][1], days2[nth][2]);
+    return r ? { ...r, d: days2[nth][0] } : null;
   }
   /** Watchtower study article by week: Monday → library document. */
   async studyArticles() {
@@ -7456,18 +11361,12 @@ var LibraryData = class {
     await this.ensureLoaded();
     if (this.weeks) return this.weeks;
     const weeks = /* @__PURE__ */ new Map();
-    for (const d of this.bySym.get("w")?.docs || []) {
-      if (!CONTENTS_TITLES.has(d.title)) continue;
-      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-      if (!f) continue;
-      const lines = (await readFile(this.app, f)).split("\n");
-      lines.forEach((l, i) => {
-        const h = STUDY_RE.exec(l);
-        const k = h && weekStartFromLabel(h[1], d.issue);
-        const link = k && /\[\[([^\]|#]+)/.exec(lines.slice(i + 1, i + 4).join("\n"));
-        const art = link && this.byFile.get(link[1].trim());
-        if (art) weeks.set(k, art);
-      });
+    for (const iss of this.bySym.get("w")?.issues || []) {
+      for (const d of iss.docs.filter((x) => x.contents || CONTENTS_TITLES.has(x.title))) {
+        const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+        if (!f) continue;
+        for (const [k, file] of studyWeeks(await readFile(this.app, f), iss.key)) if (this.byFile.has(file)) weeks.set(k, this.byFile.get(file));
+      }
     }
     this.weeks = weeks;
     return weeks;
@@ -7521,15 +11420,16 @@ var LibraryData = class {
         continue;
       }
       if (!idx || !idx.docs) continue;
+      learnAnswers(idx.answer);
       const symbol = idx.symbol || name.replace(/\.json$/, "");
-      const docs = Object.entries(idx.docs).filter(([, d]) => d && d.rel && d.title).map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...idx.source === "epub" && { epub: true }, ...d.extractedFrom && { extract: true }, ...Array.isArray(d.pages) && d.pages.length && { pages: d.pages } }));
-      const same = pubs.find((p) => p.symbol === symbol);
-      if (same) {
+      const docs = Object.entries(idx.docs).filter(([, d]) => d && d.rel && d.title).map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...idx.source === "epub" && { epub: true }, ...d.contents && { contents: true }, ...d.extractedFrom && { extract: true }, ...Array.isArray(d.pages) && d.pages.length && { pages: d.pages } }));
+      const same2 = pubs.find((p) => p.symbol === symbol);
+      if (same2) {
         const fromWol = name.endsWith(".wol.json");
-        const ids = new Set((fromWol ? same.docs : docs).map((d) => d.id));
-        if (fromWol) same.docs.push(...docs.filter((d) => !ids.has(d.id)));
-        else same.docs = [...docs, ...same.docs.filter((d) => !ids.has(d.id))];
-        if (!fromWol) Object.assign(same, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ""), category: idx.category || same.category, folder: idx.folder || same.folder, year: idx.year || same.year, toc: idx.toc || same.toc });
+        const ids = new Set((fromWol ? same2.docs : docs).map((d) => d.id));
+        if (fromWol) same2.docs.push(...docs.filter((d) => !ids.has(d.id)));
+        else same2.docs = [...docs, ...same2.docs.filter((d) => !ids.has(d.id))];
+        if (!fromWol) Object.assign(same2, { title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ""), category: idx.category || same2.category, folder: idx.folder || same2.folder, year: idx.year || same2.year, toc: idx.toc || same2.toc });
         continue;
       }
       pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ""), category: /^yb\d*$/.test(symbol) && (idx.category || "altre") === "altre" ? "annuari" : idx.category || "altre", folder: idx.folder || symbol, year: idx.year, toc: idx.toc, docs, prefix });
@@ -7731,7 +11631,7 @@ var LibraryData = class {
     return out;
   }
 };
-var docParList = (md) => [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !ANSWER_RE.test(m[1].trim())).map((m) => +m[2]);
+var docParList = (md) => [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !isAnswer(m[1].trim())).map((m) => +m[2]);
 var LIST_MARK_RE = /^\s*(?:#+|[-*]|\d+\.)\s+/;
 function docParagraphText(md, par, exact = false) {
   const m = new RegExp(`^(.*?)[ \\t]+\\^p${par}[ \\t]*$`, "m").exec(md);
@@ -7774,11 +11674,11 @@ function issueYears(pubs, groups = []) {
 }
 var yearOfGroup = (g) => (/\b(\d{4})\s*$/.exec(g.title || "") || ["", ""])[1];
 function mergeIssues(have, list) {
-  const same = (h, x) => h.p.symbol.toLowerCase() === x.symbol.toLowerCase() && (h.iss.key.startsWith(x.issue) || x.issue.startsWith(h.iss.key));
+  const same2 = (h, x) => h.p.symbol.toLowerCase() === x.symbol.toLowerCase() && (h.iss.key.startsWith(x.issue) || x.issue.startsWith(h.iss.key));
   const out = new Map(have.map((h) => [`${h.p.symbol}|${h.iss.key}`, h]));
   for (const x of list) {
     if (!x || !x.symbol || !x.issue) continue;
-    const h = have.find((y) => same(y, x));
+    const h = have.find((y) => same2(y, x));
     if (h && hasOwnDocs(h.iss.docs)) continue;
     if (h) out.delete(`${h.p.symbol}|${h.iss.key}`);
     out.set(`${x.symbol}|${x.issue}`, { x });
@@ -7796,7 +11696,7 @@ function mondayOf(date) {
 }
 function weekStartFromLabel(text, issue) {
   const clean = String(text || "").replace(/<sup>o<\/sup>|\.?[°º]|\\/g, "");
-  let m = /^\s*(?:\d+\s*\(\s*)?(?:para la semana\s+)?(?:del\s+)?(\d{1,2})(?:\s*(?:[-–]|al?\s)\s*\d{1,2})?\s+(?:de\s+)?([a-z]+)(?:\s+(?:del?\s+)?(\d{4}))?/i.exec(clean);
+  let m = /^\s*(?:\d+\s*\(\s*)?(?:para la semana\s+)?(?:del\s+)?(\d{1,2})\.?(?:\s*(?:[-–]|al?\s)\s*\d{1,2}\.?)?\s+(?:de\s+)?([\p{L}\p{M}]+)(?:\s+(?:del?\s+)?(\d{4}))?/iu.exec(clean);
   let day = m && m[1];
   let mon = m && m[2];
   let yr = m && m[3];
@@ -7806,6 +11706,37 @@ function weekStartFromLabel(text, issue) {
   let year = yr ? +yr : +String(issue || "").slice(0, 4);
   if (!yr && +String(issue).slice(4, 6) - 1 - month > 6) year++;
   return year ? mondayOf(new Date(year, month, +day)) : null;
+}
+function weekFromNumbers(text, from) {
+  const nums = new Set((plainText(text).match(/\d+/g) || []).map(Number));
+  const d = /* @__PURE__ */ new Date(`${mondayOf(from)}T12:00:00`);
+  for (let i = 0; i < 18; i++, d.setDate(d.getDate() + 7)) {
+    const sunday = new Date(d);
+    sunday.setDate(d.getDate() + 6);
+    if (nums.has(d.getDate()) && nums.has(sunday.getDate())) return isoDate(d);
+  }
+  return null;
+}
+var monthStart = (issue, plus = 0) => new Date(+issue.slice(0, 4), +issue.slice(4, 6) - 1 + plus, -5);
+function studyWeeks(md, issue) {
+  const lines = md.split("\n");
+  const linkAfter = (i) => (/\[\[([^\]|#]+)/.exec(lines.slice(i + 1, i + 4).join("\n")) || [])[1]?.trim();
+  const out = [];
+  lines.forEach((l, i) => {
+    const h = STUDY_RE.exec(l);
+    const k = h && weekStartFromLabel(h[1], issue);
+    if (k && linkAfter(i)) out.push([k, linkAfter(i)]);
+  });
+  if (out.length || !/^\d{6}/.test(issue)) return out;
+  let from = monthStart(issue, 2);
+  lines.forEach((l, i) => {
+    const k = /^#+\s/.test(l) && linkAfter(i) && weekFromNumbers(l, from);
+    if (!k) return;
+    out.push([k, linkAfter(i)]);
+    from = /* @__PURE__ */ new Date(`${k}T12:00:00`);
+    from.setDate(from.getDate() + 7);
+  });
+  return out;
 }
 function weekLabel(iso) {
   const a = /* @__PURE__ */ new Date(`${iso}T12:00:00`);
@@ -7894,6 +11825,8 @@ function epubLink(epub, doc, link) {
 }
 
 // src/bible-data.js
+var exactKey = (s) => String(s).toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+var same = (s) => norm(s).normalize("NFC");
 var BibleData = class {
   constructor(plugin) {
     this.plugin = plugin;
@@ -8030,6 +11963,10 @@ var BibleData = class {
     } catch (e) {
     }
     this.pubFolders = [...pubs].map((n) => `${this.prefix}${n}/`);
+    this.useIndex(idx);
+  }
+  /** Books, names and verses from the index of the Bible. */
+  useIndex(idx) {
     this.title = idx.title || this.symbol;
     this.bibles = [{ symbol: this.symbol, title: this.title }, ...this.others || []].sort((a, b) => compare(a.title, b.title));
     this.italian = !idx.lang || idx.lang === "I";
@@ -8048,13 +11985,19 @@ var BibleData = class {
     this.byNum = new Map(this.books.map((b) => [b.num, b]));
     this.bySlug = new Map(this.books.map((b) => [b.slug, b]));
     this.names = /* @__PURE__ */ new Map();
+    this.exact = /* @__PURE__ */ new Map();
     const addName = (k, num) => {
+      const own = exactKey(k);
       k = nameKey(k);
-      if (k && !this.names.has(k)) this.names.set(k, num);
+      if (!k) return;
+      if (!this.names.has(k)) this.names.set(k, num);
+      else if (this.names.get(k) !== num && !this.exact.has(own)) this.exact.set(own, num);
     };
     for (const b of this.books) {
       addName(b.title, b.num);
+      for (const x of b.title.split(/[()（）]/)) if (x !== b.title) addName(x, b.num);
       addName(b.slug, b.num);
+      if (b.chapterName) addName(b.chapterName, b.num);
       addName(b.abbr, b.num);
     }
     for (const [k, num] of Object.entries(this.aliases)) addName(k, num);
@@ -8292,10 +12235,17 @@ var BibleData = class {
   }
   /** "gv 3:16", "1 Giovanni 1", "Sl 23:1-4", "Gda 5" */
   parseReference(q2) {
-    const s = norm(q2).replace(/\s+/g, " ").trim();
-    const m = /^(\d?)\s*([a-z][a-z .]*?)\s*(?:(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?)?\s*$/.exec(s);
-    if (!m) return null;
-    const book = this.findBook((m[1] + m[2]).replace(/[ .]/g, ""));
+    const s = norm(plainText(q2)).replace(/\s+/g, " ").trim();
+    let m = /^(\d?)\.?\s*(\p{L}[\p{L}\p{M} .]*?)\s*(?:(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?)?\s*$/u.exec(s);
+    const own = m && this.exact.get(exactKey(plainText(q2).trim().replace(/(?<=\p{L}\.?)\s*\d[\d\s:,.–—-]*$/u, "")));
+    let book = own ? this.byNum.get(own) : m && this.findBook(nameKey(m[1] + m[2]));
+    if (!book) {
+      m = /^(.*?[^\d\s:,])\s*(?:(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?)?\s*$/.exec(s);
+      if (!m) return null;
+      m.splice(1, 0, "");
+      const key = nameKey(m[2]);
+      book = this.names.has(key) && this.byNum.get(this.names.get(key));
+    }
     if (!book) return null;
     const ref = { book: book.num };
     if (m[3]) ref.chapter = +m[3];
@@ -8307,6 +12257,21 @@ var BibleData = class {
     }
     if (ref.chapter && !book.chapters.includes(ref.chapter)) return { book: book.num, invalid: true };
     return ref;
+  }
+  /**
+   * Reference of a publication with a short abbreviation the Bible's EPUB doesn't have ("Mt 15:7", "1Кр 10:13"): the only book that
+   * starts with that letter, has the others in that order and has that verse. null if there is more than one.
+   */
+  guessReference(name, chapter, verse) {
+    const [, n, letters] = /^(\d?)(.*)$/u.exec(nameKey(name));
+    if (letters.length < 2 || letters.length > 3) return null;
+    const hits = this.books.filter((b) => {
+      const [, bn, title] = /^(\d?)(.*)$/u.exec(nameKey(b.title));
+      if (bn !== n || title[0] !== letters[0] || !this.validCodes.has(verseCode(b.num, chapter, verse))) return false;
+      let at = -1;
+      return [...letters].every((c) => (at = title.indexOf(c, at + 1)) >= 0);
+    });
+    return hits.length === 1 ? { book: hits[0].num, chapter, verse } : null;
   }
   bookName(book, withChapter) {
     if (!this.plugin.settings.expandBookName) return book.abbr;
@@ -8343,9 +12308,10 @@ var BibleData = class {
     return out;
   }
   buildPlainRegex() {
+    const NO_SPACES2 = /^[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
     const variants = /* @__PURE__ */ new Map();
     const add = (v, book) => {
-      v = norm(v).replace(/[-\s]+/g, " ").trim();
+      v = same(v).replace(/[-\s]+/g, " ").trim();
       const key = nameKey(v);
       if (!v || variants.has(key)) return;
       variants.set(key, { v, book, short: v.replace(/^\d\s?/, "").length <= 3 });
@@ -8353,13 +12319,14 @@ var BibleData = class {
     for (const b of this.books) {
       add(b.title, b.num);
       add(b.abbr, b.num);
+      if (b.chapterName) add(b.chapterName, b.num);
     }
     for (const [k, n] of Object.entries(this.aliases || {})) add(k, n);
     this.plainVariants = variants;
-    const pat = [...variants.values()].map((x) => x.v).sort((a, b) => b.length - a.length).map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/^(\d) ?/, "$1\\s?").replace(/ /g, "\\s+")).join("|");
+    const pat = [...variants.values()].map((x) => x.v).sort((a, b) => b.length - a.length).map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/^(\d)(\\\.)? ?/, "$1$2\\s?").replace(/ /g, "\\s+")).map((v) => NO_SPACES2.test(v) ? v : `(?<![\\p{L}\\p{N}])${v}`).join("|");
     this.plainRe = new RegExp(
-      `(?<![a-z0-9])(${pat})\\.?\\s?(\\d{1,3})\\s?:\\s?(\\d{1,3})((?:\\s?[-\u2013]\\s?\\d{1,3}(?![\\d:]))?(?:\\s?,\\s?\\d{1,3}(?![\\d:])(?:\\s?[-\u2013]\\s?\\d{1,3}(?![\\d:]))?)*)(?![\\d])`,
-      "g"
+      `(${pat})\\.?\\s?(\\d{1,3})\\s?:\\s?(\\d{1,3})((?:\\s?[-\u2013]\\s?\\d{1,3}(?![\\d:]))?(?:\\s?,\\s?\\d{1,3}(?![\\d:])(?:\\s?[-\u2013]\\s?\\d{1,3}(?![\\d:]))?)*)(?![\\d])`,
+      "gu"
     );
   }
   /**
@@ -8392,21 +12359,23 @@ var BibleData = class {
     while (m = mdLinkRe.exec(line)) mask(m.index, m[0].length);
     if (withPlain && this.plainRe) {
       const orig = masked.join("");
-      const n = norm(orig);
+      const n = same(orig);
       if (n.length === orig.length) {
         this.plainRe.lastIndex = 0;
         while (m = this.plainRe.exec(n)) {
           const info = this.plainVariants.get(nameKey(m[1]));
           if (!info) continue;
+          const own = this.exact.get(exactKey(orig.slice(m.index, m.index + m[1].length)));
+          const book = own || info.book;
           if (info.short) {
             const letters = orig.slice(m.index, m.index + m[1].length).replace(/^\d\s*/, "");
-            if (!letters || letters[0] === letters[0].toLowerCase()) continue;
+            if (!letters || letters[0] !== letters[0].toUpperCase()) continue;
           }
           const chapter = +m[2];
           const versesText = (m[3] + m[4]).replace(/\s+/g, " ").replace(/\s?([-–,])\s?/g, (s, p) => p === "," ? ", " : "-").trim();
-          const verses = (parseVerseList(":" + m[3] + m[4]) || []).filter((v) => this.validCodes.has(verseCode(info.book, chapter, v)));
+          const verses = (parseVerseList(":" + m[3] + m[4]) || []).filter((v) => this.validCodes.has(verseCode(book, chapter, v)));
           if (!verses.length) continue;
-          const ref = { book: info.book, chapter, verse: verses[0] };
+          const ref = { book, chapter, verse: verses[0] };
           if (verses[verses.length - 1] > verses[0]) ref.verseEnd = verses[verses.length - 1];
           hits.push({ kind: "plain", start: m.index, end: m.index + m[0].length, ref, verses, versesText, text: line.slice(m.index, m.index + m[0].length) });
         }
@@ -8625,7 +12594,7 @@ async function unzipEntries(src, only) {
   }
   return out;
 }
-var MEPS = { I: 4, E: 0, S: 1 };
+var MEPS = Object.fromEntries(LANGUAGES.map(([code, , , , n]) => [code, n]));
 function langOfMeps(n, base = "I") {
   const l = n == null ? base : Object.keys(MEPS).find((k) => MEPS[k] === n) || `meps${n}`;
   return l === base ? void 0 : l;
@@ -8736,19 +12705,16 @@ function jwlNoteBlock(n, extraLines) {
 }
 
 // src/bible-epub.js
-var BIBLE_LANGS = [
-  ["I", "Italiano"],
-  ["E", "English"],
-  ["S", "Espa\xF1ol"]
-];
 var EPUB_SYMBOL = "nwt";
 var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\xA0" };
 var decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m);
 var slugify = (s) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[’'/]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 var jwLink = (a, b) => `jwlibrary:///finder?bible=${a}${b && b !== a ? `-${b}` : ""}`;
+var noRuby = (html) => html.replace(/<r[pt]\b[^>]*>[\s\S]*?<\/r[pt]>/g, "");
 var q = (s) => JSON.stringify(String(s));
 function inlineMd(html, st) {
-  html = html.replace(/<span class="w_ch"><strong>(\d+)<\/strong>\s*<\/span>/g, '<vn n="$1"/> ').replace(/<strong><sup>(\d+)<\/sup><\/strong>/g, '<vn n="$1"/>').replace(/<a epub:type="noteref" href="#footnote(\d+)">[^<]*<\/a>/g, '<fn n="$1"/>');
+  html = noRuby(html);
+  html = html.replace(/<span class="w_ch"><strong>[^<]*<\/strong>\s*<\/span>/g, () => `<vn n="${st.ch}"/> `).replace(/<strong><sup>(\p{Nd}+)<\/sup><\/strong>/gu, (m, n) => `<vn n="${plainText(n)}"/>`).replace(/<a epub:type="noteref" href="#footnote(\d+)">[^<]*<\/a>/g, '<fn n="$1"/>');
   let out = "";
   let link = null;
   const marker = (label) => {
@@ -8958,8 +12924,14 @@ function renderBibleDownload(plugin, el, opts = {}) {
   if (opts.desc) box.createEl("p", { cls: "lmp-bible-dl-desc", text: opts.desc });
   const row = box.createDiv("lmp-bible-dl-row");
   const sel = row.createEl("select", { cls: "dropdown lmp-bible-dl-lang", attr: { "aria-label": t("Language") } });
-  for (const [k, n] of BIBLE_LANGS) sel.createEl("option", { value: k, text: n });
-  sel.value = plugin.settings.bibleLang || "I";
+  const fill = (value) => {
+    sel.empty();
+    for (const [k, n] of pubLangs({ ...plugin.settings, bibleLang: value })) sel.createEl("option", { value: k, text: n });
+    sel.createEl("option", { value: "", text: t("Other languages\u2026") });
+    sel.value = value;
+  };
+  let chosen = plugin.settings.bibleLang || "I";
+  fill(chosen);
   const btn = row.createEl("button", { cls: "mod-cta" });
   const status = box.createDiv({ cls: "lmp-bible-dl-status", attr: { "aria-live": "polite" } });
   let size = 0;
@@ -8970,7 +12942,11 @@ function renderBibleDownload(plugin, el, opts = {}) {
     label();
     bibleEpubInfo(lang2).then((i) => sel.value === lang2 && !btn.disabled && (size = i.size, label()), () => null);
   };
-  sel.addEventListener("change", look);
+  sel.addEventListener("change", () => {
+    if (sel.value) return chosen = sel.value, look();
+    sel.value = chosen;
+    new LanguageModal(plugin, (code) => (fill(chosen = code), look())).open();
+  });
   look();
   btn.addEventListener("click", async () => {
     btn.disabled = sel.disabled = true;
@@ -8995,6 +12971,22 @@ function renderBibleDownload(plugin, el, opts = {}) {
   });
   return box;
 }
+var LanguageModal = class extends import_obsidian7.FuzzySuggestModal {
+  constructor(plugin, onChoose) {
+    super(plugin.app);
+    this.onChoose = onChoose;
+    this.setPlaceholder(t("Search among {n} languages\u2026", { n: LANGUAGES.length }));
+  }
+  getItems() {
+    return LANGUAGES.map(([code, , , english]) => ({ code, name: langName(code), here: langNameHere(code), english })).sort((a, b) => compare(a.here, b.here));
+  }
+  getItemText({ name, here, english }) {
+    return [.../* @__PURE__ */ new Set([here, name, english])].join(" \xB7 ");
+  }
+  onChooseItem(l) {
+    this.onChoose(l.code);
+  }
+};
 var BibleDownloadModal = class extends import_obsidian7.Modal {
   constructor(plugin) {
     super(plugin.app);
@@ -9069,7 +13061,8 @@ async function epubExtras(plugin, { symbol, issue, files }) {
   for (const [id, html] of docs) {
     const items = parseMeetingHtml(html, epub);
     const h1 = items.find((x) => x.k === "h1");
-    const k = h1 && weekStartFromLabel(h1.x.filter((t2) => typeof t2 === "string").join(""), issue);
+    const label = h1 && h1.x.filter((t2) => typeof t2 === "string").join("");
+    const k = h1 && (weekStartFromLabel(label, issue) || weekFromNumbers(label, monthStart(issue)));
     if (!k) continue;
     const mine = ours && (!mt.weeks[k] || mt.weeks[k] === id);
     if (!mine && (mt.weeks[k] || mt.docs[id])) continue;
@@ -9093,10 +13086,15 @@ function parseSymbol(s) {
   return /^[a-z][a-z0-9-]*$/.test(s) ? { pub: s, issue: "" } : null;
 }
 function refRange(bible, text) {
-  const s = text.replace(/[()]/g, "").replace(/[\s;,.]+$/, "").trim();
-  const m = /^(.*?[^\d\s])\s*(\d+)(?::(\d+))?([\s\S]*)$/.exec(s);
+  const s = plainText(text).replace(/[()（）]/g, "").replace(/[\s;,.]+$/, "").trim();
+  let m = /^(.*?[^\d\s])\s*(\d+)(?::(\d+))?([\s\S]*)$/.exec(s);
   if (!m) return null;
-  const r = bible.parseReference(`${m[1]} ${m[2]}${m[3] ? `:${m[3]}` : ""}`);
+  for (const x2 of s.matchAll(/(?<=[^\d\s])\s*(\d+)(?::(\d+))?/g)) {
+    const name = s.slice(0, x2.index);
+    if (name.length > m[1].length && bible.names?.has(nameKey(name))) m = [s, name, x2[1], x2[2], s.slice(x2.index + x2[0].length)];
+  }
+  const ref = `${m[1]} ${m[2]}${m[3] ? `:${m[3]}` : ""}`;
+  const r = bible.parseReference(ref) || bible.guessReference?.(m[1], +m[2], +m[3] || 1);
   if (!r || r.invalid || !r.chapter) return null;
   const last = (c) => {
     let v = 1;
@@ -9139,6 +13137,7 @@ function linkMd(link, st) {
   return link.text;
 }
 function inlineMd2(html, st) {
+  html = noRuby(html);
   html = html.replace(/<strong>(<a [^>]*>[\s\S]*?<\/a>)<\/strong>/g, "$1");
   let out = "";
   let link = null;
@@ -9164,7 +13163,7 @@ var trimSp = (s) => s.replace(/^[ \t\n]+|[ \t\n]+$/g, "");
 var BLOCK_RE = /<(p|h[1-6])\b([^>]*)>([\s\S]*?)<\/\1>|<div class="gen-field"[^>]*data-pid="(\d+)"[^>]*>\s*<label[^>]*>([^<]*)<\/label>|<div [^>]*data-pid="(\d+)"[^>]*class="boxTtl[^"]*">([\s\S]*?)<\/div>\s*<\/div>|<img [^>]*src="([^"]+)"|<hr\b|<(\/?)(?:ul|ol)\b|<li\b/g;
 function docMd(html, ctx) {
   const st = { ...ctx, pid: 0, cites: [], refs: /* @__PURE__ */ new Set() };
-  st.cite = new Map([...html.matchAll(/id="citation(\d+)"[^>]*>(?:(?!<\/div>)[\s\S])*?<strong>\(([^<]*)\)<\/strong>/g)].map((m) => [m[1], decode(m[2])]));
+  st.cite = new Map([...html.matchAll(/id="citation(\d+)"[^>]*>(?:(?!<\/div>)[\s\S])*?<strong>([^<]*)<\/strong>/g)].map((m) => [m[1], decode(m[2])]));
   st.pcite = /* @__PURE__ */ new Map();
   for (const m of (ctx.extracted || "").matchAll(/<span id="pcitation(\d+)"><\/span>([\s\S]*?)<\/a><\/p>([\s\S]*?)(?=<div class="extPubRef">|$)/g))
     st.pcite.set(m[1], { ref: decode(m[2].replace(/<[^>]*>/g, "")).replace(/\*/g, "").trim(), par: (/<p class="p(\d+)\b/.exec(m[3]) || [])[1] });
@@ -9196,7 +13195,9 @@ function docMd(html, ctx) {
       push(id ? `${t2} ^p${id}` : t2);
       if (id) anchors2.push(+id);
     } else if (m[4]) {
-      push(`${decode(m[5]).trim() || "La tua risposta"} ^p${m[4]}`);
+      const label = noRuby(decode(m[5])).replace(/(\p{sc=Han})[\p{sc=Latin}\p{M}]+/gu, "$1").trim();
+      if (label) ctx.answers?.add(label);
+      push(`${label || "La tua risposta"} ^p${m[4]}`);
       anchors2.push(+m[4]);
     } else if (m[6]) {
       push(`## ${inlineMd2(m[7], { ...st, pid: 0 }).replace(/\*\*/g, "").trim()}`);
@@ -9227,7 +13228,7 @@ ${notes.join("\n")}`;
   return { body: out, anchors: anchors2, cites: st.cites, refs: [...st.refs] };
 }
 function issueFromTitle(title) {
-  const m = new RegExp(`\\b(${MONTH_NAMES.join("|")})\\b[^\\d]*(\\d{4})`).exec(norm(title));
+  const m = new RegExp(`\\b(${MONTH_NAMES.map(norm).join("|")})\\b[^\\d]*(\\d{4})`).exec(norm(title));
   return m ? `${m[2]}${String(monthIndex(m[1]) + 1).padStart(2, "0")}` : "";
 }
 async function convertPubEpub(src, opts = {}) {
@@ -9252,7 +13253,7 @@ async function convertPubEpub(src, opts = {}) {
   const docs = [...partsOf].map(([id, parts]) => {
     const html = parts[0].html;
     const own = decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || id).trim();
-    return { id, parts, title: parts.length > 1 && tocTitle.get(id) || own, cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || "" };
+    return { id, parts, title: (parts.length > 1 && tocTitle.get(id) || own).replace(/\p{Cf}/gu, ""), cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || "" };
   });
   if (!docs.length) throw new Error(t("The EPUB has no documents to import."));
   const fromName = /^([a-z0-9-]+)_[a-z]+(?:_(\d{6,8}))?\.epub$/i.exec(opts.fileName || "") || [];
@@ -9270,7 +13271,8 @@ async function convertPubEpub(src, opts = {}) {
     d.rel = `${base}${d.file}.md`;
   }
   const images = /* @__PURE__ */ new Set();
-  const ctx = { bible: opts.bible, fileOf: new Map(docs.map((d) => [d.id, d.file])), findRef: opts.findRef || (() => null), images, dir };
+  const answers = /* @__PURE__ */ new Set();
+  const ctx = { answers, bible: opts.bible, fileOf: new Map(docs.map((d) => [d.id, d.file])), findRef: opts.findRef || (() => null), images, dir };
   for (const d of docs) {
     const r = { body: "", anchors: [], cites: [], refs: [] };
     for (const [i, part] of d.parts.entries()) {
@@ -9294,7 +13296,7 @@ ${r.body}
   }
   const pubMd = ["---", `title: ${q(pubTitle)}`, "aliases:", `  - ${q(pubTitle)}`, `  - ${q(code)}`, 'type: "publication"', `book_code: ${q(code)}`, "---", "", `# ${pubTitle}`, "", "## Documenti", "", ...docs.map((d) => `- [[${d.file}|${d.title}]]`), ""];
   const files = Object.fromEntries(Object.entries(texts).filter(([n]) => n.endsWith(".xhtml")));
-  return { symbol, issue, title, docs, pubFile: [`${base}${code}.md`, pubMd.join("\n")], images: [...images], files };
+  return { symbol, issue, title, docs, pubFile: [`${base}${code}.md`, pubMd.join("\n")], images: [...images], files, answers: [...answers] };
 }
 function refFinder(lib) {
   return (ref) => {
@@ -9325,14 +13327,16 @@ async function saveEpub(plugin, res, src, progress) {
     idx = await readIdx(idxPath) || { title: other.title, category: other.category };
   }
   idx = { symbol: res.symbol, title: res.title, folder: res.symbol, category: res.category, ...idx, source: "epub", lang: res.lang, docs: idx && idx.docs || {}, verses: {}, books: {} };
+  if (res.answers.length) idx.answer = [.../* @__PURE__ */ new Set([...idx.answer || [], ...res.answers])];
   const enc = new TextEncoder();
   const put = (p, text) => writeBinary(plugin.app, prefix + p, enc.encode(text).buffer);
+  const contents = res.symbol === "w" && res.docs.slice(0, 3).find((d) => studyWeeks(d.md, res.issue).length);
   let i = 0;
   for (const d of res.docs) {
     const old = idx.docs[d.id];
     if (old && old.rel !== d.rel) await a.remove(prefix + old.rel).catch(() => null);
     await put(d.rel, d.md);
-    idx.docs[d.id] = { file: d.file, rel: d.rel, title: d.title, anchors: d.anchors, cites: d.cites };
+    idx.docs[d.id] = { file: d.file, rel: d.rel, title: d.title, anchors: d.anchors, cites: d.cites, ...contents === d && { contents: true } };
     progress(t("Saving\u2026 {n}%", { n: Math.round(++i * 100 / res.docs.length) }));
   }
   await put(...res.pubFile);
@@ -9595,8 +13599,8 @@ var GotoModal = class extends import_obsidian9.SuggestModal {
     const ref = this.bible.parseReference(query);
     if (ref && !ref.invalid && ref.chapter) out.push({ ref, label: this.bible.refLabel(ref), primary: true });
     const s = norm(query).trim();
-    const m = /^(\d?)\s*([a-z][a-z .]*)/.exec(s);
-    const key = m ? (m[1] + m[2]).replace(/[ .]/g, "") : "";
+    const m = /^(\d?)[ .]*(\p{L}[\p{L}\p{M} .]*)/u.exec(s);
+    const key = m ? nameKey(m[1] + m[2]) : "";
     const books = s && !m ? [] : this.bible.booksMatching(key);
     for (const b of books) {
       if (out.some((o) => o.ref.book === b.num && !o.ref.chapter)) continue;
@@ -9673,11 +13677,11 @@ var SearchModal = class extends import_obsidian9.Modal {
     this.searchParagraphs(query);
     if (!question) this.askItem(query);
     const phrase = /^".*"$/.test(q2) ? [q2.slice(1, -1)] : null;
-    const words2 = phrase || q2.split(/\s+/).filter(Boolean);
+    const words3 = phrase || q2.split(/\s+/).filter(Boolean);
     const results = [];
     let count = 0;
     for (const e of this.index) {
-      if (words2.every((w) => e.n.includes(w))) {
+      if (words3.every((w) => e.n.includes(w))) {
         count++;
         if (results.length < 300) results.push(e);
       }
@@ -9687,7 +13691,7 @@ var SearchModal = class extends import_obsidian9.Modal {
     for (const e of results) {
       const item = this.resultsEl.createDiv("lmp-search-item");
       item.createDiv({ cls: "lmp-search-ref", text: this.bible.refLabel(e) });
-      this.renderHighlighted(item.createDiv("lmp-search-text"), e, words2);
+      this.renderHighlighted(item.createDiv("lmp-search-text"), e, words3);
       item.addEventListener("click", () => this.pick({ book: e.book, chapter: e.chapter, verse: e.verse }));
     }
   }
@@ -9760,14 +13764,14 @@ var SearchModal = class extends import_obsidian9.Modal {
     const notes = this.app.vault.getMarkdownFiles().filter((f) => norm(f.basename).includes(q2) && !this.bible.refFromFile(f) && !(lib.byFile && lib.byFile.get(f.basename)) && !(p.scrabb && p.scrabb.get && p.scrabb.get(f.path))).sort((a, b) => b.stat.mtime - a.stat.mtime);
     group(t("Notes"), notes, (f) => [f.basename, f.parent && f.parent.path !== "/" ? f.parent.path : "", () => this.app.workspace.getLeaf("tab").openFile(f)]);
   }
-  renderHighlighted(el, entry, words2) {
+  renderHighlighted(el, entry, words3) {
     const { text, n } = entry;
     if (n.length !== text.length) {
       el.setText(text);
       return;
     }
     const marks = [];
-    for (const w of words2) {
+    for (const w of words3) {
       let i = n.indexOf(w);
       while (i !== -1) {
         marks.push([i, i + w.length]);
@@ -9826,9 +13830,9 @@ var RefSuggest = class extends import_obsidian9.EditorSuggest {
       return items;
     }
     const s = norm(ctx.query).trim();
-    const m = /^(\d?)\s*([a-z][a-z .]*)$/.exec(s);
+    const m = /^(\d?)[ .]*(\p{L}[\p{L}\p{M} .]*)$/u.exec(s);
     if (!m) return [];
-    return this.bible.booksMatching((m[1] + m[2]).replace(/[ .]/g, "")).map((b) => ({ type: "book", book: b }));
+    return this.bible.booksMatching(nameKey(m[1] + m[2])).map((b) => ({ type: "book", book: b }));
   }
   renderSuggestion(item, el) {
     el.addClass("lmp-suggest", "lmp-editor-suggest");
@@ -10236,7 +14240,10 @@ async function hasInLang(plugin, code, names) {
   return (await Promise.all(names.map((n) => a.exists(`${pre}${n}.json`)))).some(Boolean);
 }
 var hasBibleIn = (plugin, code) => hasInLang(plugin, code, ["nwtsty", "nwt"]);
-var langName = (code) => (BIBLE_LANGS.find(([c]) => c === code) || [code, code])[1];
+var moreLangsItem = (plugin, menu, choose) => {
+  menu.addSeparator();
+  menu.addItem((it) => it.setTitle(t("Other languages\u2026")).setIcon("languages").onClick(() => new LanguageModal(plugin, choose).open()));
+};
 function pubLangButton(plugin, parent, onClick) {
   const cur2 = plugin.settings.bibleLang || "I";
   const b = parent.createEl("button", { cls: "lmp-lang-btn", attr: { "aria-label": t("Publication language: {language}", { language: langName(cur2) }) } });
@@ -10255,10 +14262,12 @@ function pubLangButton(plugin, parent, onClick) {
 }
 async function pubLangItems(plugin, menu) {
   const cur2 = plugin.settings.bibleLang || "I";
-  const ready = await Promise.all(BIBLE_LANGS.map(([code]) => code === cur2 ? true : hasBibleIn(plugin, code)));
-  BIBLE_LANGS.forEach(
+  const langs = pubLangs(plugin.settings);
+  const ready = await Promise.all(langs.map(([code]) => code === cur2 ? true : hasBibleIn(plugin, code)));
+  langs.forEach(
     ([code, name], i) => menu.addItem((it) => it.setTitle(ready[i] ? name : t("{language} \xB7 not downloaded", { language: name })).setChecked(code === cur2).onClick(() => plugin.setPubLang(code)))
   );
+  moreLangsItem(plugin, menu, (code) => plugin.setPubLang(code));
 }
 var ZOOMABLE = ".lmp-figure, .lmp-week-figure, .lmp-md, .lmp-lib-doc-body, .scrabb-md";
 function zoomableImage(target) {
@@ -10492,11 +14501,11 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
 var import_obsidian11 = require("obsidian");
 var fold2 = (s) => [...String(s)].map((c) => norm(c).replace(/[’‘`]/g, "'")[0] || c).join("");
 function wordKey(word) {
-  const w = fold2(word).replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ").trim();
+  const w = fold2(word).replace(/[^\p{L}\p{M}' ]+/gu, " ").replace(/\s+/g, " ").trim();
   if (!w) return null;
   const stem2 = !w.includes(" ") && w.length > 4 ? w.replace(/[aeiou]+$/, "") : w;
   const esc = stem2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return { word: w, re: new RegExp(`(^|[^a-z])(${esc}${stem2 === w ? "" : "[a-z]*"})(?![a-z])`, "g") };
+  return { word: w, re: new RegExp(`(^|[^\\p{L}\\p{M}])(${esc}${stem2 === w ? "" : "[\\p{L}\\p{M}]*"})(?![\\p{L}\\p{M}])`, "gu") };
 }
 function matches(key, s) {
   key.re.lastIndex = 0;
@@ -10791,7 +14800,7 @@ function parsePresets(text) {
     return i > 0 ? { name: l.slice(0, i).trim(), prompt: l.slice(i + 1).trim() } : { name: l, prompt: l };
   });
 }
-function plain(md) {
+function plain2(md) {
   return String(md || "").replace(/!\[\[[^\]]*\]\]/g, "").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\s*\^p\d+[ \t]*$/gm, "").replace(/\\([\\`*_\[\]().!-])/g, "$1").replace(/\*\*|__/g, "").replace(/^\s*(?:#+|[-*])\s+/gm, "").replace(/\s+/g, " ").trim();
 }
 var SourceList = class {
@@ -10855,12 +14864,12 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
     const embeds2 = [...study.matchAll(/!\[\[([^\]#|]+)#\^([^\]|]+)/g)];
     for (const m of embeds2) {
       const b = await bible.getBlock(m[1], m[2], d.src).catch(() => null);
-      if (b) list.add(t("Study note on {ref}", { ref: d.label }), plain(b.md), { verse: d.r });
+      if (b) list.add(t("Study note on {ref}", { ref: d.label }), plain2(b.md), { verse: d.r });
     }
-    if (!embeds2.length && study) list.add(t("Study note on {ref}", { ref: d.label }), plain(study), { verse: d.r });
+    if (!embeds2.length && study) list.add(t("Study note on {ref}", { ref: d.label }), plain2(study), { verse: d.r });
     const fn = sec(d, "Note in calce");
-    if (fn) list.add(t("Footnotes on {ref}", { ref: d.label }), plain(fn), { verse: d.r });
-    for (const m of sec(d, "Media").matchAll(/^\s*\*(.+)\*\s*$/gm)) list.add(t("Image on {ref}", { ref: d.label }), plain(m[1]), { verse: d.r });
+    if (fn) list.add(t("Footnotes on {ref}", { ref: d.label }), plain2(fn), { verse: d.r });
+    for (const m of sec(d, "Media").matchAll(/^\s*\*(.+)\*\s*$/gm)) list.add(t("Image on {ref}", { ref: d.label }), plain2(m[1]), { verse: d.r });
   }
   const marginRefs = async () => {
     const found = [];
@@ -10895,7 +14904,7 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
           if (seenCite.has(key)) continue;
           seenCite.add(key);
           const b = await bible.getBlock(file, `p${m[1]}`, "").catch(() => null);
-          if (b) found.push({ label: `${pubs.get(file) ? `${pubs.get(file)}, ` : ""}\xAB${title}\xBB \xB6${m[1]} ${t("(cites {ref})", { ref: d.label })}`, text: plain(b.md), target: { cite: file, par: +m[1] } });
+          if (b) found.push({ label: `${pubs.get(file) ? `${pubs.get(file)}, ` : ""}\xAB${title}\xBB \xB6${m[1]} ${t("(cites {ref})", { ref: d.label })}`, text: plain2(b.md), target: { cite: file, par: +m[1] } });
         }
       }
     }
@@ -11138,7 +15147,7 @@ function aiMenu(plugin, evt, run, answer) {
   const mine = answer && answer.text();
   if (mine) {
     menu.addItem((i) => i.setTitle(t("On your answer")).setIsLabel(true));
-    for (const [code, name] of BIBLE_LANGS)
+    for (const [code, name] of pubLangs(plugin.settings))
       menu.addItem((i) => i.setTitle(t("Translate into {language}", { language: name })).setIcon("languages").onClick(() => answer.run({ name: t("Translation into {language}", { language: name }), translate: code, langName: name })));
     for (const p of presets.filter(onAnswer)) menu.addItem((i) => i.setTitle(p.name).setIcon("pencil-line").onClick(() => answer.run(p)));
     menu.addSeparator();
@@ -11416,20 +15425,20 @@ var fold3 = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCas
 var END = /^[.?!…]$/;
 var CLOSE = /^[”’»)\]"']$/;
 var MARKS = /^[“”«»():;]$/;
-function sentences(words2) {
+function sentences(words3) {
   const out = [];
   let a = 0;
-  for (let i = 0; i < words2.length; i++) {
-    if (!END.test(words2[i])) continue;
+  for (let i = 0; i < words3.length; i++) {
+    if (!END.test(words3[i])) continue;
     let j = i + 1;
-    while (j < words2.length && CLOSE.test(words2[j])) j++;
-    const k = words2[j] === "(" ? words2.indexOf(")", j) : -1;
-    if (k > j && k - j <= 12 && words2.slice(j, k).some((x) => /\d/.test(x))) j = k + 1;
+    while (j < words3.length && CLOSE.test(words3[j])) j++;
+    const k = words3[j] === "(" ? words3.indexOf(")", j) : -1;
+    if (k > j && k - j <= 12 && words3.slice(j, k).some((x) => /\d/.test(x))) j = k + 1;
     out.push([a, j]);
     a = j;
     i = j - 1;
   }
-  if (a < words2.length) out.push([a, words2.length]);
+  if (a < words3.length) out.push([a, words3.length]);
   return out;
 }
 function spans(src, dst) {
@@ -11474,9 +15483,9 @@ function mapRange(src, dst, { s, e }) {
   const ne = Math.min(last, Math.max(ns, Math.round(at(Math.min(e, src.length - 1) + 1)) - 1));
   return { s: ns, e: ne };
 }
-function findWords(words2, quote, near) {
+function findWords(words3, quote, near) {
   const q2 = quote.map(fold3);
-  const w = words2.map(fold3);
+  const w = words3.map(fold3);
   let best = null;
   for (let i = 0; i + q2.length <= w.length; i++)
     if (q2.every((x, k) => w[i + k] === x) && (!best || Math.abs(i - near) < Math.abs(best.s - near))) best = { s: i, e: i + q2.length - 1 };
@@ -11734,6 +15743,128 @@ function stemEs(w) {
   if (w.length >= 4) w = w.replace(/[aeo]$/, "");
   return w.replace(/z$/, "c");
 }
+var words = (s) => new Set(s.split(/\s+/));
+var LIGHT = {
+  fr: {
+    stop: words(`les des une que qui est pas pour dans par sur avec plus son ses sont nous vous ils elle elles leur leurs mais comme tout tous toute toutes cette ces
+      cet aux etait etaient etre avoir ete fait faire peut peuvent aussi bien quand meme notre nos votre vos mon mes ton tes lui eux sans sous entre donc car dont ou
+      ont avait avaient ainsi alors apres avant chaque quel quelle quels quelles quoi celui celle ceux celles cela ceci tres encore voir note page par paragraphe`),
+    ends: [
+      "issements",
+      "issement",
+      "ements",
+      "ement",
+      "ations",
+      "ation",
+      "itions",
+      "ition",
+      "issent",
+      "issait",
+      "aient",
+      "erent",
+      "irent",
+      "antes",
+      "ante",
+      "ants",
+      "ant",
+      "ions",
+      "ion",
+      "ait",
+      "ais",
+      "ent",
+      "ons",
+      "ees",
+      "ee",
+      "es",
+      "er",
+      "ir",
+      "ez",
+      "e",
+      "s"
+    ]
+  },
+  pt: {
+    stop: words(`que para com por uma uns umas dos das nos nas nao mais como mas seu sua seus suas ele ela eles elas isso isto esse essa esses essas este esta estes estas
+      aquele aquela foi foram era eram ser sao tem tinha ter esta estao estava muito tambem quando onde quem qual quais porque pois ate desde todo toda todos todas outro
+      outra outros outras nosso nossa nossos nossas voce voces meu minha meus minhas entao sobre entre sem sob cada pode podem deve devem fazer faz fez veja nota pagina`),
+    ends: [
+      "amentos",
+      "amento",
+      "imentos",
+      "imento",
+      "mente",
+      "acoes",
+      "acao",
+      "icoes",
+      "icao",
+      "idades",
+      "idade",
+      "aram",
+      "eram",
+      "iram",
+      "ando",
+      "endo",
+      "indo",
+      "avam",
+      "ava",
+      "amos",
+      "emos",
+      "imos",
+      "ados",
+      "adas",
+      "ado",
+      "ada",
+      "idos",
+      "idas",
+      "ido",
+      "ida",
+      "oes",
+      "ao",
+      "ar",
+      "er",
+      "ir",
+      "ou",
+      "am",
+      "em",
+      "os",
+      "as",
+      "es",
+      "o",
+      "a",
+      "e",
+      "s"
+    ]
+  },
+  de: {
+    stop: words(`der die das den dem des ein eine einer eines einem einen und oder aber nicht ist sind war waren sein hat haben hatte hatten wird werden wurde wurden kann
+      konnen konnte konnten mit von vom zum zur fur auf aus bei nach uber unter vor auch noch nur schon sehr wie was wer wenn weil dass als ich wir ihr sie uns unser
+      unsere unseren euch ihm ihn ihnen ihre ihren ihrem sich diese dieser dieses diesen diesem jeder jede jedes durch gegen ohne bis man mehr dann denn doch hier dort
+      also siehe seite absatz`),
+    ends: ["ungen", "ung", "heiten", "heit", "keiten", "keit", "lichen", "liche", "lich", "igen", "ige", "ten", "tes", "ter", "tem", "te", "ern", "em", "en", "er", "es", "et", "e", "n", "s", "t"]
+  }
+};
+var NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]+/gu;
+function* anyTerms(text, lang2) {
+  const { stop, ends } = LIGHT[lang2.split("-")[0]] || {};
+  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\p{Cf}]/gu, "").normalize("NFC");
+  for (const [w] of s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
+    const joined = w.match(NO_SPACES);
+    if (joined) for (const x of joined) {
+      const c = [...x];
+      if (c.length === 1) yield x;
+      for (let i = 0; i + 1 < c.length; i++) yield c[i] + c[i + 1];
+    }
+    for (const x of joined ? w.replace(NO_SPACES, " ").split(" ") : [w]) {
+      const n = [...x].length;
+      if (n < (/^[a-z0-9]/.test(x) ? 3 : 2) || stop && stop.has(x)) continue;
+      if (/^\p{N}/u.test(x)) yield x;
+      else if (ends) {
+        const e = ends.find((y) => n - y.length >= 4 && x.endsWith(y));
+        yield e ? x.slice(0, -e.length) : x;
+      } else yield [...x].slice(0, n > 6 ? n - 2 : n > 4 ? n - 1 : n).join("");
+    }
+  }
+}
 function stem(w, lang2 = "it") {
   if (/^\d/.test(w)) return w;
   if (lang2 === "en") return stemEn(w);
@@ -11750,6 +15881,7 @@ function mdText(md) {
   return String(md || "").replace(/!\[\[[^\]]*\]\]/g, " ").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\s*\^p\d+[ \t]*$/gm, "").replace(/\\([\\`*_\[\]().!-])/g, "$1").replace(/\*\*|__/g, "");
 }
 function terms(text, lang2 = "it") {
+  if (!/^(it|en|es)$/.test(lang2)) return [...anyTerms(text, lang2)];
   const stop = lang2 === "en" ? STOP_EN : lang2 === "es" ? STOP_ES : STOP;
   const out = [];
   const s = String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -11787,7 +15919,7 @@ function notePars(body) {
   }
   return out;
 }
-var shardKey = (t2) => t2.slice(0, 2);
+var shardKey = (t2) => /^[a-z0-9]{1,2}/.test(t2) ? t2.slice(0, 2).replace(/[^a-z0-9]/, "_") : `u${t2.codePointAt(0) % 64}`;
 var MIN_TERMS = 3;
 var IndexBuilder = class {
   /** `lang`: language of the texts (stop words and stems); stays in the metadata and the search uses the same. */
@@ -11799,10 +15931,10 @@ var IndexBuilder = class {
     this.totalLen = 0;
   }
   /** `plain`: your own note, split into paragraphs with notePars (publications have ^pN). */
-  addDoc(key, body, { plain: plain2 = false } = {}) {
+  addDoc(key, body, { plain: plain3 = false } = {}) {
     const d = this.docs.length;
     let added = 0;
-    for (const p of plain2 ? notePars(body) : paragraphsOf(body)) {
+    for (const p of plain3 ? notePars(body) : paragraphsOf(body)) {
       const ts = terms(mdText(p.md), this.lang);
       if (ts.length < MIN_TERMS) continue;
       const n = this.pars.length / 3;
@@ -11895,7 +16027,7 @@ var IndexReader = class {
           if (sh.has(t2)) out.push(sh.get(t2));
           continue;
         }
-        const p = String(raw).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+        const p = String(raw).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
         const base = p.length >= 3 ? p : t2;
         for (const [w, l] of sh) if (w.startsWith(base) || w === t2) out.push(l);
       }
@@ -11956,14 +16088,14 @@ var ScrabbSuggest = class extends import_obsidian13.EditorSuggest {
     return { start: { line: cursor.line, ch: idx }, end: cursor, query };
   }
   getSuggestions(ctx) {
-    const words2 = scrabbFold(ctx.query).split(/\s+/).filter(Boolean);
+    const words3 = scrabbFold(ctx.query).split(/\s+/).filter(Boolean);
     const order = ["principio", "qualit\xE0", "modello", "illustrazione", "situazione", "tema", "persona", "evento", "periodo", "luogo", "libro"];
     const out = [];
     for (const e of this.plugin.scrabb.all()) {
       const n = scrabbFold(e.name);
-      if (!words2.every((w) => n.includes(w))) continue;
-      const starts = words2.length && n.startsWith(words2[0]) ? 0 : 1;
-      const exact = n === words2.join(" ") ? -1e3 : 0;
+      if (!words3.every((w) => n.includes(w))) continue;
+      const starts = words3.length && n.startsWith(words3[0]) ? 0 : 1;
+      const exact = n === words3.join(" ") ? -1e3 : 0;
       out.push({ e, s: exact + starts * 100 + (order.indexOf(e.tipo) + 1 || 50) + n.length / 1e3 });
     }
     const items = out.sort((a, b) => a.s - b.s).slice(0, 30).map((x) => ({ e: x.e }));
@@ -11979,7 +16111,7 @@ var ScrabbSuggest = class extends import_obsidian13.EditorSuggest {
       const icon = el.createSpan(`scrabb-suggest-icon scrabb-t-${item.create}`);
       (0, import_obsidian13.setIcon)(icon, "plus");
       el.createSpan({ cls: "scrabb-suggest-name", text: t("Create \u201C{name}\u201D", { name: item.name }) });
-      el.createSpan({ cls: "scrabb-suggest-meta", text: t("new {type}", { type: tLabel(SCRABB_TYPES[item.create].label).toLowerCase() }) });
+      el.createSpan({ cls: "scrabb-suggest-meta", text: t("new {type}", { type: lang() === "de" ? tLabel(SCRABB_TYPES[item.create].label) : tLabel(SCRABB_TYPES[item.create].label).toLowerCase() }) });
       return;
     }
     const e = item.e;
@@ -12719,11 +16851,11 @@ function placeSelBar(view2) {
   bar.style.top = `${Math.max(4, top)}px`;
 }
 function selectMark(root, mid) {
-  const words2 = root.querySelectorAll(`.lmp-w[data-mid="${CSS.escape(mid)}"]`);
-  if (!words2.length) return;
+  const words3 = root.querySelectorAll(`.lmp-w[data-mid="${CSS.escape(mid)}"]`);
+  if (!words3.length) return;
   const range = document.createRange();
-  range.setStartBefore(words2[0]);
-  range.setEndAfter(words2[words2.length - 1]);
+  range.setStartBefore(words3[0]);
+  range.setEndAfter(words3[words3.length - 1]);
   const sel = window.getSelection();
   sel.removeAllRanges();
   sel.addRange(range);
@@ -12821,7 +16953,7 @@ var ownBlock = (b) => {
 };
 var blockText = (b) => (ownBlock(b).innerText || ownBlock(b).textContent).replace(/\s+/g, " ").trim();
 var isQuestionBlock = (b) => /^\d+(\s*[-–,]\s*\d+)*\.\s/.test(blockText(b));
-var isLabelBlock = (b) => ANSWER_RE.test(blockText(b));
+var isLabelBlock = (b) => isAnswer(blockText(b));
 function foldSections(content, onToggle) {
   content.addClass("lmp-rsg");
   let see = false;
@@ -13763,7 +17895,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
   /** Languages (codes) in which this publication exists, besides the current one. */
   async pubLangsOf(p) {
     const cur2 = pubLang(this.plugin.settings);
-    const others = BIBLE_LANGS.filter(([code]) => code !== cur2);
+    const others = pubLangs(this.plugin.settings).filter(([code]) => code !== cur2);
     const there = await Promise.all(others.map(([code]) => hasInLang(this.plugin, code, ["", ".epub", ".wol"].map((x) => p.symbol + x))));
     return others.filter((_, i) => there[i]).map(([code]) => code);
   }
@@ -13820,14 +17952,16 @@ var LibraryView = class extends import_obsidian15.ItemView {
   }
   async pubLangItemsOf(menu, p, issue, d) {
     const cur2 = pubLang(this.plugin.settings);
-    const [have, bibles] = await Promise.all([this.pubLangsOf(p), Promise.all(BIBLE_LANGS.map(([code]) => hasBibleIn(this.plugin, code)))]);
-    BIBLE_LANGS.forEach(([code, name], i) => {
+    const langs = pubLangs(this.plugin.settings);
+    const [have, bibles] = await Promise.all([this.pubLangsOf(p), Promise.all(langs.map(([code]) => hasBibleIn(this.plugin, code)))]);
+    langs.forEach(([code, name], i) => {
       menu.addItem((it) => {
         if (code === cur2) return it.setTitle(name).setChecked(true);
         if (have.includes(code)) return it.setTitle(name).onClick(() => this.openInLang(code, p, issue, d));
         it.setTitle(bibles[i] ? t("Download in {language}", { language: name }) : t("Download in {language} (with the Bible)", { language: name })).setIcon("download").onClick(() => this.downloadInLang(code, name, p, issue, d));
       });
     });
+    moreLangsItem(this.plugin, menu, (code) => code !== cur2 && this.downloadInLang(code, langName(code), p, issue, d));
   }
   /**
    * Switches to language code and opens the same page there. The document: same id (the id of JW documents is the same in all
@@ -13843,8 +17977,8 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const list = listOf(np);
     let target = issue && list.length ? { mode: "issue", sym: np.symbol, issue } : { mode: "pub", sym: np.symbol };
     if (d) {
-      const same = this.lib.byDocId.get(d.id);
-      const nd = same && same.pub === np ? same : list.length === oldList.length ? list[oldList.indexOf(d)] : null;
+      const same2 = this.lib.byDocId.get(d.id);
+      const nd = same2 && same2.pub === np ? same2 : list.length === oldList.length ? list[oldList.indexOf(d)] : null;
       if (nd) target = { mode: "doc", doc: nd.id };
     }
     this.navigate(target, { push: false });
@@ -14043,15 +18177,15 @@ var LibraryView = class extends import_obsidian15.ItemView {
       wrap.createDiv({ cls: "lmp-lib-doc-kicker", text: `${tLabel(label.kind)} ${label.num}` });
     }
     const titleEl = wrap.createEl("h1", { cls: "lmp-lib-doc-title", text: d.title });
-    const key = norm(d.title).replace(/[^a-z0-9]/g, "").slice(0, 24);
+    const key = nameKey(d.title).slice(0, 24);
     body = body.replace(/^#{1,2}\s+(.+)$/m, (h, t2, at) => {
-      if (!norm(t2).replace(/[^a-z0-9]/g, "").startsWith(key)) return h;
+      if (!nameKey(t2).startsWith(key)) return h;
       const before = [...body.slice(0, at).matchAll(/lmp-pid-(\d+)/g)].map((x) => +x[1]);
       const pid = before.length ? Math.max(...before) + 1 : 1;
       const own = /lmp-pid-(\d+)/.exec(t2);
-      const plain2 = t2.replace(/<span class="lmp-pid[^>]*><\/span>/, "").replace(/[*_]/g, "").trim();
+      const plain3 = t2.replace(/<span class="lmp-pid[^>]*><\/span>/, "").replace(/[*_]/g, "").trim();
       if (own || !body.includes(`lmp-pid-${pid}"`)) {
-        titleEl.setText(plain2 || d.title);
+        titleEl.setText(plain3 || d.title);
         titleEl.appendChild(createSpan({ cls: `lmp-pid lmp-pid-${own ? own[1] : pid}` }));
         this.titlePidEl = titleEl;
       }
@@ -14257,7 +18391,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
   }
   /** "La tua risposta" fields as in JW Library: the answer from the backup or the one written here, editable. */
   async renderAnswerFields(d, wrap, token) {
-    const labels = [...wrap.querySelectorAll("[data-pid]")].filter((b) => ANSWER_RE.test(b.textContent.trim()));
+    const labels = [...wrap.querySelectorAll("[data-pid]")].filter((b) => isAnswer(b.textContent.trim()));
     if (!labels.length) return;
     const [fields, base] = await Promise.all([this.plugin.docAnswerFields(d), this.plugin.baseAnswers()]);
     if (token !== this.renderToken || !fields) return;
@@ -15348,10 +19482,10 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const range = sel.getRangeAt(0);
     if (!this.docBody.contains(range.commonAncestorContainer)) return null;
     const byP = /* @__PURE__ */ new Map();
-    const words2 = [];
+    const words3 = [];
     this.docBody.querySelectorAll("[data-pid] .lmp-w").forEach((el) => {
       if (!range.intersectsNode(el)) return;
-      words2.push(el);
+      words3.push(el);
       const v = +el.closest("[data-pid]").dataset.pid;
       const t2 = +el.dataset.t;
       const r = byP.get(v);
@@ -15362,7 +19496,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       }
     });
     if (!byP.size) return null;
-    return { ranges: [...byP.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString(), mark: selectedMark(this.docBody, words2) };
+    return { ranges: [...byP.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString(), mark: selectedMark(this.docBody, words3) };
   }
   buildSelectionBar() {
     const bar = this.selBar = this.contentEl.createDiv("lmp-selbar");
@@ -15410,11 +19544,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
   onSelectionChange() {
     const info = this.docSelectionWords();
     if (!info) return this.hideSelectionBar();
-    const same = this.selInfo && this.selInfo.text === info.text;
+    const same2 = this.selInfo && this.selInfo.text === info.text;
     this.selInfo = info;
     this.selBar.show();
     paintSelBar(this, this.plugin.marks.find((m) => m.id === info.mark), !!this.markNote(info.mark));
-    if (!same) {
+    if (!same2) {
       showDefinition(this, this.selDef, info.text, (def) => {
         window.getSelection().removeAllRanges();
         this.hideSelectionBar();
@@ -15617,8 +19751,8 @@ var COUNTRIES_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vec
 var OSIS = "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(" ");
 var TOL = 5;
 var VERSE_RE = /\*\*\[\d+\]\(jwlibrary:\/\/\/finder\?bible=(\d{8})[^)]*\)\*\*/;
-var words = (s) => fold(s).replace(/’/g, "'").match(/[\p{L}\p{N}]+/gu) || [];
-var skeleton = (s) => words(s.replace(/\s*\([^)]*\)|\s+\d+$/g, "")).join("").replace(/ph/g, "f").replace(/j/g, "g").replace(/k/g, "c").replace(/y/g, "i").replace(/h/g, "").replace(/(.)\1/g, "$1");
+var words2 = (s) => fold(s).replace(/’/g, "'").match(/[\p{L}\p{N}]+/gu) || [];
+var skeleton = (s) => words2(s.replace(/\s*\([^)]*\)|\s+\d+$/g, "")).join("").replace(/ph/g, "f").replace(/j/g, "g").replace(/k/g, "c").replace(/y/g, "i").replace(/h/g, "").replace(/(.)\1/g, "$1");
 var capWords = (s) => {
   const t2 = String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
   return [...t2.matchAll(/[\p{L}\p{N}]+/gu)].filter((m) => /^\p{Lu}/u.test(m[0])).map((m) => [m[0].toLowerCase(), /(^|[.!?“"«:—])\s*$/.test(t2.slice(0, m.index))]);
@@ -15775,13 +19909,13 @@ function matchByVerses(places, verses, anc) {
   const mid = /* @__PURE__ */ new Map();
   const toks = /* @__PURE__ */ new Map();
   for (const [c, text] of verses) {
-    const w = words(text);
+    const w = words2(text);
     toks.set(c, ` ${w.join(" ")} `);
     for (const x of new Set(w)) (inv.get(x) || inv.set(x, /* @__PURE__ */ new Set()).get(x)).add(c);
     for (const [x, start] of capWords(text)) for (const m of start ? [caps] : [caps, mid]) (m.get(x) || m.set(x, /* @__PURE__ */ new Set()).get(x)).add(c);
   }
   const occ = (name) => {
-    const w = words(name.replace(/\s*\([^)]*\)/g, ""));
+    const w = words2(name.replace(/\s*\([^)]*\)/g, ""));
     if (!w.length) return [];
     let s = [...(w.join("").length <= 3 ? mid : caps).get(w[0]) || []];
     for (const x of w.slice(1)) s = s.filter((c) => (inv.get(x) || /* @__PURE__ */ new Set()).has(c));
@@ -15796,7 +19930,7 @@ function matchByVerses(places, verses, anc) {
     for (const c of o) for (const j of byVerse.get(c) || []) count.set(j, (count.get(j) || 0) + 1);
     let best = null;
     const names = [p.name, ...p.aliases];
-    const q2 = words((/\(([^)]*)\)/.exec(p.name) || [])[1] || "").filter((x) => x.length > 3);
+    const q2 = words2((/\(([^)]*)\)/.exec(p.name) || [])[1] || "").filter((x) => x.length > 3);
     const near = (r) => (c) => q2.some((x) => [...Array(2 * r + 1)].some((_, d) => (toks.get(c + d - r) || "").includes(` ${x} `)));
     const hint = (r) => q2.length ? [...count.keys()].filter((j) => sameName(names, anc[j].en) && [...anc[j].verses].some(near(r))) : [];
     let hinted = hint(0);
@@ -15806,10 +19940,10 @@ function matchByVerses(places, verses, anc) {
     for (const [j, k] of count) {
       if (hinted.length && !hinted.includes(j)) continue;
       const f = 2 * k / (anc[j].verses.size + o.size);
-      const same = sameName(names, anc[j].en);
+      const same2 = sameName(names, anc[j].en);
       const h = f * share(j);
-      const better = !best || h > best.h + 1e-9 || Math.abs(h - best.h) < 1e-9 && (f > best.f + 1e-9 || Math.abs(f - best.f) < 1e-9 && same && !best.same);
-      if (better) best = { f, o: anc[j], same, h, ...strong ? { hint: true } : {} };
+      const better = !best || h > best.h + 1e-9 || Math.abs(h - best.h) < 1e-9 && (f > best.f + 1e-9 || Math.abs(f - best.f) < 1e-9 && same2 && !best.same);
+      if (better) best = { f, o: anc[j], same: same2, h, ...strong ? { hint: true } : {} };
     }
     if (best) out.set(p.name, best);
   }
@@ -16038,7 +20172,7 @@ function routeFromList(list) {
   });
   return { names, sea };
 }
-var baseName = (n) => words(String(n).replace(/\s*\([^)]*\)/g, "").replace(/,.*$/, ""));
+var baseName = (n) => words2(String(n).replace(/\s*\([^)]*\)/g, "").replace(/,.*$/, ""));
 function nameMatcher(places) {
   const heads = /* @__PURE__ */ new Map();
   for (const p of places)
@@ -16047,9 +20181,9 @@ function nameMatcher(places) {
       if (!w.length) continue;
       if (!heads.has(w[0])) heads.set(w[0], []);
       const list = heads.get(w[0]);
-      const same = list.find((x) => x[0].join(" ") === w.join(" "));
-      if (!same) list.push([w, p]);
-      else if ((p.maps || []).length > (same[1].maps || []).length) same[1] = p;
+      const same2 = list.find((x) => x[0].join(" ") === w.join(" "));
+      if (!same2) list.push([w, p]);
+      else if ((p.maps || []).length > (same2[1].maps || []).length) same2[1] = p;
     }
   for (const list of heads.values()) list.sort((a, b) => b[0].length - a[0].length);
   return (text, prefix = "") => {
@@ -17031,7 +21165,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   /** Languages with a Bible, besides the one in use (for the ⋯ menu): computed in advance, the menu doesn't wait. */
   async loadOtherLangs() {
     const cur2 = pubLang(this.plugin.settings);
-    const others = BIBLE_LANGS.map(([c]) => c).filter((c) => c !== cur2);
+    const others = pubLangs(this.plugin.settings).map(([c]) => c).filter((c) => c !== cur2);
     const ok = await Promise.all(others.map((c) => hasBibleIn(this.plugin, c)));
     this.otherLangs = others.filter((_, i) => ok[i]);
   }
@@ -17802,9 +21936,9 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   }
   drawNoteConnector(mid, card) {
     if (!this.mainEl) return;
-    const words2 = [...this.mainEl.querySelectorAll(`.lmp-w[data-mid="${mid}"]`)];
-    if (!words2.length) return;
-    words2.forEach((e) => e.addClass("is-linked"));
+    const words3 = [...this.mainEl.querySelectorAll(`.lmp-w[data-mid="${mid}"]`)];
+    if (!words3.length) return;
+    words3.forEach((e) => e.addClass("is-linked"));
     this.mainEl.querySelectorAll(`.lmp-sp[data-mid="${mid}"]`).forEach((e) => e.addClass("is-linked"));
     card = card || this.paneEl && this.paneEl.querySelector(`.lmp-note-card[data-mid="${mid}"]`);
     if (!card || !card.isConnected || !card.offsetParent) return;
@@ -17812,7 +21946,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     const c = card.getBoundingClientRect();
     const pane = this.paneEl.getBoundingClientRect();
     if (c.bottom < pane.top + 10 || c.top > pane.bottom - 10) return;
-    const w = words2[words2.length - 1].getBoundingClientRect();
+    const w = words3[words3.length - 1].getBoundingClientRect();
     const narrow = this.bodyEl.hasClass("is-narrow");
     const x1 = (w.left + w.right) / 2 - root.left;
     const y1 = w.bottom - root.top;
@@ -18110,10 +22244,10 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     const range = sel.getRangeAt(0);
     if (!this.mainEl.contains(range.commonAncestorContainer)) return null;
     const byV = /* @__PURE__ */ new Map();
-    const words2 = [];
+    const words3 = [];
     this.mainEl.querySelectorAll(".lmp-w").forEach((el) => {
       if (!range.intersectsNode(el)) return;
-      words2.push(el);
+      words3.push(el);
       const v = +el.closest(".lmp-verse").dataset.v;
       const t2 = +el.dataset.t;
       const r = byV.get(v);
@@ -18124,7 +22258,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       }
     });
     if (!byV.size) return null;
-    return { ranges: [...byV.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString(), mark: selectedMark(this.mainEl, words2) };
+    return { ranges: [...byV.values()].sort((a, b) => a.v - b.v), rect: range.getBoundingClientRect(), text: sel.toString(), mark: selectedMark(this.mainEl, words3) };
   }
   buildSelectionBar() {
     const bar = this.selBar = this.contentEl.createDiv("lmp-selbar");
@@ -18169,11 +22303,11 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       this.hideSelectionBar();
       return;
     }
-    const same = this.selInfo && this.selInfo.text === info.text;
+    const same2 = this.selInfo && this.selInfo.text === info.text;
     this.selInfo = info;
     this.selBar.show();
     paintSelBar(this, this.plugin.marks.find((m) => m.id === info.mark), this.hasMarkNote(info.mark));
-    if (!same) showDefinition(this, this.selDef, info.text, () => this.studyWord(), () => placeSelBar(this));
+    if (!same2) showDefinition(this, this.selDef, info.text, () => this.studyWord(), () => placeSelBar(this));
     placeSelBar(this);
   }
   hideSelectionBar() {
@@ -18205,8 +22339,8 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     const info = this.selInfo;
     const d = this.chapterData;
     if (!info || !d) return;
-    const same = info.mark && this.plugin.marks.find((m) => m.id === info.mark);
-    let mark = same;
+    const same2 = info.mark && this.plugin.marks.find((m) => m.id === info.mark);
+    let mark = same2;
     if (!mark) {
       this.plugin.cutMarks(d.book.num, d.chapter, info.ranges);
       mark = this.plugin.addMark(d.book.num, d.chapter, this.plugin.ui.lastColor || "yellow", info.ranges);
@@ -18214,7 +22348,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     const title = info.text.replace(/\s+/g, " ").trim();
     window.getSelection().removeAllRanges();
     this.hideSelectionBar();
-    if (same && this.hasMarkNote(same.id)) return this.openNotesOf(info.ranges[0].v);
+    if (same2 && this.hasMarkNote(same2.id)) return this.openNotesOf(info.ranges[0].v);
     this.pendingNote = { title, mark: mark.id };
     this.paneVisible = true;
     this.selectVerses([info.ranges[0].v], info.ranges[0].v);
@@ -18996,10 +23130,10 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   }
   /** Footnotes in the pane: asterisk and the word of the text they refer to, as in the Bible with references. */
   markFootnotes(sec, book, c, v) {
-    const words2 = (this.verseMarks(book, c, v) || {}).fns || [];
+    const words3 = (this.verseMarks(book, c, v) || {}).fns || [];
     sec.querySelectorAll("li").forEach((li, i) => {
       li.addClass("lmp-fn-item");
-      const w = words2[i];
+      const w = words3[i];
       li.prepend(createSpan({ cls: "lmp-rbi-letter", text: "*" }), ...w ? [createSpan({ cls: "lmp-rbi-word", text: `${w}: ` })] : []);
     });
   }
@@ -19070,7 +23204,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     if (!marks.length) return new import_obsidian19.Notice(t("There are no highlights in this chapter."));
     const cur2 = pubLang(this.plugin.settings);
     const others = {};
-    for (const [code] of BIBLE_LANGS) {
+    for (const [code] of pubLangs(this.plugin.settings)) {
       const o = code !== cur2 && await this.bible.chapterInLang(code, b, c).catch(() => null);
       if (o) others[code] = o;
     }
@@ -19652,7 +23786,7 @@ var LibrarySearch = class {
    * pid, text, pub, title, target (to open) }]. `symbol` limits to one publication (w, g, it…; "note" = only your
    * notes). Without index → null.
    */
-  async find(words2, { symbol, limit = 6 } = {}) {
+  async find(words3, { symbol, limit = 6 } = {}) {
     const reader = await this.open();
     if (!reader) return null;
     const lib = this.plugin.library;
@@ -19660,7 +23794,7 @@ var LibrarySearch = class {
     const sym = String(symbol || "").trim().toLowerCase();
     const isNote = (key) => key.includes("/");
     const docFilter = !sym ? null : sym === "note" ? isNote : (key) => (lib.byFile.get(key)?.pub.symbol || "").toLowerCase() === sym;
-    const hits = await reader.search(words2, { limit, docFilter });
+    const hits = await reader.search(words3, { limit, docFilter });
     const pubs = await this.plugin.bible.docPublications().catch(() => /* @__PURE__ */ new Map());
     const out = [];
     for (const h of hits) {
@@ -19670,17 +23804,17 @@ var LibrarySearch = class {
       const body = await readFile(this.app, f);
       if (d) {
         const md = extractBlock(body, `p${h.pid}`);
-        if (md) out.push({ d, file: f, pid: h.pid, text: plain(md), pub: pubs.get(d.file) || d.pub.title, title: d.title, target: { cite: d.file, par: h.pid } });
+        if (md) out.push({ d, file: f, pid: h.pid, text: plain2(md), pub: pubs.get(d.file) || d.pub.title, title: d.title, target: { cite: d.file, par: h.pid } });
       } else {
         const p = notePars(body).find((x) => x.pid === h.pid);
-        if (p) out.push({ d: null, file: f, pid: h.pid, text: plain(p.md), pub: t("My note"), title: f.basename, target: { note: f.path, line: h.pid } });
+        if (p) out.push({ d: null, file: f, pid: h.pid, text: plain2(p.md), pub: t("My note"), title: f.basename, target: { note: f.path, line: h.pid } });
       }
     }
     return out;
   }
   /** Like find, but the paragraphs become sources of `list` (for the AI). → source identifiers. */
-  async search(list, words2, opts) {
-    const found = await this.find(words2, opts);
+  async search(list, words3, opts) {
+    const found = await this.find(words3, opts);
     if (!found) throw new Error(t("The library index is missing: create it from Ask the library \u2192 Create the index."));
     return found.map((x) => list.add(`\xAB${x.title}\xBB${x.d ? ` \xB6${x.pid}` : ""}`, `(${x.pub}) ${x.text.slice(0, 1200)}`, x.target)).filter(Boolean);
   }
@@ -22637,10 +26771,17 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       })
     );
     new import_obsidian29.Setting(containerEl).setName(t("Publication language")).setDesc(t("Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library\xAE). You can also change it from the Library and the books page.")).addDropdown(
-      (d) => d.addOptions(Object.fromEntries(BIBLE_LANGS)).setValue(s.bibleLang || "I").onChange(async (v) => {
+      (d) => d.addOptions(Object.fromEntries(pubLangs(s))).setValue(s.bibleLang || "I").onChange(async (v) => {
         await this.plugin.setPubLang(v);
         this.display();
       })
+    ).addButton(
+      (b) => b.setButtonText(t("Other languages\u2026")).onClick(
+        () => new LanguageModal(this.plugin, async (v) => {
+          await this.plugin.setPubLang(v);
+          this.display();
+        }).open()
+      )
     );
     new import_obsidian29.Setting(containerEl).setName(t("What's new")).setDesc(t("Installed version: {v}", { v: this.plugin.manifest.version })).addButton((b) => b.setButtonText(t("Show")).onClick(() => this.plugin.showNews()));
     new import_obsidian29.Setting(containerEl).setName(t("Lampada as an app")).setHeading();
@@ -22965,11 +27106,11 @@ var DEVICE_UI_KEY = "lampada-ui-dispositivo";
 var DEVICE_UI = ["appMode", "recent"];
 var without = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
 function mergeData(base, mine, theirs) {
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const same2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const merge3 = (b = {}, m = {}, o = {}) => {
     const out = { ...o };
     for (const k of /* @__PURE__ */ new Set([...Object.keys(m), ...Object.keys(b)])) {
-      if (same(m[k], b[k])) continue;
+      if (same2(m[k], b[k])) continue;
       if (k in m) out[k] = m[k];
       else delete out[k];
     }
@@ -23450,7 +27591,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     });
   }
   onunload() {
-    if (typeof document !== "undefined") document.body.removeClass("lmp-app", "lmp-rail-left");
+    if (typeof document !== "undefined") document.body.removeClass("lmp-app", "lmp-rail-left", "lmp-rtl");
     if (this.userDataDirty) this.saveUserData();
   }
   async loadAll() {
@@ -23557,7 +27698,8 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     let base = null;
     for (const p of parts) {
       if (!p) continue;
-      for (const m of p.marks || []) {
+      for (let m of p.marks || []) {
+        if (/^meps\d+$/.test(m.lang)) m = { ...m, lang: langOfMeps(+m.lang.slice(4), baseLang(this.settings)) };
         const cur2 = marks.get(m.id);
         if (!cur2 || (m.t || 0) > (cur2.t || 0)) marks.set(m.id, m);
       }
@@ -23797,8 +27939,8 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
       if (!copies.length) return;
       await this.onUserDataChanged(true, copies.map(([, d]) => d));
       const shared = await this.readJson(path);
-      const same = (x) => JSON.stringify(this.mergeUserData([shared, x])) === JSON.stringify(this.mergeUserData([shared]));
-      for (const [f, d] of copies) if (shared && same(d)) await a.remove(f).catch(() => null);
+      const same2 = (x) => JSON.stringify(this.mergeUserData([shared, x])) === JSON.stringify(this.mergeUserData([shared]));
+      for (const [f, d] of copies) if (shared && same2(d)) await a.remove(f).catch(() => null);
     } finally {
       this.mergingConflicts = false;
     }
@@ -23908,6 +28050,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
   async setPubLang(code) {
     if (code === pubLang(this.settings)) return;
     this.settings.bibleLang = code;
+    this.settings.moreLangs = pubLangs(this.settings).map(([c]) => c).slice(MAIN_LANGS.length);
     await this.saveAll(false);
     await this.ensureDataDir();
     this.bible.reset(false);
@@ -23916,6 +28059,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     this.librarySearch.reader = null;
     this.rebuildMarkIndex();
     this.app.workspace.trigger("lampada:publang", code);
+    this.markDirection();
     await this.bible.ensureLoaded().catch(() => null);
     for (const v of this.views()) {
       v.chapterData = null;
@@ -24119,10 +28263,10 @@ Fonte: ${source}`;
   async readPub(symbol, issue = "", progress = () => {
   }) {
     const open = this.library.temp;
-    const same = open && open.symbol.toLowerCase() === symbol.toLowerCase() && (open.issues ? issue && open.issues[0].key.startsWith(issue) : !issue);
-    const r = !same && await this.ask("readPub", { symbol, issue }, progress);
-    if (!same && !r) return null;
-    const p = same ? open : await this.library.openTemp(r);
+    const same2 = open && open.symbol.toLowerCase() === symbol.toLowerCase() && (open.issues ? issue && open.issues[0].key.startsWith(issue) : !issue);
+    const r = !same2 && await this.ask("readPub", { symbol, issue }, progress);
+    if (!same2 && !r) return null;
+    const p = same2 ? open : await this.library.openTemp(r);
     return p.issues ? { mode: "issue", sym: p.symbol, issue: p.issues[0].key } : { mode: "pub", sym: p.symbol };
   }
   /**
@@ -24237,7 +28381,10 @@ Fonte: ${source}`;
     }
     await ws.revealLeaf(leaf);
   }
-  /** Text font and size (Bible and library). */
+  /** Publications from right to left (Hebrew…): on the body, so windows and popups follow too. */
+  markDirection() {
+    document.body.toggleClass("lmp-rtl", isRtl(this.settings.bibleLang));
+  }
   /** Font, line length, alignment and reading theme (the theme on the whole tab, header included). */
   applyFont(el) {
     const s = this.settings;
@@ -24248,6 +28395,7 @@ Fonte: ${source}`;
     el.dataset.font = s.fontFamily;
     el.toggleClass("lmp-justify", !!s.justify);
     el.lang = contentLang(this.settings);
+    this.markDirection();
     const host = el.parentElement || el;
     for (const t2 of READING_THEMES) host.toggleClass(`lmp-theme-${t2}`, s.readingTheme === t2);
   }
@@ -24970,7 +29118,7 @@ ${md}
 
 // src/main.js
 var main_default = LampadaPlugin;
-var _test = { NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, parseSymbol, refRange };
+var _test = { NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, studyWeeks, weekFromNumbers, monthStart, plainText, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, noRuby, parseSymbol, refRange };
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade

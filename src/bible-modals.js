@@ -1,7 +1,7 @@
 import { Modal, SuggestModal, EditorSuggest, Notice, debounce } from 'obsidian';
 import { fillVerses } from './quotes.js';
 import { t, tLabel } from './i18n.js';
-import { categoryOf, norm } from './text.js';
+import { categoryOf, nameKey, norm } from './text.js';
 
 /* ------------------------------------------------------------------ */
 /* Modals                                                              */
@@ -33,8 +33,8 @@ class GotoModal extends SuggestModal {
     const ref = this.bible.parseReference(query);
     if (ref && !ref.invalid && ref.chapter) out.push({ ref, label: this.bible.refLabel(ref), primary: true });
     const s = norm(query).trim();
-    const m = /^(\d?)\s*([a-z][a-z .]*)/.exec(s);
-    const key = m ? (m[1] + m[2]).replace(/[ .]/g, '') : '';
+    const m = /^(\d?)[ .]*(\p{L}[\p{L}\p{M} .]*)/u.exec(s);
+    const key = m ? nameKey(m[1] + m[2]) : '';
     const books = s && !m ? [] : this.bible.booksMatching(key);
     for (const b of books) {
       if (out.some((o) => o.ref.book === b.num && !o.ref.chapter)) continue;
@@ -290,9 +290,9 @@ class RefSuggest extends EditorSuggest {
       return items;
     }
     const s = norm(ctx.query).trim();
-    const m = /^(\d?)\s*([a-z][a-z .]*)$/.exec(s);
+    const m = /^(\d?)[ .]*(\p{L}[\p{L}\p{M} .]*)$/u.exec(s);
     if (!m) return [];
-    return this.bible.booksMatching((m[1] + m[2]).replace(/[ .]/g, '')).map((b) => ({ type: 'book', book: b }));
+    return this.bible.booksMatching(nameKey(m[1] + m[2])).map((b) => ({ type: 'book', book: b }));
   }
 
   renderSuggestion(item, el) {

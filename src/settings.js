@@ -4,8 +4,8 @@ import { DEFAULT_SETTINGS, paneLabel, paneOrder } from './constants.js';
 import { JwlExportModal } from './jwl-export.js';
 import { JwlImportModal } from './jwl-import.js';
 import { AI_DEFAULT_MODEL, openRouter, parsePresets } from './study.js';
-import { UI_LANGS, setLang, t } from './i18n.js';
-import { BIBLE_LANGS } from './bible-epub.js';
+import { UI_LANGS, pubLangs, setLang, t } from './i18n.js';
+import { LanguageModal } from './bible-epub.js';
 
 /* ------------------------------------------------------------------ */
 /* Settings                                                            */
@@ -59,10 +59,18 @@ class BibleSettingTab extends PluginSettingTab {
       .setName(t('Publication language'))
       .setDesc(t('Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library®). You can also change it from the Library and the books page.'))
       .addDropdown((d) =>
-        d.addOptions(Object.fromEntries(BIBLE_LANGS)).setValue(s.bibleLang || 'I').onChange(async (v) => {
+        d.addOptions(Object.fromEntries(pubLangs(s))).setValue(s.bibleLang || 'I').onChange(async (v) => {
           await this.plugin.setPubLang(v);
           this.display();
         })
+      )
+      .addButton((b) =>
+        b.setButtonText(t('Other languages…')).onClick(() =>
+          new LanguageModal(this.plugin, async (v) => {
+            await this.plugin.setPubLang(v);
+            this.display();
+          }).open()
+        )
       );
 
     new Setting(containerEl)

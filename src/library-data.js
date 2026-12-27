@@ -1,8 +1,8 @@
 import { INDEX_MIRROR, dataDir } from './constants.js';
 import { compare, formatDate, intl, lang, t } from './i18n.js';
-import { ANSWER_RE, CONTENTS_TITLES, LABEL_KIND, LABEL_WORDS, PAR_ABBR, SHEETS, STUDY_RE, monthIndex } from './content-languages.js';
+import { CONTENTS_TITLES, LABEL_KIND, LABEL_WORDS, PAR_ABBR, SHEETS, STUDY_RE, isAnswer, learnAnswers, monthIndex } from './content-languages.js';
 import { fileAt, folderFiles, readFile, scanHidden, setTemp, subfolders } from './file.js';
-import { cleanSnippet, stripFrontmatter, verseCode } from './text.js';
+import { cleanSnippet, plainText, stripFrontmatter, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
 /* Library: all the JWSTUDY publications, in JW Library® style         */
@@ -126,7 +126,11 @@ function dayTextIn(md, day, month) {
   const lines = md.split('\n');
   const num = new RegExp(`(^|\\D)${day}(\\D|$)`);
   const i = lines.findIndex((l) => /^##\s/.test(l) && l.toLowerCase().includes(month) && num.test(l.slice(3)));
-  if (i < 0) return null;
+  return i < 0 ? null : dayBlock(lines, i);
+}
+
+/** The day whose heading is on line i. */
+function dayBlock(lines, i) {
   let end = lines.findIndex((l, j) => j > i && /^#{1,2}\s/.test(l));
   if (end < 0) end = lines.length;
   const block = lines.slice(i + 1, end).map((l) => l.trim()).filter((l) => l && !/^\[\^[^\]]+\]:/.test(l));
@@ -164,12 +168,24 @@ class LibraryData {
     const month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date).toLowerCase();
     // First the month's document (title "Dicembre"), then the others.
     const docs = [...pub.docs].sort((a, b) => (b.title.toLowerCase() === month) - (a.title.toLowerCase() === month));
-    for (const d of docs) {
+    const mdOf = async (d) => {
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-      const r = f && dayTextIn(await readFile(this.app, f), date.getDate(), month);
+      return f ? readFile(this.app, f) : '';
+    };
+    for (const d of docs) {
+      const r = dayTextIn(await mdOf(d), date.getDate(), month);
       if (r) return { ...r, d };
     }
-    return null;
+    // Month written in another form, or a language the device doesn't know: the days are one heading each, all in order.
+    const days = [];
+    for (const d of [...pub.docs].sort((a, b) => a.id - b.id)) {
+      const lines = (await mdOf(d)).split('\n');
+      lines.forEach((l, i) => /^##\s.*\p{Nd}/u.test(l) && days.push([d, lines, i]));
+    }
+    const nth = Math.round((Date.UTC(+year, date.getMonth(), date.getDate()) - Date.UTC(+year, 0, 1)) / 864e5);
+    const total = Math.round((Date.UTC(+year + 1, 0, 1) - Date.UTC(+year, 0, 1)) / 864e5);
+    const r = days.length === total && dayBlock(days[nth][1], days[nth][2]);
+    return r ? { ...r, d: days[nth][0] } : null;
   }
 
   /** Watchtower study article by week: Monday → library document. */
@@ -180,18 +196,12 @@ class LibraryData {
     const weeks = new Map();
     // From the table of contents of each issue: "### Articolo di studio 2-8 novembre 2026" (in English "### Study article for
     // November 2-8, 2026", in the document "Table of Contents") and the link right below.
-    for (const d of this.bySym.get('w')?.docs || []) {
-      if (!CONTENTS_TITLES.has(d.title)) continue;
-      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-      if (!f) continue;
-      const lines = (await readFile(this.app, f)).split('\n');
-      lines.forEach((l, i) => {
-        const h = STUDY_RE.exec(l);
-        const k = h && weekStartFromLabel(h[1], d.issue);
-        const link = k && /\[\[([^\]|#]+)/.exec(lines.slice(i + 1, i + 4).join('\n'));
-        const art = link && this.byFile.get(link[1].trim());
-        if (art) weeks.set(k, art);
-      });
+    for (const iss of this.bySym.get('w')?.issues || []) {
+      for (const d of iss.docs.filter((x) => x.contents || CONTENTS_TITLES.has(x.title))) {
+        const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+        if (!f) continue;
+        for (const [k, file] of studyWeeks(await readFile(this.app, f), iss.key)) if (this.byFile.has(file)) weeks.set(k, this.byFile.get(file));
+      }
     }
     this.weeks = weeks;
     return weeks;
@@ -252,10 +262,11 @@ class LibraryData {
         continue;
       }
       if (!idx || !idx.docs) continue;
+      learnAnswers(idx.answer);
       const symbol = idx.symbol || name.replace(/\.json$/, '');
       const docs = Object.entries(idx.docs)
         .filter(([, d]) => d && d.rel && d.title)
-        .map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...(idx.source === 'epub' && { epub: true }), ...(d.extractedFrom && { extract: true }), ...(Array.isArray(d.pages) && d.pages.length && { pages: d.pages }) }));
+        .map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...(idx.source === 'epub' && { epub: true }), ...(d.contents && { contents: true }), ...(d.extractedFrom && { extract: true }), ...(Array.isArray(d.pages) && d.pages.length && { pages: d.pages }) }));
       // Indexes with the same symbol (the exporter's w.json and the downloaded documents' w.wol.json): a single
       // publication; if a document is in both, the exporter's one wins.
       const same = pubs.find((p) => p.symbol === symbol);
@@ -489,7 +500,7 @@ class LibraryData {
 }
 
 const docParList = (md) =>
-  [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !ANSWER_RE.test(m[1].trim())).map((m) => +m[2]);
+  [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !isAnswer(m[1].trim())).map((m) => +m[2]);
 
 const LIST_MARK_RE = /^\s*(?:#+|[-*]|\d+\.)\s+/;
 /**
@@ -604,7 +615,7 @@ function mondayOf(date) {
  */
 function weekStartFromLabel(text, issue) {
   const clean = String(text || '').replace(/<sup>o<\/sup>|\.?[°º]|\\/g, '');
-  let m = /^\s*(?:\d+\s*\(\s*)?(?:para la semana\s+)?(?:del\s+)?(\d{1,2})(?:\s*(?:[-–]|al?\s)\s*\d{1,2})?\s+(?:de\s+)?([a-z]+)(?:\s+(?:del?\s+)?(\d{4}))?/i.exec(clean);
+  let m = /^\s*(?:\d+\s*\(\s*)?(?:para la semana\s+)?(?:del\s+)?(\d{1,2})\.?(?:\s*(?:[-–]|al?\s)\s*\d{1,2}\.?)?\s+(?:de\s+)?([\p{L}\p{M}]+)(?:\s+(?:del?\s+)?(\d{4}))?/iu.exec(clean);
   let day = m && m[1];
   let mon = m && m[2];
   let yr = m && m[3];
@@ -614,6 +625,46 @@ function weekStartFromLabel(text, issue) {
   let year = yr ? +yr : +String(issue || '').slice(0, 4);
   if (!yr && +String(issue).slice(4, 6) - 1 - month > 6) year++;
   return year ? mondayOf(new Date(year, month, +day)) : null;
+}
+
+/**
+ * Week written in any language, from the numbers alone: the first Monday from `from` (Date) on whose day and following Sunday's
+ * day are both in the text ("3월 2-8일", "2—8 марта 2026"). null if there is none in four months.
+ */
+function weekFromNumbers(text, from) {
+  const nums = new Set((plainText(text).match(/\d+/g) || []).map(Number));
+  const d = new Date(`${mondayOf(from)}T12:00:00`);
+  for (let i = 0; i < 18; i++, d.setDate(d.getDate() + 7)) {
+    const sunday = new Date(d);
+    sunday.setDate(d.getDate() + 6);
+    if (nums.has(d.getDate()) && nums.has(sunday.getDate())) return isoDate(d);
+  }
+  return null;
+}
+/** Six days before the first of the month: the first week that can belong to it. */
+const monthStart = (issue, plus = 0) => new Date(+issue.slice(0, 4), +issue.slice(4, 6) - 1 + plus, -5);
+
+/** Table of contents of a study issue → [[Monday, article's file]]. */
+function studyWeeks(md, issue) {
+  const lines = md.split('\n');
+  const linkAfter = (i) => (/\[\[([^\]|#]+)/.exec(lines.slice(i + 1, i + 4).join('\n')) || [])[1]?.trim();
+  const out = [];
+  lines.forEach((l, i) => {
+    const h = STUDY_RE.exec(l);
+    const k = h && weekStartFromLabel(h[1], issue);
+    if (k && linkAfter(i)) out.push([k, linkAfter(i)]);
+  });
+  if (out.length || !/^\d{6}/.test(issue)) return out;
+  // Language without a card: headings with a week, in order. The study edition is for two months later.
+  let from = monthStart(issue, 2);
+  lines.forEach((l, i) => {
+    const k = /^#+\s/.test(l) && linkAfter(i) && weekFromNumbers(l, from);
+    if (!k) return;
+    out.push([k, linkAfter(i)]);
+    from = new Date(`${k}T12:00:00`);
+    from.setDate(from.getDate() + 7);
+  });
+  return out;
 }
 
 /** "2026-11-02" → "2–8 novembre 2026", "30 novembre – 6 dicembre 2026"; in the interface language ("November 2 – 8, 2026"). */
@@ -717,4 +768,4 @@ function epubLink(epub, doc, link) {
   return out.length ? { t: link.textContent, ex: out } : null;
 }
 
-export { dayTextIn, LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, hasOwnDocs, docParagraphText, docParList, citedParsIn, jwFinderUrl, jwPubUrl, issueYears, mergeIssues, yearOfGroup, isoDate, mondayOf, weekStartFromLabel, weekLabel, parseMeetingHtml };
+export { dayTextIn, LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, hasOwnDocs, docParagraphText, docParList, citedParsIn, jwFinderUrl, jwPubUrl, issueYears, mergeIssues, yearOfGroup, isoDate, mondayOf, weekFromNumbers, monthStart, studyWeeks, weekStartFromLabel, weekLabel, parseMeetingHtml };

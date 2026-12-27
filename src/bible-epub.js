@@ -1,21 +1,15 @@
-import { Modal, normalizePath, requestUrl } from 'obsidian';
+import { FuzzySuggestModal, Modal, normalizePath, requestUrl } from 'obsidian';
 import { jwDownload } from './jw-download.js';
-import { t } from './i18n.js';
+import { compare, langNameHere, langName, LANGUAGES, pubLangs, t } from './i18n.js';
 import { baseLang, langRoot, pubLang } from './constants.js';
 import { writeBinary } from './file.js';
 import { unzipEntries } from './jwl-formats.js';
-import { verseCode } from './text.js';
+import { verseCode, plainText } from './text.js';
 
 /* ------------------------------------------------------------------ */
 /* Bible from the site's EPUB: download and conversion into the open format */
 /* ------------------------------------------------------------------ */
 
-// Tested languages: the references in the notes are EPUB links, so they work in every language.
-const BIBLE_LANGS = [
-  ['I', 'Italiano'],
-  ['E', 'English'],
-  ['S', 'Español'],
-];
 // Symbol of the Bible with the EPUB (the study one does not have it).
 const EPUB_SYMBOL = 'nwt';
 
@@ -24,6 +18,8 @@ const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => (e[0] ==
 // Like the exported file names: «1º» → «1o», apostrophes and «/» removed.
 const slugify = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'/]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const jwLink = (a, b) => `jwlibrary:///finder?bible=${a}${b && b !== a ? `-${b}` : ''}`;
+/** Without the reading aids over Japanese and Chinese characters (<ruby>漢<rt>かん</rt></ruby>): they would end up in the text. */
+const noRuby = (html) => html.replace(/<r[pt]\b[^>]*>[\s\S]*?<\/r[pt]>/g, '');
 const q = (s) => JSON.stringify(String(s));
 
 /**
@@ -31,9 +27,11 @@ const q = (s) => JSON.stringify(String(s));
  * Verse numbers → **[n](jwlibrary…)**, notes → [^n], links to verses → [text](jwlibrary…), the rest text.
  */
 function inlineMd(html, st) {
+  html = noRuby(html);
   html = html
-    .replace(/<span class="w_ch"><strong>(\d+)<\/strong>\s*<\/span>/g, '<vn n="$1"/> ')
-    .replace(/<strong><sup>(\d+)<\/sup><\/strong>/g, '<vn n="$1"/>')
+    // The chapter can be a letter (Hebrew ג = 3), the verse have the digits of its script.
+    .replace(/<span class="w_ch"><strong>[^<]*<\/strong>\s*<\/span>/g, () => `<vn n="${st.ch}"/> `)
+    .replace(/<strong><sup>(\p{Nd}+)<\/sup><\/strong>/gu, (m, n) => `<vn n="${plainText(n)}"/>`)
     .replace(/<a epub:type="noteref" href="#footnote(\d+)">[^<]*<\/a>/g, '<fn n="$1"/>');
   let out = '';
   let link = null;
@@ -267,8 +265,14 @@ function renderBibleDownload(plugin, el, opts = {}) {
   if (opts.desc) box.createEl('p', { cls: 'lmp-bible-dl-desc', text: opts.desc });
   const row = box.createDiv('lmp-bible-dl-row');
   const sel = row.createEl('select', { cls: 'dropdown lmp-bible-dl-lang', attr: { 'aria-label': t('Language') } });
-  for (const [k, n] of BIBLE_LANGS) sel.createEl('option', { value: k, text: n });
-  sel.value = plugin.settings.bibleLang || 'I';
+  const fill = (value) => {
+    sel.empty();
+    for (const [k, n] of pubLangs({ ...plugin.settings, bibleLang: value })) sel.createEl('option', { value: k, text: n });
+    sel.createEl('option', { value: '', text: t('Other languages…') });
+    sel.value = value;
+  };
+  let chosen = plugin.settings.bibleLang || 'I';
+  fill(chosen);
   const btn = row.createEl('button', { cls: 'mod-cta' });
   const status = box.createDiv({ cls: 'lmp-bible-dl-status', attr: { 'aria-live': 'polite' } });
   let size = 0;
@@ -279,7 +283,11 @@ function renderBibleDownload(plugin, el, opts = {}) {
     label();
     bibleEpubInfo(lang).then((i) => sel.value === lang && !btn.disabled && ((size = i.size), label()), () => null);
   };
-  sel.addEventListener('change', look);
+  sel.addEventListener('change', () => {
+    if (sel.value) return (chosen = sel.value), look();
+    sel.value = chosen; // stays if the window is closed without choosing
+    new LanguageModal(plugin, (code) => (fill((chosen = code)), look())).open();
+  });
   look();
   btn.addEventListener('click', async () => {
     btn.disabled = sel.disabled = true;
@@ -303,6 +311,24 @@ function renderBibleDownload(plugin, el, opts = {}) {
     }
   });
   return box;
+}
+
+/** All the languages with a Bible to download: searched by name, in that language or in the interface one. */
+class LanguageModal extends FuzzySuggestModal {
+  constructor(plugin, onChoose) {
+    super(plugin.app);
+    this.onChoose = onChoose;
+    this.setPlaceholder(t('Search among {n} languages…', { n: LANGUAGES.length }));
+  }
+  getItems() {
+    return LANGUAGES.map(([code, , , english]) => ({ code, name: langName(code), here: langNameHere(code), english })).sort((a, b) => compare(a.here, b.here));
+  }
+  getItemText({ name, here, english }) {
+    return [...new Set([here, name, english])].join(' · ');
+  }
+  onChooseItem(l) {
+    this.onChoose(l.code);
+  }
 }
 
 /** "Download the Bible" command: only if there isn't one already (it never replaces a more complete Bible). */
@@ -333,4 +359,4 @@ class BibleDownloadModal extends Modal {
   }
 }
 
-export { BIBLE_LANGS, BibleDownloadModal, convertBibleEpub, decode, downloadBible, epubInfo, jwLink, mb, q, renderBibleDownload, slugify };
+export { BibleDownloadModal, LanguageModal, convertBibleEpub, decode, downloadBible, epubInfo, jwLink, mb, noRuby, q, renderBibleDownload, slugify };

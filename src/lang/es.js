@@ -1090,4 +1090,6 @@ export default {
   "Read without downloading": "Leer sin descargar",
   "Read only: not saved, it disappears when you close Obsidian.": "Solo lectura: no se guarda, al cerrar Obsidian desaparece.",
   "“{sym}” is ready to read.": "«{sym}» está lista para leer.",
+  "Other languages…": "Otros idiomas…",
+  "Search among {n} languages…": "Buscar entre {n} idiomas…",
 };

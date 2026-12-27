@@ -43,8 +43,8 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
   assert.deepStrictEqual(new SQL.Database().exec('select 1+1')[0].values, [[2]]);
 
   // Language-neutral backup: each highlight carries its own (Location.MepsLanguage: 4 = I, 0 = E).
-  assert.deepStrictEqual([langOfMeps(4), langOfMeps(null), langOfMeps(0), langOfMeps(7)], [undefined, undefined, 'E', 'meps7']);
-  assert.deepStrictEqual([mepsOf(undefined), mepsOf('E'), mepsOf('meps7')], [4, 0, 7]);
+  assert.deepStrictEqual([langOfMeps(4), langOfMeps(null), langOfMeps(0), langOfMeps(7), langOfMeps(9999)], [undefined, undefined, 'E', 'J', 'meps9999']);
+  assert.deepStrictEqual([mepsOf(undefined), mepsOf('E'), mepsOf('J'), mepsOf('meps7')], [4, 0, 7, 7]);
   // Main folder in English (English Bible downloaded with earlier versions): there no `lang`, Italian has 'I'.
   assert.deepStrictEqual([langOfMeps(0, 'E'), langOfMeps(4, 'E'), langOfMeps(null, 'E')], [undefined, 'I', undefined]);
   assert.deepStrictEqual([mepsOf(undefined, 'E'), mepsOf('I', 'E')], [0, 4]);

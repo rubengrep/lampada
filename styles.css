@@ -3490,3 +3490,6 @@ ul:has(> .lmp-fn-item) { padding-left: 0; }
 .lmp-fn-item .lmp-rbi-letter { min-width: 1em; }
 .lmp-rbi-dup { display: block; margin: 0 0 8px auto; padding: 2px 10px; height: auto; min-height: 28px; font-size: var(--font-ui-smaller); background: none; box-shadow: none; color: var(--text-accent); }
 .is-mobile .lmp-rbi-dup { min-height: 36px; }
+
+/* Publications from right to left (Hebrew…): each block takes the direction of its own text, so the interface stays as it is. */
+.lmp-rtl :is(.lmp-shell, .lmp-view, .workspace-leaf-content[data-type^="lampada"], .modal, .lmp-hover-card) :is(p, h1, h2, h3, h4, li, blockquote, td, .lmp-chapter-title, .lmp-book-heading) { unicode-bidi: plaintext; text-align: start; }

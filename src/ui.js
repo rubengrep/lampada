@@ -4,8 +4,8 @@ import { jwlTag } from './jwl-formats.js';
 import { newGuid } from './text.js';
 import { CITE_CATEGORIES, CITE_PERIODICALS, issueLabel, jwFinderUrl } from './library-data.js';
 import { renderMd } from './file.js';
-import { JW_LANGS, compare, t, tLabel } from './i18n.js';
-import { BIBLE_LANGS } from './bible-epub.js';
+import { JW_LANGS, compare, langName, pubLangs, t, tLabel } from './i18n.js';
+import { LanguageModal } from './bible-epub.js';
 import { langRoot } from './constants.js';
 
 /** Obsidian 1.16 on phones with the native interface: header, bar and menu belong to iOS/Android (class on the body). */
@@ -392,7 +392,11 @@ async function hasInLang(plugin, code, names) {
   return (await Promise.all(names.map((n) => a.exists(`${pre}${n}.json`)))).some(Boolean);
 }
 const hasBibleIn = (plugin, code) => hasInLang(plugin, code, ['nwtsty', 'nwt']);
-const langName = (code) => (BIBLE_LANGS.find(([c]) => c === code) || [code, code])[1];
+/** "Other languages…" item: choose(code). */
+const moreLangsItem = (plugin, menu, choose) => {
+  menu.addSeparator();
+  menu.addItem((it) => it.setTitle(t('Other languages…')).setIcon('languages').onClick(() => new LanguageModal(plugin, choose).open()));
+};
 
 /**
  * Publication language: a small "IT" button that opens a menu with the languages. Each language is a separate library
@@ -418,10 +422,12 @@ function pubLangButton(plugin, parent, onClick) {
 /** Menu items to change the publication language (those without a Bible: "not downloaded"). */
 async function pubLangItems(plugin, menu) {
   const cur = plugin.settings.bibleLang || 'I';
-  const ready = await Promise.all(BIBLE_LANGS.map(([code]) => (code === cur ? true : hasBibleIn(plugin, code))));
-  BIBLE_LANGS.forEach(([code, name], i) =>
+  const langs = pubLangs(plugin.settings);
+  const ready = await Promise.all(langs.map(([code]) => (code === cur ? true : hasBibleIn(plugin, code))));
+  langs.forEach(([code, name], i) =>
     menu.addItem((it) => it.setTitle(ready[i] ? name : t('{language} · not downloaded', { language: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)))
   );
+  moreLangsItem(plugin, menu, (code) => plugin.setPubLang(code));
 }
 
 /** Images of Lampada's content (study, documents, program, cards): a tap opens them full screen. */
@@ -665,4 +671,4 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   grow();
 }
 
-export { nativeChrome, pubLangItems, noteForm, imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };
+export { nativeChrome, pubLangItems, noteForm, imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, moreLangsItem, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };

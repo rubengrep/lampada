@@ -4,11 +4,17 @@ import { BOOK_ABBR, EXTRA_ALIASES, INDEX_MIRROR, baseLang, langRoot, pubLang } f
 import { JW_LANGS, compare, t } from './i18n.js';
 import { BOOK_INFO, sheet } from './content-languages.js';
 import { fileAt, fileMeta, linkDest, readFile, scanHidden } from './file.js';
-import { JWLIB_LINK_RE, codesFromJwUrl, extractBlock, jwLibraryUrl, nameKey, norm, parseChapterMarkdown, parseCode, parseOutline, parseVerseList, refFromCodes, stripFrontmatter, verseCode } from './text.js';
+import { JWLIB_LINK_RE, codesFromJwUrl, extractBlock, jwLibraryUrl, nameKey, norm, parseChapterMarkdown, parseCode, parseOutline, parseVerseList, plainText, refFromCodes, stripFrontmatter, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
 /* Bible data                                                          */
 /* ------------------------------------------------------------------ */
+
+/** Like nameKey(), with the accents. */
+const exactKey = (s) => String(s).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+
+/** Lowercase without accents, one character for each character (Korean too, that norm() takes apart). */
+const same = (s) => norm(s).normalize('NFC');
 
 class BibleData {
   constructor(plugin) {
@@ -168,7 +174,11 @@ class BibleData {
       /* secondary indexes unreadable */
     }
     this.pubFolders = [...pubs].map((n) => `${this.prefix}${n}/`);
+    this.useIndex(idx);
+  }
 
+  /** Books, names and verses from the index of the Bible. */
+  useIndex(idx) {
     this.title = idx.title || this.symbol;
     // Complete Bibles in the vault (for the selector): the one in use and the others with the books
     this.bibles = [{ symbol: this.symbol, title: this.title }, ...(this.others || [])].sort((a, b) => compare(a.title, b.title));
@@ -192,13 +202,20 @@ class BibleData {
     this.bySlug = new Map(this.books.map((b) => [b.slug, b]));
 
     this.names = new Map();
+    this.exact = new Map(); // names told apart only by an accent, as in Portuguese: Jó (Job), Jo (John)
     const addName = (k, num) => {
+      const own = exactKey(k);
       k = nameKey(k);
-      if (k && !this.names.has(k)) this.names.set(k, num);
+      if (!k) return;
+      if (!this.names.has(k)) this.names.set(k, num);
+      else if (this.names.get(k) !== num && !this.exact.has(own)) this.exact.set(own, num);
     };
     for (const b of this.books) {
       addName(b.title, b.num);
+      // «1. Mose (Genesis)»: each of the two names on its own.
+      for (const x of b.title.split(/[()（）]/)) if (x !== b.title) addName(x, b.num);
       addName(b.slug, b.num);
+      if (b.chapterName) addName(b.chapterName, b.num); // «Псалом 23»
       addName(b.abbr, b.num);
     }
     for (const [k, num] of Object.entries(this.aliases)) addName(k, num);
@@ -466,10 +483,18 @@ class BibleData {
 
   /** "gv 3:16", "1 Giovanni 1", "Sl 23:1-4", "Gda 5" */
   parseReference(q) {
-    const s = norm(q).replace(/\s+/g, ' ').trim();
-    const m = /^(\d?)\s*([a-z][a-z .]*?)\s*(?:(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?)?\s*$/.exec(s);
-    if (!m) return null;
-    const book = this.findBook((m[1] + m[2]).replace(/[ .]/g, ''));
+    const s = norm(plainText(q)).replace(/\s+/g, ' ').trim();
+    let m = /^(\d?)\.?\s*(\p{L}[\p{L}\p{M} .]*?)\s*(?:(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?)?\s*$/u.exec(s);
+    const own = m && this.exact.get(exactKey(plainText(q).trim().replace(/(?<=\p{L}\.?)\s*\d[\d\s:,.–—-]*$/u, '')));
+    let book = own ? this.byNum.get(own) : m && this.findBook(nameKey(m[1] + m[2]));
+    if (!book) {
+      // Names with something else inside ("Ang Awit ni Solomon (…)", a number in the middle): only if written whole.
+      m = /^(.*?[^\d\s:,])\s*(?:(\d+)(?:\s*[:,.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?)?\s*$/.exec(s);
+      if (!m) return null;
+      m.splice(1, 0, '');
+      const key = nameKey(m[2]);
+      book = this.names.has(key) && this.byNum.get(this.names.get(key));
+    }
     if (!book) return null;
     const ref = { book: book.num };
     if (m[3]) ref.chapter = +m[3];
@@ -481,6 +506,22 @@ class BibleData {
     }
     if (ref.chapter && !book.chapters.includes(ref.chapter)) return { book: book.num, invalid: true };
     return ref;
+  }
+
+  /**
+   * Reference of a publication with a short abbreviation the Bible's EPUB doesn't have ("Mt 15:7", "1Кр 10:13"): the only book that
+   * starts with that letter, has the others in that order and has that verse. null if there is more than one.
+   */
+  guessReference(name, chapter, verse) {
+    const [, n, letters] = /^(\d?)(.*)$/u.exec(nameKey(name));
+    if (letters.length < 2 || letters.length > 3) return null;
+    const hits = this.books.filter((b) => {
+      const [, bn, title] = /^(\d?)(.*)$/u.exec(nameKey(b.title));
+      if (bn !== n || title[0] !== letters[0] || !this.validCodes.has(verseCode(b.num, chapter, verse))) return false;
+      let at = -1;
+      return [...letters].every((c) => (at = title.indexOf(c, at + 1)) >= 0);
+    });
+    return hits.length === 1 ? { book: hits[0].num, chapter, verse } : null;
   }
 
   bookName(book, withChapter) {
@@ -524,9 +565,11 @@ class BibleData {
   }
 
   buildPlainRegex() {
+    // Scripts without spaces: the name can come right after another word.
+    const NO_SPACES = /^[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
     const variants = new Map();
     const add = (v, book) => {
-      v = norm(v).replace(/[-\s]+/g, ' ').trim();
+      v = same(v).replace(/[-\s]+/g, ' ').trim();
       const key = nameKey(v);
       if (!v || variants.has(key)) return;
       // Short abbreviations (Gv, Mt, Es…) must be written with a capital, to avoid false positives.
@@ -535,17 +578,18 @@ class BibleData {
     for (const b of this.books) {
       add(b.title, b.num);
       add(b.abbr, b.num);
+      if (b.chapterName) add(b.chapterName, b.num);
     }
     for (const [k, n] of Object.entries(this.aliases || {})) add(k, n);
     this.plainVariants = variants;
     const pat = [...variants.values()]
       .map((x) => x.v)
       .sort((a, b) => b.length - a.length)
-      .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^(\d) ?/, '$1\\s?').replace(/ /g, '\\s+'))
+      .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^(\d)(\\\.)? ?/, '$1$2\\s?').replace(/ /g, '\\s+')).map((v) => (NO_SPACES.test(v) ? v : `(?<![\\p{L}\\p{N}])${v}`))
       .join('|');
     this.plainRe = new RegExp(
-      `(?<![a-z0-9])(${pat})\\.?\\s?(\\d{1,3})\\s?:\\s?(\\d{1,3})((?:\\s?[-–]\\s?\\d{1,3}(?![\\d:]))?(?:\\s?,\\s?\\d{1,3}(?![\\d:])(?:\\s?[-–]\\s?\\d{1,3}(?![\\d:]))?)*)(?![\\d])`,
-      'g'
+      `(${pat})\\.?\\s?(\\d{1,3})\\s?:\\s?(\\d{1,3})((?:\\s?[-–]\\s?\\d{1,3}(?![\\d:]))?(?:\\s?,\\s?\\d{1,3}(?![\\d:])(?:\\s?[-–]\\s?\\d{1,3}(?![\\d:]))?)*)(?![\\d])`,
+      'gu'
     );
   }
 
@@ -580,21 +624,23 @@ class BibleData {
 
     if (withPlain && this.plainRe) {
       const orig = masked.join('');
-      const n = norm(orig);
+      const n = same(orig);
       if (n.length === orig.length) {
         this.plainRe.lastIndex = 0;
         while ((m = this.plainRe.exec(n))) {
           const info = this.plainVariants.get(nameKey(m[1]));
           if (!info) continue;
+          const own = this.exact.get(exactKey(orig.slice(m.index, m.index + m[1].length)));
+          const book = own || info.book;
           if (info.short) {
             const letters = orig.slice(m.index, m.index + m[1].length).replace(/^\d\s*/, '');
-            if (!letters || letters[0] === letters[0].toLowerCase()) continue;
+            if (!letters || letters[0] !== letters[0].toUpperCase()) continue;
           }
           const chapter = +m[2];
           const versesText = (m[3] + m[4]).replace(/\s+/g, ' ').replace(/\s?([-–,])\s?/g, (s, p) => (p === ',' ? ', ' : '-')).trim();
-          const verses = (parseVerseList(':' + m[3] + m[4]) || []).filter((v) => this.validCodes.has(verseCode(info.book, chapter, v)));
+          const verses = (parseVerseList(':' + m[3] + m[4]) || []).filter((v) => this.validCodes.has(verseCode(book, chapter, v)));
           if (!verses.length) continue;
-          const ref = { book: info.book, chapter, verse: verses[0] };
+          const ref = { book, chapter, verse: verses[0] };
           if (verses[verses.length - 1] > verses[0]) ref.verseEnd = verses[verses.length - 1];
           hits.push({ kind: 'plain', start: m.index, end: m.index + m[0].length, ref, verses, versesText, text: line.slice(m.index, m.index + m[0].length) });
         }

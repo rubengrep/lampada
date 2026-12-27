@@ -13,7 +13,8 @@ assert.strictEqual(t('{n} documents', { n: 3 }), '3 documenti');
 addStrings('it', { 'Test {x}': 'Prova {x}' });
 assert.strictEqual(t('Test {x}', { x: 1 }), 'Prova 1');
 assert.strictEqual(tLabel('Prova {x}', { x: 1 }), 'Prova 1');
-assert.strictEqual(setLang('fr'), 'en'); // no translations: English
+assert.strictEqual(setLang('fr-CA'), 'fr');
+assert.strictEqual(setLang('ja'), 'en'); // no translations: English
 assert.strictEqual(t('Language'), 'Language');
 assert.strictEqual(t('Normal##plural'), 'Normal');
 assert.strictEqual(t(undefined), undefined);
@@ -36,9 +37,10 @@ const src = path.join(__dirname, '../src');
 const read = (l) => new Function(fs.readFileSync(path.join(src, `lang/${l}.js`), 'utf8').replace(/^[\s\S]*?export default/, 'return'))();
 const it = read('it');
 const es = read('es');
-assert.deepStrictEqual(Object.keys(it).sort(), Object.keys(es).sort());
+const others = ['es', 'fr', 'pt', 'de'].map(read);
+for (const d of others) assert.deepStrictEqual(Object.keys(d).sort(), Object.keys(it).sort());
 const vars = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
-for (const d of [it, es]) for (const [k, v] of Object.entries(d)) assert.strictEqual(vars(v), vars(k), `different values in: ${k}`);
+for (const d of [it, ...others]) for (const [k, v] of Object.entries(d)) assert.strictEqual(vars(v), vars(k), `different values in: ${k}`);
 assert.strictEqual(new Set(Object.values(it)).size, Object.keys(it).length, 'two texts with the same Italian: tLabel() needs one');
 for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js') && x !== 'i18n.js')) {
   for (const m of fs.readFileSync(path.join(src, f), 'utf8').matchAll(/\bt\(('(?:[^'\\\n]|\\.)*')/g)) {
@@ -47,5 +49,5 @@ for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js') && x !== 'i1
   }
 }
 // {risposta} is written by users in their own prompts (study.js looks for it): never translated.
-assert.ok(Object.entries(es).concat(Object.entries(it)).filter(([k]) => k.includes('in the prompt, the item')).every(([k, v]) => k.includes('{risposta}') && v.includes('{risposta}')));
+assert.ok([it, ...others].flatMap((d) => Object.entries(d)).filter(([k]) => k.includes('in the prompt, the item')).every(([k, v]) => k.includes('{risposta}') && v.includes('{risposta}')));
 console.log('ok');

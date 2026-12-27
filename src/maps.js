@@ -150,7 +150,7 @@ function placeList(md) {
  * «Acmeta (Vedi Ecbatana)» → { names: ['Ecbatana', 'Acmeta'], refs: [] }. In square brackets the area, in round ones the other names.
  */
 function parseNameIndex(md) {
-  const see = fold(t('See'));
+  const see = mapWords('see').map(fold);
   const out = [];
   for (const line of String(md).split('\n')) {
     const l = line.replace(/\s*\^p\d+\s*$/, '').replace(/\\([[\]()])/g, '$1').trim();
@@ -168,7 +168,8 @@ function parseNameIndex(md) {
     const p = /\s*\(([^()]+)\)$/.exec(s);
     if (p) {
       s = s.slice(0, p.index).trim();
-      if (fold(p[1]).startsWith(`${see} `)) target = p[1].slice(see.length + 1).trim();
+      const word = see.find((w) => fold(p[1]).startsWith(`${w} `));
+      if (word) target = p[1].slice(word.length + 1).trim();
       else if (p[1] !== '?') alts.push(...p[1].split(/,\s*/));
     }
     if (!s || (!refs.length && !target) || s.length > 60) continue;

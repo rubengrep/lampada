@@ -1,13 +1,13 @@
 import { Modal, Notice, Platform, setIcon } from 'obsidian';
-import { decode, epubInfo, jwLink, mb, q, slugify } from './bible-epub.js';
+import { decode, epubInfo, jwLink, mb, noRuby, q, slugify } from './bible-epub.js';
 import { jwDownload, rangeSource } from './jw-download.js';
-import { issueLabel, LIB_CATEGORIES } from './library-data.js';
+import { issueLabel, LIB_CATEGORIES, studyWeeks } from './library-data.js';
 import { MONTH_NAMES, monthIndex } from './content-languages.js';
 import { t } from './i18n.js';
 import { epubExtras } from './epub-extra.js';
 import { fileSrc, writeBinary } from './file.js';
 import { unzipEntries } from './jwl-formats.js';
-import { nameKey, norm, verseCode } from './text.js';
+import { nameKey, norm, plainText, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
 /* Publications from the site's EPUBs: from a file, by symbol, new issues */
@@ -31,10 +31,16 @@ function parseSymbol(s) {
  * LLCCCVVV codes (end '' if it is a single verse), with parseReference of the loaded Bible; null if it is not a verse.
  */
 function refRange(bible, text) {
-  const s = text.replace(/[()]/g, '').replace(/[\s;,.]+$/, '').trim();
-  const m = /^(.*?[^\d\s])\s*(\d+)(?::(\d+))?([\s\S]*)$/.exec(s);
+  const s = plainText(text).replace(/[()（）]/g, '').replace(/[\s;,.]+$/, '').trim();
+  // The name of the book ends before the first number, or later if it has one inside (Korean «요한 1서 4:8»).
+  let m = /^(.*?[^\d\s])\s*(\d+)(?::(\d+))?([\s\S]*)$/.exec(s);
   if (!m) return null;
-  const r = bible.parseReference(`${m[1]} ${m[2]}${m[3] ? `:${m[3]}` : ''}`);
+  for (const x of s.matchAll(/(?<=[^\d\s])\s*(\d+)(?::(\d+))?/g)) {
+    const name = s.slice(0, x.index);
+    if (name.length > m[1].length && bible.names?.has(nameKey(name))) m = [s, name, x[1], x[2], s.slice(x.index + x[0].length)];
+  }
+  const ref = `${m[1]} ${m[2]}${m[3] ? `:${m[3]}` : ''}`;
+  const r = bible.parseReference(ref) || bible.guessReference?.(m[1], +m[2], +m[3] || 1);
   if (!r || r.invalid || !r.chapter) return null;
   const last = (c) => {
     let v = 1;
@@ -82,6 +88,7 @@ function linkMd(link, st) {
 
 /** Inline HTML → Markdown, like the exported notes: bold **, italics _, <sup>, links (only the text, without styles). */
 function inlineMd(html, st) {
+  html = noRuby(html);
   html = html.replace(/<strong>(<a [^>]*>[\s\S]*?<\/a>)<\/strong>/g, '$1');
   let out = '';
   let link = null;
@@ -115,8 +122,8 @@ const BLOCK_RE =
  */
 function docMd(html, ctx) {
   const st = { ...ctx, pid: 0, cites: [], refs: new Set() };
-  // Cited verses: id="citationN" → "(Matt. 5:3)", the full reference even when the link says "vv. 15 e 16".
-  st.cite = new Map([...html.matchAll(/id="citation(\d+)"[^>]*>(?:(?!<\/div>)[\s\S])*?<strong>\(([^<]*)\)<\/strong>/g)].map((m) => [m[1], decode(m[2])]));
+  // Cited verses: id="citationN" → "(Matt. 5:3)" (in French without brackets), the full reference even when the link says "vv. 15 e 16".
+  st.cite = new Map([...html.matchAll(/id="citation(\d+)"[^>]*>(?:(?!<\/div>)[\s\S])*?<strong>([^<]*)<\/strong>/g)].map((m) => [m[1], decode(m[2])]));
   // Other publications: header of the extracted text ("***w18 giugno p. 7 Titolo***") and first paragraph (class pN).
   st.pcite = new Map();
   for (const m of (ctx.extracted || '').matchAll(/<span id="pcitation(\d+)"><\/span>([\s\S]*?)<\/a><\/p>([\s\S]*?)(?=<div class="extPubRef">|$)/g))
@@ -151,7 +158,10 @@ function docMd(html, ctx) {
       push(id ? `${t} ^p${id}` : t);
       if (id) anchors.push(+id);
     } else if (m[4]) {
-      push(`${decode(m[5]).trim() || 'La tua risposta'} ^p${m[4]}`);
+      // Simplified Chinese has the pinyin inside the label: «你Nǐ的de回答huídá».
+      const label = noRuby(decode(m[5])).replace(/(\p{sc=Han})[\p{sc=Latin}\p{M}]+/gu, '$1').trim();
+      if (label) ctx.answers?.add(label);
+      push(`${label || 'La tua risposta'} ^p${m[4]}`);
       anchors.push(+m[4]);
     } else if (m[6]) {
       push(`## ${inlineMd(m[7], { ...st, pid: 0 }).replace(/\*\*/g, '').trim()}`);
@@ -184,7 +194,7 @@ function docMd(html, ctx) {
 
 /** "La Torre di Guardia, gennaio 2026" or "The Watchtower, January 2026" → "202601" (EPUB title, when the file name has no issue). */
 function issueFromTitle(title) {
-  const m = new RegExp(`\\b(${MONTH_NAMES.join('|')})\\b[^\\d]*(\\d{4})`).exec(norm(title));
+  const m = new RegExp(`\\b(${MONTH_NAMES.map(norm).join('|')})\\b[^\\d]*(\\d{4})`).exec(norm(title));
   return m ? `${m[2]}${String(monthIndex(m[1]) + 1).padStart(2, '0')}` : '';
 }
 
@@ -218,7 +228,8 @@ async function convertPubEpub(src, opts = {}) {
   const docs = [...partsOf].map(([id, parts]) => {
     const html = parts[0].html;
     const own = decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || id).trim();
-    return { id, parts, title: (parts.length > 1 && tocTitle.get(id)) || own, cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || '' };
+    // Without the invisible marks (Japanese): the title is searched as it is typed.
+    return { id, parts, title: ((parts.length > 1 && tocTitle.get(id)) || own).replace(/\p{Cf}/gu, ''), cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || '' };
   });
   if (!docs.length) throw new Error(t('The EPUB has no documents to import.'));
   const fromName = /^([a-z0-9-]+)_[a-z]+(?:_(\d{6,8}))?\.epub$/i.exec(opts.fileName || '') || [];
@@ -238,7 +249,8 @@ async function convertPubEpub(src, opts = {}) {
     d.rel = `${base}${d.file}.md`;
   }
   const images = new Set();
-  const ctx = { bible: opts.bible, fileOf: new Map(docs.map((d) => [d.id, d.file])), findRef: opts.findRef || (() => null), images, dir };
+  const answers = new Set();
+  const ctx = { answers, bible: opts.bible, fileOf: new Map(docs.map((d) => [d.id, d.file])), findRef: opts.findRef || (() => null), images, dir };
   for (const d of docs) {
     const r = { body: '', anchors: [], cites: [], refs: [] };
     for (const [i, part] of d.parts.entries()) {
@@ -259,7 +271,7 @@ async function convertPubEpub(src, opts = {}) {
   }
   const pubMd = ['---', `title: ${q(pubTitle)}`, 'aliases:', `  - ${q(pubTitle)}`, `  - ${q(code)}`, 'type: "publication"', `book_code: ${q(code)}`, '---', '', `# ${pubTitle}`, '', '## Documenti', '', ...docs.map((d) => `- [[${d.file}|${d.title}]]`), ''];
   const files = Object.fromEntries(Object.entries(texts).filter(([n]) => n.endsWith('.xhtml')));
-  return { symbol, issue, title, docs, pubFile: [`${base}${code}.md`, pubMd.join('\n')], images: [...images], files };
+  return { symbol, issue, title, docs, pubFile: [`${base}${code}.md`, pubMd.join('\n')], images: [...images], files, answers: [...answers] };
 }
 
 /** Cross-references to other publications ("w18 giugno p. 7 Titolo", "sjj cantico 97 Titolo") → file name in the library. */
@@ -299,14 +311,18 @@ async function saveEpub(plugin, res, src, progress) {
     idx = (await readIdx(idxPath)) || { title: other.title, category: other.category };
   }
   idx = { symbol: res.symbol, title: res.title, folder: res.symbol, category: res.category, ...idx, source: 'epub', lang: res.lang, docs: (idx && idx.docs) || {}, verses: {}, books: {} };
+  // Text of the answer fields in this language: LibraryData recognises them with it.
+  if (res.answers.length) idx.answer = [...new Set([...(idx.answer || []), ...res.answers])];
   const enc = new TextEncoder();
   const put = (p, text) => writeBinary(plugin.app, prefix + p, enc.encode(text).buffer);
+  // Table of contents of a study issue: recognised here from the order of the documents, in any language.
+  const contents = res.symbol === 'w' && res.docs.slice(0, 3).find((d) => studyWeeks(d.md, res.issue).length);
   let i = 0;
   for (const d of res.docs) {
     const old = idx.docs[d.id];
     if (old && old.rel !== d.rel) await a.remove(prefix + old.rel).catch(() => null);
     await put(d.rel, d.md);
-    idx.docs[d.id] = { file: d.file, rel: d.rel, title: d.title, anchors: d.anchors, cites: d.cites };
+    idx.docs[d.id] = { file: d.file, rel: d.rel, title: d.title, anchors: d.anchors, cites: d.cites, ...(contents === d && { contents: true }) };
     progress(t('Saving… {n}%', { n: Math.round((++i * 100) / res.docs.length) }));
   }
   await put(...res.pubFile);
