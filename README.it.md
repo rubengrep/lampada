@@ -2,7 +2,7 @@
   <img src="docs/it/hero.webp" alt="Lampada: Genesi 3 con evidenziazioni e note collegate, e la pagina Oggi sul telefono" width="100%">
 </p>
 
-<h1 align="center">Lo studio della Bibbia, dentro Obsidian</h1>
+<h1 align="center">Lo studio approfondito della Bibbia, dentro Obsidian</h1>
 
 <p align="center">
   Il plugin di <a href="https://obsidian.md">Obsidian</a> per i <b>Testimoni di Geova</b>.<br>
@@ -30,6 +30,8 @@
 
 <br>
 
+Non è solo un altro lettore: è uno strumento per **studiare in profondità**. Da una parola arrivi a tutti i versetti in cui compare, da un versetto ai tuoi appunti e alle schede di studio, da una domanda ai paragrafi che rispondono. E quello che trovi resta collegato, pronto per la prossima volta che studi.
+
 ## La nota resta attaccata alle parole
 
 Evidenzi «Dio ha detto davvero» in Genesi 3 e scrivi un pensiero. Una linea unisce la nota proprio a quelle parole, così quando rileggi ricordi subito a cosa pensavi.
@@ -41,6 +43,12 @@ Evidenzi «Dio ha detto davvero» in Genesi 3 e scrivi un pensiero. Una linea un
 Tocchi un versetto e si apre il pannello. Scegli tu quali sezioni vedere, anche tutte insieme: le tue note, le note in calce, i punti dei tuoi appunti in cui lo hai citato e le schede di studio collegate.
 
 ![Genesi 3:15 con tutte le sezioni del pannello aperte: note, note in calce, appunti personali e schede di studio](docs/it/verse.webp)
+
+## Da una parola a tutta la Bibbia
+
+Selezioni una parola e tocchi «Studia la parola»: Lampada elenca tutti i versetti in cui compare, libro per libro, comprese le parole con la stessa radice. Per un versetto, un paragrafo o un discorso da preparare, passi da un collegamento all'altro senza perdere il punto.
+
+![Studio della parola «discendenza» da Genesi 3:15, con i versetti in cui compare](docs/it/word.webp)
 
 ## Scrivi `Mt 6:33` ed è già un collegamento
 
@@ -79,9 +87,22 @@ Le pubblicazioni possono essere in una qualsiasi delle **218 lingue** che hanno 
 
 Una sola ricerca per versetti, titoli, paragrafi delle pubblicazioni e le tue cartelle di appunti. Funziona sul dispositivo, anche senza internet: basta creare l'indice una volta, dalla pagina **Chiedi**.
 
-Se vuoi, con una tua chiave [OpenRouter](https://openrouter.ai) puoi fare domande a un assistente AI: cerca nella tua biblioteca e indica i paragrafi da cui ha preso la risposta. È spento finché non lo attivi tu.
-
 ![La ricerca «ansia preghiera pace» con i paragrafi trovati](docs/it/search.webp)
+
+## Chiedi alla tua biblioteca
+
+**Chiedi** risponde con quello che c'è nella *tua* biblioteca, non con quello che un'AI si ricorda. La tecnica si chiama **RAG** (*retrieval-augmented generation*): prima cerca, poi risponde.
+
+1. **Fai una domanda**, per esempio «Come posso perdonare chi mi ha ferito profondamente?».
+2. **Cerca più volte**, con parole diverse e sinonimi, nei paragrafi delle tue pubblicazioni. Può anche leggere un versetto con quello che gli è collegato.
+3. **Risponde con le fonti.** Accanto alle affermazioni trovi i paragrafi usati: ne tocchi uno e controlli nel contesto.
+4. **Approfondisci.** Continui a chiedere nella stessa conversazione, che resta salvata con le tue note.
+
+Ha l'istruzione di usare solo le fonti trovate e di dire quando non bastano. Può comunque sbagliare: usalo per trovare il materiale, poi leggi e ragiona tu.
+
+Se vuoi, cerca anche nei tuoi appunti e ti dice quando un'idea viene da lì. Negli articoli di studio e nella Bibbia, la lampadina suggerisce idee per un commento, con le fonti, da dire con parole tue.
+
+L'assistente è **facoltativo e spento in partenza**. Serve una tua chiave [OpenRouter](https://openrouter.ai) e scegli tu il modello, da cui dipende il costo. A OpenRouter arrivano solo la domanda e i paragrafi necessari per rispondere. [Come funziona nei dettagli (in inglese)](README.md#how-search-and-ask-work)
 
 ## Quello che impari resta, e si collega
 

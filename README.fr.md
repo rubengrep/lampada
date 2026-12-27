@@ -2,7 +2,7 @@
   <img src="docs/en/hero.webp" alt="Lampada : Genèse 3 avec des surlignages et des notes reliées, et la page Aujourd’hui sur un téléphone" width="100%">
 </p>
 
-<h1 align="center">L’étude de la Bible, dans Obsidian</h1>
+<h1 align="center">L’étude approfondie de la Bible, dans Obsidian</h1>
 
 <p align="center">
   Le plugin <a href="https://obsidian.md">Obsidian</a> pour les <b>Témoins de Jéhovah</b>.<br>
@@ -30,6 +30,8 @@
 
 <br>
 
+Ce n’est pas juste un lecteur de plus : c’est un outil pour **étudier en profondeur**. D’un mot, tu arrives à tous les versets où il apparaît ; d’un verset, à tes notes et à tes fiches d’étude ; d’une question, aux paragraphes qui y répondent. Et ce que tu trouves reste relié, prêt pour ta prochaine étude.
+
 ## La note reste attachée aux mots
 
 Surligne la question du serpent dans Genèse 3 et écris une réflexion. Une ligne relie la note à ces mots précis : en les relisant, tu te rappelles tout de suite ce que tu avais en tête.
@@ -41,6 +43,12 @@ Surligne la question du serpent dans Genèse 3 et écris une réflexion. Une lig
 Touche un verset et le panneau s’ouvre. Tu choisis les sections à afficher, même toutes ensemble : tes notes, les notes de bas de page, les endroits de tes propres notes où tu l’as cité et les fiches d’étude qui lui sont liées.
 
 ![Genèse 3:15 avec toutes les sections du panneau ouvertes : notes, notes de bas de page, notes personnelles et fiches d’étude](docs/en/verse.webp)
+
+## D’un mot à toute la Bible
+
+Sélectionne un mot et touche « Étudier le mot » : Lampada affiche tous les versets où il apparaît, livre par livre, y compris les mots de même racine. Pour un verset, un paragraphe ou un discours à préparer, tu passes d’un lien à l’autre sans perdre le fil.
+
+![Étude d’un mot de Genèse 3:15, avec les versets où il apparaît](docs/en/word.webp)
 
 ## Écris `Matthieu 6:33` et c’est déjà un lien
 
@@ -79,9 +87,22 @@ Les publications peuvent être dans n’importe laquelle des **218 langues** don
 
 Une seule recherche pour les versets, les titres, les paragraphes des publications et tes dossiers de notes. Elle fonctionne sur ton appareil, même sans internet : il suffit de créer l’index une fois, depuis la page **Demander**.
 
-Si tu veux, avec ta propre clé [OpenRouter](https://openrouter.ai), tu peux poser des questions à un assistant IA : il cherche dans ta bibliothèque et montre les paragraphes d’où vient sa réponse. Il reste désactivé tant que tu ne l’actives pas.
-
 ![La recherche d’un sujet avec les paragraphes trouvés](docs/en/search.webp)
+
+## Interroge ta bibliothèque
+
+**Demander** répond avec ce qu’il y a dans *ta* bibliothèque, pas avec ce dont une IA se souvient. La technique s’appelle **RAG** (*retrieval-augmented generation*) : elle cherche d’abord, puis elle répond.
+
+1. **Tu poses une question**, par exemple « Comment pardonner à quelqu’un qui m’a profondément blessé ? »
+2. **Il cherche plusieurs fois**, avec des mots différents et des synonymes, dans les paragraphes de tes publications. Il peut aussi lire un verset avec ce qui lui est lié.
+3. **Il répond avec les sources.** À côté des affirmations, tu trouves les paragraphes utilisés : touche l’un d’eux et vérifie dans le contexte.
+4. **Tu approfondis.** Tu continues dans la même conversation, qui reste enregistrée avec tes notes.
+
+Il a pour consigne d’utiliser seulement les sources trouvées et de dire quand elles ne suffisent pas. Il peut quand même se tromper : sers-t’en pour trouver la matière, puis lis et réfléchis par toi-même.
+
+Si tu veux, il cherche aussi dans tes notes et te dit quand une idée vient de là. Dans les articles d’étude et dans la Bible, l’ampoule suggère des idées de commentaire, avec les sources, à exprimer avec tes propres mots.
+
+L’assistant est **facultatif et désactivé au départ**. Il faut ta propre clé [OpenRouter](https://openrouter.ai) et tu choisis le modèle, dont dépend le coût. OpenRouter reçoit seulement la question et les paragraphes nécessaires pour répondre. [Le fonctionnement en détail (en anglais)](README.md#how-search-and-ask-work)
 
 ## Ce que tu apprends reste, et se relie
 

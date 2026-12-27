@@ -167,12 +167,13 @@ const scrabb = (state) => `await p.openScrabb({ focus: null, sel: null, study: n
 module.exports = {
   day: '2026, 11, 26, 9',
   pubs: [['w', '202608'], ['w', '202609'], ['w', '202610'], ['w', '202611'], ['mwb', '202611'], ['es26', ''], ['lff', ''], ['cl', ''], ['jy', '']],
-  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), query: query.it, select: 'Dove sei', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
-  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), query: query.en, select: 'Where are you', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
+  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), query: query.it, select: 'Dove sei', word: 'discendenza', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
+  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), query: query.en, select: 'Where are you', word: 'offspring', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
   // size of the window; run = opens the screen; after = last touches.
   shots: {
     bible: { size: wide, run: pane('Note') + genesis(1), after: lines(1), wait: 2500 },
     verse: { size: [1300, 940], run: pane('Note', 'Note in calce', 'Nelle mie note', 'SCRABB') + genesis(15), after: "document.querySelectorAll('.lmp-body').forEach((e) => e.style.setProperty('--lmp-pane-w', '510px')); " + lines(15), wait: 3000 },
+    word: { size: [1300, 860], run: pane('Note') + genesis(15), after: "getSelection().removeAllRanges(); window.find(D.word); await wait(500); document.dispatchEvent(new Event('selectionchange')); await wait(500); p.views().find((v) => v.selInfo).studyWord(); await wait(6000); document.querySelector('.lmp-verse[data-v=\"15\"]').scrollIntoView({ block: 'center' }); document.querySelectorAll('.lmp-word-book').forEach((e, i) => { e.open = i < 1; }); await wait(800);", wait: 2500 },
     // Close-ups of single tools: small windows, so the text is large in the frame.
     'tool-colours': { size: [620, 400], run: "p.ui.paneTabs = ['Note'];" + genesis(9) + 'p.views().forEach((v) => v.paneVisible && v.togglePane());', after: "getSelection().removeAllRanges(); window.find(D.select); document.querySelector('.lmp-verse[data-v=\"9\"]').scrollIntoView({ block: 'center' }); await wait(700); document.dispatchEvent(new Event('selectionchange')); await wait(700);", wait: 2000 },
     'tool-preview': { size: [620, 400], run: article, after: toPar(11) + `await wait(500); ${root}.querySelector('[data-pid="11"] a')?.click(); await wait(1200);`, wait: 2500 },

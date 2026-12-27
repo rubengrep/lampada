@@ -2,7 +2,7 @@
   <img src="docs/en/hero.webp" alt="Lampada: 1. Mose 3 mit Markierungen und verknüpften Notizen, daneben die Seite „Heute“ auf einem Smartphone" width="100%">
 </p>
 
-<h1 align="center">Bibelstudium, direkt in Obsidian</h1>
+<h1 align="center">Tiefgründiges Bibelstudium, direkt in Obsidian</h1>
 
 <p align="center">
   Das <a href="https://obsidian.md">Obsidian</a>-Plugin für <b>Jehovas Zeugen</b>.<br>
@@ -30,6 +30,8 @@
 
 <br>
 
+Nicht einfach noch eine Lese-App, sondern ein Werkzeug, um **gründlich zu studieren**. Von einem Wort kommst du zu allen Versen, in denen es vorkommt, von einem Vers zu deinen Notizen und Studienkarten, von einer Frage zu den Absätzen, die sie beantworten. Und was du findest, bleibt verknüpft und ist beim nächsten Studium wieder da.
+
 ## Die Notiz bleibt bei den Worten
 
 Markiere in 1. Mose 3 die Frage der Schlange und schreib einen Gedanken dazu. Eine Linie verbindet die Notiz mit genau diesen Worten. Wenn du sie wieder liest, weißt du sofort, was du dir dabei gedacht hast.
@@ -41,6 +43,12 @@ Markiere in 1. Mose 3 die Frage der Schlange und schreib einen Gedanken dazu. Ei
 Tippe auf einen Vers, und der Bereich öffnet sich. Du entscheidest, welche Abschnitte du siehst, auch alle zusammen: deine Notizen, die Fußnoten, die Stellen in deinen eigenen Notizen, an denen du ihn zitiert hast, und die verknüpften Studienkarten.
 
 ![1. Mose 3:15 mit allen geöffneten Abschnitten: Notizen, Fußnoten, persönliche Notizen und Studienkarten](docs/en/verse.webp)
+
+## Von einem Wort zur ganzen Bibel
+
+Markiere ein Wort und tippe auf „Wort untersuchen“: Lampada zeigt alle Verse, in denen es vorkommt, Buch für Buch, auch Wörter mit demselben Stamm. Bei einem Vers, einem Absatz oder einem Vortrag, den du vorbereitest, gehst du von einer Verknüpfung zur nächsten, ohne die Stelle zu verlieren.
+
+![Studium eines Wortes aus 1. Mose 3:15 mit den Versen, in denen es vorkommt](docs/en/word.webp)
 
 ## Schreib `Matthäus 6:33`, und schon ist es ein Link
 
@@ -79,9 +87,22 @@ Die Publikationen können in jeder der **218 Sprachen** sein, für die es auf jw
 
 Eine einzige Suche für Verse, Titel, Absätze der Publikationen und deine eigenen Notizordner. Sie läuft auf deinem Gerät, auch ohne Internet: Du musst nur einmal auf der Seite **Fragen** den Index erstellen.
 
-Wenn du möchtest, kannst du mit deinem eigenen [OpenRouter](https://openrouter.ai)-Schlüssel einem KI-Assistenten Fragen stellen: Er sucht in deiner Bibliothek und zeigt die Absätze, aus denen die Antwort stammt. Er bleibt aus, bis du ihn einschaltest.
-
 ![Die Suche nach einem Thema mit den gefundenen Absätzen](docs/en/search.webp)
+
+## Frag deine Bibliothek
+
+**Fragen** antwortet mit dem, was in *deiner* Bibliothek steht, nicht mit dem, was eine KI zufällig weiß. Die Technik heißt **RAG** (*Retrieval-Augmented Generation*): erst suchen, dann antworten.
+
+1. **Du stellst eine Frage**, zum Beispiel: „Wie kann ich jemandem vergeben, der mich tief verletzt hat?“
+2. **Der Assistent sucht mehrmals**, mit verschiedenen Wörtern und Synonymen, in den Absätzen deiner Publikationen. Er kann auch einen Vers mit dem lesen, was damit verknüpft ist.
+3. **Er antwortet mit Quellen.** Neben den Aussagen findest du die verwendeten Absätze: Tippe auf einen und prüfe ihn im Zusammenhang.
+4. **Du gehst tiefer.** Du fragst in derselben Unterhaltung weiter; sie bleibt bei deinen Notizen gespeichert.
+
+Er ist angewiesen, nur die gefundenen Quellen zu verwenden und zu sagen, wenn sie nicht ausreichen. Trotzdem kann er sich irren: Nutze ihn, um den Stoff zu finden, und lies und denk dann selbst nach.
+
+Wenn du möchtest, sucht er auch in deinen eigenen Notizen und sagt dir, wenn ein Gedanke von dort stammt. In Studienartikeln und in der Bibel schlägt die Glühbirne Ideen für einen Kommentar vor, mit Quellen, damit du sie in eigenen Worten sagst.
+
+Der Assistent ist **freiwillig und zunächst ausgeschaltet**. Du brauchst einen eigenen [OpenRouter](https://openrouter.ai)-Schlüssel und wählst das Modell, von dem die Kosten abhängen. OpenRouter erhält nur die Frage und die Absätze, die für die Antwort nötig sind. [So funktioniert es im Detail (auf Englisch)](README.md#how-search-and-ask-work)
 
 ## Was du lernst, bleibt und verbindet sich
 

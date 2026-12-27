@@ -2,7 +2,7 @@
   <img src="docs/en/hero.webp" alt="Lampada: Genesis 3 with highlights and linked notes, and the Today page on a phone" width="100%">
 </p>
 
-<h1 align="center">Bible study, inside Obsidian</h1>
+<h1 align="center">Deep Bible study, inside Obsidian</h1>
 
 <p align="center">
   The <a href="https://obsidian.md">Obsidian</a> plugin for <b>Jehovah’s Witnesses</b>.<br>
@@ -30,6 +30,8 @@
 
 <br>
 
+Not just another reader: a tool for **studying in depth**. From one word you reach every verse where it occurs, from a verse your notes and study cards, from a question the paragraphs that answer it. And whatever you find stays connected, ready for the next time you study.
+
 ## Your note stays attached to the words
 
 Highlight “Did God really say” in Genesis 3 and write down a thought. A line joins the note to those very words, so when you read them again, you remember at once what you had in mind.
@@ -41,6 +43,12 @@ Highlight “Did God really say” in Genesis 3 and write down a thought. A line
 Tap a verse and the panel opens. You choose which sections to see, even all of them together: your notes, the footnotes, the places in your own notes where you quoted it, and the study cards linked to it.
 
 ![Genesis 3:15 with every section of the panel open: notes, footnotes, personal notes, and study cards](docs/en/verse.webp)
+
+## From one word to the whole Bible
+
+Select a word and tap “Study the word”: Lampada lists every verse where it occurs, book by book, including words with the same root. For a verse, a paragraph, or a talk you are preparing, you go from one connection to the next without losing your place.
+
+![Study of the word “offspring” from Genesis 3:15, with the verses where it occurs](docs/en/word.webp)
 
 ## Type `Mt 6:33` and it is already a link
 
@@ -79,9 +87,22 @@ The publications can be in any of the **218 languages** with an EPUB Bible on jw
 
 One search for verses, titles, paragraphs of the publications, and your own note folders. It runs on your device, even without internet: just create the index once, from the **Ask** page.
 
-If you like, with your own [OpenRouter](https://openrouter.ai) key you can put questions to an AI assistant: it searches your library and shows the paragraphs its answer comes from. It stays off until you turn it on.
-
 ![The search “anxiety prayer peace” with the paragraphs found](docs/en/search.webp)
+
+## Ask your library
+
+**Ask** answers with what is in *your* library, not with what an AI happens to remember. The technique is called **RAG** (retrieval-augmented generation): first it searches, then it answers.
+
+1. **You ask a question**, for example “How can I forgive someone who has hurt me deeply?”
+2. **It searches several times**, with different words and synonyms, in the paragraphs of your publications. It can also read a verse with what is linked to it.
+3. **It answers with the sources.** Next to the statements you find the paragraphs used: tap one and check it in context.
+4. **You dig deeper.** You go on asking in the same conversation, which stays saved with your notes.
+
+It is instructed to use only the sources it finds, and to say so when they are not enough. It can still make mistakes: use it to find the material, then read and reason on it yourself.
+
+If you choose to, it also searches your own notes, and tells you when an idea comes from there. In study articles and in the Bible, the light bulb suggests ideas for a comment, with the sources, to put into your own words.
+
+The assistant is **optional and off by default**. You need your own [OpenRouter](https://openrouter.ai) key, and you choose the model; the cost depends on the model. OpenRouter receives only the question and the paragraphs needed to answer. [How it works in detail](#how-search-and-ask-work)
 
 ## What you learn stays, and connects
 
@@ -168,6 +189,28 @@ No. In your notes, references become clickable on screen only. The text changes 
 Lampada saves everything in the vault, so any sync works: Obsidian Sync, iCloud Drive, or Syncthing.
 </details>
 
+## How search and Ask work
+
+```mermaid
+flowchart LR
+  P[Publications] --> I
+  N["Your note folders (optional)"] --> I[(Word index<br>on your device)]
+  Q([Your question]) --> M{AI model}
+  M -- "search: words, publication" --> I
+  I -- "best paragraphs, numbered" --> M
+  M -- "verse: reference" --> V[Verse and what is linked to it]
+  V --> M
+  M --> A([Answer with sources to tap])
+```
+
+- **The unit is the paragraph.** Each publication is split into its own numbered paragraphs, so a source is always an exact place that you can open, not a loose fragment.
+- **The index is local.** It is a plain word index, saved in the vault and split into small files: a search reads only the ones it needs, also on a phone. It reaches your other devices through sync.
+- **Ranking is BM25**, the classic formula of search engines: rare words count more, long paragraphs do not win just because they are long. Endings are removed (*forgive, forgiven, forgiving*), with rules for each interface language. At most two paragraphs come from the same document, so the results are not all from one article.
+- **No embeddings.** The search goes by words, not by meaning. In Ask the model makes up for this by searching again with synonyms and other forms.
+- **The model has two tools**: *search* (words, and if needed a single publication or only your notes) and *verse* (the text with its notes and links). It can use them over several rounds, then it has to answer.
+- **Sources are numbered** and stay the same for the whole conversation. The model has to mark each statement with its sources; Lampada turns those marks into links to the paragraph or verse.
+- **What leaves the device**: only with the assistant on, your question, the conversation, and the paragraphs found. Never the index or the whole library.
+
 ## External services
 
 Lampada connects to the internet only in these cases:
@@ -176,7 +219,7 @@ Lampada connects to the internet only in these cases:
 |---|---|---|
 | jw.org (`b.jw-cdn.org`, `cfp2.jw-cdn.org`) | when you download an EPUB, and once a day to see if there are new issues of the periodicals you have | the symbol and issue of the publication, like the “Download” button of the site |
 | GitHub (`github.com/rubengrep/lampada-web`) | only if you turn on *Lampada web*, once per version | nothing: it downloads `Lampada.html` |
-| [OpenRouter](https://openrouter.ai) | only if you turn on the AI assistant with your own key | the question and the paragraphs needed to answer |
+| [OpenRouter](https://openrouter.ai) | only if you turn on the AI assistant with your own key | the question, the conversation, and the paragraphs needed to answer |
 | Map backgrounds: [Esri](https://www.esri.com), [DARE](https://imperium.ahlfeldt.se), [OpenStreetMap](https://www.openstreetmap.org) | only when you open the interactive map | the area and zoom you are looking at |
 | GitHub (data from [OpenBible.info](https://www.openbible.info/geo/) and [Natural Earth](https://www.naturalearthdata.com)), [Wikidata](https://www.wikidata.org) | only when you recalculate the coordinates of the places | nothing of yours; it asks Wikidata about the places found |
 | [Open-Meteo](https://open-meteo.com) | only when you ask for the elevation of a route | the coordinates of the points of the route |
