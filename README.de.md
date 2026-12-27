@@ -2,10 +2,9 @@
   <img src="docs/en/hero.webp" alt="Lampada: 1. Mose 3 mit Markierungen und verknüpften Notizen, daneben die Seite „Heute“ auf einem Smartphone" width="100%">
 </p>
 
-<h1 align="center">Lampada: das Obsidian-Plugin für Jehovas Zeugen</h1>
+<h1 align="center">Lampada: tiefgründiges Bibelstudium in Obsidian</h1>
 
 <p align="center">
-  <b>Tiefgründiges Bibelstudium, direkt in <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Lies, markiere, bereite dich auf die Zusammenkünfte vor und finde alles wieder, was du geschrieben hast, am Computer und auf dem Smartphone.
 </p>
 
@@ -30,7 +29,7 @@
 
 <br>
 
-**Lampada** ist ein kostenloses Obsidian-Plugin für das Bibelstudium und die Vorbereitung auf die Zusammenkünfte von Jehovas Zeugen (JW): die *Neue-Welt-Übersetzung* und die Publikationen, Notizen und Markierungen, Studienkarten, Import und Export von JW Library®-Backups (`.jwlibrary`).
+**Lampada** ist ein kostenloses [Obsidian](https://obsidian.md)-Plugin für das tiefgründige Bibelstudium und die Vorbereitung auf die Zusammenkünfte von Jehovas Zeugen (JW). Es ist ein persönliches Projekt einiger Brüder und vereint die *Neue-Welt-Übersetzung* und die Publikationen, Notizen und Markierungen, Studienkarten, Import und Export von JW Library®-Backups (`.jwlibrary`).
 
 Nicht einfach noch eine Lese-App, sondern ein Werkzeug, um **gründlich zu studieren**. Von einem Wort kommst du zu allen Versen, in denen es vorkommt, von einem Vers zu deinen Notizen und Studienkarten, von einer Frage zu den Absätzen, die sie beantworten. Und was du findest, bleibt verknüpft und ist beim nächsten Studium wieder da.
 

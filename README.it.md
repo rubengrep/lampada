@@ -2,10 +2,9 @@
   <img src="docs/it/hero.webp" alt="Lampada: Genesi 3 con evidenziazioni e note collegate, e la pagina Oggi sul telefono" width="100%">
 </p>
 
-<h1 align="center">Lampada: il plugin di Obsidian per i Testimoni di Geova</h1>
+<h1 align="center">Lampada: studio approfondito della Bibbia in Obsidian</h1>
 
 <p align="center">
-  <b>Lo studio approfondito della Bibbia, dentro <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Leggi, evidenzia, prepari le adunanze e ritrovi tutto quello che hai scritto, sul computer e sul telefono.
 </p>
 
@@ -30,7 +29,7 @@
 
 <br>
 
-**Lampada** è un plugin gratuito di Obsidian per lo studio della Bibbia e la preparazione delle adunanze dei Testimoni di Geova (JW): la *Traduzione del Nuovo Mondo* e le pubblicazioni, note ed evidenziazioni, schede di studio, importazione ed esportazione dei backup di JW Library® (`.jwlibrary`).
+**Lampada** è un plugin gratuito di [Obsidian](https://obsidian.md) per lo studio approfondito della Bibbia e la preparazione delle adunanze dei Testimoni di Geova (JW). È un progetto personale di alcuni fratelli e riunisce la *Traduzione del Nuovo Mondo* e le pubblicazioni, note ed evidenziazioni, schede di studio, importazione ed esportazione dei backup di JW Library® (`.jwlibrary`).
 
 Non è solo un altro lettore: è uno strumento per **studiare in profondità**. Da una parola arrivi a tutti i versetti in cui compare, da un versetto ai tuoi appunti e alle schede di studio, da una domanda ai paragrafi che rispondono. E quello che trovi resta collegato, pronto per la prossima volta che studi.
 

@@ -2,10 +2,9 @@
   <img src="docs/en/hero.webp" alt="Lampada : Genèse 3 avec des surlignages et des notes reliées, et la page Aujourd’hui sur un téléphone" width="100%">
 </p>
 
-<h1 align="center">Lampada : le plugin Obsidian pour les Témoins de Jéhovah</h1>
+<h1 align="center">Lampada : l’étude approfondie de la Bible dans Obsidian</h1>
 
 <p align="center">
-  <b>L’étude approfondie de la Bible, dans <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Lis, surligne, prépare les réunions et retrouve tout ce que tu as écrit, sur l’ordinateur et sur le téléphone.
 </p>
 
@@ -30,7 +29,7 @@
 
 <br>
 
-**Lampada** est un plugin Obsidian gratuit pour l’étude de la Bible et la préparation des réunions des Témoins de Jéhovah (JW) : la *Traduction du monde nouveau* et les publications, notes et surlignages, fiches d’étude, importation et exportation des sauvegardes de JW Library® (`.jwlibrary`).
+**Lampada** est un plugin [Obsidian](https://obsidian.md) gratuit pour l’étude approfondie de la Bible et la préparation des réunions des Témoins de Jéhovah (JW). C’est un projet personnel de quelques frères, qui réunit la *Traduction du monde nouveau* et les publications, notes et surlignages, fiches d’étude, importation et exportation des sauvegardes de JW Library® (`.jwlibrary`).
 
 Ce n’est pas juste un lecteur de plus : c’est un outil pour **étudier en profondeur**. D’un mot, tu arrives à tous les versets où il apparaît ; d’un verset, à tes notes et à tes fiches d’étude ; d’une question, aux paragraphes qui y répondent. Et ce que tu trouves reste relié, prêt pour ta prochaine étude.
 

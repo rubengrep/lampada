@@ -2,10 +2,9 @@
   <img src="docs/en/hero.webp" alt="Lampada: Genesis 3 with highlights and linked notes, and the Today page on a phone" width="100%">
 </p>
 
-<h1 align="center">Lampada: the Obsidian plugin for Jehovah’s Witnesses</h1>
+<h1 align="center">Lampada: in-depth Bible study in Obsidian</h1>
 
 <p align="center">
-  <b>Deep Bible study, inside <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Read, highlight, prepare for the meetings, and find everything you ever wrote, on your computer and your phone.
 </p>
 
@@ -30,7 +29,7 @@
 
 <br>
 
-**Lampada** is a free Obsidian plugin for JW Bible study and meeting preparation: the *New World Translation* and the publications, notes and highlights, study cards, and import and export of JW Library® backups (`.jwlibrary`).
+**Lampada** is a free [Obsidian](https://obsidian.md) plugin for in-depth Bible study and for preparing the meetings of Jehovah’s Witnesses (JW). It is a personal project of a few brothers, and it brings together the *New World Translation* and the publications, notes and highlights, study cards, and import and export of JW Library® backups (`.jwlibrary`).
 
 Not just another reader: a tool for **studying in depth**. From one word you reach every verse where it occurs, from a verse your notes and study cards, from a question the paragraphs that answer it. And whatever you find stays connected, ready for the next time you study.
 

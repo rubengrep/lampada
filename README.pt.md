@@ -2,10 +2,9 @@
   <img src="docs/en/hero.webp" alt="Lampada: Gênesis 3 com destaques e notas ligadas, e a página Hoje no celular" width="100%">
 </p>
 
-<h1 align="center">Lampada: o plugin do Obsidian para as Testemunhas de Jeová</h1>
+<h1 align="center">Lampada: estudo profundo da Bíblia no Obsidian</h1>
 
 <p align="center">
-  <b>O estudo profundo da Bíblia, dentro do <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Leia, destaque, prepare as reuniões e encontre tudo o que você já escreveu, no computador e no celular.
 </p>
 
@@ -30,7 +29,7 @@
 
 <br>
 
-O **Lampada** é um plugin gratuito do Obsidian para o estudo da Bíblia e a preparação das reuniões das Testemunhas de Jeová (JW): a *Tradução do Novo Mundo* e as publicações, notas e destaques, fichas de estudo, importação e exportação de backups do JW Library® (`.jwlibrary`).
+O **Lampada** é um plugin gratuito do [Obsidian](https://obsidian.md) para o estudo profundo da Bíblia e a preparação das reuniões das Testemunhas de Jeová (JW). É um projeto pessoal de alguns irmãos e reúne a *Tradução do Novo Mundo* e as publicações, notas e destaques, fichas de estudo, importação e exportação de backups do JW Library® (`.jwlibrary`).
 
 Não é só mais um leitor: é uma ferramenta para **estudar a fundo**. De uma palavra você chega a todos os versículos em que ela aparece; de um versículo, às suas anotações e fichas de estudo; de uma pergunta, aos parágrafos que a respondem. E o que você encontra fica conectado, pronto para a próxima vez que estudar.
 
