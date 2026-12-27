@@ -125,7 +125,7 @@ No. It is a personal project of brothers who are Jehovah’s Witnesses, free and
 <summary><b>Does it respect the terms of use of jw.org?</b></summary>
 <br>
 
-It is designed to. Lampada does not distribute publications and does not read the pages of the site: it only downloads the public EPUB files, from the same addresses as the “Download” button, and only after you confirm. The [full explanation](docs/condizioni-uso.md) is in Italian.
+It is designed to. Lampada does not distribute publications and does not read the pages of the site: it only downloads the public EPUB files, from the same addresses as the “Download” button, and only after you confirm. The principles followed and the references are in **[Compliance with the terms of use](docs/terms-of-use.md)**.
 
 Rights holders can open an [issue](https://github.com/rubengrep/lampada/issues): every request will be considered and, if necessary, the feature will be corrected or removed.
 </details>
@@ -166,10 +166,29 @@ Lampada connects to the internet only in these cases:
 
 Before every download from jw.org a window shows the name, address, and size of each file and a link to the [terms of use](https://www.jw.org/en/terms-of-use/). The download starts only after you confirm.
 
-## Credits, trademarks, license
+## Development
 
-Fonts, libraries, and map data are listed in the [Italian README](README.it.md#crediti). To work on the code, see [CLAUDE.md](CLAUDE.md).
+The code is in `src/`, one file for each part: Bible, Library, SCRABB, backup, settings… `main.js` is **generated**: do not edit it by hand. The developer guide is [CLAUDE.md](CLAUDE.md).
 
-JW Library® is a registered trademark, the exclusive property of Watch Tower Bible and Tract Society of Pennsylvania. It is mentioned only to indicate compatibility. All rights to the content of the publications remain with their owners.
+```
+npm run build   # makes main.js with esbuild and runs the tests
+npm test        # only the tests (test/*.test.js)
+```
 
-[MIT](LICENSE) license. It covers only the code of Lampada, not the publications you import.
+esbuild comes from `npx` at the first build, so the vault needs no `node_modules`. Anyone can contribute: reports and ideas in the [issues](https://github.com/rubengrep/lampada/issues), code changes with a [pull request](https://github.com/rubengrep/lampada/pulls). Before you propose a change, `npm run build` must end with every test ✓. Contributions are accepted under the same MIT license.
+
+## Credits
+
+- Included fonts: [Atkinson Hyperlegible](https://brailleinstitute.org/freefont), [Literata](https://github.com/googlefonts/literata), and [Merriweather](https://github.com/SorkinType/Merriweather), under the SIL Open Font License ([text](LICENSE-fonts.txt)).
+- [sql.js](https://github.com/sql-js/sql.js) (MIT license), included in the plugin to read and write backups.
+- [Leaflet](https://leafletjs.com) (BSD 2-Clause license, [text](src/vendor/leaflet-LICENSE.txt)), included in the plugin for the interactive map.
+- Places and coordinates: [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) (CC BY 4.0). The place today, region, and Wikipedia: [Wikidata](https://www.wikidata.org) (CC0). Countries and continents: [Natural Earth](https://www.naturalearthdata.com) (public domain). Elevations: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), from the Copernicus terrain model.
+- Map backgrounds: relief © [Esri](https://www.esri.com); Roman world: [Digital Atlas of the Roman Empire](https://imperium.ahlfeldt.se) (DARE, CC BY 4.0); © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Every source is also named in the corner of the map and, for each place, under “Sources” on its card.
+
+## Trademarks
+
+JW Library® is a registered trademark, the exclusive property of Watch Tower Bible and Tract Society of Pennsylvania (“Watch Tower”). It is mentioned only to indicate compatibility (`.jwlibrary` backup, “Open in JW Library®”). Lampada does not belong to Watch Tower, which neither runs nor endorses it. All rights to the content of the publications remain with their owners.
+
+## License
+
+[MIT](LICENSE). The license covers only the code of Lampada, not the publications you import.

@@ -125,7 +125,7 @@ Nein. Es ist ein persönliches Projekt von Brüdern, die Zeugen Jehovas sind, ko
 <summary><b>Hält es die Nutzungsbedingungen von jw.org ein?</b></summary>
 <br>
 
-Es ist darauf ausgelegt. Lampada verbreitet keine Publikationen und liest keine Seiten der Website: Es lädt nur die öffentlichen EPUB-Dateien herunter, von denselben Adressen wie der Download-Button, und nur nach deiner Bestätigung. Die [ausführliche Erklärung](docs/condizioni-uso.md) ist auf Italienisch.
+Es ist darauf ausgelegt. Lampada verbreitet keine Publikationen und liest keine Seiten der Website: Es lädt nur die öffentlichen EPUB-Dateien herunter, von denselben Adressen wie der Download-Button, und nur nach deiner Bestätigung. Die [ausführliche Erklärung](docs/terms-of-use.md) ist auf Englisch.
 
 Rechteinhaber können ein [Issue](https://github.com/rubengrep/lampada/issues) öffnen: Jede Anfrage wird geprüft, und wenn nötig wird die Funktion korrigiert oder entfernt.
 </details>
@@ -151,25 +151,14 @@ Nein. In deinen Notizen werden Bibelstellen nur auf dem Bildschirm anklickbar. D
 Lampada speichert alles im Vault, daher passt jede Synchronisierung: Obsidian Sync, iCloud Drive oder Syncthing.
 </details>
 
-## Externe Dienste
+## Weitere Informationen
 
-Lampada verbindet sich nur in diesen Fällen mit dem Internet:
+Lampada verbindet sich nur für Funktionen mit dem Internet, die es brauchen, ohne Statistiken und ohne Tracking. Die Einzelheiten stehen auf der englischen Seite:
 
-| Dienst | Wann | Was gesendet wird |
-|---|---|---|
-| jw.org (`b.jw-cdn.org`, `cfp2.jw-cdn.org`) | wenn du ein EPUB herunterlädst, und einmal am Tag, um zu sehen, ob es neue Ausgaben deiner Zeitschriften gibt | Kürzel und Ausgabe der Publikation, wie beim Download-Button der Website |
-| GitHub (`github.com/rubengrep/lampada-web`) | nur wenn du *Lampada web* einschaltest, einmal pro Version | nichts: Es lädt `Lampada.html` herunter |
-| [OpenRouter](https://openrouter.ai) | nur wenn du den KI-Assistenten mit deinem eigenen Schlüssel einschaltest | die Frage und die Absätze, die für die Antwort nötig sind |
-| Kartenhintergründe: [Esri](https://www.esri.com), [DARE](https://imperium.ahlfeldt.se), [OpenStreetMap](https://www.openstreetmap.org) | nur wenn du die interaktive Karte öffnest | der angezeigte Ausschnitt und die Zoomstufe |
-| GitHub (Daten von [OpenBible.info](https://www.openbible.info/geo/) und [Natural Earth](https://www.naturalearthdata.com)), [Wikidata](https://www.wikidata.org) | nur wenn du die Koordinaten der Orte neu berechnest | nichts von dir; Wikidata wird nach den gefundenen Orten gefragt |
-| [Open-Meteo](https://open-meteo.com) | nur wenn du die Höhenunterschiede einer Route abrufst | die Koordinaten der Punkte der Route |
-
-Vor jedem Download von jw.org zeigt ein Fenster Name, Adresse und Größe jeder Datei und einen Link zu den [Nutzungsbedingungen](https://www.jw.org/de/nutzungsbedingungen/). Der Download beginnt erst, wenn du ihn bestätigst.
-
-## Mitwirkende Projekte, Marken und Lizenz
-
-Schriften, Code-Bibliotheken und Kartendaten sind in der [italienischen README](README.it.md#crediti) aufgeführt. Wer am Code arbeiten möchte, findet alles in [CLAUDE.md](CLAUDE.md) (auf Englisch).
+- [Externe Dienste](README.md#external-services): womit es sich verbindet, wann und was gesendet wird
+- [Einhaltung der Nutzungsbedingungen](docs/terms-of-use.md)
+- [Entwicklung](README.md#development) und [Credits](README.md#credits)
 
 JW Library® ist eine eingetragene Marke und ausschließliches Eigentum der Watch Tower Bible and Tract Society of Pennsylvania. Sie wird nur genannt, um die Kompatibilität anzugeben. Alle Rechte an den Inhalten der Publikationen bleiben bei ihren Inhabern.
 
-[MIT](LICENSE)-Lizenz. Sie gilt nur für den Code von Lampada, nicht für die Publikationen, die du importierst.
+[MIT](LICENSE)-Lizenz: Sie gilt nur für den Code von Lampada, nicht für die Publikationen, die du importierst.
