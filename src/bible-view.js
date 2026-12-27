@@ -10,7 +10,8 @@ import { CATEGORIES, HIGHLIGHTS, SECTION_ORDER, VIEW_TYPE, paneOrder, paneLabel,
 import { geoPlaces, loadMaps, placeFold } from './maps.js';
 import { fileAt, fileMeta, fileSrc, readFile, renderMd } from './file.js';
 import { SCRABB_TYPES } from './scrabb-data.js';
-import { GEO_LAYERS, linkVerseToScrabb, renderToday } from './scrabb-view.js';
+import { GEO_LAYERS, renderToday } from './scrabb-geo.js';
+import { linkVerseToScrabb } from './scrabb-modals.js';
 import { BY_SEA_RE, distanceKm, nameMatcher, placesInText, routeStats, routeToList } from './maps-geo.js';
 import { categoryOf, codesFromJwUrl, parseRefLinks, compressVerses, extractBlock, jwTokenText, norm, noteFreeText, parseNoteFile, refFromCodes, splitJwTokens, stripFrontmatter, verseCode } from './text.js';
 import { Pager, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition } from './reading.js';

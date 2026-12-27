@@ -10,7 +10,7 @@ import { JW_LANGS, compare, contentLang, lang, t, tLabel } from './i18n.js';
 import { ANSWER_RE, sheet } from './content-languages.js';
 import { fileAt, fileMeta, fileSrc, linkDest, readFile, renderMd } from './file.js';
 import { SCRABB_TYPES } from './scrabb-data.js';
-import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-view.js';
+import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-modals.js';
 import { alignSentences, codesFromJwUrl, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './text.js';
 import { Pager, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition } from './reading.js';
 import { SourceList, addScriptureSources, aiMenu, showAnswerRework, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './study.js';

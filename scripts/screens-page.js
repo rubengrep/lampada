@@ -43,6 +43,9 @@ const scrabb = (state) => plugin().openScrabb({ focus: null, sel: null, study: n
 // Obsidian lists the files in a different order at every start: always by path here.
 const files = app.vault.getMarkdownFiles.bind(app.vault);
 app.vault.getMarkdownFiles = () => files().sort((a, b) => (a.path < b.path ? -1 : 1));
+window.addEventListener('blur', (e) => e.stopImmediatePropagation(), true); // another test window takes the focus: menus would close
+app.vault.setConfig('nativeMenus', false); // the system's menus can't be read
+Element.prototype.setPointerCapture = () => {}; // refuses the simulated pointer
 await settle(800);
 
 for (const lang of LANGS) {
@@ -73,6 +76,15 @@ for (const lang of LANGS) {
     closeModals();
     await settle(100);
   };
+  const menu = () => document.querySelector('.menu') || Promise.reject(new Error('no menu'));
+  const drag = (el, dx = 0) => {
+    const { x, y } = el.getBoundingClientRect();
+    const at = (type, d) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: x + 3 + d, clientY: y + 3 }));
+    at('pointerdown', 0);
+    if (dx) at('pointermove', dx);
+    at('pointerup', dx);
+  };
+  const node = (name) => [...root().querySelectorAll('.scrabb-node')].find((n) => n.querySelector('text').textContent === name);
   const command = (id) => () => app.commands.executeCommandById(`lampada:${id}`) || Promise.reject(new Error(`no command ${id}`));
 
   screens[`${lang} · commands`] = Object.values(app.commands.commands).filter((c) => c.id.startsWith('lampada:')).map((c) => `${c.id} ${c.name}`).sort();
@@ -116,7 +128,16 @@ for (const lang of LANGS) {
   await shot('SCRABB geo route', () => scrabb({ tab: 'cartine', map: '#geo', route: ['Betlemme', 'Egitto', 'Roma (nave)', 'Posto ignoto'] }));
   await shot('SCRABB geo route by ship', () => click('.scrabb-geo-leg-row button'));
   await shot('SCRABB geo route shorter', () => click('.scrabb-geo-route-head button'));
+  await shot('SCRABB geo base maps', () => click('.scrabb-geo-icons button:first-child'), menu);
+  await shot('SCRABB geo other base map', () => menu().querySelectorAll('.menu-item')[1].click());
+  await shot('SCRABB geo saved routes', () => click('.scrabb-geo-icons button:nth-child(2)'), menu);
+  await shot('SCRABB geo all routes', () => menu().querySelector('.menu-item').click());
+  await shot('SCRABB geo tap a route', () => root().querySelector('.scrabb-geo-trip').dispatchEvent(new MouseEvent('click', { bubbles: true })));
   await shot('SCRABB graph again', () => scrabb({ tab: 'mappa', depth: 2, focus: p.scrabb.byName('Perdonare').path }));
+  await shot('SCRABB graph tap a card', () => drag(node('Giuseppe')));
+  await shot('SCRABB graph drag a card', () => drag(node('Giuseppe'), 40));
+  await shot('SCRABB graph type off', () => click('.scrabb-graph-types button'));
+  await shot('SCRABB graph type on', () => click('.scrabb-graph-types button'));
   await shotModal('SCRABB choose a card', () => click('.scrabb-graph-focus .scrabb-chip'));
   await shot('SCRABB back to the cards', () => scrabb({ tab: 'principi', list: 'persona', study: p.scrabb.byName('Giuseppe').path }));
   await shotModal('SCRABB new card', () => click('.scrabb-add'));
