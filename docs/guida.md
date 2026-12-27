@@ -114,6 +114,8 @@ Lampada salva tutto nel vault. Usa un solo sistema di sincronizzazione per lo st
 | Lampada e le sue impostazioni | sì | solo con le due voci sui plugin della community accese |
 | Bibbia e pubblicazioni | sì | no: vanno scaricate su ogni dispositivo |
 
+**Il backup di JW Library® si importa una volta sola, su un dispositivo.** Note, evidenziazioni, segnalibri e risposte arrivano agli altri con la sincronizzazione. Se due dispositivi cambiano qualcosa prima di sincronizzarsi, Lampada unisce da sola evidenziazioni, segnalibri, risposte e punto di lettura: vale la modifica più recente. Se invece cambi la stessa nota in due posti nello stesso momento, decide il sistema di sincronizzazione. Attenzione: un nuovo backup importato sostituisce le evidenziazioni di quello precedente, quindi non alternare i backup di dispositivi diversi.
+
 **Con iCloud Drive (iPhone, iPad e Mac)**
 
 1. Il vault deve stare in *iCloud Drive → Obsidian*, la cartella con l'icona dell'app. Su iPhone e iPad, quando lo crei, accendi *Store in iCloud*; sul Mac crealo dentro quella cartella.

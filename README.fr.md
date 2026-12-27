@@ -181,6 +181,18 @@ Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec 
 - **Fais le chemin inverse.** Exporte une sauvegarde avec les modifications faites dans Obsidian et ouvre-la dans JW Library®.
 - **Un geste et tu es dans l’appli.** « Ouvrir dans JW Library® » t’amène au verset ou au paragraphe.
 
+| | De la sauvegarde à Lampada | De Lampada à la sauvegarde |
+|---|:---:|:---:|
+| Surlignages, avec leurs couleurs | ✓ | ✓ |
+| Notes sur les versets et les paragraphes | ✓ | ✓ |
+| Réponses écrites dans les publications | ✓ | ✓ |
+| Marque-pages de la Bible | ✓ | seulement ceux déjà dans la sauvegarde |
+| Étiquettes | ✓, elles deviennent des `#tags` | seulement celles déjà dans la sauvegarde |
+
+L’exportation part de la dernière sauvegarde importée et y ajoute tes modifications : le reste n’est donc pas perdu. Restaurer une sauvegarde dans JW Library® remplace les données de l’appareil : avant d’exporter, importes-en une récente.
+
+**Entre tes appareils, plus de sauvegarde à transporter.** Tu importes la sauvegarde une fois, sur un seul appareil. Ensuite, avec iCloud Drive, Syncthing ou Obsidian Sync, tu retrouves notes, surlignages, marque-pages, réponses et position de lecture sur l’ordinateur, le téléphone et la tablette. Si tu lis sur deux appareils avant qu’ils se synchronisent, Lampada fusionne tout seul surlignages, marque-pages, réponses et position de lecture : pour chaque élément, la modification la plus récente compte. Les notes sont des fichiers ordinaires : si tu modifies la même note à deux endroits au même moment, c’est la synchronisation que tu as choisie qui décide. La sauvegarde ne sert qu’aux échanges avec JW Library®.
+
 Lampada n’a pas pour but de remplacer JW Library® ni jw.org, qui restent les sources officielles. C’est le cahier d’étude qui les accompagne. Il est aussi utile là où l’appli n’est pas disponible, par exemple sous Linux ou sur un appareil qui n’est plus pris en charge.
 
 ## Tes notes restent à toi

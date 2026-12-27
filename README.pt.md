@@ -183,6 +183,18 @@ No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablet
 - **Leve de volta.** Exporte um backup com as mudanças feitas no Obsidian e abra-o no JW Library®.
 - **Um toque e você está no app.** “Abrir no JW Library®” leva ao versículo ou ao parágrafo.
 
+| | Do backup para o Lampada | Do Lampada para o backup |
+|---|:---:|:---:|
+| Destaques, com as cores | ✓ | ✓ |
+| Notas em versículos e parágrafos | ✓ | ✓ |
+| Respostas escritas nas publicações | ✓ | ✓ |
+| Favoritos da Bíblia | ✓ | só os que já estão no backup |
+| Etiquetas | ✓, viram `#tags` | só as que já estão no backup |
+
+A exportação parte do último backup que você importou e acrescenta suas mudanças, então o resto não se perde. Restaurar um backup no JW Library® substitui os dados daquele aparelho: antes de exportar, importe um recente.
+
+**Entre seus aparelhos, nada de levar backup de um lado para o outro.** Você importa o backup uma vez, em um só aparelho. Depois, com o iCloud Drive, o Syncthing ou o Obsidian Sync, encontra notas, destaques, favoritos, respostas e ponto de leitura no computador, no celular e no tablet. Se você ler em dois aparelhos antes de eles sincronizarem, o Lampada une sozinho destaques, favoritos, respostas e ponto de leitura: em cada item vale a mudança mais recente. As notas são arquivos comuns: se você mudar a mesma nota em dois lugares ao mesmo tempo, quem decide é a sincronização que você escolheu. O backup só é necessário para a troca com o JW Library®.
+
 O Lampada não pretende substituir o JW Library® nem o jw.org, que continuam sendo as fontes oficiais. Ele é o caderno de estudo que fica ao lado. Também ajuda onde o app não está disponível, como no Linux ou num aparelho que não é mais compatível.
 
 ## Suas anotações continuam suas
