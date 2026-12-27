@@ -1,5 +1,13 @@
 # Novità
 
+## 0.32.1 — 2026-12-28
+
+### Novità
+- **La piega del libro**: quando leggi a due pagine, al centro c’è la piega, come in un libro aperto. Vale per la Bibbia e per le pubblicazioni, con tutti i temi. Per provarla: Aa → Lettura → «Due pagine».
+
+### Miglioramenti
+- Lampada ora ha la licenza GPL-3.0: puoi usarla, studiarla, modificarla e condividerla. Chi distribuisce una versione modificata deve lasciare il codice aperto e indicare da dove viene. La licenza e il link al codice sono in fondo alle impostazioni.
+
 ## 0.32.0 — 2026-12-27
 
 ### Novità
