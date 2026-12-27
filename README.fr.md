@@ -163,6 +163,12 @@ Les mêmes fiches deviennent une **chronologie** et une **carte** à explorer, a
 
 ![La chronologie biblique et le deuxième voyage de Paul sur la carte](docs/en/places.webp)
 
+**Les cartes de ta bibliothèque, réunies.** Lampada cherche parmi les publications que tu as celles qui contiennent des cartes : *Étude perspicace des Écritures*, *Voyez le bon pays* et les appendices de la Bible d’étude. Il les rassemble dans une liste où tu cherches une carte ou un lieu, et place les lieux sur une seule carte interactive. Sur Mac, il lit aussi les noms écrits sur les cartes, pour trouver l’emplacement de chaque lieu.
+
+**Le dénivelé aussi.** En Luc 10:30, un homme descend de Jérusalem à Jéricho. De combien descend-il ? Presque 1 000 mètres en 22 km. Pour chaque itinéraire, tu vois la distance, les jours de voyage à pied, avec des ânes ou des chameaux, et le profil des montées et des descentes.
+
+![La route de Jérusalem à Jéricho sur la carte, avec les jours de voyage et le profil du dénivelé](docs/en/climb.webp)
+
 ## Dans la poche, sur la table, ouvert comme un livre
 
 Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec le doigt. Sur les tablettes et les appareils pliables, tu lis sur deux pages, comme dans un livre. Choisis la police, les marges et le thème : Papier, Sépia ou Nuit.

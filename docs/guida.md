@@ -220,7 +220,7 @@ Uno spazio per costruire, nel tempo, la tua conoscenza della Bibbia: **principi,
 - **Schede**: per ogni principio, i versetti, i modelli biblici e le illustrazioni collegate, e dove ne hai parlato nelle tue note.
 - **Cronologia**: eventi e personaggi su corsie, dalla creazione agli ultimi giorni, con zoom.
 - **Mappa**: la rete dei collegamenti tra le schede, da esplorare partendo da qualsiasi scheda.
-- **Cartine**: la cartina navigabile con i luoghi delle schede e i percorsi, con distanze e giorni di viaggio.
+- **Cartine**: le cartine delle pubblicazioni che hai in biblioteca (*Perspicacia*, *Vedete il buon paese*, appendici della Bibbia per lo studio), con la ricerca per cartina o per luogo, e la cartina navigabile con i luoghi e i percorsi: distanze, giorni di viaggio e, con *Mostra il dislivello*, il profilo delle salite e delle discese. Sul Mac, *Leggi i nomi sulle cartine* trova il punto di ogni luogo.
 - Dal lettore puoi collegare un versetto o un paragrafo a una scheda con un tocco.
 
 #### Come si compila una scheda

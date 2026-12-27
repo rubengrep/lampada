@@ -163,6 +163,12 @@ Le stesse schede diventano una **cronologia** e una **cartina** da esplorare, co
 
 ![La cronologia biblica e il secondo viaggio di Paolo sulla cartina](docs/it/places.webp)
 
+**Le cartine della tua biblioteca, riunite.** Lampada cerca tra le pubblicazioni che hai quelle che contengono cartine: *Perspicacia nello studio delle Scritture*, *Vedete il buon paese* e le appendici della Bibbia per lo studio. Le raccoglie in un elenco in cui cerchi una cartina o un luogo, e porta i luoghi su un'unica cartina navigabile. Sul Mac legge anche i nomi scritti sulle cartine, per trovare il punto di ogni luogo.
+
+**Anche il dislivello.** In Luca 10:30 un uomo scende da Gerusalemme a Gerico. Quanto scende? Quasi 1.000 metri in 22 km. Per ogni percorso vedi la distanza, i giorni di viaggio a piedi, con gli asini o con i cammelli, e il profilo delle salite e delle discese.
+
+![La strada da Gerusalemme a Gerico sulla cartina, con i giorni di viaggio e il profilo del dislivello](docs/it/climb.webp)
+
 ## In tasca, sul tavolo, a libro
 
 Sul telefono le linguette stanno in basso e il pannello di studio sale con il dito. Su tablet e pieghevoli leggi su due pagine, come in un libro. Scegli carattere, margini e tema: Carta, Seppia o Notte.

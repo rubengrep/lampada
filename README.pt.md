@@ -165,6 +165,12 @@ As mesmas fichas viram uma **linha do tempo** e um **mapa** para explorar, com r
 
 ![A linha do tempo bíblica e a segunda viagem de Paulo no mapa](docs/en/places.webp)
 
+**Os mapas da sua biblioteca, reunidos.** O Lampada procura, entre as publicações que você tem, as que contêm mapas: *Estudo Perspicaz das Escrituras*, *Veja a Boa Terra* e os apêndices da Bíblia de Estudo. Ele os reúne em uma lista em que você procura um mapa ou um lugar, e leva os lugares para um único mapa interativo. No Mac, ele também lê os nomes escritos nos mapas, para encontrar o ponto de cada lugar.
+
+**O relevo também.** Em Lucas 10:30, um homem desce de Jerusalém para Jericó. Quanto ele desce? Quase 1.000 metros em 22 km. Em cada rota você vê a distância, os dias de viagem a pé, com jumentos ou com camelos, e o perfil das subidas e descidas.
+
+![A estrada de Jerusalém a Jericó no mapa, com os dias de viagem e o perfil do relevo](docs/en/climb.webp)
+
 ## No bolso, na mesa, aberto como um livro
 
 No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablets e dobráveis você lê em duas páginas, como num livro. Escolha a fonte, as margens e o tema: Papel, Sépia ou Noite.

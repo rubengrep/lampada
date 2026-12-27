@@ -163,6 +163,12 @@ Aus denselben Karten entstehen eine **Zeitleiste** und eine **Landkarte** zum Er
 
 ![Die biblische Zeitleiste und die zweite Reise des Paulus auf der Karte](docs/en/places.webp)
 
+**Die Karten deiner Bibliothek, vereint.** Lampada sucht unter deinen Publikationen die heraus, die Karten enthalten: *Einsichten über die Heilige Schrift*, *Das gute Land ...* und die Anhänge der Studienbibel. Es sammelt sie in einer Liste, in der du nach einer Karte oder einem Ort suchst, und bringt die Orte auf eine einzige interaktive Karte. Auf dem Mac liest es auch die Namen, die auf den Karten stehen, um die Stelle jedes Ortes zu finden.
+
+**Auch die Höhenunterschiede.** In Lukas 10:30 geht ein Mann von Jerusalem nach Jericho hinab. Wie weit hinab? Fast 1.000 Meter auf 22 km. Zu jeder Route siehst du die Entfernung, die Reisetage zu Fuß, mit Eseln oder mit Kamelen und das Profil der An- und Abstiege.
+
+![Der Weg von Jerusalem nach Jericho auf der Karte, mit den Reisetagen und dem Höhenprofil](docs/en/climb.webp)
+
 ## In der Tasche, auf dem Tisch, aufgeschlagen wie ein Buch
 
 Auf dem Smartphone sind die Tabs unten, und den Studienbereich ziehst du mit dem Finger nach oben. Auf Tablets und faltbaren Geräten liest du auf zwei Seiten, wie in einem Buch. Wähle Schrift, Ränder und Design: Papier, Sepia oder Nacht.

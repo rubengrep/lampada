@@ -163,6 +163,12 @@ The same cards become a **timeline** and a **map** to explore, with routes, dist
 
 ![The Bible timeline and Paul’s second journey on the map](docs/en/places.webp)
 
+**The maps in your library, brought together.** Lampada looks through the publications you have for those that contain maps: *Insight on the Scriptures*, *See the Good Land*, and the appendixes of the study Bible. It gathers them in a list where you can search for a map or a place, and puts the places on a single interactive map. On a Mac it also reads the names printed on the maps, to find the exact spot of each place.
+
+**The elevation too.** At Luke 10:30 a man goes down from Jerusalem to Jericho. How far down? Almost 1,000 meters in 22 km. For every route you see the distance, the days of travel on foot, with donkeys, or with camels, and the profile of the climbs and descents.
+
+![The road from Jerusalem to Jericho on the map, with the days of travel and the elevation profile](docs/en/climb.webp)
+
 ## In your pocket, on the desk, open like a book
 
 On a phone the tabs are at the bottom and the study panel slides up with your finger. On tablets and foldables you read on two pages, as in a book. Choose the font, the margins, and the theme: Paper, Sepia, or Night.

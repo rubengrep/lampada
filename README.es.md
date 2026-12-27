@@ -163,6 +163,12 @@ Las mismas fichas se convierten en una **cronología** y en un **mapa** para exp
 
 ![La cronología bíblica y el segundo viaje de Pablo en el mapa](docs/en/places.webp)
 
+**Los mapas de tu biblioteca, reunidos.** Lampada busca entre las publicaciones que tienes las que contienen mapas: *Perspicacia para comprender las Escrituras*, *Veamos la buena tierra* y los apéndices de la Biblia de estudio. Los reúne en una lista donde buscas un mapa o un lugar, y lleva los lugares a un único mapa interactivo. En el Mac también lee los nombres escritos en los mapas, para encontrar el punto de cada lugar.
+
+**También el desnivel.** En Lucas 10:30 un hombre baja de Jerusalén a Jericó. ¿Cuánto baja? Casi 1.000 metros en 22 km. De cada ruta ves la distancia, los días de viaje a pie, con burros o con camellos, y el perfil de las subidas y bajadas.
+
+![El camino de Jerusalén a Jericó en el mapa, con los días de viaje y el perfil del desnivel](docs/en/climb.webp)
+
 ## En el bolsillo, en la mesa, abierto como un libro
 
 En el teléfono las pestañas están abajo y el panel de estudio sube con el dedo. En tabletas y plegables lees a dos páginas, como en un libro. Elige la letra, los márgenes y el tema: Papel, Sepia o Noche.

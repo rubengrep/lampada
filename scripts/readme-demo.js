@@ -39,7 +39,7 @@ const events = [
   [L('Pentecoste', 'Pentecost'), 33, null, 'Pietro'],
 ];
 const places = [
-  [L('Gerusalemme', 'Jerusalem'), 31.7767, 35.2345], [L('Betlemme', 'Bethlehem'), 31.7054, 35.2024], [L('Antiochia', 'Antioch'), 36.2021, 36.1606],
+  [L('Gerusalemme', 'Jerusalem'), 31.7767, 35.2345], [L('Gerico', 'Jericho'), 31.8717, 35.4446], [L('Betlemme', 'Bethlehem'), 31.7054, 35.2024], [L('Antiochia', 'Antioch'), 36.2021, 36.1606],
   [L('Troas', 'Troas'), 39.7517, 26.1586], [L('Filippi', 'Philippi'), 41.0131, 24.2865], [L('Tessalonica', 'Thessalonica'), 40.6401, 22.9444],
   [L('Berea', 'Beroea'), 40.5236, 22.2022], [L('Atene', 'Athens'), 37.9715, 23.7257], [L('Corinto', 'Corinth'), 37.906, 22.878],
   [L('Efeso', 'Ephesus'), 37.9411, 27.3419], [L('Cesarea', 'Caesarea'), 32.5, 34.892], [L('Listra', 'Lystra'), 37.578, 32.4537],
@@ -193,8 +193,8 @@ const scrabb = (state) => `await p.openScrabb({ focus: null, sel: null, study: n
 module.exports = {
   day: '2026, 11, 26, 9',
   pubs: [['w', '202608'], ['w', '202609'], ['w', '202610'], ['w', '202611'], ['mwb', '202611'], ['es26', ''], ['lff', ''], ['cl', ''], ['jy', '']],
-  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), chat: chat.it, query: query.it, atlas, offRoute: ['Gerusalemme', 'Tiatira', 'Iconio', 'Lidia'], select: 'Dove sei', word: 'riscatto', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
-  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), chat: chat.en, query: query.en, atlas, offRoute: ['Jerusalem', 'Thyatira', 'Iconium'], select: 'Where are you', word: 'ransom', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
+  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), jericho: 'Gerico', chat: chat.it, query: query.it, atlas, offRoute: ['Gerusalemme', 'Tiatira', 'Iconio', 'Lidia'], select: 'Dove sei', word: 'riscatto', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
+  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), jericho: 'Jericho', chat: chat.en, query: query.en, atlas, offRoute: ['Jerusalem', 'Thyatira', 'Iconium'], select: 'Where are you', word: 'ransom', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
   // size of the window; run = opens the screen; after = last touches.
   shots: {
     bible: { size: wide, run: pane('Note') + genesis(1), after: lines(1), wait: 2500 },
@@ -220,6 +220,8 @@ module.exports = {
     columns: { size: wide, run: `p.ui.libPar2 = D.codes[1]; p.ui.libPar2Mode = 'cols'; ${article}`, after: toPar(46), wait: 3000 },
     search: { size: [1000, 800], run: "await p.openToday(); await wait(800); p.openSearch(); await wait(500); const i = document.querySelector('.lmp-search-input'); i.value = D.query; i.dispatchEvent(new Event('input'));", wait: 4000 },
     map: { size: [1180, 900], run: scrabb("{ tab: 'cartine', map: '#geo', route: D.route }"), after: `${root}.querySelector('.leaflet-control-zoom-out')?.click(); await wait(5000);`, wait: 3500 },
+    // The road of Luke 10:30, with its elevation profile (asks Open-Meteo).
+    climb: { size: [1100, 860], run: scrabb("{ tab: 'cartine', map: '#geo', route: [D.route[D.route.length - 1], D.jericho] }"), after: `${root}.querySelector('.leaflet-control-zoom-out')?.click(); ${root}.querySelector('.scrabb-geo-climb button')?.click(); for (let i = 0; i < 40 && !${root}.querySelector('.scrabb-geo-profile'); i++) await wait(500); if (!${root}.querySelector('.scrabb-geo-profile')) return 'no elevation profile'; await wait(3000);`, wait: 3500 },
     timeline: { size: wide, run: scrabb("{ tab: 'cronologia' }"), after: `${root}.querySelector('[aria-label="Mostra tutto"], [aria-label="Show all"]')?.click(); await wait(800);`, wait: 1500 },
     graph: { size: wide, run: scrabb("{ tab: 'mappa', depth: 9, focus: p.scrabb.byName(D.cards.forgive).path }"), wait: 3500 },
     card: { size: wide, run: scrabb("{ tab: 'principi', list: 'principio', study: p.scrabb.byName(D.cards.forgive).path }"), wait: 2000 },
