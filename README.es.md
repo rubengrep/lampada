@@ -196,9 +196,13 @@ Las mismas fichas se convierten en una **cronología** y en un **mapa** para exp
 
 ## En el bolsillo, en la mesa, abierto como un libro
 
-En el teléfono las pestañas están abajo y el panel de estudio sube con el dedo. En tabletas y plegables lees a dos páginas, como en un libro. Es **compatible con el iPhone Duo**: abierto como un libro, muestra una página a cada lado del pliegue. Elige la letra, los márgenes y el tema: Papel, Sepia o Noche.
+En el teléfono las pestañas están abajo y el panel de estudio sube con el dedo. En tabletas y plegables lees a dos páginas, como en un libro. Elige la letra, los márgenes y el tema: Papel, Sepia o Noche.
 
 ![Lampada en el teléfono con el tema oscuro y a dos páginas en un plegable](docs/en/devices.webp)
+
+Lampada es **compatible con el iPhone Duo**: abierto como un libro, muestra una página a cada lado del pliegue.
+
+![Lampada en el iPhone Duo: abierto, con Génesis 3 a dos páginas, y cerrado, con la página Hoy](docs/en/duo.webp)
 
 ## Funciona junto con JW Library®
 

@@ -196,9 +196,13 @@ Le stesse schede diventano una **cronologia** e una **cartina** da esplorare, co
 
 ## In tasca, sul tavolo, a libro
 
-Sul telefono le linguette stanno in basso e il pannello di studio sale con il dito. Su tablet e pieghevoli leggi su due pagine, come in un libro. È **compatibile con iPhone Duo**: aperto a libro, mostra una pagina per ogni lato della piega. Scegli carattere, margini e tema: Carta, Seppia o Notte.
+Sul telefono le linguette stanno in basso e il pannello di studio sale con il dito. Su tablet e pieghevoli leggi su due pagine, come in un libro. Scegli carattere, margini e tema: Carta, Seppia o Notte.
 
 ![Lampada sul telefono in tema scuro e a due pagine su un pieghevole](docs/it/devices.webp)
+
+Lampada è **compatibile con iPhone Duo**: aperto a libro, mostra una pagina per ogni lato della piega.
+
+![Lampada su iPhone Duo: aperto, con Genesi 3 su due pagine, e chiuso, con la pagina Oggi](docs/it/duo.webp)
 
 ## Funziona insieme a JW Library®
 

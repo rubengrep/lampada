@@ -11,6 +11,7 @@
   .phone { position: absolute; border-radius: 34px; padding: 8px; background: #0d0f14; box-shadow: 0 26px 54px rgba(8,12,24,.45), 0 0 0 1px rgba(255,255,255,.14) inset; }
   .phone img { display: block; width: 100%; border-radius: 27px; }
   .fold { border-radius: 24px; } .fold img { border-radius: 17px; }
+  .duo::after { content: ''; position: absolute; top: 8px; bottom: 8px; left: 50%; width: 26px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, rgba(20,24,34,.10) 42%, rgba(20,24,34,.20) 50%, rgba(255,255,255,.35) 56%, transparent); }
   .hero { background: radial-gradient(620px 430px at 50% 250px, #ffd98a 0, #e6a94d 16%, rgba(170,112,60,.72) 38%, rgba(60,56,92,.35) 68%, transparent 100%), #17213d; text-align: center; }
   .hero h1 { font-size: 92px; font-weight: 600; letter-spacing: -.035em; line-height: 1; padding-top: 54px; }
   .hero p { font-size: 25px; line-height: 1.32; margin: 14px auto 0; max-width: 700px; text-wrap: balance; }
@@ -48,6 +49,7 @@
     scrabb: [580, '#8f4a52', win('graph', 'left:40px;top:44px;width:680px') + win('card', 'right:40px;top:176px;width:530px')],
     places: [580, '#2c5a4c', win('timeline', 'left:40px;top:44px;width:640px') + win('map', 'right:40px;top:170px;width:600px')],
     devices: [600, '#5d6487', phone('phone-bible', 'left:44px;top:60px;width:222px') + at('phone fold', 'pages', 'left:294px;top:84px;width:662px')],
+    duo: [600, '#8a5f4a', at('phone fold duo', 'duo-open', 'left:40px;top:62px;width:676px') + at('phone fold', 'duo-closed', 'right:36px;top:206px;width:226px')],
   };
   const [h, c, html] = PLATES[q.get('plate')];
   document.body.style.setProperty('--c', c);

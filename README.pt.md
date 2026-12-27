@@ -198,9 +198,13 @@ As mesmas fichas viram uma **linha do tempo** e um **mapa** para explorar, com r
 
 ## No bolso, na mesa, aberto como um livro
 
-No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablets e dobráveis você lê em duas páginas, como num livro. É **compatível com o iPhone Duo**: aberto como um livro, mostra uma página de cada lado da dobra. Escolha a fonte, as margens e o tema: Papel, Sépia ou Noite.
+No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablets e dobráveis você lê em duas páginas, como num livro. Escolha a fonte, as margens e o tema: Papel, Sépia ou Noite.
 
 ![Lampada no celular com o tema escuro e em duas páginas num dobrável](docs/en/devices.webp)
+
+O Lampada é **compatível com o iPhone Duo**: aberto como um livro, mostra uma página de cada lado da dobra.
+
+![Lampada no iPhone Duo: aberto, com Gênesis 3 em duas páginas, e fechado, com a página Hoje](docs/en/duo.webp)
 
 ## Funciona junto com o JW Library®
 

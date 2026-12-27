@@ -180,7 +180,7 @@ async function shots(lang, only) {
 }
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PLATES = { hero: 690, bible: 560, verse: 976, refs: 800, word: 800, journey: 611, climb: 784, parallels: 678, ask: 670, 'tool-colours': 660, 'tool-preview': 660, 'tool-text': 660, 'tool-lines': 660, 'tool-refs': 660, 'tool-card': 660, notes: 560, windows: 660, meetings: 580, languages: 560, search: 800, scrabb: 580, places: 580, devices: 600 }; // heights in readme-images.html
+const PLATES = { hero: 690, bible: 560, verse: 976, refs: 800, word: 800, journey: 611, climb: 784, parallels: 678, ask: 670, 'tool-colours': 660, 'tool-preview': 660, 'tool-text': 660, 'tool-lines': 660, 'tool-refs': 660, 'tool-card': 660, notes: 560, windows: 660, meetings: 580, languages: 560, search: 800, scrabb: 580, places: 580, devices: 600, duo: 600 }; // heights in readme-images.html
 const run = promisify(execFile);
 
 /** The coloured frames with the shots inside → docs/<lang>/<name>.webp. */

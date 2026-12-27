@@ -196,9 +196,13 @@ Les mêmes fiches deviennent une **chronologie** et une **carte** à explorer, a
 
 ## Dans la poche, sur la table, ouvert comme un livre
 
-Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec le doigt. Sur les tablettes et les appareils pliables, tu lis sur deux pages, comme dans un livre. Lampada est **compatible avec l’iPhone Duo** : ouvert comme un livre, il affiche une page de chaque côté du pli. Choisis la police, les marges et le thème : Papier, Sépia ou Nuit.
+Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec le doigt. Sur les tablettes et les appareils pliables, tu lis sur deux pages, comme dans un livre. Choisis la police, les marges et le thème : Papier, Sépia ou Nuit.
 
 ![Lampada sur un téléphone avec le thème sombre et sur deux pages sur un appareil pliable](docs/en/devices.webp)
+
+Lampada est **compatible avec l’iPhone Duo** : ouvert comme un livre, il affiche une page de chaque côté du pli.
+
+![Lampada sur l’iPhone Duo : ouvert, avec Genèse 3 sur deux pages, et fermé, avec la page Aujourd’hui](docs/en/duo.webp)
 
 ## Fonctionne avec JW Library®
 

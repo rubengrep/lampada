@@ -196,9 +196,13 @@ The same cards become a **timeline** and a **map** to explore, with routes, dist
 
 ## In your pocket, on the desk, open like a book
 
-On a phone the tabs are at the bottom and the study panel slides up with your finger. On tablets and foldables you read on two pages, as in a book. It is **compatible with iPhone Duo**: opened like a book, it shows one page on each side of the fold. Choose the font, the margins, and the theme: Paper, Sepia, or Night.
+On a phone the tabs are at the bottom and the study panel slides up with your finger. On tablets and foldables you read on two pages, as in a book. Choose the font, the margins, and the theme: Paper, Sepia, or Night.
 
 ![Lampada on a phone in the dark theme and on two pages on a foldable](docs/en/devices.webp)
+
+Lampada is **compatible with iPhone Duo**: opened like a book, it shows one page on each side of the fold.
+
+![Lampada on iPhone Duo: open, with Genesis 3 on two pages, and closed, with the Today page](docs/en/duo.webp)
 
 ## Works together with JW Library®
 

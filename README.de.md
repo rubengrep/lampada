@@ -196,9 +196,13 @@ Aus denselben Karten entstehen eine **Zeitleiste** und eine **Landkarte** zum Er
 
 ## In der Tasche, auf dem Tisch, aufgeschlagen wie ein Buch
 
-Auf dem Smartphone sind die Tabs unten, und den Studienbereich ziehst du mit dem Finger nach oben. Auf Tablets und faltbaren Geräten liest du auf zwei Seiten, wie in einem Buch. Lampada ist **mit dem iPhone Duo kompatibel**: Aufgeklappt wie ein Buch zeigt es auf jeder Seite des Falzes eine Seite. Wähle Schrift, Ränder und Design: Papier, Sepia oder Nacht.
+Auf dem Smartphone sind die Tabs unten, und den Studienbereich ziehst du mit dem Finger nach oben. Auf Tablets und faltbaren Geräten liest du auf zwei Seiten, wie in einem Buch. Wähle Schrift, Ränder und Design: Papier, Sepia oder Nacht.
 
 ![Lampada auf dem Smartphone im dunklen Design und auf zwei Seiten auf einem faltbaren Gerät](docs/en/devices.webp)
+
+Lampada ist **mit dem iPhone Duo kompatibel**: Aufgeklappt wie ein Buch zeigt es auf jeder Seite des Falzes eine Seite.
+
+![Lampada auf dem iPhone Duo: aufgeklappt mit 1. Mose 3 auf zwei Seiten und zugeklappt mit der Seite Heute](docs/en/duo.webp)
 
 ## Arbeitet mit JW Library® zusammen
 
