@@ -1,6 +1,6 @@
 // Lampada web (web.js): Lampada.html nel vault si riscarica solo quando cambia la versione o manca.
 const assert = require('assert');
-const { carica } = require('./obsidian-finto.js');
+const { carica } = require('./fake-obsidian.js');
 const { updateWebViewer } = carica(process.argv[2])._test;
 
 (async () => {

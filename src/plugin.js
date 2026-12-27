@@ -1,18 +1,18 @@
 import { Plugin, MarkdownView, Notice, TFile, setIcon, debounce, Platform, normalizePath } from 'obsidian';
-import { fillVerses } from './citazioni.js';
-import { BibleData } from './bibbia-dati.js';
-import { BibleDownloadModal, epubInfo } from './bibbia-epub.js';
-import { EpubImportModal, findNewIssues, importInfo, runNewIssues } from './biblioteca-epub.js';
-import { GotoModal, NoteRefsModal, RefSuggest, SearchModal } from './bibbia-modali.js';
-import { BibleView } from './bibbia-vista.js';
-import { LIB_VIEW_TYPE, LibraryData, hasOwnDocs } from './biblioteca-dati.js';
-import { LibraryView } from './biblioteca-vista.js';
-import { CHAT_VIEW_TYPE, LibraryChatView, LibrarySearch } from './chat-biblioteca.js';
-import { APP_VIEW_TYPE, LampadaView } from './guscio.js';
-import { TODAY_VIEW_TYPE, TodayView } from './oggi.js';
-import { DATA_DIR, DEFAULT_SETTINGS, INDEX_MIRROR, VIEW_TYPE, baseLang, dataDir, pubLang } from './costanti.js';
+import { fillVerses } from './quotes.js';
+import { BibleData } from './bible-data.js';
+import { BibleDownloadModal, epubInfo } from './bible-epub.js';
+import { EpubImportModal, findNewIssues, importInfo, runNewIssues } from './library-epub.js';
+import { GotoModal, NoteRefsModal, RefSuggest, SearchModal } from './bible-modals.js';
+import { BibleView } from './bible-view.js';
+import { LIB_VIEW_TYPE, LibraryData, hasOwnDocs } from './library-data.js';
+import { LibraryView } from './library-view.js';
+import { CHAT_VIEW_TYPE, LibraryChatView, LibrarySearch } from './library-chat.js';
+import { APP_VIEW_TYPE, LampadaView } from './shell.js';
+import { TODAY_VIEW_TYPE, TodayView } from './today.js';
+import { DATA_DIR, DEFAULT_SETTINGS, INDEX_MIRROR, VIEW_TYPE, baseLang, dataDir, pubLang } from './constants.js';
 import { fileSrc, linkDest, writeBinary } from './file.js';
-import { contentLang, setLang, t } from './lingua.js';
+import { contentLang, setLang, t } from './i18n.js';
 
 // Impostazioni salvate per dispositivo (computer e telefono di solito le vogliono diverse): stanno nel localStorage di
 // Obsidian e non in data.json, che si sincronizza. Se ci fossero, data.json sarebbe sempre diverso tra i dispositivi.
@@ -41,17 +41,17 @@ function mergeData(base, mine, theirs) {
   const last = [mine.last, theirs.last].filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null;
   return { settings: merge3(base.settings, mine.settings, theirs.settings), last, ui: merge3(base.ui, mine.ui, theirs.ui) };
 }
-import { BibleSettingTab } from './impostazioni.js';
-import { NoteIndex } from './indice-note.js';
-import { MEASURES, READING_THEMES } from './lettura.js';
-import { JwlExportModal } from './jwl-esporta.js';
-import { formatIssue, jwlTag, safeFileName, unzipEntries } from './jwl-formati.js';
-import { JwlImportModal, JwlImporter } from './jwl-importa.js';
-import { SCRABB_ALL_LISTS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_VIEW_TYPE, ScrabbIndex, scrabbBody, scrabbFold, scrabbListOf } from './scrabb-dati.js';
-import { ScrabbNewModal, ScrabbPickModal, ScrabbSuggest, ScrabbView } from './scrabb-vista.js';
-import { categoryOf, cleanSnippet, codesFromJwUrl, formatNoteBlock, jwLibraryUrl, newGuid, parseCode, parseNoteFile, refFromCodes, sleep, stripFrontmatter, verseCode } from './testo.js';
+import { BibleSettingTab } from './settings.js';
+import { NoteIndex } from './note-index.js';
+import { MEASURES, READING_THEMES } from './reading.js';
+import { JwlExportModal } from './jwl-export.js';
+import { formatIssue, jwlTag, safeFileName, unzipEntries } from './jwl-formats.js';
+import { JwlImportModal, JwlImporter } from './jwl-import.js';
+import { SCRABB_ALL_LISTS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_VIEW_TYPE, ScrabbIndex, scrabbBody, scrabbFold, scrabbListOf } from './scrabb-data.js';
+import { ScrabbNewModal, ScrabbPickModal, ScrabbSuggest, ScrabbView } from './scrabb-view.js';
+import { categoryOf, cleanSnippet, codesFromJwUrl, formatNoteBlock, jwLibraryUrl, newGuid, parseCode, parseNoteFile, refFromCodes, sleep, stripFrontmatter, verseCode } from './text.js';
 import { PlacesModal, bookmarkKey, imageTexts, nativeChrome, openImageViewer, zoomableImage } from './ui.js';
-import { NewsModal, newsAfterUpdate, newsBetween } from './novita.js';
+import { NewsModal, newsAfterUpdate, newsBetween } from './whats-new.js';
 import { autoUpdateWebViewer, updateWebViewerNow } from './web.js';
 import CHANGELOG from '../CHANGELOG.md';
 
@@ -85,27 +85,27 @@ class LampadaPlugin extends Plugin {
     // Vista unica: Bibbia, Biblioteca, SCRABB e Chiedi dentro un solo guscio, con una cronologia sola.
     this.registerView(APP_VIEW_TYPE, (leaf) => new LampadaView(leaf, this));
     this.registerView(TODAY_VIEW_TYPE, (leaf) => new TodayView(leaf, this));
-    this.addCommand({ id: 'open-today', name: t('Oggi (settimana, riprendi, segnalibri)'), callback: () => this.openToday() });
+    this.addCommand({ id: 'open-today', name: t('Today (week, resume, bookmarks)'), callback: () => this.openToday() });
     const ribbon = (icon, title, fn) => !this.settings.appShell && this.addRibbonIcon(icon, title, fn);
-    if (this.settings.appShell) this.addRibbonIcon('lamp', t('Apri Lampada'), () => this.openApp());
+    if (this.settings.appShell) this.addRibbonIcon('lamp', t('Open Lampada'), () => this.openApp());
     this.addCommand({
       id: 'refresh',
-      name: t('Ricarica le pubblicazioni'),
-      callback: () => this.refresh().then(() => new Notice(t('Pubblicazioni ricaricate')), (e) => new Notice(t('Ricarica non riuscita: {err}', { err: e.message }))),
+      name: t('Reload publications'),
+      callback: () => this.refresh().then(() => new Notice(t('Publications reloaded')), (e) => new Notice(t('Reload failed: {err}', { err: e.message }))),
     });
-    this.addCommand({ id: 'download-bible', name: t('Scarica la Bibbia'), callback: () => new BibleDownloadModal(this).open() });
-    this.addCommand({ id: 'news', name: t('Novità di Lampada'), callback: () => this.showNews() });
+    this.addCommand({ id: 'download-bible', name: t('Download the Bible'), callback: () => new BibleDownloadModal(this).open() });
+    this.addCommand({ id: 'news', name: t('What\'s new in Lampada'), callback: () => this.showNews() });
     // ponytail: temporaneo, per adattare il layout a Obsidian 1.16 sul telefono; da togliere quando è fatto
-    if (!Platform.isWeb) this.addCommand({ id: 'web-update', name: t('Lampada web: aggiorna Lampada.html nel vault'), callback: () => updateWebViewerNow(this) });
-    this.addCommand({ id: 'import-epub', name: t('Scarica pubblicazioni…'), callback: () => new EpubImportModal(this).open() });
-    this.addCommand({ id: 'new-issues', name: t('Cerca nuovi numeri'), callback: () => runNewIssues(this) });
-    this.addCommand({ id: 'open-app', name: t('Apri Lampada (Bibbia, Biblioteca, SCRABB, Chiedi)'), callback: () => this.openApp() });
-    this.addCommand({ id: 'app-mode', name: t('Modalità app: nascondi Obsidian intorno a Lampada (sì/no)'), icon: 'maximize-2', callback: () => this.toggleAppMode() });
-    ribbon('library-big', t('Apri la biblioteca'), () => this.openLibrary());
+    if (!Platform.isWeb) this.addCommand({ id: 'web-update', name: t('Lampada web: update Lampada.html in the vault'), callback: () => updateWebViewerNow(this) });
+    this.addCommand({ id: 'import-epub', name: t('Download publications…'), callback: () => new EpubImportModal(this).open() });
+    this.addCommand({ id: 'new-issues', name: t('Check for new issues'), callback: () => runNewIssues(this) });
+    this.addCommand({ id: 'open-app', name: t('Open Lampada (Bible, Library, SCRABB, Ask)'), callback: () => this.openApp() });
+    this.addCommand({ id: 'app-mode', name: t('App mode: hide Obsidian around Lampada (on/off)'), icon: 'maximize-2', callback: () => this.toggleAppMode() });
+    ribbon('library-big', t('Open the library'), () => this.openLibrary());
     // Da mettere nella barra degli strumenti del telefono: piegando l'iPhone Duo si passa a due pagine con un tocco.
     this.addCommand({
       id: 'two-pages',
-      name: t('Lettura: due pagine affiancate (sì/no)'),
+      name: t('Reading: two pages side by side (on/off)'),
       icon: 'book-open',
       callback: async () => {
         const s = this.settings;
@@ -117,33 +117,33 @@ class LampadaPlugin extends Plugin {
         await this.settingsChanged();
       },
     });
-    this.addCommand({ id: 'open-library', name: t('Apri la biblioteca (pubblicazioni)'), callback: () => this.openLibrary() });
-    this.addCommand({ id: 'open-week', name: t('Adunanze della settimana'), callback: () => this.openLibraryAt({ mode: 'week' }) });
+    this.addCommand({ id: 'open-library', name: t('Open the library (publications)'), callback: () => this.openLibrary() });
+    this.addCommand({ id: 'open-week', name: t('This week’s meetings'), callback: () => this.openLibraryAt({ mode: 'week' }) });
     // Chiedi alla biblioteca: l'AI cerca nei paragrafi delle pubblicazioni (indice in .lampada/data/search) e risponde con le fonti.
     this.librarySearch = new LibrarySearch(this);
     this.registerView(CHAT_VIEW_TYPE, (leaf) => new LibraryChatView(leaf, this));
-    ribbon('messages-square', t('Chiedi alla biblioteca'), () => this.openLibraryChat());
-    this.addCommand({ id: 'library-chat', name: t('Chiedi alla biblioteca (AI)'), callback: () => this.openLibraryChat() });
+    ribbon('messages-square', t('Ask the library'), () => this.openLibraryChat());
+    this.addCommand({ id: 'library-chat', name: t('Ask the library (AI)'), callback: () => this.openLibraryChat() });
     this.addCommand({
       id: 'library-covers',
-      name: t('Scarica le copertine mancanti delle pubblicazioni'),
+      name: t('Download missing publication covers'),
       checkCallback: (checking) => {
         if (!this.has('downloadCovers')) return false;
         if (!checking)
           this.ask('downloadCovers').then(
-            (got) => new Notice(got ? t('{n} copertine aggiunte', { n: got }) : t('Nessuna nuova copertina trovata')),
-            (e) => new Notice(t('Copertine non scaricate: {err}', { err: e.message }))
+            (got) => new Notice(got ? t('{n} covers added', { n: got }) : t('No new covers found')),
+            (e) => new Notice(t('Covers not downloaded: {err}', { err: e.message }))
           );
         return true;
       },
     });
     this.scrabb = new ScrabbIndex(this);
     this.registerView(SCRABB_VIEW_TYPE, (leaf) => new ScrabbView(leaf, this));
-    ribbon('waypoints', t('Apri SCRABB'), () => this.openScrabb());
-    this.addCommand({ id: 'scrabb-open', name: t('SCRABB: apri'), callback: () => this.openScrabb() });
+    ribbon('waypoints', t('Open SCRABB'), () => this.openScrabb());
+    this.addCommand({ id: 'scrabb-open', name: t('SCRABB: open'), callback: () => this.openScrabb() });
     this.addCommand({
       id: 'scrabb-open-card',
-      name: t('SCRABB: apri la scheda di questa nota'),
+      name: t('SCRABB: open the card for this note'),
       checkCallback: (checking) => {
         const f = this.app.workspace.getActiveFile();
         const ok = !!(f && this.scrabb && this.scrabb.get(f.path));
@@ -154,10 +154,10 @@ class LampadaPlugin extends Plugin {
     this.registerEvent(this.app.workspace.on('file-open', () => this.updateScrabbAction(this.app.workspace.getMostRecentLeaf())));
     this.registerEvent(this.app.workspace.on('active-leaf-change', (leaf) => this.updateScrabbAction(leaf)));
     this.registerEvent(this.app.workspace.on('lampada:scrabb-changed', () => this.app.workspace.iterateAllLeaves((l) => this.updateScrabbAction(l))));
-    this.addCommand({ id: 'scrabb-link', name: t('SCRABB: collega a una scheda…'), editorCallback: (editor) => this.scrabbLink(editor) });
+    this.addCommand({ id: 'scrabb-link', name: t('SCRABB: link to a card…'), editorCallback: (editor) => this.scrabbLink(editor) });
     for (const [id, tipo, name] of [
-      ['scrabb-example', 'modello', t('SCRABB: crea un modello dalla selezione…')],
-      ['scrabb-illustration', 'illustrazione', t('SCRABB: salva la selezione come illustrazione…')],
+      ['scrabb-example', 'modello', t('SCRABB: create an example from the selection…')],
+      ['scrabb-illustration', 'illustrazione', t('SCRABB: save the selection as an illustration…')],
     ]) {
       this.addCommand({
         id,
@@ -169,10 +169,10 @@ class LampadaPlugin extends Plugin {
         },
       });
     }
-    this.addCommand({ id: 'scrabb-insert-illustration', name: t('SCRABB: inserisci un’illustrazione…'), editorCallback: (editor) => this.scrabbInsertIllustration(editor) });
+    this.addCommand({ id: 'scrabb-insert-illustration', name: t('SCRABB: insert an illustration…'), editorCallback: (editor) => this.scrabbInsertIllustration(editor) });
     this.addCommand({
       id: 'scrabb-show',
-      name: t('SCRABB: mostra la nota corrente'),
+      name: t('SCRABB: show the current note'),
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         const fm = file && this.app.metadataCache.getFileCache(file)?.frontmatter;
@@ -186,30 +186,30 @@ class LampadaPlugin extends Plugin {
     this.registerEvent(
       this.app.workspace.on('editor-menu', (menu, editor, info) => {
         const sel = editor.somethingSelected();
-        menu.addItem((i) => i.setTitle(sel ? t('SCRABB: collega la selezione a una scheda…') : t('SCRABB: collega a una scheda…')).setIcon('waypoints').onClick(() => this.scrabbLink(editor)));
+        menu.addItem((i) => i.setTitle(sel ? t('SCRABB: link the selection to a card…') : t('SCRABB: link to a card…')).setIcon('waypoints').onClick(() => this.scrabbLink(editor)));
         if (sel && info.file) {
-          menu.addItem((i) => i.setTitle(t('SCRABB: crea un modello dalla selezione…')).setIcon(SCRABB_TYPES.modello.icon).onClick(() => this.scrabbFromSelection(editor, info.file, 'modello')));
-          menu.addItem((i) => i.setTitle(t('SCRABB: salva come illustrazione…')).setIcon(SCRABB_TYPES.illustrazione.icon).onClick(() => this.scrabbFromSelection(editor, info.file, 'illustrazione')));
-        } else menu.addItem((i) => i.setTitle(t('SCRABB: inserisci un’illustrazione…')).setIcon(SCRABB_TYPES.illustrazione.icon).onClick(() => this.scrabbInsertIllustration(editor)));
+          menu.addItem((i) => i.setTitle(t('SCRABB: create an example from the selection…')).setIcon(SCRABB_TYPES.modello.icon).onClick(() => this.scrabbFromSelection(editor, info.file, 'modello')));
+          menu.addItem((i) => i.setTitle(t('SCRABB: save as illustration…')).setIcon(SCRABB_TYPES.illustrazione.icon).onClick(() => this.scrabbFromSelection(editor, info.file, 'illustrazione')));
+        } else menu.addItem((i) => i.setTitle(t('SCRABB: insert an illustration…')).setIcon(SCRABB_TYPES.illustrazione.icon).onClick(() => this.scrabbInsertIllustration(editor)));
       })
     );
     this.registerEditorSuggest(new RefSuggest(this));
     this.registerHoverLinkSource(VIEW_TYPE, { display: 'Lampada', defaultMod: true });
-    ribbon('book-open', t('Apri la Bibbia'), () => this.openReader());
+    ribbon('book-open', t('Open the Bible'), () => this.openReader());
     this.addSettingTab(new BibleSettingTab(this.app, this));
     // Lingua cambiata nelle impostazioni: le viste aperte si ricreano coi testi nuovi (i comandi cambiano al prossimo avvio).
     this.registerEvent(this.app.workspace.on('lampada:language', () => this.reopenViews()));
 
-    this.addCommand({ id: 'open', name: t('Apri la Bibbia'), callback: () => this.openReader() });
-    this.addCommand({ id: 'open-tab', name: t('Apri la Bibbia in una scheda'), callback: () => this.openReader(null, 'tab') });
-    this.addCommand({ id: 'open-sidebar', name: t('Apri la Bibbia nella barra laterale destra'), callback: () => this.openReader(null, 'right') });
-    this.addCommand({ id: 'open-left', name: t('Apri la Bibbia nella barra laterale sinistra'), callback: () => this.openReader(null, 'left') });
+    this.addCommand({ id: 'open', name: t('Open the Bible'), callback: () => this.openReader() });
+    this.addCommand({ id: 'open-tab', name: t('Open the Bible in a tab'), callback: () => this.openReader(null, 'tab') });
+    this.addCommand({ id: 'open-sidebar', name: t('Open the Bible in the right sidebar'), callback: () => this.openReader(null, 'right') });
+    this.addCommand({ id: 'open-left', name: t('Open the Bible in the left sidebar'), callback: () => this.openReader(null, 'left') });
     this.addCommand({
       id: 'goto',
-      name: t('Vai a riferimento…'),
+      name: t('Go to reference…'),
       callback: () => new GotoModal(this, (ref) => this.openReader(ref)).open(),
     });
-    this.addCommand({ id: 'search', name: t('Cerca o chiedi (Bibbia, pubblicazioni, paragrafi, SCRABB, note, AI)…'), callback: () => this.openSearch() });
+    this.addCommand({ id: 'search', name: t('Search or ask (Bible, publications, paragraphs, SCRABB, notes, AI)…'), callback: () => this.openSearch() });
     const viewCmd = (id, name, fn) =>
       this.addCommand({
         id,
@@ -221,11 +221,11 @@ class LampadaPlugin extends Plugin {
           return true;
         },
       });
-    viewCmd('next-chapter', t('Capitolo successivo'), (v) => v.stepChapter(1));
-    viewCmd('prev-chapter', t('Capitolo precedente'), (v) => v.stepChapter(-1));
+    viewCmd('next-chapter', t('Next chapter'), (v) => v.stepChapter(1));
+    viewCmd('prev-chapter', t('Previous chapter'), (v) => v.stepChapter(-1));
     this.addCommand({
       id: 'back',
-      name: t('Indietro'),
+      name: t('Back'),
       checkCallback: (checking) => {
         const shell = this.app.workspace.getActiveViewOfType(LampadaView);
         const view = shell || this.activeBible();
@@ -236,7 +236,7 @@ class LampadaPlugin extends Plugin {
     });
     this.addCommand({
       id: 'open-current-file',
-      name: t('Apri il file corrente nel lettore'),
+      name: t('Open the current file in the reader'),
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         const ref = file && this.bible.loadPromise ? this.bible.refFromFile(file) : null;
@@ -248,17 +248,17 @@ class LampadaPlugin extends Plugin {
 
     this.addCommand({
       id: 'convert-refs',
-      name: t('Converti i riferimenti biblici in link (riga o selezione)'),
+      name: t('Convert Bible references to links (line or selection)'),
       editorCallback: (editor) => this.convertRefs(editor, false),
     });
     this.addCommand({
       id: 'convert-refs-note',
-      name: t('Converti tutti i riferimenti biblici della nota in link'),
+      name: t('Convert all Bible references in the note to links'),
       editorCallback: (editor) => this.convertRefs(editor, true),
     });
     this.addCommand({
       id: 'insert-verse',
-      name: t('Inserisci versetto…'),
+      name: t('Insert verse…'),
       editorCallback: (editor) =>
         new GotoModal(this, async (ref) => {
           if (!ref.chapter) return;
@@ -272,21 +272,21 @@ class LampadaPlugin extends Plugin {
     });
     this.addCommand({
       id: 'open-ref-at-cursor',
-      name: t('Apri nel lettore il riferimento sotto il cursore'),
+      name: t('Open the reference under the cursor in the reader'),
       editorCallback: async (editor) => {
         await this.bible.ensureLoaded();
         const cur = editor.getCursor();
         const hits = this.bible.scanLine(editor.getLine(cur.line), true);
         const hit = hits.find((h) => cur.ch >= h.start && cur.ch <= h.end) || hits[0];
         if (hit) this.openReader(hit.ref);
-        else new Notice(t('Nessun riferimento biblico in questa riga.'));
+        else new Notice(t('No Bible reference on this line.'));
       },
     });
-    this.addCommand({ id: 'import-jwlibrary', name: t('Importa backup JW Library®…'), callback: () => new JwlImportModal(this).open() });
-    this.addCommand({ id: 'export-jwlibrary', name: t('Esporta backup JW Library®…'), callback: () => new JwlExportModal(this).open() });
+    this.addCommand({ id: 'import-jwlibrary', name: t('Import JW Library® backup…'), callback: () => new JwlImportModal(this).open() });
+    this.addCommand({ id: 'export-jwlibrary', name: t('Export JW Library® backup…'), callback: () => new JwlExportModal(this).open() });
     this.addCommand({
       id: 'note-refs',
-      name: t('Mostra i versetti citati in questa nota'),
+      name: t('Show the verses cited in this note'),
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();
         if (!file || file.extension !== 'md') return false;
@@ -303,9 +303,9 @@ class LampadaPlugin extends Plugin {
       for (const leaf of this.app.workspace.getLeavesOfType('empty')) {
         const list = leaf.view.containerEl.querySelector('.empty-state-action-list');
         if (!list || list.querySelector('.lmp-empty-open')) continue;
-        const b = createDiv({ cls: 'text-icon-button tappable mod-pill empty-state-action lmp-empty-open', attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri Lampada') } });
+        const b = createDiv({ cls: 'text-icon-button tappable mod-pill empty-state-action lmp-empty-open', attr: { role: 'button', tabindex: '0', 'aria-label': t('Open Lampada') } });
         setIcon(b.createSpan('text-button-icon'), 'lamp');
-        b.createSpan({ cls: 'text-button-label', text: t('Apri Lampada') });
+        b.createSpan({ cls: 'text-button-label', text: t('Open Lampada') });
         const open = async () => {
           await this.openApp();
           if (leaf.view.getViewType() === 'empty') leaf.detach(); // Lampada si è aperta altrove (vista unica spenta)
@@ -321,7 +321,7 @@ class LampadaPlugin extends Plugin {
     this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.checkNewIssues().catch(() => null), Platform.isMobile ? 15000 : 8000));
     // Dopo un aggiornamento: le novità (CHANGELOG.md), una volta per versione.
     this.app.workspace.onLayoutReady(() =>
-      window.setTimeout(() => newsAfterUpdate(this, CHANGELOG, t('Novità di Lampada'), this.settings, () => this.saveAll(false), this.firstRun).catch(() => null), 1500)
+      window.setTimeout(() => newsAfterUpdate(this, CHANGELOG, t('What\'s new in Lampada'), this.settings, () => this.saveAll(false), this.firstRun).catch(() => null), 1500)
     );
     autoUpdateWebViewer(this);
     this.registerEvent(this.app.workspace.on('layout-change', emptyTabs));
@@ -377,7 +377,7 @@ class LampadaPlugin extends Plugin {
         if (!(file instanceof TFile) || !file.path.startsWith(this.bible.bibleFolder + '/')) return;
         menu.addItem((item) =>
           item
-            .setTitle(t('Apri nel lettore Bibbia'))
+            .setTitle(t('Open in the Bible reader'))
             .setIcon('book-open')
             .onClick(async () => {
               await this.bible.ensureLoaded();
@@ -1088,7 +1088,7 @@ class LampadaPlugin extends Plugin {
    * Da chiamare dopo aver aggiunto o cambiato file in .lampada/, es. da un importatore: plugins.lampada.refresh().
    */
   /**
-   * Lingua delle pubblicazioni (codice del sito: I, E…): ogni lingua ha la sua biblioteca (costanti.js, langRoot). Le viste
+   * Lingua delle pubblicazioni (codice del sito: I, E…): ogni lingua ha la sua biblioteca (constants.js, langRoot). Le viste
    * restano aperte e si ridisegnano sulla stessa pagina (la cronologia resta); evidenziazioni della nuova lingua.
    */
   async setPubLang(code) {
@@ -1224,7 +1224,7 @@ class LampadaPlugin extends Plugin {
     await this.scrabb.ensure();
     const sel = editor.getSelection();
     const insert = (name) => editor.replaceSelection(sel ? `[[${name}|${sel}]]` : `[[${name}]]`);
-    new ScrabbPickModal(this, { placeholder: sel ? t('Collega «{testo}» a…', { testo: sel.slice(0, 40) }) : t('Collega a una scheda SCRABB…'), allowCreate: true }, (e) => {
+    new ScrabbPickModal(this, { placeholder: sel ? t('Link “{testo}” to…', { testo: sel.slice(0, 40) }) : t('Link to a SCRABB card…'), allowCreate: true }, (e) => {
       if (e.create) new ScrabbNewModal(this, { name: e.name, tipo: 'principio' }, (f) => insert(f.basename)).open();
       else insert(e.name);
     }).open();
@@ -1258,7 +1258,7 @@ class LampadaPlugin extends Plugin {
       const body = `${sel.split('\n').map((l) => `> ${l}`).join('\n')}\n\nFonte: ${source}`;
       new ScrabbNewModal(this, { tipo, links: [principle, ...people], versetti: versetti.join('; '), body }).open();
     };
-    const question = tipo === 'illustrazione' ? t('Quale principio fa capire questa illustrazione?') : t('Quale principio mostra questo modello?');
+    const question = tipo === 'illustrazione' ? t('Which principle does this illustration explain?') : t('Which principle does this example show?');
     new ScrabbPickModal(this, { types: SCRABB_TEACHINGS, placeholder: question, allowCreate: true }, async (e) => {
       if (e.create) await this.scrabb.create({ name: e.name, tipo: 'principio' });
       make(e.name);
@@ -1278,7 +1278,7 @@ class LampadaPlugin extends Plugin {
       const lines = [`> [!tip] Illustrazione: [[${name}]]`, ...(text ? text.split('\n').map((l) => `> ${l}`) : [])];
       editor.replaceSelection(`${lines.join('\n')}\n`);
     };
-    new ScrabbPickModal(this, { types: ['illustrazione'], placeholder: t('Quale illustrazione? (accanto: quante volte e quando l’hai usata)'), allowCreate: true }, (e) => {
+    new ScrabbPickModal(this, { types: ['illustrazione'], placeholder: t('Which illustration? (next to it: how many times and when you used it)'), allowCreate: true }, (e) => {
       if (e.create) new ScrabbNewModal(this, { name: e.name, tipo: 'illustrazione' }, (f) => insert(f.basename, null)).open();
       else insert(e.name, e.file);
     }).open();
@@ -1430,7 +1430,7 @@ class LampadaPlugin extends Plugin {
     const path = view.file && view.file.path;
     const isCard = !!(path && this.scrabb && this.scrabb.ready && this.scrabb.get(path));
     if (isCard && !view.lmpScrabbAction) {
-      view.lmpScrabbAction = view.addAction('waypoints', t('Apri la scheda in SCRABB'), () => view.file && this.showInScrabb(view.file.path));
+      view.lmpScrabbAction = view.addAction('waypoints', t('Open the card in SCRABB'), () => view.file && this.showInScrabb(view.file.path));
       view.lmpScrabbAction.addClass('lmp-scrabb-action');
     }
     if (view.lmpScrabbAction) view.lmpScrabbAction.toggle(isCard);
@@ -1557,7 +1557,7 @@ class LampadaPlugin extends Plugin {
       const par = /\^p(\d+)/.exec(subpath || '');
       if (d) return this.openLibraryDoc(d, par ? +par[1] : undefined);
       if (file.extension !== 'md') return window.open(fileSrc(this.app, file));
-      return new Notice(t('Questo file si apre solo dentro Lampada'));
+      return new Notice(t('This file only opens inside Lampada'));
     }
     const leaf = this.app.workspace.getLeaf(mode === 'split' ? 'split' : 'tab');
     await leaf.openFile(file, subpath ? { eState: { subpath } } : undefined);
@@ -1755,7 +1755,7 @@ class LampadaPlugin extends Plugin {
       this.bmTomb[bookmarkKey(place)] = Date.now();
     } else this.bookmarks.push({ ...place, created: Date.now(), t: Date.now() });
     this.requestSave(true);
-    new Notice(existing ? t('Segnalibro rimosso') : t('Segnalibro aggiunto'));
+    new Notice(existing ? t('Bookmark removed') : t('Bookmark added'));
   }
 
   /** Aperti di recente (capitoli della Bibbia e documenti), su questo dispositivo. */
@@ -1782,14 +1782,14 @@ class LampadaPlugin extends Plugin {
       return this.bible.byNum && this.bible.byNum.get(p.book) && {
         icon: 'book-open',
         title: this.bible.refLabel(p),
-        sub: t('Bibbia'),
+        sub: t('Bible'),
         open: () => this.openReader({ book: p.book, chapter: p.chapter, verse: p.verse }),
       };
     };
     const strip = (title, items, kind) => {
       const head = el.createDiv('lmp-strip-head');
       head.createEl('h4', { cls: 'lmp-section-title', text: title });
-      const all = head.createEl('button', { cls: 'lmp-strip-all', text: t('Tutti') });
+      const all = head.createEl('button', { cls: 'lmp-strip-all', text: t('All') });
       all.addEventListener('click', () => new PlacesModal(this, null, kind).open());
       const row = el.createDiv('lmp-strip');
       for (const [, x] of items) {
@@ -1807,7 +1807,7 @@ class LampadaPlugin extends Plugin {
       el.createEl('h4', { cls: 'lmp-section-title', text: title });
       // Due colonne: Bibbia e pubblicazioni (una sotto l'altra quando non c'è posto)
       const cols = el.createDiv('lmp-places-cols');
-      for (const [label, part] of [[t('Bibbia'), items.filter(([p]) => !p.doc)], [t('Pubblicazioni'), items.filter(([p]) => p.doc)]]) {
+      for (const [label, part] of [[t('Bible'), items.filter(([p]) => !p.doc)], [t('Publications'), items.filter(([p]) => p.doc)]]) {
         if (!part.length) continue;
         const col = cols.createDiv('lmp-places-col');
         col.createDiv({ cls: 'lmp-places-col-head', text: label });
@@ -1826,7 +1826,7 @@ class LampadaPlugin extends Plugin {
           x.open();
         });
         if (!removable) continue;
-        const del = row.createEl('button', { cls: 'clickable-icon lmp-place-remove', attr: { 'aria-label': t('Rimuovi segnalibro') } });
+        const del = row.createEl('button', { cls: 'clickable-icon lmp-place-remove', attr: { 'aria-label': t('Remove bookmark') } });
         setIcon(del, 'x');
         del.addEventListener('click', (evt) => {
           evt.stopPropagation();
@@ -1835,13 +1835,13 @@ class LampadaPlugin extends Plugin {
         });
       }
     };
-    section(t('Segnalibri'), [...this.bookmarks].sort((a, b) => (b.created || 0) - (a.created || 0)), true, 'bookmarks');
-    section(t('Aperti di recente'), this.ui.recent || [], false, 'recent');
+    section(t('Bookmarks'), [...this.bookmarks].sort((a, b) => (b.created || 0) - (a.created || 0)), true, 'bookmarks');
+    section(t('Recently opened'), this.ui.recent || [], false, 'recent');
   }
 
   /** Tutte le novità (CHANGELOG.md). */
   showNews() {
-    new NewsModal(this.app, t('Novità di Lampada'), newsBetween(CHANGELOG)).open();
+    new NewsModal(this.app, t('What\'s new in Lampada'), newsBetween(CHANGELOG)).open();
   }
 
   notePath(book, chapter, verse) {
@@ -1850,7 +1850,7 @@ class LampadaPlugin extends Plugin {
 
   /**
    * File delle note di un versetto: col nome nella lingua della Bibbia aperta, altrimenti per codice ("codice" nelle
-   * proprietà, testo.js verseCode). Come in JW Library la nota resta sul versetto in ogni lingua: "Giovanni 3-16.md"
+   * proprietà, text.js verseCode). Come in JW Library la nota resta sul versetto in ogni lingua: "Giovanni 3-16.md"
    * si trova anche leggendo John 3.
    */
   verseNoteFile(book, chapter, verse) {
@@ -2072,11 +2072,11 @@ class LampadaPlugin extends Plugin {
         return line;
       });
     if (!count) {
-      new Notice(t('Nessun riferimento da convertire.'));
+      new Notice(t('No references to convert.'));
       return;
     }
     editor.replaceRange(out.join('\n'), from, to);
-    new Notice(count === 1 ? t('1 riferimento convertito in link') : t('{n} riferimenti convertiti in link', { n: count }));
+    new Notice(count === 1 ? t('1 reference converted to a link') : t('{n} references converted to links', { n: count }));
   }
 
   async showNoteRefs(file) {
@@ -2230,9 +2230,9 @@ class LampadaPlugin extends Plugin {
         fn();
       });
     };
-    act(t('Apri in Lampada'), () => this.openReader(info.ref));
+    act(t('Open in Lampada'), () => this.openReader(info.ref));
     act('JW Library®', () => this.openInJwLibrary(info.ref));
-    if (info.deep) act(t('Approfondisci'), info.deep);
+    if (info.deep) act(t('Dig deeper'), info.deep);
 
     const r = info.el.getBoundingClientRect();
     card.show();
@@ -2249,7 +2249,7 @@ class LampadaPlugin extends Plugin {
       if (!verses.length) verses = [1, 2, 3].filter((v) => data.verseLines.has(v));
       fillVerses(this, body, data, info.ref, verses, { max: 900 });
     } catch (e) {
-      body.setText(t('Testo non disponibile.'));
+      body.setText(t('Text not available.'));
     }
     const h = card.offsetHeight;
     if (below + h > window.innerHeight - 8) card.style.top = `${Math.max(8, r.top - h - 8)}px`;
@@ -2259,11 +2259,11 @@ class LampadaPlugin extends Plugin {
     const view = this.lastMarkdownView;
     const stillOpen = view && this.app.workspace.getLeavesOfType('markdown').some((l) => l.view === view);
     if (!stillOpen || !view.editor) {
-      new Notice(t('Apri prima una nota in cui inserire il versetto.'));
+      new Notice(t('First open a note to insert the verse into.'));
       return;
     }
     view.editor.replaceSelection(this.fillTemplate(info));
-    new Notice(t('Inserito in {nota}', { nota: view.file ? view.file.basename : t('nota') }));
+    new Notice(t('Inserted into {nota}', { nota: view.file ? view.file.basename : t('note') }));
   }
 }
 

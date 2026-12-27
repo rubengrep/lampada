@@ -1,6 +1,6 @@
 /* Dati in più dagli EPUB importati: campi "La tua risposta", testi delle immagini, programma dell'adunanza.
    Non sovrascrive mai i dati già presenti (vengono da fonti più complete). Niente rete. */
-import { parseMeetingHtml, weekStartFromLabel } from './biblioteca-dati.js';
+import { parseMeetingHtml, weekStartFromLabel } from './library-data.js';
 
 async function saveJson(plugin, path, data) {
   const a = plugin.app.vault.adapter;

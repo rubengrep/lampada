@@ -4,7 +4,7 @@
  * (WEB_FILE) e la riscarica quando cambia la versione del plugin: la sincronizzazione la porta, per esempio, su OneDrive.
  */
 import { Notice, Platform, requestUrl } from 'obsidian';
-import { t } from './lingua.js';
+import { t } from './i18n.js';
 
 const WEB_FILE = 'Lampada.html';
 const webUrl = (v) => `https://github.com/rubengrep/lampada-web/releases/download/${v}/lampada.html`;
@@ -21,7 +21,7 @@ async function updateWebViewer(plugin, force = false, get = requestUrl) {
   const r = await get({ url: webUrl(v), throw: false });
   // La pagina web di una versione nuova arriva qualche ora dopo il plugin: si riprova al prossimo avvio.
   if (r.status !== 200) {
-    if (force) new Notice(t('La pagina web di Lampada {v} non è ancora pronta: riprova più tardi.', { v }));
+    if (force) new Notice(t('The web page for Lampada {v} isn\'t ready yet: try again later.', { v }));
     return false;
   }
   await a.writeBinary(WEB_FILE, r.arrayBuffer);
@@ -41,9 +41,9 @@ function autoUpdateWebViewer(plugin) {
 /** Dal comando e dalle impostazioni: aggiorna subito e dice com'è andata. */
 async function updateWebViewerNow(plugin) {
   try {
-    if (await updateWebViewer(plugin, true)) new Notice(t('{file} aggiornato (versione {v}).', { file: WEB_FILE, v: plugin.manifest.version }));
+    if (await updateWebViewer(plugin, true)) new Notice(t('{file} updated (version {v}).', { file: WEB_FILE, v: plugin.manifest.version }));
   } catch (e) {
-    new Notice(t('Pagina web non scaricata: {msg}', { msg: e.message }));
+    new Notice(t('Web page not downloaded: {msg}', { msg: e.message }));
   }
 }
 

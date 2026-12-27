@@ -3,7 +3,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { carica } = require('./obsidian-finto');
+const { carica } = require('./fake-obsidian');
 const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, langOfMeps, mepsOf } = carica(process.argv[2])._test;
 
 // Titolo lungo: all'importazione si taglia a 160 caratteri; se il taglio finisce con uno spazio, all'esportazione

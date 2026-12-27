@@ -1,7 +1,7 @@
 // Dati in più dagli EPUB: campi risposta, testi delle immagini, programma dell'adunanza e regola delle fonti.
 const assert = require('assert');
-const { carica } = require('./obsidian-finto');
-global.DOMParser = require('./dom-finto').DOMParser;
+const { carica } = require('./fake-obsidian');
+global.DOMParser = require('./fake-dom').DOMParser;
 const { epubExtras, weekStartFromLabel } = carica(process.argv[2])._test;
 
 const doc = (id, body) => `<?xml version="1.0" encoding="utf-8" ?>

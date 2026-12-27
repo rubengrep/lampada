@@ -1,7 +1,7 @@
 // Chiedi alla biblioteca: conversazioni salvate (un file ciascuna), elenco dalla più recente, gruppi per data,
 // e una conversazione ripresa che manda al modello le domande e risposte di prima.
 const assert = require('assert');
-const { carica, obsidian } = require('./obsidian-finto');
+const { carica, obsidian } = require('./fake-obsidian');
 const { _test } = carica();
 const { saveChat, listChats, chatGroup, askLibrary } = _test;
 

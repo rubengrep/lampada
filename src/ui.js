@@ -1,12 +1,12 @@
 import { Menu, Modal, Notice, Scope, setIcon, Platform, normalizePath } from 'obsidian';
-import { fillPar } from './citazioni.js';
-import { jwlTag } from './jwl-formati.js';
-import { newGuid } from './testo.js';
-import { CITE_CATEGORIES, CITE_PERIODICALS, issueLabel, jwFinderUrl } from './biblioteca-dati.js';
+import { fillPar } from './quotes.js';
+import { jwlTag } from './jwl-formats.js';
+import { newGuid } from './text.js';
+import { CITE_CATEGORIES, CITE_PERIODICALS, issueLabel, jwFinderUrl } from './library-data.js';
 import { renderMd } from './file.js';
-import { JW_LANGS, compare, t } from './lingua.js';
-import { BIBLE_LANGS } from './bibbia-epub.js';
-import { langRoot } from './costanti.js';
+import { JW_LANGS, compare, t, tLabel } from './i18n.js';
+import { BIBLE_LANGS } from './bible-epub.js';
+import { langRoot } from './constants.js';
 
 /** Obsidian 1.16 sul telefono con l'interfaccia nativa: intestazione, barra e menu sono di iOS/Android (classe sul body). */
 const nativeChrome = () => Platform.isPhone && document.body.hasClass('has-native-chrome');
@@ -20,7 +20,7 @@ function paneResizer(view) {
   const { bodyEl, paneEl, plugin } = view;
   const apply = (w) => (w ? bodyEl.style.setProperty('--lmp-pane-w', `${w}px`) : bodyEl.style.removeProperty('--lmp-pane-w'));
   apply(plugin.settings.paneWidth);
-  const grip = createDiv({ cls: 'lmp-pane-resizer', attr: { 'aria-label': t('Trascina per cambiare la larghezza') } });
+  const grip = createDiv({ cls: 'lmp-pane-resizer', attr: { 'aria-label': t('Drag to change the width') } });
   bodyEl.insertBefore(grip, paneEl);
   grip.dataset.ignoreSwipe = 'true';
   let w = 0;
@@ -134,7 +134,7 @@ function viewKeys(view, keys) {
 
 /** Pulsante della modalità app (nasconde l'interfaccia di Obsidian intorno al guscio). */
 function addAppToggle(parent, plugin, cls = 'lmp-tb-btn clickable-icon') {
-  const b = parent.createEl('button', { cls: `${cls} lmp-app-toggle`, attr: { 'aria-label': t('Modalità app (nasconde Obsidian)') } });
+  const b = parent.createEl('button', { cls: `${cls} lmp-app-toggle`, attr: { 'aria-label': t('App mode (hides Obsidian)') } });
   setIcon(b, plugin.ui.appMode ? 'minimize-2' : 'maximize-2');
   b.toggleClass('is-active', !!plugin.ui.appMode);
   b.addEventListener('click', () => plugin.toggleAppMode());
@@ -146,9 +146,9 @@ function addViewSwitch(tb, plugin, current, goHome, shell) {
   // Sul tablet e sul telefono un tocco qui (vicino al bordo sinistro) apriva la barra laterale di Obsidian come uno swipe:
   // data-ignore-swipe è il segnale con cui Obsidian salta il gesto (lo usa anche lui per cursori e maniglie).
   tb.dataset.ignoreSwipe = 'true';
-  const sw = tb.createDiv({ cls: 'lmp-switch', attr: { role: 'group', 'aria-label': t('Bibbia, Biblioteca o SCRABB') } });
+  const sw = tb.createDiv({ cls: 'lmp-switch', attr: { role: 'group', 'aria-label': t('Bible, Library or SCRABB') } });
   for (const [id, icon, name, open] of AREAS) {
-    const text = t(name);
+    const text = tLabel(name);
     const on = id === current;
     const b = sw.createEl('button', { cls: `lmp-switch-btn${on ? ' is-active' : ''}`, attr: { 'aria-pressed': String(on), 'aria-label': text } });
     setIcon(b.createSpan('lmp-switch-icon'), icon);
@@ -161,11 +161,11 @@ function addViewSwitch(tb, plugin, current, goHome, shell) {
 
 /** Sul telefono (barra nascosta): una sola azione "Vai a…" con lo stesso elenco del selettore. */
 function addGoToAction(view, current, goHome) {
-  view.addAction('compass', t('Vai a…'), (evt) => {
+  view.addAction('compass', t('Go to…'), (evt) => {
     const menu = new Menu();
     for (const [id, icon, name, open] of AREAS) {
-      const text = t(name);
-      menu.addItem((it) => it.setTitle(id === current ? `${text} · ${t('inizio')}` : text).setIcon(icon).setChecked(id === current)
+      const text = tLabel(name);
+      menu.addItem((it) => it.setTitle(id === current ? `${text} · ${t('start')}` : text).setIcon(icon).setChecked(id === current)
         .onClick(id === current ? goHome : () => open(view.plugin)));
     }
     menu.showAtMouseEvent(evt);
@@ -182,10 +182,10 @@ class PlacesModal extends Modal {
   }
 
   onOpen() {
-    this.titleEl.setText(t({ bookmarks: 'Segnalibri', recent: 'Aperti di recente' }[this.kind] || 'Segnalibri e recenti'));
+    this.titleEl.setText(tLabel({ bookmarks: 'Segnalibri', recent: 'Aperti di recente' }[this.kind] || 'Segnalibri e recenti'));
     if (this.here && this.kind !== 'recent') {
       const has = this.plugin.findBookmark(this.here.place);
-      const b = this.contentEl.createEl('button', { cls: has ? 'lmp-place-here' : 'lmp-place-here mod-cta', text: `${has ? t('Rimuovi il segnalibro') : t('Aggiungi segnalibro')}: ${this.here.label}` });
+      const b = this.contentEl.createEl('button', { cls: has ? 'lmp-place-here' : 'lmp-place-here mod-cta', text: `${has ? t('Remove the bookmark') : t('Add bookmark')}: ${this.here.label}` });
       setIcon(b.createSpan({ cls: 'lmp-place-here-icon', prepend: true }), has ? 'bookmark-minus' : 'bookmark-plus');
       b.addEventListener('click', () => {
         this.plugin.toggleBookmark(this.here.place);
@@ -194,7 +194,7 @@ class PlacesModal extends Modal {
     }
     const list = this.contentEl.createDiv();
     this.plugin.renderPlaces(list, () => this.close(), false, this.kind).then(() => {
-      if (!list.childElementCount) list.createDiv({ cls: 'lmp-empty', text: this.kind === 'recent' ? t('Ancora niente.') : t('Nessun segnalibro.') });
+      if (!list.childElementCount) list.createDiv({ cls: 'lmp-empty', text: this.kind === 'recent' ? t('Nothing yet.') : t('No bookmarks.') });
     });
   }
 
@@ -234,7 +234,7 @@ async function renderCitedIn(plugin, el, md, sourcePath, comp) {
     const det = el.createEl('details', { cls: 'lmp-cite-cat' });
     det.open = keys.length === 1 || !!open[cat];
     const sum = det.createEl('summary');
-    sum.createSpan({ cls: 'lmp-cite-cat-name', text: t(labels.get(cat) || cat) });
+    sum.createSpan({ cls: 'lmp-cite-cat-name', text: tLabel(labels.get(cat) || cat) });
     sum.createSpan({ cls: 'lmp-cite-cat-n', text: String(items.length) });
     const body = det.createDiv('lmp-md lmp-cite-pub-list');
     let rendered = false;
@@ -248,7 +248,7 @@ async function renderCitedIn(plugin, el, md, sourcePath, comp) {
       if (many) lis.forEach((li, i) => items[i] && items[i].pub && li.prepend(createDiv({ cls: 'lmp-cite-src', text: items[i].pub })));
       if (lis.length > SHOW + 3) {
         lis.slice(SHOW).forEach((li) => li.hide());
-        const b = body.createEl('button', { cls: 'lmp-small-btn lmp-show-more', text: t('Mostra tutti ({n})', { n: lis.length }) });
+        const b = body.createEl('button', { cls: 'lmp-small-btn lmp-show-more', text: t('Show all ({n})', { n: lis.length }) });
         b.addEventListener('click', () => {
           lis.forEach((li) => li.show());
           b.remove();
@@ -292,7 +292,7 @@ function renderNoteCites(plugin, sec, cites, openAt) {
     for (const e of list.slice(0, 6)) box.createDiv({ cls: 'lmp-cite-snippet', text: e.snippet || '…' }).addEventListener('click', (evt) => openAt(file, e.line, evt));
   });
   if (more.length) {
-    const b = sec.createEl('button', { cls: 'lmp-small-btn lmp-show-more', text: t('Mostra tutte ({n})', { n: files.length }) });
+    const b = sec.createEl('button', { cls: 'lmp-small-btn lmp-show-more', text: t('Show all ({n})##f', { n: files.length }) });
     b.addEventListener('click', () => {
       more.forEach((x) => x.show());
       b.remove();
@@ -320,9 +320,9 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = 
   el.createDiv({ cls: 'lmp-pop-title', text: `${d.pub.title}${d.issue && d.issue !== 'altro' ? ` · ${issueLabel(d.issue)}` : ''}` });
   el.createDiv({ cls: 'lmp-cite-pop-doc', text: d.title });
   if (cited.missing) {
-    el.createDiv({ cls: 'lmp-cite-pop-par', text: t('Nella biblioteca c’è solo un estratto di questo documento, senza il punto citato.') });
+    el.createDiv({ cls: 'lmp-cite-pop-par', text: t('The library only has an excerpt of this document, without the cited part.') });
     const url = jwFinderUrl(plugin.settings, d.id, pars[0]);
-    el.createDiv('lmp-cite-pop-actions').createEl('button', { cls: 'mod-cta', text: t('Apri su jw.org') }).addEventListener('click', () => window.open(url));
+    el.createDiv('lmp-cite-pop-actions').createEl('button', { cls: 'mod-cta', text: t('Open on jw.org') }).addEventListener('click', () => window.open(url));
     return;
   }
   if (cited.pars.length) pars = cited.pars;
@@ -331,12 +331,12 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = 
   const queue = [...pars, ...all.slice(all.indexOf(pars[pars.length - 1]) + 1).filter((p) => !pars.includes(p))];
   const list = el.createDiv('lmp-cite-pop-list');
   const row = async (p) => {
-    const b = list.createDiv({ cls: 'lmp-cite-pop-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Apri al paragrafo {n}', { n: p }) } });
+    const b = list.createDiv({ cls: 'lmp-cite-pop-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Open at paragraph {n}', { n: p }) } });
     b.createSpan({ cls: 'lmp-cite-pop-n', text: `¶${p} ` });
     const txt = b.createSpan();
     if (!(await fillPar(plugin, txt, d, p))) {
       if (!pars.includes(p)) return b.remove(), false;
-      txt.setText(t('Testo del paragrafo non trovato.'));
+      txt.setText(t('Paragraph text not found.'));
     }
     b.addEventListener('click', () => open(p));
     b.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open(p)));
@@ -346,9 +346,9 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = 
     while (n > 0 && queue.length) if (await row(queue.shift())) n--;
   };
   await more(pars.length ? Math.min(pars.length, STEP) : STEP);
-  if (!list.childElementCount) list.createDiv({ cls: 'lmp-empty', text: t('Testo non trovato.') });
+  if (!list.childElementCount) list.createDiv({ cls: 'lmp-empty', text: t('Text not found.') });
   if (queue.length) {
-    const b = el.createEl('button', { cls: 'lmp-small-btn lmp-cite-pop-next', text: t('Continua a leggere') });
+    const b = el.createEl('button', { cls: 'lmp-small-btn lmp-cite-pop-next', text: t('Continue reading') });
     b.addEventListener('click', async () => {
       b.disabled = true;
       await more(STEP);
@@ -358,11 +358,11 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = 
     });
   }
   const bar = el.createDiv('lmp-cite-pop-actions');
-  bar.createEl('button', { text: t('Nuova scheda di Lampada') }).addEventListener('click', () => {
+  bar.createEl('button', { text: t('New Lampada tab') }).addEventListener('click', () => {
     close();
     plugin.openLibraryDocInNewTab(d, pars[0]);
   });
-  bar.createEl('button', { cls: 'mod-cta', text: t('Apri qui') }).addEventListener('click', () => open(pars[0]));
+  bar.createEl('button', { cls: 'mod-cta', text: t('Open here') }).addEventListener('click', () => open(pars[0]));
 }
 
 /** La stessa anteprima in una finestra (Biblioteca, dove non c'è il popup della Bibbia). */
@@ -400,7 +400,7 @@ const langName = (code) => (BIBLE_LANGS.find(([c]) => c === code) || [code, code
  */
 function pubLangButton(plugin, parent, onClick) {
   const cur = plugin.settings.bibleLang || 'I';
-  const b = parent.createEl('button', { cls: 'lmp-lang-btn', attr: { 'aria-label': t('Lingua delle pubblicazioni: {lingua}', { lingua: langName(cur) }) } });
+  const b = parent.createEl('button', { cls: 'lmp-lang-btn', attr: { 'aria-label': t('Publication language: {lingua}', { lingua: langName(cur) }) } });
   setIcon(b.createSpan('lmp-lang-btn-icon'), 'languages');
   b.createSpan({ text: (JW_LANGS[cur] || cur).toUpperCase() });
   if (onClick) {
@@ -420,7 +420,7 @@ async function pubLangItems(plugin, menu) {
   const cur = plugin.settings.bibleLang || 'I';
   const ready = await Promise.all(BIBLE_LANGS.map(([code]) => (code === cur ? true : hasBibleIn(plugin, code))));
   BIBLE_LANGS.forEach(([code, name], i) =>
-    menu.addItem((it) => it.setTitle(ready[i] ? name : t('{lingua} · da scaricare', { lingua: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)))
+    menu.addItem((it) => it.setTitle(ready[i] ? name : t('{lingua} · not downloaded', { lingua: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)))
   );
 }
 
@@ -464,9 +464,9 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
   if (caption || alt) {
     const texts = bg.createDiv('lmp-imgview-cap');
     if (caption) texts.createDiv({ cls: 'lmp-imgview-caption', text: caption });
-    if (alt) texts.createDiv({ cls: 'lmp-imgview-alt', text: alt, attr: { 'data-label': t("Descrizione dell'immagine") } });
+    if (alt) texts.createDiv({ cls: 'lmp-imgview-alt', text: alt, attr: { 'data-label': t('Image description') } });
   }
-  const closeBtn = bg.createEl('button', { cls: 'lmp-imgview-close clickable-icon', attr: { 'aria-label': t('Chiudi') } });
+  const closeBtn = bg.createEl('button', { cls: 'lmp-imgview-close clickable-icon', attr: { 'aria-label': t('Close') } });
   setIcon(closeBtn, 'x');
   let s = 1, x = 0, y = 0;
   const apply = () => {
@@ -561,9 +561,9 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   const form = createDiv('lmp-note-form');
   if (before) container.insertBefore(form, before);
   else container.appendChild(form);
-  const title = form.createEl('input', { type: 'text', cls: 'lmp-note-title-input', attr: { placeholder: t('Titolo') } });
+  const title = form.createEl('input', { type: 'text', cls: 'lmp-note-title-input', attr: { placeholder: t('Title') } });
   title.value = initial.title && initial.title !== 'Nota' ? initial.title : '';
-  const body = form.createEl('textarea', { cls: 'lmp-note-body-input', attr: { placeholder: t('Scrivi la nota…'), rows: '5' } });
+  const body = form.createEl('textarea', { cls: 'lmp-note-body-input', attr: { placeholder: t('Write the note…'), rows: '5' } });
   body.value = initial.content || '';
   const grow = () => {
     body.style.height = 'auto';
@@ -575,7 +575,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   const tagsRow = form.createDiv('lmp-note-tags');
   const chips = tagsRow.createDiv('lmp-tag-chips');
   const listId = `lmp-tags-${Date.now()}`;
-  const tagInput = tagsRow.createEl('input', { type: 'text', cls: 'lmp-note-tag-input', attr: { placeholder: t('+ Etichetta'), list: listId } });
+  const tagInput = tagsRow.createEl('input', { type: 'text', cls: 'lmp-note-tag-input', attr: { placeholder: t('+ Tag'), list: listId } });
   const datalist = tagsRow.createEl('datalist', { attr: { id: listId } });
   for (const label of [...new Set(Object.values(plugin.tagNames || {}))].sort((a, b) => compare(a, b))) datalist.createEl('option', { attr: { value: label } });
   const drawChips = () => {
@@ -612,14 +612,14 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   const buttons = form.createDiv('lmp-note-form-buttons');
   // Nota già salvata: Elimina, con un secondo tocco di conferma (niente finestra: va bene anche sul telefono)
   if (initial.guid && onDelete) {
-    const del = buttons.createEl('button', { cls: 'mod-warning lmp-note-delete', text: t('Elimina') });
+    const del = buttons.createEl('button', { cls: 'mod-warning lmp-note-delete', text: t('Delete') });
     let armed = 0;
     del.addEventListener('click', async () => {
       if (!armed) {
-        del.setText(t('Tocca di nuovo per eliminare'));
+        del.setText(t('Tap again to delete'));
         armed = window.setTimeout(() => {
           armed = 0;
-          del.setText(t('Elimina'));
+          del.setText(t('Delete'));
         }, 3000);
         return;
       }
@@ -629,13 +629,13 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
         await onDelete(initial);
       } catch (e) {
         console.error('[lampada] eliminazione della nota non riuscita', e);
-        new Notice(t('Nota non eliminata: {errore}', { errore: e.message }));
+        new Notice(t('Note not deleted: {errore}', { errore: e.message }));
         del.disabled = false;
       }
     });
   }
-  const cancel = buttons.createEl('button', { text: t('Annulla') });
-  const save = buttons.createEl('button', { cls: 'mod-cta', text: t('Salva') });
+  const cancel = buttons.createEl('button', { text: t('Cancel') });
+  const save = buttons.createEl('button', { cls: 'mod-cta', text: t('Save') });
   cancel.addEventListener('click', () => {
     form.remove();
     onCancel && onCancel();
@@ -643,7 +643,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   save.addEventListener('click', async () => {
     addTag();
     if (!title.value.trim() && !body.value.trim()) {
-      new Notice(t('Scrivi un titolo o un testo'));
+      new Notice(t('Write a title or some text'));
       return;
     }
     save.disabled = true;
@@ -657,7 +657,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
       });
     } catch (e) {
       console.error('[lampada] salvataggio della nota non riuscito', e);
-      new Notice(t('Nota non salvata: {errore}', { errore: e.message }));
+      new Notice(t('Note not saved: {errore}', { errore: e.message }));
       save.disabled = false;
     }
   });

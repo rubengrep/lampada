@@ -2,7 +2,7 @@
  * diventa il versetto scelto (come toccarlo: pannello di studio su di lui), toccarne un altro ci salta, alla fine si passa al
  * capitolo dopo. */
 import { Notice, setIcon } from 'obsidian';
-import { t } from './lingua.js';
+import { t } from './i18n.js';
 
 const RATES = [1, 1.25, 1.5, 0.8];
 
@@ -38,17 +38,17 @@ export class ChapterAudio {
     const d = v.chapterData;
     if (!d || !this.audio) return;
     const key = `${d.book.num}:${d.chapter}`;
-    this.label.setText(t('Carico…'));
+    this.label.setText(t('Loading…'));
     let info;
     try {
       info = await v.plugin.ask('chapterAudio', { book: d.book.num, chapter: d.chapter, lang: v.plugin.settings.bibleLang || 'I' });
     } catch (e) {
       info = null;
-      new Notice(t('Audio non disponibile: {msg}', { msg: e.message || e }));
+      new Notice(t('Audio not available: {msg}', { msg: e.message || e }));
     }
     if (!this.audio || !v.chapterData || `${v.chapterData.book.num}:${v.chapterData.chapter}` !== key) return; // fermato o capitolo cambiato
     if (!info || !info.url) {
-      if (info !== null || !this.key) new Notice(t('Per questo capitolo non c’è l’audio.'));
+      if (info !== null || !this.key) new Notice(t('There’s no audio for this chapter.'));
       return this.stop();
     }
     this.key = key;
@@ -58,7 +58,7 @@ export class ChapterAudio {
     this.audio.playbackRate = v.plugin.ui.audioRate || 1;
     const m = from != null && this.markers.find((x) => x.verse === from);
     if (m) this.audio.currentTime = m.start;
-    this.audio.play().catch((e) => new Notice(t('Audio non disponibile: {msg}', { msg: e.message || e })));
+    this.audio.play().catch((e) => new Notice(t('Audio not available: {msg}', { msg: e.message || e })));
     this.draw();
   }
 
@@ -124,10 +124,10 @@ export class ChapterAudio {
       b.addEventListener('click', fn);
       return b;
     };
-    this.playBtn = btn('pause', t('Pausa'), () => (this.audio.paused ? this.audio.play().catch(() => null) : this.audio.pause()));
+    this.playBtn = btn('pause', t('Pause'), () => (this.audio.paused ? this.audio.play().catch(() => null) : this.audio.pause()));
     this.label = el.createEl('button', { cls: 'lmp-audio-label' });
     this.label.addEventListener('click', () => this.verse != null && this.mark(this.verse));
-    this.rateBtn = el.createEl('button', { cls: 'lmp-audio-rate', attr: { 'aria-label': t('Velocità') } });
+    this.rateBtn = el.createEl('button', { cls: 'lmp-audio-rate', attr: { 'aria-label': t('Speed') } });
     this.rateBtn.addEventListener('click', () => {
       const ui = this.view.plugin.ui;
       ui.audioRate = RATES[(RATES.indexOf(ui.audioRate || 1) + 1) % RATES.length];
@@ -135,14 +135,14 @@ export class ChapterAudio {
       this.view.plugin.requestSave?.();
       this.draw();
     });
-    btn('x', t('Chiudi'), () => this.stop());
+    btn('x', t('Close'), () => this.stop());
   }
 
   draw() {
     if (!this.el || !this.audio) return;
     const paused = this.audio.paused;
     setIcon(this.playBtn, paused ? 'play' : 'pause');
-    this.playBtn.setAttr('aria-label', paused ? t('Ascolta') : t('Pausa'));
+    this.playBtn.setAttr('aria-label', paused ? t('Play') : t('Pause'));
     const d = this.view.chapterData;
     if (d && this.key) this.label.setText(this.view.bible.refLabel({ book: d.book.num, chapter: d.chapter, verse: this.verse || undefined }));
     this.rateBtn.setText(`${this.view.plugin.ui.audioRate || 1}×`);

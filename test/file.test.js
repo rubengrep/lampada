@@ -1,6 +1,6 @@
 // Pubblicazioni in una cartella nascosta (.lampada/…): Obsidian non le indicizza, Lampada le trova da sola.
 const assert = require('assert');
-const { carica } = require('./obsidian-finto');
+const { carica } = require('./fake-obsidian');
 const { scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc } = carica(process.argv[2])._test;
 
 const disco = {
