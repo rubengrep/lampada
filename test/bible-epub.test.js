@@ -1,7 +1,7 @@
-// Bibbia dall'EPUB: un EPUB finto e piccolo (stessa struttura di quello del sito) → formato aperto → BibleData lo legge.
+// Bible from EPUB: a small fake EPUB (same structure as the one on the site) → open format → BibleData reads it.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const { convertBibleEpub, zipFiles, parseChapterMarkdown, BibleData } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { convertBibleEpub, zipFiles, parseChapterMarkdown, BibleData } = loadPlugin(process.argv[2])._test;
 
 const page = (title, body) => `<?xml version="1.0" encoding="utf-8" ?><html><head><title>${title}</title></head><body class="pub-nwt">${body}</body></html>`;
 const nb = ' ';
@@ -20,7 +20,7 @@ const epub = {
 <header><h1><span class="pageNum" data-no="9"></span><strong>LETTERA DI GIUDA</strong></h1></header>
 <p class="sb"><span id="chapter1"></span><span id="chapter1_verse1"></span><strong><sup>1</sup></strong> Giuda, schiavo. <span id="chapter1_verse2"></span><strong><sup>2</sup></strong> Misericordia.<span id="footnotesource2"></span><a epub:type="noteref" href="#footnote2">*</a> <span id="pos40"></span><span id="chapter1_verse3"></span><strong><sup>3</sup></strong> Miei cari.</p>
 <div class="groupFootnote"><aside epub:type="footnote"><div epub:type="footnote" id="footnote2"><p><a href="1001061169.xhtml#footnotesource2">^ <span class="footnoteref">Gda 2</span></a> Vedi <a href="1001061123.xhtml#pos30">Sal 1:2, 3</a>.</p></div></aside></div>`),
-  // Voce che non serve: non va letta.
+  // Entry not needed: it must not be read.
   'OEBPS/images/grande.jpg': 'x'.repeat(5000),
 };
 
@@ -52,12 +52,12 @@ const epub = {
     '1:2': { code: '65001002', sections: [{ title: 'Note in calce', md: '- Vedi [Sal 1:2, 3](jwlibrary:///finder?bible=19001002-19001003).' }] },
   });
 
-  // BibleData legge la Bibbia convertita (senza note di studio né riferimenti a margine).
-  const disco = new Map([...out].map(([p, s]) => [`.lampada/markdown/${p}`, s]));
+  // BibleData reads the converted Bible (without study notes or marginal references).
+  const diskFiles = new Map([...out].map(([p, s]) => [`.lampada/markdown/${p}`, s]));
   const list = async (dir) => {
     const files = [];
     const folders = new Set();
-    for (const p of disco.keys()) {
+    for (const p of diskFiles.keys()) {
       if (!p.startsWith(`${dir}/`)) continue;
       const r = p.slice(dir.length + 1).split('/');
       if (r.length === 1) files.push(p);
@@ -65,7 +65,7 @@ const epub = {
     }
     return { files, folders: [...folders] };
   };
-  const adapter = { list, exists: async (p) => disco.has(p), read: async (p) => disco.get(p), stat: async () => null };
+  const adapter = { list, exists: async (p) => diskFiles.has(p), read: async (p) => diskFiles.get(p), stat: async () => null };
   const settings = { rootFolder: '.lampada/markdown', symbol: 'nwt', expandBookName: true };
   const plugin = { settings, saveAll: async () => {}, app: { vault: { adapter, getName: () => 'prova', getAbstractFileByPath: () => null }, metadataCache: { getFirstLinkpathDest: () => null } } };
   const bible = new BibleData(plugin);
@@ -80,15 +80,15 @@ const epub = {
   assert.deepStrictEqual(det.sections.map((s) => s.title), ['Note in calce']);
   assert.deepStrictEqual((await bible.getVerseDetails(bible.byNum.get(65), 1, 3)).sections, []);
 
-  // Altra lingua: abbreviazioni dell'EPUB, niente alias italiani.
-  const idxE = JSON.parse(disco.get('.lampada/markdown/index/nwt.json'));
+  // Another language: EPUB abbreviations, no Italian aliases.
+  const idxE = JSON.parse(diskFiles.get('.lampada/markdown/index/nwt.json'));
   idxE.lang = 'E';
-  disco.set('.lampada/markdown/index/nwt.json', JSON.stringify(idxE));
+  diskFiles.set('.lampada/markdown/index/nwt.json', JSON.stringify(idxE));
   const bibleE = new BibleData(plugin);
   await bibleE.load();
   assert.strictEqual(bibleE.byNum.get(19).abbr, 'Sal');
   assert.strictEqual(bibleE.parseReference('sl 1:1'), null, 'alias italiani solo per la Bibbia italiana');
-  // Bibbia inglese: abbreviazioni inglesi comuni, anche nei riferimenti scritti a mano.
+  // English Bible: common English abbreviations, also in references written by hand.
   assert.deepStrictEqual(bibleE.parseReference('ps 1:2'), { book: 19, chapter: 1, verse: 2 });
   assert.deepStrictEqual(bibleE.parseReference('Jude 3'), { book: 65, chapter: 1, verse: 3 });
   assert.deepStrictEqual(bibleE.scanLine('See Ps 1:2.', true).map((h) => [h.kind, h.ref.book, h.verses]), [['plain', 19, [2]]]);

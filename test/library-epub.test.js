@@ -1,9 +1,9 @@
-// Pubblicazioni dall'EPUB: un EPUB finto e piccolo (stessa struttura di quelli del sito) → formato di .lampada/markdown/.
+// Publications from EPUB: a small fake EPUB (same structure as those on the site) → format of .lampada/markdown/.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const { convertPubEpub, parseSymbol, refRange, zipFiles, unzipEntries } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { convertPubEpub, parseSymbol, refRange, zipFiles, unzipEntries } = loadPlugin(process.argv[2])._test;
 
-// Simboli come nelle citazioni.
+// Symbols as in citations.
 assert.deepStrictEqual(parseSymbol('w26.01'), { pub: 'w', issue: '202601' });
 assert.deepStrictEqual(parseSymbol(' W 202601 '), { pub: 'w', issue: '202601' });
 assert.deepStrictEqual(parseSymbol('mwb26.01'), { pub: 'mwb', issue: '202601' });
@@ -14,7 +14,7 @@ assert.deepStrictEqual(parseSymbol('w20020715'), { pub: 'w', issue: '20020715' }
 assert.strictEqual(parseSymbol('w26.13'), null);
 assert.strictEqual(parseSymbol('cosa?'), null);
 
-// Bibbia finta: Matteo (40) e Salmi (19), con i versetti 1-6 del Salmo 23.
+// Fake Bible: Matthew (40) and Psalms (19), with verses 1-6 of Psalm 23.
 const BOOKS = { matt: 40, matteo: 40, sal: 19, salmo: 19 };
 const bible = {
   validCodes: new Set([1, 2, 3, 4, 5, 6].map((v) => `19023${String(v).padStart(3, '0')}`)),
@@ -87,7 +87,7 @@ const epub = {
   const zip = await zipFiles(Object.entries(epub).map(([name, s]) => ({ name, data: enc.encode(s) })));
   const buf = zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength);
 
-  // Lettura a pezzi (Blob, richieste Range): stesse voci, e niente letture delle voci che non servono.
+  // Reading in pieces (Blob, Range requests): same entries, and no reads of the entries not needed.
   const reads = [];
   const src = { size: buf.byteLength, read: async (s, e) => (reads.push([s, e]), new Uint8Array(buf.slice(s, e))) };
   const some = await unzipEntries(src, (n) => n.endsWith('.jpg') && n.includes('univ'));
@@ -99,7 +99,7 @@ const epub = {
     { title: 'La Parola di Dio è vita', file: 'sjj_la-parola-di-dio-e-vita_1102016897' },
     { title: '“Il mio Regno non fa parte di questo mondo”', file: 'w201806_il-mio-regno_2018441', issue: '201806' },
   ];
-  // Come refFinder: simbolo, poi il titolo alla fine del rimando.
+  // Like refFinder: symbol, then the title at the end of the cross-reference.
   const findRef = (ref) => (docsLib.find((d) => ref.replace(/\W/g, '').endsWith(d.title.replace(/\W/g, ''))) || {}).file || null;
   const res = await convertPubEpub(src, { fileName: 'w_I_202601.epub', bible, findRef });
   assert.strictEqual(res.symbol, 'w');
@@ -145,17 +145,17 @@ const epub = {
     [7, '40005003', '40005003'],
   ]);
 
-  // Senza Bibbia: i versetti restano testo.
+  // Without a Bible: verses stay text.
   const plain = await convertPubEpub(buf, { fileName: 'w_I_202601.epub' });
   assert.ok(plain.docs[1].md.includes('**1.** Di cosa abbiamo bisogno? (Matteo 5:3). ^p39'));
   assert.ok(!plain.docs[1].md.includes('bible_refs'));
-  // Libro (senza numero): cartella del simbolo, numero dal titolo solo per i periodici.
+  // Book (without number): folder of the symbol, number from the title only for periodicals.
   const book = await convertPubEpub(buf, { symbol: 'lff', title: 'Puoi vivere felice' });
   assert.strictEqual(book.issue, '');
   assert.strictEqual(book.docs[1].rel, 'lff/lff_sete-di-verita_2026240.md');
   assert.strictEqual(book.pubFile[0], 'lff/lff.md');
   assert.ok(!book.docs[1].md.includes('issue:'));
-  // Periodico inglese senza nome del file: numero dal titolo ("The Watchtower, January 2026").
+  // English periodical without a file name: number from the title ("The Watchtower, January 2026").
   const zipEn = await zipFiles(Object.entries({ ...epub, 'OEBPS/content.opf': epub['OEBPS/content.opf'].replace('La Torre di Guardia, gennaio 2026', 'The Watchtower, January 2026') }).map(([name, s]) => ({ name, data: enc.encode(s) })));
   const wEn = await convertPubEpub(zipEn.buffer.slice(zipEn.byteOffset, zipEn.byteOffset + zipEn.byteLength));
   assert.strictEqual(wEn.issue, '202601');

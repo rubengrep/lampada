@@ -1,5 +1,5 @@
 import { Modal, Setting, normalizePath } from 'obsidian';
-// sql.js 1.10.3 (licenza MIT): copiato da cdnjs in vendor/, esbuild lo include come testo e base64.
+// sql.js 1.10.3 (MIT licence): copied from cdnjs into vendor/, esbuild includes it as text and base64.
 import SQLJS_CODE from '../vendor/sql-wasm.txt';
 import SQLJS_WASM from '../vendor/sql-wasm.wasm';
 import { buildJwlPlan, formatIssue, jwlNoteBlock, safeFileName, unzipEntries } from './jwl-formats.js';
@@ -14,18 +14,18 @@ class JwlImporter {
     this.bible = plugin.bible;
   }
 
-  /** sql.js (SQLite in WebAssembly), incluso in main.js: nessun download. */
+  /** sql.js (SQLite in WebAssembly), included in main.js: no download. */
   async loadSqlJs() {
     if (this.SQL) return this.SQL;
     const module = { exports: {} };
-    // "process" nascosto: sql.js deve comportarsi come in un browser anche su desktop.
+    // "process" hidden: sql.js must behave as in a browser also on desktop.
     new Function('module', 'exports', 'process', SQLJS_CODE)(module, module.exports, undefined);
     const initSqlJs = module.exports.default || module.exports;
     this.SQL = await initSqlJs({ wasmBinary: Uint8Array.from(atob(SQLJS_WASM), (c) => c.charCodeAt(0)) });
     return this.SQL;
   }
 
-  /** Titoli dei documenti esportati nel vault (per dare un nome alle note sulle pubblicazioni). */
+  /** Titles of the documents exported into the vault (to name the notes on publications). */
   async loadDocTitles() {
     const titles = new Map();
     const a = this.app.vault.adapter;
@@ -37,7 +37,7 @@ class JwlImporter {
         const idx = JSON.parse(await a.read(f));
         for (const [id, d] of Object.entries(idx.docs || {})) titles.set(String(id), { title: d.title, file: d.file, pub: idx.title });
       } catch (e) {
-        /* indice illeggibile */
+        /* unreadable index */
       }
     }
     return titles;
@@ -52,7 +52,7 @@ class JwlImporter {
     }
   }
 
-  /** Aggiunge in fondo al file solo i blocchi con un identificativo JW Library non ancora presente. */
+  /** Appends to the file only the blocks with a JW Library® identifier not yet present. */
   async appendBlocks(path, header, blocks) {
     const fresh = (text) => blocks.filter((b) => !text.includes(`<!-- jwl:${b.guid}`));
     let file = this.bible.getFile(path);
@@ -64,7 +64,7 @@ class JwlImporter {
       return todo.length;
     }
     let text = await this.app.vault.read(file);
-    // Note già importate prima che si ricordasse l'evidenziazione collegata: si aggiunge il collegamento.
+    // Notes imported before the linked highlight was remembered: the link is added.
     let upgraded = false;
     for (const b of blocks) {
       if (!b.mark) continue;
@@ -93,12 +93,12 @@ class JwlImporter {
     const entries = await unzipEntries(buffer);
     const dbName = Object.keys(entries).find((n) => n.endsWith('.db'));
     if (!dbName) throw new Error(t('The backup doesn’t contain the notes database (userData.db).'));
-    // Il backup resta come base per l'esportazione: contiene anche tutto ciò che Obsidian non mostra.
+    // The backup stays as the base for export: it also contains everything Obsidian doesn't show.
     let manifest = {};
     try {
       manifest = JSON.parse(new TextDecoder().decode(entries['manifest.json']));
     } catch (e) {
-      /* manifest mancante */
+      /* missing manifest */
     }
     await this.ensureFolder(this.baseFolder);
     const basePath = this.plugin.jwlBasePath;
@@ -118,19 +118,19 @@ class JwlImporter {
     const plan = buildJwlPlan(SQL, entries[dbName], {
       validCode: (b, c, v) => this.bible.validCodes.has(verseCode(b, c, v)),
       hasDoc: (d) => lib.byDocId.has(String(d)),
-      lang: this.plugin.langField().lang, // lingua aperta (undefined = lingua base): hasDoc vale solo per quella
+      lang: this.plugin.langField().lang, // open language (undefined = base language): hasDoc applies only to that one
       base: baseLang(this.plugin.settings),
     });
     const res = { highlights: 0, bookmarks: 0, bibleNotes: 0, bibleFiles: 0, pubNotes: 0, pubFiles: 0, skipped: 0 };
 
     if (opts.highlights) {
-      // Le evidenziazioni del backup sostituiscono quelle importate prima; restano quelle create qui e non ancora esportate.
+      // The backup's highlights replace those imported before; those created here and not yet exported remain.
       const incoming = [...plan.marks, ...plan.docMarks];
       const ids = new Set(incoming.map((m) => m.id));
       const local = this.plugin.marks.filter((m) => m.src === 'local' && !ids.has(m.id));
       const localSet = new Set(local);
       const now = Date.now();
-      // Le evidenziazioni del vecchio backup che non ci sono più vanno ricordate come cancellate (anche sugli altri dispositivi).
+      // Highlights of the old backup that are no longer there must be remembered as deleted (also on the other devices).
       for (const m of this.plugin.marks) if (!localSet.has(m) && !ids.has(m.id)) this.plugin.markTomb[m.id] = now;
       for (const m of incoming) m.t = now;
       this.plugin.marks = [...incoming, ...local];

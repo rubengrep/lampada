@@ -1,10 +1,10 @@
-// Togliere una pubblicazione (LibraryData.remove): tutta, o un solo numero di un periodico. Cartelle vere in una cartella temporanea.
+// Removing a publication (LibraryData.remove): all of it, or a single issue of a periodical. Real folders in a temporary folder.
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { carica } = require('./fake-obsidian');
-const { LibraryData } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { LibraryData } = loadPlugin(process.argv[2])._test;
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lampada-togli-'));
 process.on('exit', () => fs.rmSync(root, { recursive: true, force: true }));
@@ -21,7 +21,7 @@ const adapter = {
   list: async (p) => ({ files: fs.readdirSync(full(p)).filter((f) => fs.statSync(path.join(full(p), f)).isFile()).map((f) => `${p}/${f}`), folders: [] }),
 };
 
-// Libro "lff" (cartella sua), periodico "w" con due numeri, Bibbia in uso "nwt"
+// Book "lff" (its own folder), periodical "w" with two issues, Bible in use "nwt"
 put(`${P}index/lff.json`, { symbol: 'lff', folder: 'lff', docs: { 1: { rel: 'lff/a_1.md', title: 'A' } } });
 put(`${P}lff/a_1.md`, 'a');
 put(`${P}_media/lff/1_img.jpg`, 'x');

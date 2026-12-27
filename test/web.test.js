@@ -1,7 +1,7 @@
-// Lampada web (web.js): Lampada.html nel vault si riscarica solo quando cambia la versione o manca.
+// Lampada web (web.js): Lampada.html in the vault is downloaded again only when the version changes or it is missing.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian.js');
-const { updateWebViewer } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian.js');
+const { updateWebViewer } = loadPlugin(process.argv[2])._test;
 
 (async () => {
   const files = new Map();

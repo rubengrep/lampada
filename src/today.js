@@ -6,7 +6,7 @@ import { refFromCodes } from './text.js';
 import { addViewSwitch, pubLangButton } from './ui.js';
 
 /* ------------------------------------------------------------------ */
-/* Oggi: da dove si parte (settimana, riprendi, segnalibri, cerca)     */
+/* Today: where you start from (week, resume, bookmarks, search)     */
 /* ------------------------------------------------------------------ */
 
 const TODAY_VIEW_TYPE = 'lampada-oggi';
@@ -43,12 +43,12 @@ class TodayView extends ItemView {
     this.render();
   }
 
-  /** Comandi di Lampada (prima solo nelle impostazioni o nei comandi). */
+  /** Lampada commands (before, only in the settings or in the commands). */
   run(id) {
     this.app.commands.executeCommandById(`${this.plugin.manifest.id}:${id}`);
   }
 
-  /** Barra verticale di Obsidian con l'interfaccia nativa (shell.js): scaricare e backup a portata di mano. */
+  /** Obsidian's vertical bar with the native interface (shell.js): download and backup within reach. */
   railActions() {
     return [
       ['archive-restore', t('Import JW Library® backup…'), () => this.run('import-jwlibrary')],
@@ -57,7 +57,7 @@ class TodayView extends ItemView {
     ];
   }
 
-  /** "Altre opzioni" con l'interfaccia nativa: il resto. */
+  /** "More options" with the native interface: the rest. */
   fillMenu(menu) {
     menu.addItem((i) => i.setTitle(t('Download the Bible')).setIcon('download').onClick(() => this.run('download-bible')));
     menu.addItem((i) => i.setTitle(t('What\'s new in Lampada')).setIcon('sparkles').onClick(() => this.run('news')));
@@ -67,7 +67,7 @@ class TodayView extends ItemView {
     }));
   }
 
-  /** Il guscio la mostra di nuovo: settimana, recenti e "riprendi" possono essere cambiati. */
+  /** The shell shows it again: week, recent and "resume" may have changed. */
   onShown() {
     this.render();
   }
@@ -84,24 +84,24 @@ class TodayView extends ItemView {
     const wrap = el.createDiv('lmp-today');
     const now = new Date();
     const day = formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' });
-    // La data e, sulla stessa riga, la lingua delle pubblicazioni (come nelle home di Bibbia e Biblioteca).
+    // The date and, on the same line, the publication language (as in the Bible and Library home pages).
     const head = wrap.createDiv('lmp-today-head');
     head.createDiv({ cls: 'lmp-today-date', text: day.charAt(0).toUpperCase() + day.slice(1) });
     pubLangButton(p, head);
-    // Al primo avvio non c'è la Bibbia: il pannello per scaricarla, in cima.
+    // On first launch there is no Bible: the panel to download it, at the top.
     const dl = wrap.createDiv();
     p.bible.ensureLoaded().catch((e) => {
       if (!e || !e.noBible || !dl.isConnected) return;
       renderBibleDownload(p, dl, { onDone: () => p.openReader({ book: 1, chapter: 1 }) });
     });
 
-    // Due colonne quando c'è posto (Duo aperto, computer): a sinistra Riprendi, Scrittura del giorno e Cerca, a destra la
-    // settimana, segnalibri e recenti. Da stretto una colonna, nello stesso ordine: prima quello che si usa di più.
+    // Two columns when there is room (Duo open, computer): on the left Resume, Daily text and Search, on the right the
+    // week, bookmarks and recent. When narrow, one column, in the same order: first what is used most.
     const cols = wrap.createDiv('lmp-today-cols');
     const colA = cols.createDiv('lmp-today-col');
     const colB = cols.createDiv('lmp-today-col');
 
-    // Riprendi: dove eri arrivato nella Bibbia e nell'ultima pubblicazione.
+    // Resume: where you had got to in the Bible and in the last publication.
     const cont = [];
     const last = p.last;
     if (last && last.book && p.bible.byNum && p.bible.byNum.get(last.book)) {
@@ -125,7 +125,7 @@ class TodayView extends ItemView {
 
     this.renderDayText(colA.createDiv());
 
-    // Cerca o chiedi: la stessa finestra di "Cerca ovunque", che propone anche di chiedere alla biblioteca.
+    // Search or ask: the same window as "Search everywhere", which also offers to ask the library.
     const search = colA.createEl('button', { cls: 'lmp-today-search' });
     setIcon(search.createSpan('lmp-today-search-icon'), 'search');
     search.createSpan({ text: t('Search or ask: a verse, a title, a topic, a question…') });
@@ -134,8 +134,8 @@ class TodayView extends ItemView {
     renderWeekCard(p, colB, (st) => p.openLibraryAt(st));
 
     p.renderPlaces(colB.createDiv(), null, true);
-    // All'avvio Bibbia e biblioteca si caricano dopo: al primo giro mancano nomi dei libri, «Riprendi», la Torre di Guardia.
-    // Quando sono pronte si ridisegna, una volta sola (se erano già pronte, prima che si veda).
+    // At startup Bible and library load later: on the first pass book names, «Resume», the Watchtower are missing.
+    // When they are ready it is redrawn, only once (if they were already ready, before it is seen).
     if (!this.loadWaited) {
       this.loadWaited = true;
       Promise.all([p.bible.ensureLoaded(), p.library.ensureLoaded()]).catch(() => null).then(() => el.isConnected && this.render());
@@ -143,9 +143,9 @@ class TodayView extends ItemView {
   }
 
   /**
-   * Scrittura del giorno, un giorno alla volta come in JW Library®: ‹ › (o un colpo di dito) per gli altri giorni, «Oggi»
-   * per tornare. Il commento si apre nella scheda; l'icona lo apre nella Biblioteca (evidenziazioni, note).
-   * Se manca l'opuscolo di quell'anno, il pulsante per scaricarlo.
+   * Daily text, one day at a time as in JW Library®: ‹ › (or a swipe) for the other days, «Today»
+   * to go back. The comment opens in the card; the icon opens it in the Library (highlights, notes).
+   * If that year's booklet is missing, the button to download it.
    */
   async renderDayText(el) {
     const p = this.plugin;
@@ -156,7 +156,7 @@ class TodayView extends ItemView {
     if (!el.isConnected) return;
     el.empty();
     const card = el.createDiv('lmp-week-card lmp-daytext');
-    card.dataset.ignoreSwipe = 'true'; // lo scorrimento cambia giorno, non apre la barra laterale
+    card.dataset.ignoreSwipe = 'true'; // the scroll changes day, it does not open the sidebar
     const go = (days) => {
       const d = new Date(date);
       d.setDate(d.getDate() + days);
@@ -186,12 +186,12 @@ class TodayView extends ItemView {
 
     if (r === undefined) {
       const year = date.getFullYear();
-      card.createDiv({ cls: 'lmp-daytext-text', text: t('To read it here you need the {anno} booklet (about 3 MB, from jw.org).', { anno: year }) });
+      card.createDiv({ cls: 'lmp-daytext-text', text: t('To read it here you need the {year} booklet (about 3 MB, from jw.org).', { year: year }) });
       const b = card.createEl('button', { cls: 'mod-cta lmp-daytext-dl', text: t('Download') });
       b.addEventListener('click', async () => {
         b.disabled = true;
         try {
-          if (!(await p.downloadPub(`es${String(year).slice(2)}`))) new Notice(t('The {anno} booklet isn’t on jw.org yet.', { anno: year }));
+          if (!(await p.downloadPub(`es${String(year).slice(2)}`))) new Notice(t('The {year} booklet isn’t on jw.org yet.', { year: year }));
         } catch (e) {
           if (!e.cancelled) new Notice(t('Failed: {why}', { why: e.message || e }));
         } finally {

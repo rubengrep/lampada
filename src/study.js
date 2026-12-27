@@ -7,13 +7,13 @@ import { PAR_ABBR } from './content-languages.js';
 import { codesFromJwUrl, norm, parseRefLinks, refFromCodes, stripFrontmatter } from './text.js';
 
 /* ------------------------------------------------------------------ */
-/* Studio di una parola, racconti paralleli, commenti con l'AI         */
+/* Study of a word, parallel accounts, comments with AI         */
 /* ------------------------------------------------------------------ */
 
-/** Minuscole senza accenti, apostrofo unico: un carattere resta un carattere (serve per evidenziare). */
+/** Lowercase without accents, a single apostrophe: one character stays one character (needed for highlighting). */
 const fold = (s) => [...String(s)].map((c) => norm(c).replace(/[’‘`]/g, "'")[0] || c).join('');
 
-/** "peccati" → radice "peccat" (trova peccato, peccatore…); parole corte e frasi restano intere. */
+/** "peccati" → stem "peccat" (finds peccato, peccatore…); short words and phrases stay whole. */
 function wordKey(word) {
   const w = fold(word).replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
   if (!w) return null;
@@ -27,7 +27,7 @@ function matches(key, s) {
   return key.re.test(fold(s));
 }
 
-/** Pezzi di testo con le parole trovate: [{ s, hit }]. */
+/** Pieces of text with the words found: [{ s, hit }]. */
 function highlightParts(key, text) {
   const f = fold(text);
   const out = [];
@@ -60,11 +60,11 @@ function filesIn(plugin, folder) {
   return mdFiles(plugin.app, prefix);
 }
 
-/** Titoli di Glossario e Perspicacia. */
+/** Titles of the Glossary and Insight. */
 function titleIndex(plugin) {
   return memo(plugin, 'titles', async () => {
     const out = {};
-    // Nelle cartelle nascoste il frontmatter non è in memoria: il titolo viene dall'indice della biblioteca.
+    // In hidden folders the frontmatter is not in memory: the title comes from the library index.
     await plugin.library.ensureLoaded().catch(() => null);
     const byFile = plugin.library.byFile;
     for (const [k, folder] of [['glossario', 'nwtstg'], ['perspicacia', 'it'], ['guida', 'rsg']]) {
@@ -74,7 +74,7 @@ function titleIndex(plugin) {
   });
 }
 
-/** Note di studio della Bibbia per lo studio: una voce per parola spiegata ("**spirito** O “forza attiva”…"). */
+/** Bible study notes for the study: one entry per explained word ("**spirito** O “forza attiva”…"). */
 function studyNoteIndex(plugin) {
   return memo(plugin, 'notes', async () => {
     const out = [];
@@ -94,12 +94,12 @@ function studyNoteIndex(plugin) {
   });
 }
 
-/** Prima il titolo identico, poi quelli che iniziano con la parola, poi gli altri. */
+/** First the identical title, then those starting with the word, then the others. */
 const titleRank = (key, t) => (fold(t) === key.word ? 0 : fold(t).startsWith(key.word.slice(0, 4)) ? 1 : 2);
 const bestTitles = (key, list) =>
   list.filter((x) => matches(key, x.title)).sort((a, b) => titleRank(key, a.title) - titleRank(key, b.title) || a.title.length - b.title.length);
 
-/** Prima riga di testo vera di un articolo, senza link e codici dei paragrafi. */
+/** First real line of text of an article, without links and paragraph codes. */
 function leadText(md) {
   const lines = stripFrontmatter(md)
     .split('\n')
@@ -109,7 +109,7 @@ function leadText(md) {
   return t.length > 240 ? `${t.slice(0, 240).replace(/\s+\S*$/, '')}…` : t;
 }
 
-/** Definizione breve per il tocco lungo su una parola: la voce del Glossario, altrimenti Perspicacia (solo titoli vicini). */
+/** Short definition for a long press on a word: the Glossary entry, otherwise Insight (close titles only). */
 async function quickDefinition(plugin, word) {
   const key = wordKey(word);
   if (!key || key.word.includes(' ') || key.word.length < 3) return null;
@@ -136,9 +136,9 @@ async function wordStudy(plugin, word) {
 }
 
 /**
- * Voce della Guida alle ricerche → { groups: [{ title, items: [{ title, file, par, url, cite }] }] }.
- * Argomenti = righe in grassetto (quelle con ^pN stanno sotto l'ultimo senza: «Aiuto dagli altri · Anziani»);
- * «Vedi:» = gruppo dei rimandi ad altre voci. Riferimento = [[file#^pN|titolo]] o [titolo](url), poi _citazione_.
+ * Research Guide entry → { groups: [{ title, items: [{ title, file, par, url, cite }] }] }.
+ * Topics = lines in bold (those with ^pN go under the last one without: «Aiuto dagli altri · Anziani»);
+ * «Vedi:» = group of the cross-references to other entries. Reference = [[file#^pN|title]] or [title](url), then _quotation_.
  */
 function parseGuide(md) {
   const groups = [];
@@ -173,8 +173,8 @@ function parseGuide(md) {
 }
 
 /**
- * Paragrafi (^pN) di un riferimento della Guida: i numeri della citazione («parr. 18-21», «par. 15», «parr. 4, 6»)
- * cercati nel documento (righe che iniziano con <sup>numero</sup>); se non ci sono, quello del link. Al massimo 8.
+ * Paragraphs (^pN) of a Research Guide reference: the numbers of the citation («parr. 18-21», «par. 15», «parr. 4, 6»)
+ * searched in the document (lines starting with <sup>number</sup>); if there are none, the one in the link. At most 8.
  */
 function guidePars(md, cite, anchor) {
   const want = new Set();
@@ -193,13 +193,13 @@ function guidePars(md, cite, anchor) {
   return out;
 }
 
-/* ---------------- racconti paralleli (appendice A7) ---------------- */
+/* ---------------- parallel accounts (appendix A7) ---------------- */
 
 const GOSPELS = [40, 41, 42, 43];
 
 /**
- * Eventi della vita di Gesù dalle tabelle A7 della Bibbia per lo studio: luogo, avvenimento e quattro celle
- * (Matteo, Marco, Luca, Giovanni). Le celle vuote sono righe con un solo spazio indivisibile.
+ * Events of Jesus' life from the A7 tables of the study Bible: place, event and four cells
+ * (Matthew, Mark, Luke, John). Empty cells are lines with a single non-breaking space.
  */
 function parallelEvents(plugin) {
   return memo(plugin, 'parallels', async () => {
@@ -235,7 +235,7 @@ function parallelEvents(plugin) {
   });
 }
 
-/** Eventi che iniziano in questo capitolo del Vangelo: versetto → eventi. */
+/** Events that begin in this chapter of the Gospel: verse → events. */
 async function parallelsInChapter(plugin, book, chapter) {
   const col = GOSPELS.indexOf(book);
   if (col < 0) return new Map();
@@ -304,14 +304,14 @@ class ParallelModal extends Modal {
 
 const AI_DEFAULT_MODEL = 'anthropic/claude-sonnet-5.5';
 
-/** Codice breve e stabile di un testo (per tenere sullo stesso fornitore le richieste sullo stesso articolo). */
+/** Short, stable code of a text (to keep requests about the same article on the same provider). */
 function textKey(s) {
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);
 }
 
-/** Una richiesta a OpenRouter con `body` (messages, tools…); il modello è quello delle impostazioni. → risposta JSON */
+/** A request to OpenRouter with `body` (messages, tools…); the model is the one in the settings. → JSON response */
 async function openRouter(plugin, body) {
   const key = (plugin.settings.openrouterKey || '').trim();
   if (!key) throw new Error(t('The OpenRouter key is missing: Settings → Lampada → AI.'));
@@ -327,7 +327,7 @@ async function openRouter(plugin, body) {
   try {
     json = res.json;
   } catch (e) {
-    /* risposta non JSON */
+    /* non-JSON response */
   }
   const msg = (json && json.error && json.error.message) || t('OpenRouter replied {status}', { status: res.status });
   if (res.status === 401) throw new Error(t('Invalid OpenRouter key ({msg})', { msg }));
@@ -340,11 +340,11 @@ async function openRouter(plugin, body) {
 }
 
 /**
- * Una richiesta a OpenRouter (API compatibile OpenAI). requestUrl di Obsidian funziona anche su iPad e telefono,
- * dove fetch verso un altro dominio sarebbe bloccato.
- * `user` è un testo o una lista di parti { text, cache }: le parti con `cache` (l'articolo, uguale per tutte le domande)
- * restano in cache un'ora da Anthropic. Le domande dopo la prima rileggono l'articolo a circa il 5% del prezzo e
- * rispondono prima. `session_id` fa arrivare le richieste sullo stesso fornitore, dove la cache c'è.
+ * A request to OpenRouter (OpenAI-compatible API). Obsidian's requestUrl also works on iPad and phone,
+ * where fetch to another domain would be blocked.
+ * `user` is a text or a list of parts { text, cache }: the parts with `cache` (the article, the same for all questions)
+ * stay cached for one hour by Anthropic. Questions after the first reread the article at about 5% of the price and
+ * answer sooner. `session_id` makes the requests reach the same provider, where the cache is.
  */
 async function aiChat(plugin, system, user) {
   const json = await openRouter(plugin, {
@@ -364,13 +364,13 @@ async function aiChat(plugin, system, user) {
   return text;
 }
 
-/** Istruzioni personali (Impostazioni → Intelligenza artificiale) in fondo al prompt di sistema. */
+/** Personal instructions (Settings → AI) at the end of the system prompt. */
 function withUserStyle(plugin, system) {
   const own = String(plugin.settings.aiInstructions || '').trim();
   return own ? `${system}\n\n${t('USER’S INSTRUCTIONS (they apply to the style; they don’t change the reply format or how sources are used):')}\n${own}` : system;
 }
 
-/* ---------------- spunti per il commento ---------------- */
+/* ---------------- ideas for the comment ---------------- */
 
 const DEFAULT_PRESETS = `Commento breve: un commento breve e diretto che risponde alla domanda.
 Su una scrittura: un commento che mostra come una delle scritture citate risponde alla domanda.
@@ -378,7 +378,7 @@ Dettaglio in più: un commento con un dettaglio che arricchisce, preso dalle not
 Applicazione pratica: un commento su come mettere in pratica il punto del paragrafo nella vita di tutti i giorni.
 Esempio biblico: un commento con un esempio o un personaggio biblico che illustra il punto, preso dalle fonti.`;
 
-/** Prompt rapidi: elenco [{ name, prompt }] dalle impostazioni, oppure testo "Nome: istruzione" per riga; vuoto = predefiniti. */
+/** Quick prompts: list [{ name, prompt }] from the settings, or text "Name: instruction" per line; empty = defaults. */
 function parsePresets(text) {
   if (Array.isArray(text) && text.length) return text.map((p) => ({ name: String(p.name || '').trim(), prompt: String(p.prompt || '').trim() || String(p.name || '').trim() })).filter((p) => p.name);
   return ((typeof text === 'string' && text.trim()) || tLabel(DEFAULT_PRESETS))
@@ -391,7 +391,7 @@ function parsePresets(text) {
     });
 }
 
-/** Markdown delle pubblicazioni → testo semplice. */
+/** Markdown of the publications → plain text. */
 function plain(md) {
   return String(md || '')
     .replace(/!\[\[[^\]]*\]\]/g, '')
@@ -408,8 +408,8 @@ function plain(md) {
 }
 
 /**
- * Fonti numerate (F1, F2…) da dare al modello: testo, etichetta da mostrare e dove portarti se la tocchi.
- * ponytail: tetto di caratteri fisso; oltre si tralasciano le fonti meno vicine (prima cadono i "Citato in").
+ * Numbered sources (F1, F2…) to give to the model: text, label to show and where to take you if you tap it.
+ * ponytail: fixed character cap; beyond it the less close sources are left out (the "Citato in" ones drop first).
  */
 class SourceList {
   constructor(budget = 60000) {
@@ -437,13 +437,13 @@ class SourceList {
   }
 }
 
-/** Parole (le prime 6 lettere di quelle lunghe almeno 5: «proteggerà» e «protezione» contano uguale). */
+/** Words (the first 6 letters of those at least 5 long: «proteggerà» and «protezione» count as the same). */
 const stems = (s) => new Set((String(s).toLowerCase().match(/\p{L}{5,}/gu) || []).map((w) => w.slice(0, 6)));
 
 /**
- * Le fonti più vicine a `about` (il paragrafo o i versetti di cui si parla) prima: quante parole hanno in comune.
- * Senza `about` restano nell'ordine in cui sono.
- * ponytail: parole in comune, niente embedding; basta a scartare i «Citato in» che col paragrafo non c'entrano.
+ * The sources closest to `about` (the paragraph or verses being discussed) first: how many words they share.
+ * Without `about` they stay in the order they are in.
+ * ponytail: shared words, no embeddings; enough to discard the «Citato in» ones unrelated to the paragraph.
  */
 function byRelevance(about, items) {
   if (!about) return items;
@@ -458,11 +458,11 @@ function byRelevance(about, items) {
 }
 
 /**
- * Per le scritture citate: testo di ogni versetto, note di studio, note in calce, poi i riferimenti a margine (Bibbia per
- * lo studio e Bibbia con riferimenti, con il testo) e i paragrafi delle pubblicazioni in "Citato in": di questi due solo
- * i più vicini a `about` (al massimo `maxMargin` e `maxCites`). Mandarli tutti (centinaia) annegava il paragrafo: il
- * modello rispondeva quasi uguale per ogni paragrafo.
- * `citesFirst`: i "Citato in" prima dei riferimenti a margine (se le fonti superano il tetto cadono questi).
+ * For the cited scriptures: text of each verse, study notes, footnotes, then the marginal references (study
+ * Bible and Reference Bible, with the text) and the paragraphs of the publications in "Citato in": of these two only
+ * those closest to `about` (at most `maxMargin` and `maxCites`). Sending them all (hundreds) drowned the paragraph: the
+ * model answered almost the same for every paragraph.
+ * `citesFirst`: the "Citato in" ones before the marginal references (if the sources exceed the cap, the latter drop).
  */
 async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 40, citesFirst = false, about = '', maxMargin = 12, maxCites = 8 } = {}) {
   const bible = plugin.bible;
@@ -483,7 +483,7 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
   );
   const sec = (d, t) => (d.sections.find((s) => s.title === t) || {}).body || '';
 
-  // 1. versetti, note di studio, note in calce
+  // 1. verses, study notes, footnotes
   for (const d of details) {
     list.add(d.label, d.text, { verse: d.r });
     const study = sec(d, 'Approfondimenti');
@@ -495,11 +495,11 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
     if (!embeds.length && study) list.add(t('Study note on {ref}', { ref: d.label }), plain(study), { verse: d.r });
     const fn = sec(d, 'Note in calce');
     if (fn) list.add(t('Footnotes on {ref}', { ref: d.label }), plain(fn), { verse: d.r });
-    // Didascalie delle immagini ("*…*" sotto ogni immagine)
+    // Image captions ("*…*" under each image)
     for (const m of sec(d, 'Media').matchAll(/^\s*\*(.+)\*\s*$/gm)) list.add(t('Image on {ref}', { ref: d.label }), plain(m[1]), { verse: d.r });
   }
 
-  // 2. riferimenti a margine, con il loro testo
+  // 2. marginal references, with their text
   const marginRefs = async () => {
     const found = [];
     const seen = new Set(details.map((d) => d.label));
@@ -518,7 +518,7 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
     for (const x of byRelevance(about, found).slice(0, maxMargin)) list.add(x.label, x.text, x.target);
   };
 
-  // 3. "Citato in": il paragrafo della pubblicazione che cita il versetto
+  // 3. "Citato in": the paragraph of the publication that cites the verse
   const citedIn = async () => {
     const pubs = await bible.docPublications().catch(() => new Map());
     const found = [];
@@ -528,7 +528,7 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
         const head = /\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]/.exec(line);
         if (!head) continue;
         const file = head[1].trim();
-        // L'articolo stesso e l'Indice delle pubblicazioni (solo elenchi di rimandi) non servono.
+        // The article itself and the Publications Index (only lists of cross-references) are not needed.
         if (file === skipFile || /^dx/.test(file) || /^Indice/.test(pubs.get(file) || '')) continue;
         const title = (head[2] || file).trim();
         for (const m of line.matchAll(/#\^p(\d+)/g)) {
@@ -546,8 +546,8 @@ async function addScriptureSources(plugin, refs, list, skipFile, { maxVerses = 4
   for (const step of citesFirst ? [citedIn, marginRefs] : [marginRefs, citedIn]) await step();
 }
 
-// Prompt in italiano, tradotti quando servono con t(): restano identici tra le domande finché la lingua non cambia.
-// Uguale per spunti e domande: così l'articolo in cache (subito dopo) serve a tutte e due.
+// Prompts in Italian, translated when needed with t(): they stay identical across questions until the language changes.
+// Same for ideas and questions: so the cached article (right after) serves both.
 const AI_SYSTEM = `Aiuti un Testimone di Geova a prepararsi alle adunanze e a studiare la Bibbia e le pubblicazioni.
 Ricevi i paragrafi (o i versetti) di cui si parla, a volte con l'articolo intero o il capitolo della Bibbia, e fonti numerate [F1], [F2]…: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.
 Usa SOLO le fonti fornite. Non aggiungere informazioni, interpretazioni o spiegazioni che non ci sono.
@@ -567,9 +567,9 @@ const ASK_TASK = `Rispondi alla DOMANDA in italiano semplice e chiaro, in 2-6 fr
 Rispondi solo con JSON, senza altro testo: {"risposta":"...","fonti":["F3","F12"]}`;
 
 /**
- * Messaggio per il modello: titolo e fonti, poi `middle` (domanda, paragrafi, note…) e `tail` (richiesta e compito).
- * Con `ctx.shared` le prime fonti (articolo o capitolo) vanno in una parte a sé, prima di tutto il resto, che resta in
- * cache: deve essere identica, carattere per carattere, in ogni richiesta sullo stesso articolo.
+ * Message for the model: title and sources, then `middle` (question, paragraphs, notes…) and `tail` (request and task).
+ * With `ctx.shared` the first sources (article or chapter) go in a separate part, before everything else, which stays
+ * cached: it must be identical, character for character, in every request about the same article.
  */
 function aiMessage(ctx, middle, tail) {
   const line = (x) => `[${x.id}] (${x.label}) ${x.text}`;
@@ -583,7 +583,7 @@ function aiMessage(ctx, middle, tail) {
   ];
 }
 
-/** Risposta JSON del modello → oggetto (anche se c'è del testo intorno). */
+/** The model's JSON response → object (even if there is text around it). */
 function aiJson(text) {
   const m = /\{[\s\S]*\}/.exec(text);
   try {
@@ -599,9 +599,9 @@ const sourcesOf = (ctx, ids) => {
 };
 
 /**
- * Il testo dei paragrafi (o versetti) della richiesta, ripetuto accanto alla domanda: con solo il numero [F12] il modello
- * guarda tutto l'articolo e dà quasi la stessa risposta per ogni paragrafo. Vuoto se è troppo lungo (es. un capitolo intero).
- * ponytail: tetto fisso di 8000 caratteri; oltre si torna ai soli numeri.
+ * The text of the paragraphs (or verses) of the request, repeated next to the question: with only the number [F12] the model
+ * looks at the whole article and gives almost the same answer for every paragraph. Empty if too long (e.g. a whole chapter).
+ * ponytail: fixed cap of 8000 characters; beyond it, back to the numbers only.
  */
 function focusText(ctx) {
   const byId = new Map(ctx.sources.items.map((x) => [x.id, x]));
@@ -614,11 +614,11 @@ async function suggestComments(plugin, ctx, preset) {
   const middle = [];
   const focus = focusText(ctx);
   if (ctx.chosen && focus) {
-    // Un paragrafo scelto: i commenti parlano di quello, non della domanda (che copre anche i paragrafi vicini).
+    // One chosen paragraph: the comments talk about that one, not about the question (which also covers nearby paragraphs).
     middle.push(`${t('CHOSEN PARAGRAPH (the comments are about this one, not the other paragraphs of the question):')}\n${focus}`);
     if (ctx.question) middle.push(t('PRINTED QUESTION, CONTEXT ONLY: {q}', { q: ctx.question }));
   } else {
-    // Senza domanda (un paragrafo qualsiasi, una parte del programma): si commenta il punto principale.
+    // Without a question (any paragraph, a part of the program): comment on the main point.
     middle.push(t('QUESTION TO COMMENT ON: {q}', { q: ctx.question || t('no printed question: comment on the main point of the given paragraphs') }));
     middle.push(
       t('PARAGRAPHS FOR THE QUESTION: {p}', {
@@ -636,8 +636,8 @@ async function suggestComments(plugin, ctx, preset) {
 }
 
 /**
- * Una domanda libera su un paragrafo (o sui versetti scelti), con le domande e risposte precedenti della stessa
- * conversazione. Stesso contesto (e stessa cache) degli spunti. → { testo, fonti }
+ * A free question about a paragraph (or about the chosen verses), with the previous questions and answers of the same
+ * conversation. Same context (and same cache) as the ideas. → { testo, fonti }
  */
 async function askAboutSources(plugin, ctx, question, history = []) {
   const src = (ids) => ids.map((id) => `[${id}]`).join(' ');
@@ -654,7 +654,7 @@ async function askAboutSources(plugin, ctx, question, history = []) {
   return { testo: String(json.risposta).trim(), fonti: sourcesOf(ctx, json.fonti) };
 }
 
-/** Testo della risposta → pezzi di testo e fonti citate ("… [F3] …"), per mostrare le fonti dentro il testo. */
+/** Answer text → pieces of text and cited sources ("… [F3] …"), to show the sources inside the text. */
 function splitCited(text, ctx) {
   const byId = new Map(ctx.sources.items.map((x) => [x.id, x]));
   const out = [];
@@ -669,7 +669,7 @@ function splitCited(text, ctx) {
   return out;
 }
 
-/** Testo dell'AI con i riferimenti biblici («Giovanni 3:16», «Gv 3:16») toccabili: il popup col versetto, come nei documenti. */
+/** AI text with tappable Bible references («Giovanni 3:16», «Gv 3:16»): the popup with the verse, as in documents. */
 function appendWithRefs(plugin, el, text) {
   const bible = plugin.bible;
   for (const [i, line] of String(text).split('\n').entries()) {
@@ -691,9 +691,9 @@ function appendWithRefs(plugin, el, text) {
 }
 
 /**
- * Domande libere all'AI su un paragrafo: le domande fatte, le risposte con le fonti toccabili e il campo per chiedere.
- * `chat` ({ turns: [] }) lo tiene chi chiama, così la conversazione resta quando il pannello si ridisegna.
- * Restituisce il riquadro (da mettere nel pannello).
+ * Free questions to the AI about a paragraph: the questions asked, the answers with tappable sources and the field to ask.
+ * `chat` ({ turns: [] }) is held by the caller, so the conversation remains when the panel is redrawn.
+ * Returns the box (to put in the panel).
  */
 function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Ask something about this paragraph…'), { ask: askFn, onDone, onClear, scroll } = {}) {
   const box = createDiv('lmp-ai-ask');
@@ -741,7 +741,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Ask somet
   };
   const form = box.createDiv('lmp-ai-ask-form');
   const input = form.createEl('textarea', { cls: 'lmp-ai-ask-input', attr: { rows: '1', 'aria-label': placeholder } });
-  // Il campo cresce con il testo (fino al massimo del CSS).
+  // The field grows with the text (up to the CSS maximum).
   const fit = () => {
     input.style.height = 'auto';
     if (input.value) input.style.height = `${input.scrollHeight}px`;
@@ -771,13 +771,13 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Ask somet
     try {
       let r;
       if (askFn) {
-        // Altro modo di rispondere (chat sulla biblioteca): tiene da sé il contesto in chat.ctx e dice a che punto è.
+        // Another way of answering (chat over the library): it keeps the context in chat.ctx itself and says how far it has got.
         r = await askFn(q, chat, (status) => {
           turn.status = status;
           chat.redraw();
         });
       } else {
-        // Il contesto si prepara una volta per conversazione (l'articolo resta anche in cache da OpenRouter).
+        // The context is prepared once per conversation (the article also stays cached by OpenRouter).
         const ctx = await (chat.ctx = chat.ctx || getCtx());
         r = { ...(await askAboutSources(plugin, ctx, q, history)), ctx };
       }
@@ -797,16 +797,16 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t('Ask somet
       ask();
     }
   });
-  // Il pannello può essere ridisegnato mentre si aspetta la risposta: aggiorna l'ultimo riquadro disegnato.
+  // The panel may be redrawn while waiting for the answer: update the last box drawn.
   chat.redraw = draw;
   draw();
   return box;
 }
 
 /**
- * Menu della lampadina: i prompt rapidi, poi la richiesta libera. answer (nei campi «La tua risposta»):
- * { text(), run(job) } — se il campo ha del testo, in cima «Sulla tua risposta»: tradurla in una lingua della biblioteca
- * e i prompt che contengono {risposta}, che lavorano sul testo scritto e non sull'articolo.
+ * Lightbulb menu: the quick prompts, then the free request. answer (in the "Your answer" fields):
+ * { text(), run(job) } — if the field has text, at the top "On your answer": translate it into a library language
+ * and the prompts containing {risposta}, which work on the written text and not on the article.
  */
 function aiMenu(plugin, evt, run, answer) {
   const menu = new Menu();
@@ -816,7 +816,7 @@ function aiMenu(plugin, evt, run, answer) {
   if (mine) {
     menu.addItem((i) => i.setTitle(t('On your answer')).setIsLabel(true));
     for (const [code, name] of BIBLE_LANGS)
-      menu.addItem((i) => i.setTitle(t('Translate into {lingua}', { lingua: name })).setIcon('languages').onClick(() => answer.run({ name: t('Translation into {lingua}', { lingua: name }), translate: code, langName: name })));
+      menu.addItem((i) => i.setTitle(t('Translate into {language}', { language: name })).setIcon('languages').onClick(() => answer.run({ name: t('Translation into {language}', { language: name }), translate: code, langName: name })));
     for (const p of presets.filter(onAnswer)) menu.addItem((i) => i.setTitle(p.name).setIcon('pencil-line').onClick(() => answer.run(p)));
     menu.addSeparator();
   }
@@ -834,8 +834,8 @@ function aiMenu(plugin, evt, run, answer) {
 const ANSWER_SYSTEM = `Lavori sul testo che una persona ha scritto per commentare a un'adunanza (campo «La tua risposta»). Esegui la richiesta solo su quel testo, senza aggiungere idee che non ci sono. Rispondi solo con il testo risultante: niente introduzioni, niente virgolette intorno, niente spiegazioni.`;
 
 /**
- * La risposta scritta, rielaborata: job = { translate, langName } (traduzione) o un prompt con {risposta}.
- * reference(codice): la domanda e i paragrafi nella lingua indicata, o null. → testo
+ * The written answer, reworked: job = { translate, langName } (translation) or a prompt with {risposta}.
+ * reference(code): the question and paragraphs in the given language, or null. → text
  */
 async function reworkAnswer(plugin, job, text, reference) {
   let user;
@@ -861,7 +861,7 @@ async function reworkAnswer(plugin, job, text, reference) {
   return out.trim().replace(/^["«“](.*)["»”]$/s, '$1');
 }
 
-/** Il risultato sotto il campo: «Sostituisci», «Aggiungi sotto» (le due versioni nello stesso campo), «Copia». */
+/** The result under the field: «Replace», «Add below» (the two versions in the same field), «Copy». */
 async function showAnswerRework(plugin, job, { btn, ta, place, reference }) {
   if (btn && btn.disabled) return;
   if (btn) {
@@ -904,7 +904,7 @@ async function showAnswerRework(plugin, job, { btn, ta, place, reference }) {
   }
 }
 
-/** Richiesta libera per gli spunti: l'ultima resta scritta, per correggerla e riprovare. */
+/** Free request for ideas: the last one stays written, to correct it and try again. */
 class FreePromptModal extends Modal {
   constructor(plugin, run) {
     super(plugin.app);
@@ -940,8 +940,8 @@ class FreePromptModal extends Modal {
 }
 
 /**
- * Chiede gli spunti e li mostra nel riquadro (subito, con "Sto cercando…"): ogni spunto con le fonti usate, che si
- * toccano per aprirle (onSource), "Usa" se c'è un campo di risposta `ta` e "Copia". `place(box)` lo mette in pagina.
+ * Asks for the ideas and shows them in the box (at once, with "Searching…"): each idea with the sources used, which you
+ * tap to open them (onSource), "Use" if there is an answer field `ta`, and "Copy". `place(box)` puts it on the page.
  */
 async function showAiSuggestions(plugin, preset, getCtx, { btn, ta, place, onSource, onClose }) {
   if (btn && btn.disabled) return;
@@ -1001,9 +1001,9 @@ async function showAiSuggestions(plugin, preset, getCtx, { btn, ta, place, onSou
 }
 
 /**
- * Contesto per l'AI su alcuni versetti di un capitolo (`d` = bible.getChapter; senza versetti: il capitolo intero):
- * il capitolo, le tue note che citano i versetti e, per ognuno, note di studio, note in calce, "Citato in" e riferimenti.
- * Dei riferimenti a margine e dei "Citato in" solo i più vicini ai versetti scelti (vedi addScriptureSources).
+ * Context for the AI about some verses of a chapter (`d` = bible.getChapter; without verses: the whole chapter):
+ * the chapter, your notes that cite the verses and, for each one, study notes, footnotes, "Citato in" and references.
+ * Of the marginal references and "Citato in" only those closest to the chosen verses (see addScriptureSources).
  */
 async function verseAiCtx(plugin, d, vs, title, focus) {
   const bible = plugin.bible;
@@ -1012,7 +1012,7 @@ async function verseAiCtx(plugin, d, vs, title, focus) {
   const chosen = vs || all;
   const sources = new SourceList(400000);
   const ids = new Map(all.map((v) => [v, sources.add(bible.refLabel(at(v)), bible.verseText(d, v), { verse: at(v) })]));
-  // Il capitolo è uguale per tutte le richieste su questo capitolo: resta in cache (vedi aiChat).
+  // The chapter is the same for all requests about this chapter: it stays cached (see aiChat).
   const shared = sources.items.length;
   const seen = new Set();
   for (const v of chosen)
@@ -1020,7 +1020,7 @@ async function verseAiCtx(plugin, d, vs, title, focus) {
       const key = `${e.path}:${e.line}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      sources.add(t('My note «{name}» (cites {ref})', { name: e.path.split('/').pop().replace(/\.md$/, ''), ref: bible.refLabel(at(v)) }), e.snippet, { note: e.path, line: e.line });
+      sources.add(t('My note “{name}” (cites {ref})', { name: e.path.split('/').pop().replace(/\.md$/, ''), ref: bible.refLabel(at(v)) }), e.snippet, { note: e.path, line: e.line });
     }
   const about = vs ? [focus, ...vs.map((v) => bible.verseText(d, v))].filter(Boolean).join(' ') : '';
   await addScriptureSources(plugin, chosen.map(at), sources, '', { maxVerses: Infinity, citesFirst: true, about, ...(vs ? {} : { maxMargin: 30, maxCites: 30 }) });
@@ -1035,12 +1035,12 @@ async function verseAiCtx(plugin, d, vs, title, focus) {
   };
 }
 
-/** "Bibbia con riferimenti" di un versetto, dentro `sec`: testo dell'edizione 1987, riferimenti a margine e note, con la lettera e la parola. */
+/** "Reference Bible" of a verse, inside `sec`: text of the 1987 edition, marginal references and notes, with the letter and word. */
 async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known }) {
   const e = await plugin.rbi8Verse(ref.book, ref.chapter, ref.verse).catch(() => null);
   if (!alive()) return;
   if (e === undefined) {
-    // Dati non scaricati: senza un'estensione che li fornisca la sezione non compare.
+    // Data not downloaded: without an extension that provides it, the section does not appear.
     if (!plugin.has('downloadReferenceBible')) return (sec.closest('details') || sec).remove();
     sec.createDiv({ cls: 'lmp-rbi-intro', text: t('Text of the New World Translation with References (1984 edition), with marginal references and footnotes, to compare with the Study Bible.') });
     const b = sec.createEl('button', { cls: 'mod-cta lmp-rbi-get', text: t('Download (26 MB, only once)') });
@@ -1064,7 +1064,7 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known 
     return;
   }
   sec.createDiv({ cls: 'lmp-rbi-text', text: e.t });
-  // Riferimenti già nella sezione "Riferimenti" (Bibbia per lo studio): si possono nascondere, scelta ricordata
+  // References already in the "Riferimenti" section (study Bible): they can be hidden, choice remembered
   const isDup = ([a]) => !!known && known.has(String(a).padStart(8, '0'));
   const dups = (e.r || []).reduce((n, x) => n + x[2].filter(isDup).length, 0);
   const box = sec.createDiv();

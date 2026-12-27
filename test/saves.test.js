@@ -1,7 +1,7 @@
-// Salvataggi: i dati utente (file condiviso da 3+ MB) si riscrivono solo quando cambiano davvero.
+// Saves: user data (shared file of 3+ MB) is rewritten only when it really changes.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const exp = carica(process.argv[2]);
+const { loadPlugin } = require('./fake-obsidian');
+const exp = loadPlugin(process.argv[2]);
 const Plugin = exp.default || exp;
 
 (async () => {
@@ -28,12 +28,12 @@ const Plugin = exp.default || exp;
   pl.userDataDirty = true;
   pl.onunload();
   assert.strictEqual(userData, 3, 'alla chiusura salva le modifiche rimaste');
-  // Impostazioni di lettura: quelle del dispositivo vincono su data.json (che arriva dagli altri dispositivi).
+  // Reading settings: the device's ones win over data.json (which arrives from the other devices).
   pl.loadData = async () => ({ settings: { fontSize: 22, symbol: 'x' } });
   await pl.loadAll();
   assert.strictEqual(pl.settings.fontSize, 16, 'dimensione del testo di questo dispositivo');
   assert.strictEqual(pl.settings.symbol, 'x', 'le altre impostazioni arrivano da data.json');
-  // In data.json non vanno le impostazioni del dispositivo (altrimenti è sempre diverso tra computer e telefono).
+  // The device settings do not go into data.json (otherwise it always differs between computer and phone).
   pl.ui.appMode = true;
   await pl.saveAll(false);
   assert.ok(!('fontSize' in written.settings) && written.settings.symbol === 'x', 'data.json senza fontSize');

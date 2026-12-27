@@ -5,7 +5,7 @@ import { compare, formatDate, t } from './i18n.js';
 import { parsePositions } from './maps.js';
 
 /* ------------------------------------------------------------------ */
-/* SCRABB: schede di studio collegate (principi, modelli, illustrazioni, cronologia, mappa) */
+/* SCRABB: linked study cards (principles, models, illustrations, timeline, map) */
 /* ------------------------------------------------------------------ */
 
 const SCRABB_VIEW_TYPE = 'lampada-scrabb';
@@ -25,19 +25,19 @@ const SCRABB_TYPES = {
   libro: { label: 'Libro', plural: 'Libri', icon: 'book', folder: 'Libri Biblici' },
 };
 
-// Campo del frontmatter in cui finisce un collegamento, secondo il tipo della scheda collegata.
+// Frontmatter field where a link ends up, according to the type of the linked card.
 const SCRABB_FIELD_FOR = {
   principio: 'principi', qualità: 'temi', tema: 'temi', libro: 'temi',
   persona: 'persone', luogo: 'luoghi', evento: 'eventi', periodo: 'eventi', modello: 'modelli', illustrazione: 'illustrazioni', esperienza: 'esperienze', situazione: 'situazioni',
 };
 const SCRABB_LINK_FIELDS = ['principi', 'modelli', 'illustrazioni', 'esperienze', 'situazioni', 'persone', 'luoghi', 'eventi', 'temi'];
-// Cosa si insegna (principi, qualità, temi) e con cosa lo si fa capire (modelli biblici, illustrazioni).
+// What is taught (principles, qualities, themes) and what is used to make it understood (Bible models, illustrations).
 const SCRABB_TEACHINGS = ['principio', 'qualità', 'tema'];
 const SCRABB_TEACHERS = ['modello', 'illustrazione', 'esperienza'];
-// Ciò che si usa nei discorsi: se ne tiene lo storico d'uso.
+// What is used in talks: its usage history is kept.
 const SCRABB_USABLE = ['illustrazione', 'esperienza'];
 const SCRABB_STUDY_LISTS = ['principio', 'qualità', 'tema', 'modello', 'illustrazione', 'esperienza', 'situazione'];
-// Schede "bibliche": personaggi, eventi (con i periodi), luoghi, libri. Stessa vista, seconda riga.
+// "Biblical" cards: characters, events (with periods), places, books. Same view, second row.
 const SCRABB_BIBLE_LISTS = ['persona', 'evento', 'luogo', 'libro'];
 const SCRABB_ALL_LISTS = [...SCRABB_STUDY_LISTS, ...SCRABB_BIBLE_LISTS];
 const scrabbListTypes = (list) => (list === 'evento' ? ['evento', 'periodo'] : [list]);
@@ -69,7 +69,7 @@ const SCRABB_BODY = {
   esperienza: '## L’esperienza\n\n\n## Cosa insegna\n\n\n## Come raccontarla\n\n',
 };
 
-// Corsie della cronologia, dall'alto in basso.
+// Timeline lanes, from top to bottom.
 const SCRABB_LANES = ['Eventi', 'Patriarchi', 'Re (regno unito)', 'Re di Giuda', 'Re d’Israele', 'Profeti', 'Gesù e la congregazione', 'Personaggi', 'Altro'];
 
 const SCRABB_ERAS = [
@@ -88,9 +88,9 @@ function scrabbList(v) {
   return Array.isArray(v) ? v : [v];
 }
 
-/** Destinazioni dei link in un valore del frontmatter: "[[Mosè]]", [[Mosè]] (lista annidata in YAML) o testo semplice. */
-/** Fonti di una scheda: paragrafi delle pubblicazioni, "[[w202512_…#^p12|Titolo ¶12]]" → { file, par, label }. */
-function scrabbFonti(v) {
+/** Link targets in a frontmatter value: "[[Mosè]]", [[Mosè]] (nested list in YAML) or plain text. */
+/** Sources of a card: paragraphs of publications, "[[w202512_…#^p12|Titolo ¶12]]" → { file, par, label }. */
+function scrabbSources(v) {
   const out = [];
   for (const item of scrabbList(v)) {
     for (const m of String(item).matchAll(/\[\[([^\]|#]+)(?:#\^p(\d+))?(?:\|([^\]]*))?\]\]/g))
@@ -118,7 +118,7 @@ function scrabbYear(y) {
   return y < 0 ? t('{n} B.C.E.', { n: -y }) : t('{n} C.E.', { n: y });
 }
 
-/** Campo "approssimata": true (o sì) = tutte e due le date, "inizio" o "fine" = solo quella. null = nessuna. */
+/** "approssimata" field: true (or sì) = both dates, "inizio" or "fine" = only that one. null = none. */
 function scrabbApprox(v) {
   const s = String(v ?? '').trim().toLowerCase();
   if (s === 'inizio') return { start: true, end: false };
@@ -129,14 +129,14 @@ function scrabbApprox(v) {
 function scrabbDate(e) {
   if (e.anno == null) return e.data ? String(e.data) : '';
   const a = e.approx || {};
-  const ca = (d, on) => (on ? t('c. {data}', { data: d }) : d);
+  const ca = (d, on) => (on ? t('c. {date}', { date: d }) : d);
   if (e.fine == null || e.fine === e.anno) return ca(scrabbYear(e.anno), a.start || a.end);
   if (e.anno < 0 && e.fine < 0) return t('{da}–{a} B.C.E.', { da: ca(-e.anno, a.start), a: ca(-e.fine, a.end) });
   if (e.anno > 0) return t('{da}–{a} C.E.', { da: ca(e.anno, a.start), a: ca(e.fine, a.end) });
   return `${ca(scrabbYear(e.anno), a.start)} – ${ca(scrabbYear(e.fine), a.end)}`;
 }
 
-/** Data di una nota (discorso, parte): campo data/date o "AAAA-MM-GG" nel nome del file. */
+/** Date of a note (talk, part): data/date field or "AAAA-MM-GG" in the file name. */
 function scrabbNoteDate(app, file) {
   const fm = app.metadataCache.getFileCache(file)?.frontmatter || {};
   const re = /(\d{4})[-.](\d{2})(?:[-.](\d{2}))?/;
@@ -153,7 +153,7 @@ function scrabbFmtDate(d) {
 function scrabbUsageText(used) {
   if (!used.length) return t('never used');
   const last = used.find((o) => o.date);
-  return last ? t('{n}× · last {data}', { n: used.length, data: scrabbFmtDate(last.date) }) : `${used.length}×`;
+  return last ? t('{n}× · last {date}', { n: used.length, date: scrabbFmtDate(last.date) }) : `${used.length}×`;
 }
 
 function scrabbFold(s) {
@@ -164,7 +164,7 @@ function scrabbSafeName(s) {
   return String(s).replace(/[\\/:*?"<>|#^[\]]/g, '').replace(/\s+/g, ' ').trim();
 }
 
-/** Testo della nota senza frontmatter e senza le sezioni rimaste vuote (solo titolo). */
+/** Note text without frontmatter and without the sections left empty (title only). */
 function scrabbBody(text) {
   const body = text.replace(/^---\n[\s\S]*?\n---\n?/, '');
   const parts = body.split(/^(?=#{1,6} )/m);
@@ -190,14 +190,14 @@ class ScrabbIndex {
     return normalizePath(this.plugin.settings.scrabbFolder || DEFAULT_SETTINGS.scrabbFolder);
   }
 
-  /** Costruisce l'indice la prima volta (dopo la Bibbia, per riconoscere i versetti) e resta in ascolto. */
+  /** Builds the index the first time (after the Bible, to recognize verses) and keeps listening. */
   ensure() {
     if (!this.readyPromise) {
       this.readyPromise = (async () => {
         try {
           await this.plugin.bible.ensureLoaded();
         } catch (e) {
-          /* senza Bibbia: schede senza testo dei versetti */
+          /* without Bible: cards without verse text */
         }
         this.build();
         this.watch();
@@ -241,7 +241,7 @@ class ScrabbIndex {
         ordine: scrabbNum(fm.ordine),
         domanda: fm.domanda ? String(fm.domanda) : null,
         versetti: scrabbList(fm.versetti).map(String),
-        fonti: scrabbFonti(fm.fonti),
+        fonti: scrabbSources(fm.fonti),
         perspicacia: scrabbLinkpaths(fm.perspicacia)[0] || null,
         posizioni: parsePositions(scrabbList(fm.posizioni)),
         coordinate: scrabbCoord(fm.coordinate),
@@ -291,7 +291,7 @@ class ScrabbIndex {
         }
       }
     }
-    // Paragrafi delle pubblicazioni usati come fonte: nome del file → [{ path, par }]
+    // Publication paragraphs used as source: file name → [{ path, par }]
     const byFonte = new Map();
     for (const e of byPath.values())
       for (const f of e.fonti) {
@@ -336,8 +336,8 @@ class ScrabbIndex {
     return !!(this.rel.get(a) && this.rel.get(a).get(b));
   }
 
-  /** Schede che citano un documento (o un suo paragrafo) come fonte. */
-  fontiOf(file, par) {
+  /** Cards that cite a document (or one of its paragraphs) as source. */
+  sourcesFor(file, par) {
     const list = (this.byFonte && this.byFonte.get(file)) || [];
     const out = [];
     for (const x of list) {
@@ -349,10 +349,10 @@ class ScrabbIndex {
   }
 
   /**
-   * Collega un paragrafo di una pubblicazione a una scheda: lo aggiunge a "fonti" e,
-   * se c'è un testo, lo cita in fondo alla scheda con il link al paragrafo.
+   * Links a paragraph of a publication to a card: adds it to "fonti" and,
+   * if there is a text, quotes it at the bottom of the card with the link to the paragraph.
    */
-  async addFonte(e, link, quote) {
+  async addSource(e, link, quote) {
     await this.addToField(e, 'fonti', link);
     if (quote) {
       const text = quote.replace(/\s+/g, ' ').trim();
@@ -365,7 +365,7 @@ class ScrabbIndex {
     return s ? [...s].map((p) => this.byPath.get(p)).filter(Boolean) : [];
   }
 
-  /** Note fuori da SCRABB (discorsi, note dei versetti…) che collegano la scheda, con le righe dei link. */
+  /** Notes outside SCRABB (talks, verse notes…) that link the card, with the link lines. */
   occurrences(path) {
     const mc = this.app.metadataCache;
     const out = [];
@@ -385,8 +385,8 @@ class ScrabbIndex {
   }
 
   /**
-   * Per ogni illustrazione: le note fuori da SCRABB che la collegano (discorsi, parti) e quelle che il suo testo
-   * cita come fonte, dalla più recente.
+   * For each illustration: the notes outside SCRABB that link it (talks, parts) and those that its text
+   * cites as source, most recent first.
    */
   usageMap() {
     const mc = this.app.metadataCache;
@@ -434,7 +434,7 @@ class ScrabbIndex {
     return map;
   }
 
-  /** Crea una nuova scheda; `links` sono nomi di schede da collegare nel frontmatter. */
+  /** Creates a new card; `links` are names of cards to link in the frontmatter. */
   async create({ name, tipo, versetti = [], links = [], body = '', extra = {}, fonti = [], aliases = [] }) {
     name = scrabbSafeName(name);
     if (!name) throw new Error(t('Missing name'));
@@ -461,7 +461,7 @@ class ScrabbIndex {
     return this.app.vault.create(path, text);
   }
 
-  /** Aggiunge un valore a una lista del frontmatter di una scheda (senza duplicati). */
+  /** Adds a value to a list in a card's frontmatter (without duplicates). */
   async addToField(e, field, value) {
     await this.app.fileManager.processFrontMatter(e.file, (fm) => {
       const list = scrabbList(fm[field]).slice();
@@ -471,10 +471,10 @@ class ScrabbIndex {
   }
 }
 
-/** «31.7683, 35.2137» → { lat, lon }: il punto di un luogo sulla cartina navigabile, segnato da chi studia. */
+/** "31.7683, 35.2137" → { lat, lon }: the point of a place on the navigable map, marked by the person studying. */
 function scrabbCoord(v) {
   const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(Array.isArray(v) ? v.join(',') : String(v ?? ''));
   return m && Math.abs(m[1]) <= 90 && Math.abs(m[2]) <= 180 ? { lat: +m[1], lon: +m[2] } : null;
 }
 
-export { scrabbCoord, SCRABB_VIEW_TYPE, SCRABB_TYPES, SCRABB_FIELD_FOR, SCRABB_LINK_FIELDS, SCRABB_TEACHINGS, SCRABB_TEACHERS, SCRABB_USABLE, SCRABB_STUDY_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ALL_LISTS, scrabbListTypes, scrabbListOf, SCRABB_INTRO, SCRABB_BODY, SCRABB_LANES, SCRABB_ERAS, scrabbNum, scrabbList, scrabbFonti, scrabbLinkpaths, scrabbYear, scrabbApprox, scrabbDate, scrabbNoteDate, scrabbFmtDate, scrabbUsageText, scrabbFold, scrabbSafeName, scrabbBody, ScrabbIndex };
+export { scrabbCoord, SCRABB_VIEW_TYPE, SCRABB_TYPES, SCRABB_FIELD_FOR, SCRABB_LINK_FIELDS, SCRABB_TEACHINGS, SCRABB_TEACHERS, SCRABB_USABLE, SCRABB_STUDY_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ALL_LISTS, scrabbListTypes, scrabbListOf, SCRABB_INTRO, SCRABB_BODY, SCRABB_LANES, SCRABB_ERAS, scrabbNum, scrabbList, scrabbSources, scrabbLinkpaths, scrabbYear, scrabbApprox, scrabbDate, scrabbNoteDate, scrabbFmtDate, scrabbUsageText, scrabbFold, scrabbSafeName, scrabbBody, ScrabbIndex };

@@ -1,5 +1,5 @@
-/* Dati in più dagli EPUB importati: campi "La tua risposta", testi delle immagini, programma dell'adunanza.
-   Non sovrascrive mai i dati già presenti (vengono da fonti più complete). Niente rete. */
+/* Extra data from imported EPUBs: "La tua risposta" fields, image texts, meeting programme.
+   Never overwrites data already present (it comes from more complete sources). No network. */
 import { parseMeetingHtml, weekStartFromLabel } from './library-data.js';
 
 async function saveJson(plugin, path, data) {
@@ -9,15 +9,15 @@ async function saveJson(plugin, path, data) {
   await a.write(path, JSON.stringify(data));
 }
 
-/** files: { 'nome.xhtml': testo } dell'EPUB; issue 'AAAAMM' o null. */
+/** files: { 'name.xhtml': text } of the EPUB; issue 'AAAAMM' or null. */
 export async function epubExtras(plugin, { symbol, issue, files }) {
   const byName = Object.fromEntries(Object.entries(files).map(([k, v]) => [k.split('/').pop(), v]));
-  // Documenti: il nome del file è il docId.
+  // Documents: the file name is the docId.
   const docs = Object.entries(byName)
     .filter(([n]) => /^\d+\.xhtml$/.test(n))
     .map(([n, html]) => [n.slice(0, -6), html, new DOMParser().parseFromString(html, 'text/html')]);
 
-  // 1. Campi risposta: { docId: { pid: [tt…] } }
+  // 1. Answer fields: { docId: { pid: [tt…] } }
   const af = (await plugin.readJson(plugin.answerFieldsPath)) || {};
   af.docs = af.docs || {};
   let changed = false;
@@ -32,7 +32,7 @@ export async function epubExtras(plugin, { symbol, issue, files }) {
   }
   if (changed) await saveJson(plugin, plugin.answerFieldsPath, af);
 
-  // 2. Testi alternativi: { alts: { file: testo } }
+  // 2. Alternative texts: { alts: { file: text } }
   const ia = (await plugin.readJson(plugin.imageAltsPath)) || {};
   ia.alts = ia.alts || {};
   changed = false;
@@ -44,13 +44,13 @@ export async function epubExtras(plugin, { symbol, issue, files }) {
     }
   if (changed) await saveJson(plugin, plugin.imageAltsPath, ia);
 
-  // 3. Programma dell'adunanza: solo le settimane che mancano, se il numero viene da una fonte migliore.
+  // 3. Meeting programme: only the missing weeks, if the issue comes from a better source.
   if (symbol !== 'mwb' || !issue) return;
   let mt = await plugin.readJson(plugin.meetingsPath);
   if (!mt || mt.v !== 3) mt = { v: 3, pubs: {}, docs: {}, weeks: {} };
   const key = `mwb|${issue}`;
   const prev = mt.pubs[key];
-  // I dati di questo numero sono nostri (EPUB) solo se pubs lo dice: allora si possono aggiornare.
+  // This issue's data is ours (EPUB) only if pubs says so: then it can be updated.
   const ours = prev && prev.src === 'epub';
   await plugin.bible.ensureLoaded().catch(() => {});
   const epub = { bible: plugin.bible, files: byName };

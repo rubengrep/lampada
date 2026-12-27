@@ -1,4 +1,4 @@
-/* Lampada: punto di ingresso. Il codice è in src/, "npm run build" genera main.js. */
+/* Lampada: entry point. The code is in src/, "npm run build" generates main.js. */
 import { NoteIndex } from './note-index.js';
 import { LampadaPlugin, mergeData } from './plugin.js';
 import { BibleSettingTab } from './settings.js';
@@ -13,7 +13,7 @@ import { epubExtras } from './epub-extra.js';
 import { convertPubEpub, parseSymbol, refRange } from './library-epub.js';
 
 export default LampadaPlugin;
-// Per le prove automatiche (test/).
+// For the automated tests (test/).
 import { SourceList, askAboutSources, guidePars, leadText, parseGuide, parsePresets, splitCited, suggestComments } from './study.js';
 import { BibleView } from './bible-view.js';
 import { IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms } from './search.js';

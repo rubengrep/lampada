@@ -9,12 +9,12 @@ import { extractBlock, sleep, stripFrontmatter } from './text.js';
 import { addViewSwitch } from './ui.js';
 
 /* ------------------------------------------------------------------ */
-/* Chiedi alla biblioteca: l'AI cerca nei paragrafi e risponde con fonti */
+/* Ask the library: the AI searches the paragraphs and answers with sources */
 /* ------------------------------------------------------------------ */
 
 const CHAT_VIEW_TYPE = 'lampada-chat';
 
-/** Indice delle parole in .lampada/data/search/ (lo crea il computer, arriva sul telefono con la sincronizzazione). */
+/** Word index in .lampada/data/search/ (the computer creates it, it reaches the phone through sync). */
 class LibrarySearch {
   constructor(plugin) {
     this.plugin = plugin;
@@ -27,14 +27,14 @@ class LibrarySearch {
     return `${dataDir(this.plugin.settings)}/search`;
   }
 
-  /** Documenti da indicizzare: tutta la biblioteca tranne gli indici (solo elenchi di rimandi). */
+  /** Documents to index: the whole library except the indexes (only lists of cross-references). */
   async docs() {
     const lib = this.plugin.library;
     await lib.ensureLoaded();
     return lib.pubs.filter((p) => !/^dx/.test(p.symbol)).flatMap((p) => p.docs.filter((d) => d.file && !CONTENTS_TITLES.has(d.title)));
   }
 
-  /** Cartelle di note in cui cercare anche (Impostazioni → Intelligenza artificiale), una per riga. */
+  /** Note folders to search too (Settings → AI), one per line. */
   folders() {
     return String(this.plugin.settings.chatFolders || '')
       .split('\n')
@@ -42,7 +42,7 @@ class LibrarySearch {
       .filter(Boolean);
   }
 
-  /** Note di quelle cartelle (con le sottocartelle), tranne le pubblicazioni, che ci sono già. */
+  /** Notes of those folders (with subfolders), except the publications, which are already there. */
   async notes() {
     const fs = this.folders();
     if (!fs.length) return [];
@@ -51,7 +51,7 @@ class LibrarySearch {
     return this.app.vault.getMarkdownFiles().filter((f) => fs.some((x) => f.path.startsWith(`${x}/`)) && !(lib.byFile && lib.byFile.has(f.basename)));
   }
 
-  /** L'indice com'è adesso su disco (si ricarica se è cambiato, ad esempio arrivato dal computer). → reader o null */
+  /** The index as it is now on disk (reloaded if it changed, e.g. arrived from the computer). → reader or null */
   async open() {
     const a = this.app.vault.adapter;
     const st = await a.stat(`${this.folder}/meta.json`).catch(() => null);
@@ -64,10 +64,10 @@ class LibrarySearch {
     return this.reader;
   }
 
-  /** Legge tutti i documenti e riscrive l'indice (circa 70 MB di memoria per 23 mila documenti: va anche sul telefono). */
+  /** Reads all documents and rewrites the index (about 70 MB of memory for 23 thousand documents: fine on the phone too). */
   async build(progress = () => {}) {
     const docs = await this.docs();
-    // Parole vuote e radici della lingua dei contenuti; resta in meta.lang (cambia → l'indice va rifatto).
+    // Stop words and roots of the content language; kept in meta.lang (it changes → the index must be rebuilt).
     const b = new IndexBuilder(contentLang(this.plugin.settings));
     for (let i = 0; i < docs.length; i++) {
       const d = docs[i];
@@ -78,7 +78,7 @@ class LibrarySearch {
         await sleep(0);
       }
     }
-    // Le tue note: la chiave è il percorso (con "/"), quella delle pubblicazioni è il nome del file.
+    // Your notes: the key is the path (with "/"), that of publications is the file name.
     const notes = await this.notes();
     for (let i = 0; i < notes.length; i++) {
       b.addDoc(notes[i].path, await this.app.vault.cachedRead(notes[i]), { plain: true });
@@ -94,16 +94,16 @@ class LibrarySearch {
     await a.mkdir(this.folder);
     for (const [k, buf] of out.shards) await a.writeBinary(`${this.folder}/s-${k}.bin`, buf);
     await a.writeBinary(`${this.folder}/pars.bin`, out.pars);
-    // meta.json per ultimo: finché manca, l'indice non c'è.
+    // meta.json last: as long as it is missing, there is no index.
     await a.write(`${this.folder}/meta.json`, JSON.stringify(out.meta));
     this.reader = null;
     return out.meta;
   }
 
   /**
-   * Paragrafi che contengono le parole, dal più vicino: [{ d (documento della biblioteca, o null per una nota), file,
-   * pid, text, pub, title, target (da aprire) }]. `symbol` limita a una pubblicazione (w, g, it…; "note" = solo le
-   * tue note). Senza indice → null.
+   * Paragraphs that contain the words, closest first: [{ d (library document, or null for a note), file,
+   * pid, text, pub, title, target (to open) }]. `symbol` limits to one publication (w, g, it…; "note" = only your
+   * notes). Without index → null.
    */
   async find(words, { symbol, limit = 6 } = {}) {
     const reader = await this.open();
@@ -132,7 +132,7 @@ class LibrarySearch {
     return out;
   }
 
-  /** Come find, ma i paragrafi diventano fonti di `list` (per l'AI). → identificativi delle fonti. */
+  /** Like find, but the paragraphs become sources of `list` (for the AI). → source identifiers. */
   async search(list, words, opts) {
     const found = await this.find(words, opts);
     if (!found) throw new Error(t('The library index is missing: create it from Ask the library → Create the index.'));
@@ -140,9 +140,9 @@ class LibrarySearch {
   }
 }
 
-/* ---------------- l'AI con gli strumenti ---------------- */
+/* ---------------- the AI with tools ---------------- */
 
-// I prompt si traducono quando servono (t() in askLibrary): restano uguali tra le domande finché la lingua non cambia.
+// Prompts are translated when needed (t() in askLibrary): they stay the same between questions as long as the language doesn't change.
 const CHAT_SYSTEM = `Aiuti un Testimone di Geova a studiare la Bibbia e le pubblicazioni della sua biblioteca (La Torre di Guardia, Svegliatevi!, libri, opuscoli, Perspicacia nello studio delle Scritture, Bibbia per lo studio con note, Guida per l'adunanza…).
 Trovi le informazioni con gli strumenti:
 - cerca: ricerca per PAROLE (non per significato) nei paragrafi delle pubblicazioni. Usa 2-4 parole importanti per volta, senza articoli né frasi intere. Fai più ricerche con sinonimi e forme diverse (es. "ansia", poi "preoccupazioni angoscia"). Una parola che finisce con * trova tutte quelle che iniziano così (es. "perdon*").
@@ -153,7 +153,7 @@ Poi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, gra
 - Dopo ogni affermazione metti la fonte tra parentesi quadre: [F3] oppure [F3, F7].
 - Se le fonti non bastano per rispondere, dillo chiaramente.`;
 
-// Con le cartelle di note nell'indice (Impostazioni → Intelligenza artificiale).
+// With the note folders in the index (Settings → AI).
 const NOTES_HINT = `
 La ricerca trova anche paragrafi delle note personali dell'utente (fonti «…» senza ¶, con "(Mia nota)"): usale se servono, ma dì quando una cosa viene dalle sue note e non da una pubblicazione.`;
 
@@ -200,7 +200,7 @@ async function runTool(plugin, list, name, args) {
     await bible.ensureLoaded();
     const ref = bible.parseReference(String(args.riferimento || ''));
     if (!ref || ref.invalid || !ref.chapter || !ref.verse) return t('Reference not recognized: write it like "John 3:16".');
-    // ponytail: tetto per chiamata alzando quello della lista, così i numeri F restano unici in tutta la conversazione.
+    // ponytail: per-call cap by raising the list's one, so the F numbers stay unique across the whole conversation.
     const start = list.items.length;
     const budget = list.budget;
     list.budget = Math.min(budget, list.chars + 15000);
@@ -216,17 +216,17 @@ async function runTool(plugin, list, name, args) {
 }
 
 /**
- * Una domanda nella chat: l'AI fa le sue ricerche (dice a che punto è con `status`) e risponde con le fonti [F…].
- * La conversazione (messaggi e fonti) resta in chat.ctx fino a "Nuova conversazione".
+ * A question in the chat: the AI does its searches (says where it is with `status`) and answers with the sources [F…].
+ * The conversation (messages and sources) stays in chat.ctx until "New conversation".
  */
 const stripCites = (s) => String(s).replace(/\s*\[F\d+(?:\s*,\s*F\d+)*\]/g, '');
 
-/* ---------------- conversazioni salvate ---------------- */
+/* ---------------- saved conversations ---------------- */
 
-// Un file per conversazione, con i dati dell'utente: arriva sugli altri dispositivi e due conversazioni non si scontrano.
+// One file per conversation, with the user's data: it reaches the other devices and two conversations don't clash.
 const chatDir = (plugin) => normalizePath(`${plugin.settings.notesFolder}/JW Library/chat`);
 
-/** Conversazioni salvate, dalla più recente. */
+/** Saved conversations, most recent first. */
 async function listChats(plugin) {
   const list = await plugin.app.vault.adapter.list(chatDir(plugin)).catch(() => null);
   const out = [];
@@ -238,7 +238,7 @@ async function listChats(plugin) {
   return out.sort((x, y) => (y.updated || 0) - (x.updated || 0));
 }
 
-/** Salva la conversazione (solo le domande con risposta; delle fonti l'inizio del testo, per il suggerimento). */
+/** Saves the conversation (only answered questions; of the sources the start of the text, for the tooltip). */
 async function saveChat(plugin, chat) {
   const turns = chat.turns
     .filter((x) => x.a)
@@ -253,7 +253,7 @@ async function saveChat(plugin, chat) {
   await a.write(`${dir}/${chat.id}.json`, JSON.stringify({ id: chat.id, title: chat.title, created: chat.created, updated: Date.now(), turns }));
 }
 
-/** Gruppo per data nell'elenco, come «Oggi», «Ieri»… */
+/** Date group in the list, like «Today», «Yesterday»… */
 function chatGroup(time, now = Date.now()) {
   const day = (x) => new Date(x).setHours(0, 0, 0, 0);
   const days = Math.round((day(now) - day(time)) / 86400000);
@@ -261,7 +261,7 @@ function chatGroup(time, now = Date.now()) {
 }
 
 async function askLibrary(plugin, chat, question, status) {
-  // Conversazione ripresa (salvata, o dopo un errore): le domande e risposte di prima, senza le fonti [F…] di allora.
+  // Resumed conversation (saved, or after an error): the earlier questions and answers, without the [F…] sources of then.
   const history = () => (chat.turns || []).filter((x) => x.a).slice(-10).flatMap((x) => [{ role: 'user', content: x.q }, { role: 'assistant', content: stripCites(x.a) }]);
   const st = chat.ctx || (chat.ctx = { sources: new SourceList(400000), messages: history() });
   const meta = plugin.librarySearch && plugin.librarySearch.reader && plugin.librarySearch.reader.meta;
@@ -271,7 +271,7 @@ async function askLibrary(plugin, chat, question, status) {
     const json = await openRouter(plugin, {
       messages: [{ role: 'system', content: system }, ...st.messages],
       tools: chatTools(),
-      // All'ultimo giro deve rispondere con quello che ha trovato.
+      // On the last round it must answer with what it has found.
       ...(round === MAX_ROUNDS - 1 ? { tool_choice: 'none' } : {}),
     });
     const msg = json.choices && json.choices[0] && json.choices[0].message;
@@ -287,7 +287,7 @@ async function askLibrary(plugin, chat, question, status) {
       try {
         args = JSON.parse((call.function && call.function.arguments) || '{}');
       } catch (e) {
-        /* argomenti non leggibili: lo strumento risponde che mancano */
+        /* unreadable arguments: the tool answers that they are missing */
       }
       const name = call.function && call.function.name;
       status(name === 'versetto' ? t('Reading {ref}…', { ref: args.riferimento || t('the verse') }) : t('Searching: {w}', { w: args.parole || '…' }) + (args.pubblicazione ? ` (${args.pubblicazione})` : ''));
@@ -303,7 +303,7 @@ async function askLibrary(plugin, chat, question, status) {
   throw new Error(t('The model didn’t give an answer'));
 }
 
-/* ---------------- la vista ---------------- */
+/* ---------------- the view ---------------- */
 
 class LibraryChatView extends ItemView {
   constructor(leaf, plugin) {
@@ -330,7 +330,7 @@ class LibraryChatView extends ItemView {
     const root = this.contentEl;
     root.empty();
     root.addClass('lmp-chat-view');
-    // Stessa barra delle altre sezioni: Indietro, selettore, titolo; poi conversazioni e nuova chat.
+    // Same bar as the other sections: Back, selector, title; then conversations and new chat.
     const tb = root.createDiv('lmp-toolbar');
     this.backBtn = tb.createEl('button', { cls: 'lmp-tb-btn clickable-icon', attr: { 'aria-label': t('Back') } });
     setIcon(this.backBtn, 'arrow-left');
@@ -355,7 +355,7 @@ class LibraryChatView extends ItemView {
     return {};
   }
 
-  /** Stretto (telefono): l'elenco si apre sopra la chat. Largo: sta a sinistra e si può nascondere. */
+  /** Narrow (phone): the list opens over the chat. Wide: it sits on the left and can be hidden. */
   toggleSide() {
     const root = this.contentEl;
     if (root.clientWidth < 700) {
@@ -388,7 +388,7 @@ class LibraryChatView extends ItemView {
     }
   }
 
-  /** c: una conversazione salvata, null = nuova. */
+  /** c: a saved conversation, null = new. */
   openChat(c) {
     this.chat = c ? { id: c.id, title: c.title, created: c.created, turns: c.turns.map((x) => ({ ...x })) } : { turns: [] };
     this.contentEl.removeClass('side-shown');
@@ -397,7 +397,7 @@ class LibraryChatView extends ItemView {
     return (this.rendering = this.render());
   }
 
-  /** Si cancella subito; per qualche secondo «Annulla» la rimette com'era. */
+  /** Deleted right away; for a few seconds «Cancel» puts it back as it was. */
   async deleteChat(c) {
     const a = this.app.vault.adapter;
     const path = `${chatDir(this.plugin)}/${c.id}.json`;
@@ -441,7 +441,7 @@ class LibraryChatView extends ItemView {
       const fresh = docs.length - (m.docTotal || 0);
       const folders = search.folders();
       const moved = folders.join('\n') !== (m.folders || []).join('\n');
-      // Indice fatto con le parole di un'altra lingua (senza lang = italiano, indici di prima).
+      // Index made with the words of another language (without lang = Italian, earlier indexes).
       const otherLang = (m.lang || 'it') !== contentLang(this.plugin.settings);
       const n = (x) => x.toLocaleString(lang());
       const parts = [
@@ -475,7 +475,7 @@ class LibraryChatView extends ItemView {
     if (input && !Platform.isMobile) input.focus();
   }
 
-  /** Fa subito una domanda (da "Cerca o chiedi": in una chat nuova): come scriverla nel campo e premere invio. */
+  /** Asks a question right away (from "Search or ask": in a new chat): like typing it in the field and pressing enter. */
   async askNow(q, fresh = true) {
     if (fresh && this.chat.turns.length) await this.openChat(null);
     await this.rendering;
@@ -504,7 +504,7 @@ class LibraryChatView extends ItemView {
     await this.render();
   }
 
-  /** Fonte toccata: paragrafo nella biblioteca, versetto nella Bibbia, nota alla sua riga. */
+  /** Tapped source: paragraph in the library, verse in the Bible, note at its line. */
   async openSource(t) {
     if (!t) return;
     if (t.verse) return this.plugin.openReader(t.verse);

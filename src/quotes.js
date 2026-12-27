@@ -1,12 +1,12 @@
-/* Testo di un versetto o di un paragrafo citato (popup, pannelli, anteprime) con le evidenziazioni dell'utente e, se ci
- * sono note, un'icona che le mostra lì sotto. Il testo della pagina aperta non passa da qui (applyMarks, applyDocMarks). */
+/* Text of a quoted verse or paragraph (popups, panels, previews) with the user's highlights and, if there
+ * are notes, an icon that shows them right below. The text of the open page does not go through here (applyMarks, applyDocMarks). */
 import { setIcon } from 'obsidian';
 import { t } from './i18n.js';
 import { noteFreeText, parseNoteFile, splitJwTokens } from './text.js';
 
 /**
- * Testo diviso in pezzi { s, c } (c = colore o ''): parole contate come in JW Library®, marks = evidenziazioni con
- * intervalli { v, s, e } (e < 0: fino alla fine); dove si sovrappongono vale l'ultima, come nella pagina.
+ * Text split into pieces { s, c } (c = color or ''): words counted as in JW Library®, marks = highlights with
+ * ranges { v, s, e } (e < 0: to the end); where they overlap the last one wins, as on the page.
  */
 function markedParts(text, marks, v) {
   const ranges = marks.flatMap((m) => m.ranges.filter((r) => r.v === v).map((r) => ({ s: r.s, e: r.e < 0 ? Infinity : r.e, c: m.color })));
@@ -14,7 +14,7 @@ function markedParts(text, marks, v) {
   let n = 0;
   for (const p of splitJwTokens(text)) {
     let c = '';
-    // spazio: colorato solo tra due parole della stessa evidenziazione
+    // space: colored only between two words of the same highlight
     for (const r of ranges) if (p.w ? n >= r.s && n <= r.e : n - 1 >= r.s && n - 1 < r.e) c = r.c;
     if (p.w) n++;
     const last = out[out.length - 1];
@@ -24,7 +24,7 @@ function markedParts(text, marks, v) {
   return out;
 }
 
-/** Scrive i pezzi in el, al massimo room caratteri (poi «…»); restituisce quanti ne restano. */
+/** Writes the pieces into el, at most room characters (then "…"); returns how many are left. */
 function appendParts(el, parts, room) {
   for (const { s, c } of parts) {
     if (room <= 0) break;
@@ -36,7 +36,7 @@ function appendParts(el, parts, room) {
   return room;
 }
 
-/** Icona delle note dentro root: toccandola il loro testo si apre in fondo a root, senza lasciare la pagina. */
+/** Notes icon inside root: tapping it, their text opens at the bottom of root, without leaving the page. */
 function noteButton(root, at, notes) {
   if (!notes.length) return;
   const b = createEl('button', {
@@ -48,7 +48,7 @@ function noteButton(root, at, notes) {
   setIcon(b, 'sticky-note');
   at.after(b);
   let box = null;
-  b.addEventListener('keydown', (e) => e.stopPropagation()); // il riquadro intorno spesso è un pulsante
+  b.addEventListener('keydown', (e) => e.stopPropagation()); // the surrounding box is often a button
   b.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -65,7 +65,7 @@ function noteButton(root, at, notes) {
   });
 }
 
-/** Colore delle evidenziazioni su v, se è uno solo: per le note importate senza il collegamento alla loro. */
+/** Color of the highlights on v, if there is only one: for notes imported without the link to theirs. */
 function onlyColor(marks, v) {
   const colors = new Set(marks.filter((m) => m.ranges.some((r) => r.v === v)).map((m) => m.color));
   return colors.size === 1 ? [...colors][0] : '';
@@ -92,8 +92,8 @@ async function parNotes(plugin, doc, par) {
 }
 
 /**
- * Versetti di un capitolo già letto (data) in el. max: caratteri (0 = tutti); notes: false = senza icona (le note si
- * vedono già lì vicino). Restituisce false se non c'è testo.
+ * Verses of an already read chapter (data) into el. max: characters (0 = all); notes: false = no icon (the notes are
+ * already visible nearby). Returns false if there is no text.
  */
 function fillVerses(plugin, el, data, { book, chapter }, verses, { max = 0, notes = true } = {}) {
   el.empty();
@@ -114,9 +114,9 @@ function fillVerses(plugin, el, data, { book, chapter }, verses, { max = 0, note
   return any;
 }
 
-/** Paragrafo par del documento d della biblioteca in el (vedi fillVerses). Restituisce il testo intero, '' se manca. */
+/** Paragraph par of library document d into el (see fillVerses). Returns the whole text, '' if missing. */
 async function fillPar(plugin, el, d, par, { max = 0 } = {}) {
-  const text = (await plugin.library.paragraphText(d, par, true).catch(() => '')).replace(/`/g, ''); // i minuti dei video sono `00:14`
+  const text = (await plugin.library.paragraphText(d, par, true).catch(() => '')).replace(/`/g, ''); // video minutes are `00:14`
   if (!text) return '';
   el.empty();
   const root = el.createSpan('lmp-cite-text');

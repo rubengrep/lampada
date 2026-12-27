@@ -2,7 +2,7 @@ import { jwlMarker } from './text.js';
 import { t } from './i18n.js';
 
 /* ------------------------------------------------------------------ */
-/* Importazione di un backup JW Library (.jwlibrary)                   */
+/* Import of a JW Library® backup (.jwlibrary)                         */
 /* ------------------------------------------------------------------ */
 
 const JWL_COLORS = { 1: 'yellow', 2: 'green', 3: 'blue', 4: 'pink', 5: 'orange', 6: 'purple' };
@@ -10,7 +10,7 @@ const JWL_COLORS = { 1: 'yellow', 2: 'green', 3: 'blue', 4: 'pink', 5: 'orange',
 const view = (u) => new DataView(u.buffer, u.byteOffset, u.byteLength);
 const zipSource = (src) => (typeof src.read !== 'function' ? { size: src.byteLength, read: async (s, e) => new Uint8Array(src, s, Math.min(e, src.byteLength) - s) } : src);
 
-/** Voci di un archivio zip, senza estrarle: [{ name, method (0 = non compresso), size, local (posizione), end }]. src come unzipEntries. */
+/** Entries of a zip archive, without extracting them: [{ name, method (0 = uncompressed), size, local (position), end }]. src as in unzipEntries. */
 async function zipEntries(src, only) {
   const { size, read } = zipSource(src);
   const tailStart = Math.max(0, size - 65557);
@@ -33,7 +33,7 @@ async function zipEntries(src, only) {
   for (let n = 0, p = 0; n < count && dv.getUint32(p, true) === 0x02014b50; n++) {
     const nameLen = dv.getUint16(p + 28, true);
     const name = new TextDecoder().decode(cd.subarray(p + 46, p + 46 + nameLen));
-    // Fine stimata: il campo "extra" locale può essere più lungo di quello centrale (sotto si rilegge se serve).
+    // Estimated end: the local "extra" field can be longer than the central one (reread below if needed).
     const e = { name, method: dv.getUint16(p + 10, true), size: dv.getUint32(p + 20, true), local: dv.getUint32(p + 42, true) };
     e.end = e.local + 30 + nameLen + e.size + 512;
     if (!only || only(name)) list.push(e);
@@ -43,14 +43,14 @@ async function zipEntries(src, only) {
 }
 
 /**
- * Legge un archivio zip senza librerie esterne. only(nome): estrae solo i file che servono.
- * La sorgente è un ArrayBuffer, oppure { size, read(inizio, fine) → Uint8Array } (un Blob, richieste Range…):
- * così si leggono solo la directory centrale e le voci che servono.
+ * Reads a zip archive without external libraries. only(name): extracts only the needed files.
+ * The source is an ArrayBuffer, or { size, read(start, end) → Uint8Array } (a Blob, Range requests…):
+ * this way only the central directory and the needed entries are read.
  */
 async function unzipEntries(src, only) {
   const { size, read } = zipSource(src);
   const list = await zipEntries(src, only);
-  // Voci vicine in una lettura sola: con le richieste Range sono poche richieste.
+  // Nearby entries in a single read: with Range requests it's few requests.
   list.sort((x, y) => x.local - y.local);
   const out = {};
   for (let i = 0; i < list.length; ) {
@@ -74,17 +74,17 @@ async function unzipEntries(src, only) {
   return out;
 }
 
-// Lingue nel backup (Location.MepsLanguage): 4 = italiano, 0 = inglese (visti nei backup veri), 1 = spagnolo (da un file vero). La lingua della cartella
-// principale (base, constants.js baseLang: di solito l'italiano) non ha `lang`, come i dati di prima; una lingua senza codice
-// qui diventa "meps<n>": resta nei dati e torna nel backup uguale.
-// ponytail: solo I, E e S; per un'altra lingua aggiungi qui il suo numero MEPS.
+// Languages in the backup (Location.MepsLanguage): 4 = Italian, 0 = English (seen in real backups), 1 = Spanish (from a real file). The language of the
+// main folder (base, constants.js baseLang: usually Italian) has no `lang`, like the earlier data; a language without a code
+// here becomes "meps<n>": it stays in the data and returns to the backup unchanged.
+// ponytail: only I, E and S; for another language add its MEPS number here.
 const MEPS = { I: 4, E: 0, S: 1 };
-/** Numero MEPS → `lang` dei dati di Lampada (undefined = lingua base o senza lingua). */
+/** MEPS number → `lang` of Lampada data (undefined = base language or no language). */
 function langOfMeps(n, base = 'I') {
   const l = n == null ? base : Object.keys(MEPS).find((k) => MEPS[k] === n) || `meps${n}`;
   return l === base ? undefined : l;
 }
-/** `lang` dei dati di Lampada → numero MEPS. */
+/** `lang` of Lampada data → MEPS number. */
 function mepsOf(l, base = 'I') {
   l = l || base;
   if (l in MEPS) return MEPS[l];
@@ -116,8 +116,8 @@ function safeFileName(s) {
 }
 
 /**
- * Trasforma il database del backup in un "piano" di importazione (nessuna scrittura):
- * evidenziazioni, segnalibri, note sui versetti e note sulle pubblicazioni.
+ * Turns the backup database into an import "plan" (no writing):
+ * highlights, bookmarks, notes on verses and notes on publications.
  */
 function buildJwlPlan(SQL, dbBytes, ctx) {
   const db = new SQL.Database(dbBytes);
@@ -147,14 +147,14 @@ function buildJwlPlan(SQL, dbBytes, ctx) {
     }
     const marks = [...byGuid.values()];
 
-    // Pubblicazioni: intervalli di parole per paragrafo (BlockType 1, Identifier = numero di paragrafo)
+    // Publications: word ranges per paragraph (BlockType 1, Identifier = paragraph number)
     const byGuidDoc = new Map();
     if (ctx.hasDoc) {
       for (const r of rows(`SELECT u.UserMarkGuid AS g, u.ColorIndex AS c, l.DocumentId AS d, l.KeySymbol AS k, l.IssueTagNumber AS i,
             l.MepsLanguage AS lang, br.Identifier AS p, br.StartToken AS s, br.EndToken AS e
           FROM UserMark u JOIN Location l ON l.LocationId = u.LocationId JOIN BlockRange br ON br.UserMarkId = u.UserMarkId
           WHERE l.BookNumber IS NULL AND l.DocumentId IS NOT NULL AND br.BlockType = 1 ORDER BY u.UserMarkId, br.Identifier`)) {
-        // hasDoc guarda la biblioteca della lingua aperta: le evidenziazioni delle altre lingue si tengono sempre.
+        // hasDoc looks at the library of the open language: highlights of other languages are always kept.
         if (!JWL_COLORS[r.c] || r.s == null || r.e == null) continue;
         if (langOfMeps(r.lang, ctx.base) === ctx.lang && !ctx.hasDoc(r.d)) continue;
         if (!byGuidDoc.has(r.g))

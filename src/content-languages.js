@@ -1,16 +1,16 @@
 /* ------------------------------------------------------------------ */
-/* Parole delle pubblicazioni, una scheda per lingua                   */
+/* Publication words, one card per language                            */
 /* ------------------------------------------------------------------ */
-// Tutto quello che Lampada riconosce nel testo delle pubblicazioni e che cambia con la lingua. Per una lingua nuova:
-// una scheda qui (parole prese dalle pubblicazioni vere), il codice in JW_LANGS (i18n.js), BIBLE_LANGS
-// (bible-epub.js) e MEPS (jwl-formats.js). Niente Obsidian e niente altri moduli qui: si prova in Node.
+// Everything Lampada recognises in publication text that changes with the language. For a new language:
+// one card here (words taken from real publications), the code in JW_LANGS (i18n.js), BIBLE_LANGS
+// (bible-epub.js) and MEPS (jwl-formats.js). No Obsidian and no other modules here: it is tested in Node.
 //
-// months        mesi, minuscoli                      dates     ordine nelle sigle: 'dm' = w02 15/7, 'md' = w02 7/15
-// contents      titolo dell'indice di un numero      study     inizio di "Articolo di studio 2-8 novembre 2026"
-// answer        testo dei campi risposta             labels    parola nelle prime righe → tipo (in italiano, chiave)
-// bookInfo      righe della nota di un libro         psalm     "Salmo 23" (il libro è "Salmi"), se la Bibbia non lo dice
-// aliases       abbreviazioni dei libri scritte a mano, oltre a quelle della Bibbia (italiano: EXTRA_ALIASES)
-// maps          titoli dell'indice delle cartine (Perspicacia), dei nomi (atlante), dell'elenco dei luoghi, e didascalia
+// months        months, lowercase                    dates     order in the codes: 'dm' = w02 15/7, 'md' = w02 7/15
+// contents      title of an issue's table of contents study    start of "Articolo di studio 2-8 novembre 2026"
+// answer        text of the answer fields            labels    word in the first lines → type (in Italian, key)
+// bookInfo      lines of a book's note               psalm     "Salmo 23" (the book is "Salmi"), if the Bible doesn't say it
+// aliases       book abbreviations written by hand, besides those of the Bible (Italian: EXTRA_ALIASES)
+// maps          titles of the map index (Insight), of the names (atlas), of the list of places, and caption
 const SHEETS = {
   it: {
     months: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
@@ -56,7 +56,7 @@ const SHEETS = {
     bookInfo: { Escritor: 'writer', Escritores: 'writer', 'Dónde se escribió': 'place', 'Cuándo se completó': 'completed', 'Tiempo que abarca': 'period' },
     maps: { index: 'Índice de mapas', names: 'Índice para los mapas', places: 'Lugares del mapa', caption: 'MAPA:' },
     psalm: 'Salmo',
-    // Sigle della navigazione di WOL ("Gé", "Snt") e quelle comuni fuori dalle pubblicazioni ("Gn", "Stg").
+    // Navigation abbreviations ("Gé", "Snt") and the common ones outside publications ("Gn", "Stg").
     aliases: {
       ge: 1, gen: 1, gn: 1, ex: 2, exo: 2, le: 3, lev: 3, lv: 3, nu: 4, num: 4, nm: 4, deut: 5, dt: 5, jos: 6, jue: 7, juec: 7, jc: 7,
       '1sam': 9, '2sam': 10, '1sa': 9, '2sa': 10, '1rey': 11, '2rey': 12, '1re': 11, '2re': 12, '1cron': 13, '2cron': 14, '1cr': 13, '2cr': 14,
@@ -72,14 +72,14 @@ const SHEETS = {
   },
 };
 
-// Le parole di tutte le lingue insieme: il testo si riconosce qualunque sia la lingua scelta.
+// The words of all languages together: the text is recognised whatever language is chosen.
 const all = Object.values(SHEETS);
 const alt = (words) => words.sort((a, b) => b.length - a.length).join('|');
 
-/** Scheda di una lingua (codice ISO), vuota se non c'è. */
+/** Card of a language (ISO code), empty if there is none. */
 const sheet = (lang) => SHEETS[lang] || {};
 const MONTH_NAMES = all.flatMap((s) => s.months);
-/** Nome di un mese in una delle lingue (maiuscole o no) → 0-11, -1 se non lo è. */
+/** Name of a month in one of the languages (capitalised or not) → 0-11, -1 if it isn't one. */
 const monthIndex = (s) => {
   const i = MONTH_NAMES.indexOf(String(s).toLowerCase());
   return i < 0 ? -1 : i % 12;
@@ -93,7 +93,7 @@ const BOOK_INFO = Object.assign({}, ...all.map((s) => s.bookInfo));
 // "par.", "parr.", "pars.", "párr.", "párrs."
 const PAR_ABBR = '\\bp(?:arr?|ars|árrs?)\\.';
 
-/** Titoli delle cartine in ogni lingua: mapWords('index') → ['Indice delle cartine', 'Index to Maps', …]. */
+/** Map titles in every language: mapWords('index') → ['Indice delle cartine', 'Index to Maps', …]. */
 const mapWords = (k) => all.map((s) => s.maps[k]);
 
 export { ANSWER_RE, BOOK_INFO, CONTENTS_TITLES, LABEL_KIND, LABEL_WORDS, MONTH_NAMES, PAR_ABBR, SHEETS, STUDY_RE, mapWords, monthIndex, sheet };

@@ -1,7 +1,7 @@
-// Le impostazioni si aprono senza bloccarsi (15/11/2026: un Setting restituito in una Promise bloccava il telefono).
+// Settings open without freezing (15/11/2026: a Setting returned in a Promise froze the phone).
 const assert = require('assert');
-const { carica, finto } = require('./fake-obsidian');
-const { BibleSettingTab } = carica(process.argv[2])._test;
+const { loadPlugin, makeFake } = require('./fake-obsidian');
+const { BibleSettingTab } = loadPlugin(process.argv[2])._test;
 
 const plugin = {
   manifest: { version: '0.0.0' },
@@ -15,10 +15,10 @@ const plugin = {
 const app = { vault: { adapter: { exists: async () => true }, getAbstractFileByPath: () => null } };
 const tab = new BibleSettingTab(app, plugin);
 assert.doesNotThrow(() => tab.display());
-// Prompt rapidi: i predefiniti compaiono nell'elenco; un elenco salvato prende il loro posto.
-const { parsePresets } = carica(process.argv[2])._test;
+// Quick prompts: the defaults appear in the list; a saved list takes their place.
+const { parsePresets } = loadPlugin(process.argv[2])._test;
 assert.strictEqual(parsePresets([{ name: 'Mio', prompt: '' }, { name: ' ', prompt: 'x' }]).length, 1);
 assert.deepStrictEqual(parsePresets([{ name: 'Mio', prompt: '' }])[0], { name: 'Mio', prompt: 'Mio' });
 assert.strictEqual(parsePresets([]).length, 5);
-// Se una Promise gira all'infinito, questo timer non scatta mai e run-all.js segnala il tempo scaduto.
+// If a Promise loops forever, this timer never fires and run-all.js reports the timeout.
 setTimeout(() => console.log('OK impostazioni aperte'), 200);

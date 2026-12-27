@@ -6,23 +6,23 @@ import { openRouter } from './study.js';
 import { alignSentences, newGuid } from './text.js';
 
 /*
- * Copia le evidenziazioni di un capitolo o di un articolo in un'altra lingua. Versetto e paragrafo sono gli stessi in tutte
- * le lingue (^pN come in JW Library®); cambiano le parole. Due modi di trovarle:
- * - veloce: frasi abbinate (alignSentences) e, dentro la frase, punti fermi uguali nelle due lingue (nomi, numeri, virgolette)
- *   con le parole in proporzione tra l'uno e l'altro;
- * - con l'AI: una richiesta per tutto il capitolo o l'articolo; il testo che risponde si cerca parola per parola nel testo
- *   dell'altra lingua (se non c'è, si usa il modo veloce: un errore dell'AI non arriva mai alle evidenziazioni).
- * Testi: per ogni versetto o paragrafo le parti [{ w, s }] contate come nel lettore (w = parola, il resto è spazio o segno).
+ * Copies the highlights of a chapter or an article into another language. Verse and paragraph are the same in all
+ * languages (^pN as in JW Library®); the words change. Two ways to find them:
+ * - fast: matched sentences (alignSentences) and, within the sentence, anchor points equal in the two languages (names, numbers, quotation marks)
+ *   with the words in proportion between one and the next;
+ * - with AI: one request for the whole chapter or article; the text it answers with is searched word by word in the text
+ *   of the other language (if it isn't there, the fast way is used: an AI mistake never reaches the highlights).
+ * Texts: for each verse or paragraph the parts [{ w, s }] counted as in the reader (w = word, the rest is space or punctuation).
  */
 
 const wordsOf = (parts) => parts.filter((p) => p.w).map((p) => p.s);
 const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const END = /^[.?!…]$/;
 const CLOSE = /^[”’»)\]"']$/;
-// Segni che valgono come punti fermi quando ce n'è uno solo nella frase.
+// Marks that count as anchor points when there is only one in the sentence.
 const MARKS = /^[“”«»():;]$/;
 
-/** Frasi di una lista di parole: [[inizio, fine)…]. */
+/** Sentences of a list of words: [[start, end)…]. */
 function sentences(words) {
   const out = [];
   let a = 0;
@@ -30,7 +30,7 @@ function sentences(words) {
     if (!END.test(words[i])) continue;
     let j = i + 1;
     while (j < words.length && CLOSE.test(words[j])) j++;
-    // Il riferimento dopo il punto («… repurchaser.” (Ruth 3:9)», come scrive l'inglese) resta con la sua frase.
+    // The reference after the full stop («… repurchaser.” (Ruth 3:9)», as English writes it) stays with its sentence.
     const k = words[j] === '(' ? words.indexOf(')', j) : -1;
     if (k > j && k - j <= 12 && words.slice(j, k).some((x) => /\d/.test(x))) j = k + 1;
     out.push([a, j]);
@@ -41,7 +41,7 @@ function sentences(words) {
   return out;
 }
 
-/** Tratti abbinati: [[da, a) di qua, [da, a) di là]…], frase per frase; un tratto solo se le frasi non si abbinano. */
+/** Matched stretches: [[from, to) here, [from, to) there]…], sentence by sentence; a single stretch if the sentences don't match up. */
 function spans(src, dst) {
   const A = sentences(src);
   const B = sentences(dst);
@@ -51,7 +51,7 @@ function spans(src, dst) {
   return beads.map(([a0, a1, b0, b1]) => [[A[a0][0], A[a1 - 1][1]], [B[b0][0], B[b1 - 1][1]]]);
 }
 
-/** Punti fermi di un tratto: confini (di qua, di là) delle parole uguali che compaiono una volta sola da tutte e due le parti. */
+/** Anchor points of a stretch: boundaries (here, there) of the equal words that appear only once on both sides. */
 function anchors(src, dst, [sa, sb], [da, db]) {
   const once = (w, a, b) => {
     const n = new Map();
@@ -71,8 +71,8 @@ function anchors(src, dst, [sa, sb], [da, db]) {
 }
 
 /**
- * Intervalli di parole { s, e } (e = -1: fino in fondo) di un testo → stessi intervalli nella traduzione, col modo veloce.
- * src, dst: le parole. Restituisce { s, e } o null se dall'altra parte non c'è testo.
+ * Word ranges { s, e } (e = -1: to the end) of a text → the same ranges in the translation, the fast way.
+ * src, dst: the words. Returns { s, e } or null if there is no text on the other side.
  */
 function mapRange(src, dst, { s, e }) {
   if (!src.length || !dst.length) return null;
@@ -92,7 +92,7 @@ function mapRange(src, dst, { s, e }) {
   return { s: ns, e: ne };
 }
 
-/** Dove sono le parole di `quote` tra `words` (senza badare a maiuscole e accenti): { s, e }, la più vicina a `near`. */
+/** Where the words of `quote` are among `words` (ignoring case and accents): { s, e }, the closest to `near`. */
 function findWords(words, quote, near) {
   const q = quote.map(fold);
   const w = words.map(fold);
@@ -102,7 +102,7 @@ function findWords(words, quote, near) {
   return q.length ? best : null;
 }
 
-/** Testo con le parti evidenziate segnate ⟦n⟧…⟦/n⟧, per l'AI. */
+/** Text with the highlighted parts marked ⟦n⟧…⟦/n⟧, for the AI. */
 function marked(parts, items) {
   const last = wordsOf(parts).length - 1;
   let n = 0;
@@ -121,7 +121,7 @@ function marked(parts, items) {
 const AI_SYSTEM = `Allinei due traduzioni dello stesso testo. Nel TESTO DI PARTENZA alcune parti sono tra ⟦n⟧ e ⟦/n⟧. Per ognuna trova nel TESTO DI ARRIVO le parole che la traducono.
 Rispondi solo con un oggetto JSON: { "n": "parole copiate dal testo di arrivo, identiche, senza cambiare niente" }. Se una parte non ha corrispondenza, null.`;
 
-/** Con l'AI: { id: [parole] } per gli item { id, v, r }. src, dst: Map(v → parti). */
+/** With AI: { id: [words] } for the items { id, v, r }. src, dst: Map(v → parts). */
 async function aiQuotes(plugin, items, src, dst, toName) {
   const byV = new Map();
   for (const it of items) (byV.get(it.v) || byV.set(it.v, []).get(it.v)).push(it);
@@ -142,21 +142,21 @@ async function aiQuotes(plugin, items, src, dst, toName) {
 }
 
 /**
- * Copia: per ogni evidenziazione di `marks`, una nuova nella lingua `to`, con lo stesso colore. Salta le parti dove in
- * quella lingua c'è già un'evidenziazione. → { added, skipped, approx }.
- * where: { b, c } o { doc }; source(): Map(v → parti) di qua; target(to): Map(v → parti) di là, o null.
+ * Copy: for each highlight in `marks`, a new one in language `to`, with the same colour. Skips the parts where in
+ * that language there is already a highlight. → { added, skipped, approx }.
+ * where: { b, c } or { doc }; source(): Map(v → parts) here; target(to): Map(v → parts) there, or null.
  */
 async function copyMarks(plugin, { marks, where, source, target }, to, useAi) {
   const [src, dst] = await Promise.all([source(), target(to)]);
-  if (!dst) throw new Error(t('This text isn’t available in {lingua}.', { lingua: langName(to) }));
+  if (!dst) throw new Error(t('This text isn’t available in {language}.', { language: langName(to) }));
   const base = baseLang(plugin.settings);
   const here = (m) => (m.lang || base) === to && (where.doc ? m.doc === where.doc : m.b === where.b && m.c === where.c);
   const have = plugin.marks.filter(here);
   const busy = (v, r) => have.some((m) => m.ranges.some((x) => x.v === v && (x.e < 0 || r.s <= x.e) && (r.e < 0 || x.s <= r.e)));
   const items = [];
   for (const m of marks) for (const r of m.ranges) if (src.get(r.v) && dst.get(r.v) && wordsOf(dst.get(r.v)).length) items.push({ id: String(items.length + 1), m, v: r.v, r });
-  // L'altra lingua ha solo una parte del testo (un estratto): niente da copiare, e lo si dice.
-  if (!items.length) throw new Error(t('In {lingua} only part of this text is here, without the parts you highlighted.', { lingua: langName(to) }));
+  // The other language has only a part of the text (an extract): nothing to copy, and we say so.
+  if (!items.length) throw new Error(t('In {language} only part of this text is here, without the parts you highlighted.', { language: langName(to) }));
   const quotes = useAi && items.length ? await aiQuotes(plugin, items, src, dst, langName(to)) : {};
   let skipped = 0;
   let approx = 0;
@@ -183,7 +183,7 @@ async function copyMarks(plugin, { marks, where, source, target }, to, useAi) {
   return { added: out.size, skipped, approx };
 }
 
-/** La finestra: lingua e modo. ctx: { marks, where, source, target, langs, label }. */
+/** The window: language and mode. ctx: { marks, where, source, target, langs, label }. */
 class CopyMarksModal extends Modal {
   constructor(plugin, ctx) {
     super(plugin.app);
@@ -196,7 +196,7 @@ class CopyMarksModal extends Modal {
     const el = this.contentEl;
     el.addClass('lmp-copy-marks');
     this.titleEl.setText(t('Copy highlights to another language'));
-    el.createEl('p', { text: t('{n} highlights {dove}. In the other language you’ll find them with the same color, also in the JW Library® backup.', { n: ctx.marks.length, dove: ctx.label }) });
+    el.createEl('p', { text: t('{n} highlights {where}. In the other language you’ll find them with the same color, also in the JW Library® backup.', { n: ctx.marks.length, where: ctx.label }) });
     let to = ctx.langs[0];
     new Setting(el).setName(t('Language')).addDropdown((d) => {
       for (const code of ctx.langs) d.addOption(code, langName(code));
@@ -225,7 +225,7 @@ class CopyMarksModal extends Modal {
       go.setText(ai ? t('The AI is matching the words…') : t('Copying…'));
       try {
         const r = await copyMarks(plugin, ctx, to, ai);
-        const parts = [t('Copied {n} highlights to {lingua}.', { n: r.added, lingua: langName(to) })];
+        const parts = [t('Copied {n} highlights to {language}.', { n: r.added, language: langName(to) })];
         if (r.skipped) parts.push(t('{n} were already there.', { n: r.skipped }));
         if (r.approx) parts.push(t('{n} approximate (the AI didn’t find the words).', { n: r.approx }));
         new Notice(parts.join(' '), 6000);

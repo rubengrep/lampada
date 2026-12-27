@@ -1,7 +1,7 @@
-// Punto di un luogo segnato da chi studia sulla cartina navigabile (campo `coordinate` della scheda).
+// Point of a place marked by the student on the navigable map (field `coordinate` of the card).
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const { scrabbCoord } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { scrabbCoord } = loadPlugin(process.argv[2])._test;
 
 assert.deepStrictEqual(scrabbCoord('31.7683, 35.2137'), { lat: 31.7683, lon: 35.2137 });
 assert.deepStrictEqual(scrabbCoord([31.5, -35]), { lat: 31.5, lon: -35 }, 'scritto come elenco');

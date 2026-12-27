@@ -1,6 +1,6 @@
-// Periodici per anno: numeri scaricati e del catalogo in un elenco solo (issueYears, mergeIssues), link di jw.org.
+// Periodicals by year: downloaded and catalogue issues in a single list (issueYears, mergeIssues), jw.org links.
 const assert = require('assert');
-const { issueYears, mergeIssues, jwPubUrl } = require('./fake-obsidian').carica(process.argv[2])._test;
+const { issueYears, mergeIssues, jwPubUrl } = require('./fake-obsidian').loadPlugin(process.argv[2])._test;
 const w = { symbol: 'w', issues: [{ key: '202611', docs: [{}] }, { key: '202610', docs: [{ extract: true }] }, { key: '20250115', docs: [{}] }, { key: 'altro', docs: [{}] }] };
 const wp = { symbol: 'wp', issues: [{ key: '202609', docs: [{}] }] };
 const g26 = { title: 'La Torre di Guardia 2026' };

@@ -1,10 +1,10 @@
-// Copie in conflitto di Syncthing (highlights.sync-conflict-*.json) e file col nome vecchio (evidenziazioni.json):
-// unite e poi cancellate, senza perdere dati. Poi lo spostamento dei dati ricavati in .lampada/data.
+// Syncthing conflict copies (highlights.sync-conflict-*.json) and file with the old name (evidenziazioni.json):
+// merged and then deleted, without losing data. Then moving the derived data into .lampada/data.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const exp = carica(process.argv[2]);
+const { loadPlugin } = require('./fake-obsidian');
+const exp = loadPlugin(process.argv[2]);
 const Plugin = exp.default || exp;
-// file system finto
+// fake file system
 const files = {};
 const adapter = {
   exists: async (p) => p in files || Object.keys(files).some((f) => f.startsWith(p + '/')),
@@ -28,9 +28,9 @@ const snap = (marks, extra = {}) => JSON.stringify({ version: 1, marks, markTomb
 const m = (id, t, color = 1) => ({ id, b: 1, c: 1, color, ranges: [], t });
 files[P] = snap([m('a', 1), m('b', 5)]);
 files['N/JW Library/highlights.sync-conflict-20261115-1-X.json'] = snap([m('a', 1), m('b', 3), m('c', 4)]);
-files['N/JW Library/highlights.sync-conflict-20261115-2-Y.json'] = '{"marks":[tronc'; // ancora in arrivo
+files['N/JW Library/highlights.sync-conflict-20261115-2-Y.json'] = '{"marks":[tronc'; // still to come
 files['N/JW Library/altro.json'] = '{}';
-// Telefono non ancora aggiornato: riscrive il file col nome di prima.
+// Phone not yet updated: rewrites the file with the previous name.
 files['N/JW Library/evidenziazioni.json'] = snap([m('e', 7)]);
 (async () => {
   await pl.mergeConflictCopies();
@@ -41,24 +41,24 @@ files['N/JW Library/evidenziazioni.json'] = snap([m('e', 7)]);
   assert(files['N/JW Library/highlights.sync-conflict-20261115-2-Y.json'], 'copia illeggibile lasciata');
   assert(files['N/JW Library/altro.json'], 'altri file intatti');
   assert(files['plug/stato-desktop.json'], 'copia locale scritta');
-  // salvataggio fallito: la copia non va cancellata
+  // save failed: the copy must not be deleted
   files['N/JW Library/highlights.sync-conflict-3-Z.json'] = snap([m('d', 9)]);
   adapter.write = async () => { throw new Error('disco pieno'); };
   console.warn = () => {};
   await pl.mergeConflictCopies();
   assert(files['N/JW Library/highlights.sync-conflict-3-Z.json'], 'non cancellata se il salvataggio fallisce');
-  // position.json: per ogni documento vince la lettura più recente, poi la copia si cancella.
+  // position.json: for each document the most recent reading wins, then the copy is deleted.
   adapter.write = async (p, t) => { files[p] = t; };
   const POS = 'N/JW Library/position.json';
   files[POS] = JSON.stringify({ bible: { ch: 1, t: 5 }, docs: { a: { pid: 1, t: 1 }, b: { pid: 2, t: 9 } } });
   files['N/JW Library/position.sync-conflict-1-X.json'] = JSON.stringify({ bible: { ch: 2, t: 3 }, docs: { a: { pid: 7, t: 4 }, b: { pid: 3, t: 2 }, c: { pid: 4, t: 1 } } });
-  files['N/JW Library/position.sync-conflict-2-Y.json'] = '{"docs":'; // ancora in arrivo
+  files['N/JW Library/position.sync-conflict-2-Y.json'] = '{"docs":'; // still to come
   await pl.mergeConflictCopies();
   const pos = JSON.parse(files[POS]);
   assert.deepStrictEqual([pos.bible.ch, pos.docs.a.pid, pos.docs.b.pid, pos.docs.c.pid], [1, 7, 2, 4], 'posizioni: vince la più recente');
   assert(!files['N/JW Library/position.sync-conflict-1-X.json'], 'copia di position unita e cancellata');
   assert(files['N/JW Library/position.sync-conflict-2-Y.json'], 'copia di position illeggibile lasciata');
-  // Spostamento una volta: nomi in inglese, dati ricavati in .lampada/data, indici da Indici a index.
+  // One-time move: names in English, derived data in .lampada/data, indexes from Indici to index.
   adapter.write = async (p, t) => { files[p] = t; };
   for (const k of Object.keys(files)) delete files[k];
   Object.assign(files, {
@@ -71,7 +71,7 @@ files['N/JW Library/evidenziazioni.json'] = snap([m('e', 7)]);
     '.lampada/data/answer-fields.json', '.lampada/data/covers/w.jpg', '.lampada/data/meetings.json', '.lampada/data/reference-bible/01.json',
     '.lampada/data/search/meta.json', 'N/JW Library/backup-base.jwlibrary', 'N/JW Library/highlights.json', 'N/JW Library/position.json', 'R/index/w.json',
   ]);
-  // Già spostato: la seconda volta non tocca niente.
+  // Already moved: the second time it touches nothing.
   files['N/JW Library/adunanze.json'] = 'vecchio';
   await pl.moveDerivedData();
   assert.strictEqual(files['.lampada/data/meetings.json'], 'a', 'non sovrascrive i dati già spostati');

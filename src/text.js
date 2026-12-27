@@ -30,7 +30,7 @@ function stripFrontmatter(text) {
 }
 
 function splitParagraphs(text) {
-  // Niente \s: le righe poetiche iniziano con NBSP, che va preservato.
+  // No \s: poetic lines start with NBSP, which must be preserved.
   return text
     .split(/\n[ \t]*\n/)
     .map((p) => p.replace(/\n/g, ' '))
@@ -49,9 +49,9 @@ function cleanInline(s) {
 
 function tokenizeInline(s) {
   const out = [];
-  // Note in calce [^n] e segni dei riferimenti a margine [+](#rN) (N = primo riferimento del gruppo).
+  // Footnotes [^n] and marks of the marginal references [+](#rN) (N = first reference of the group).
   const re = /\[\^(\w+)\]|\[\+\]\(#r(\d+)\)/g;
-  // Corsivo (_(Sela)_): il testo senza i trattini, segnato con i (i trattini non sono parole).
+  // Italics (_(Sela)_): the text without the underscores, marked with i (underscores are not words).
   const text = (x) => {
     const it = /(^|[^\w\\])_([^_]+?)_(?!\w)/g;
     let k = 0;
@@ -76,13 +76,13 @@ function tokenizeInline(s) {
   return out.filter((t) => t.t !== 'text' || t.s.length);
 }
 
-// "**[[giovanni_3_16|16]]**" (vecchio formato) oppure "**[16](jwlibrary:///finder?bible=43003016)**".
+// "**[[giovanni_3_16|16]]**" (old format) or "**[16](jwlibrary:///finder?bible=43003016)**".
 const VERSE_MARK_RE = /\*\*(?:\[\[([^\]|]+)\|(\d+)\]\]|\[(\d+)\]\(jwlibrary:[^)]*?bible=(\d{7,8})[^)]*\))\*\*/g;
 const NAV_LINE_RE = /^\s*\[\[[^\]]+\]\](?:\s*·\s*\[\[[^\]]+\]\])*\s*$/;
 
 /**
- * Trasforma il markdown di un capitolo in blocchi (titoli, soprascritte, paragrafi/righe poetiche)
- * composti da segmenti di versetto, più le note in calce e il testo semplice di ogni versetto.
+ * Turns the markdown of a chapter into blocks (headings, superscriptions, paragraphs/poetic lines)
+ * made of verse segments, plus the footnotes and the plain text of each verse.
  */
 function parseChapterMarkdown(text) {
   const body = stripFrontmatter(text);
@@ -95,12 +95,12 @@ function parseChapterMarkdown(text) {
   }
 
   let paras = splitParagraphs(kept.join('\n')).filter((p) => !NAV_LINE_RE.test(p));
-  // L'esportazione ripete il testo delle note come paragrafi semplici prima delle definizioni.
+  // The export repeats the text of the notes as plain paragraphs before the definitions.
   const fnTexts = new Set(Object.values(footnotes));
   while (paras.length && fnTexts.has(paras[paras.length - 1].trim())) paras.pop();
 
-  // Poesia: l'esportazione mette un NBSP prima del numero dei versetti poetici; le righe brevi
-  // adiacenti (prima riga del blocco, righe di continuazione) fanno parte dello stesso blocco.
+  // Poetry: the export puts an NBSP before the number of poetic verses; the adjacent
+  // short lines (first line of the block, continuation lines) belong to the same block.
   const isHeading = paras.map((p) => /^#{1,6}\s/.test(p.trim()));
   const poetryFlags = paras.map((p, i) => !isHeading[i] && /^ ? /.test(p));
   for (let changed = true; changed; ) {
@@ -151,7 +151,7 @@ function parseChapterMarkdown(text) {
     pushText(raw.slice(last));
     if (!segs.length) continue;
 
-    // Spazi iniziali dopo il numero di versetto e a fine paragrafo.
+    // Leading spaces after the verse number and at the end of the paragraph.
     for (const seg of segs) {
       const first = seg.tokens[0];
       if ((seg.marker || seg === segs[0]) && first && first.t === 'text') first.s = first.s.replace(/^ +/, '');
@@ -225,7 +225,7 @@ function parseCode(code) {
   return { book: +s.slice(0, 2), chapter: +s.slice(2, 5), verse: +s.slice(5, 8) };
 }
 
-/** Codici JW Library BBCCCVVV (inizio ed eventuale fine) → riferimento. */
+/** JW Library codes BBCCCVVV (start and optional end) → reference. */
 function refFromCodes(a, b) {
   const s = parseCode(a);
   const ref = { book: s.book, chapter: s.chapter };
@@ -246,7 +246,7 @@ function jwLibraryUrl(ref) {
 
 const JWLIB_LINK_RE = /\[([^\]]*)\]\((jwlibrary:\/\/\/?finder\?[^)\s]*)\)/g;
 
-/** Riferimenti di una sezione "Riferimenti": [[link|etichetta]] o [etichetta](jwlibrary:…). */
+/** References of a "Riferimenti" section: [[link|label]] or [label](jwlibrary:…). */
 function parseRefLinks(md) {
   const links = [];
   const re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\((jwlibrary:[^)\s]+)\)/g;
@@ -267,8 +267,8 @@ function codesFromJwUrl(url) {
 }
 
 /**
- * Schema di un libro (Sommario o Panoramica): una voce per ogni punto dell'elenco col suo primo link biblico.
- * [{ depth, label, chapter, verse, endChapter, endVerse }], solo i punti del libro bookNum.
+ * Outline of a book (Sommario or Panoramica): one entry for each point of the list with its first Bible link.
+ * [{ depth, label, chapter, verse, endChapter, endVerse }], only the points of book bookNum.
  */
 function parseOutline(md, bookNum) {
   const out = [];
@@ -289,7 +289,7 @@ function parseOutline(md, bookNum) {
 }
 
 function cleanSnippet(line) {
-  // le parentesi quadre scritte con "\" sono testo (es. «[completato]»): restano, le altre sono link
+  // square brackets written with "\" are text (e.g. «[completato]»): they stay, the others are links
   return line
     .replace(/\\\[/g, '\u0001')
     .replace(/\\\]/g, '\u0002')
@@ -306,16 +306,16 @@ function cleanSnippet(line) {
 
 const sleep = (ms) => new Promise((r) => window.setTimeout(r, ms));
 
-// Conteggio delle parole come JW Library: una parola può contenere : . - – ’ ' tra lettere o cifre
-// ("dell’albero", "17:5", "14-16", "jw.org"); ogni altro segno di punteggiatura conta da solo.
-// Verificato sulle evidenziazioni di un backup reale (Bibbia e pubblicazioni).
+// Word count like JW Library: a word may contain : . - – ’ ' between letters or digits
+// ("dell’albero", "17:5", "14-16", "jw.org"); every other punctuation mark counts on its own.
+// Verified on the highlights of a real backup (Bible and publications).
 const JW_TOKEN_RE = /[\p{L}\p{N}]+(?:[:.\-–’'][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}]/gu;
 
 function jwTokenCount(text) {
   return (String(text).match(JW_TOKEN_RE) || []).length;
 }
 
-/** Divide un testo in parole/segni (w: true) e spazi (w: false), nello stesso ordine. */
+/** Splits a text into words/marks (w: true) and spaces (w: false), in the same order. */
 function splitJwTokens(text) {
   const parts = [];
   const re = new RegExp(JW_TOKEN_RE.source, 'gu');
@@ -338,14 +338,14 @@ function newGuid() {
   });
 }
 
-// Segno di un blocco di nota: "<!-- jwl:GUID -->", con l'evidenziazione collegata se c'è: "<!-- jwl:GUID | mark:GUID -->".
+// Mark of a note block: "<!-- jwl:GUID -->", with the linked highlight if any: "<!-- jwl:GUID | mark:GUID -->".
 const JWL_MARKER_RE = /^<!-- jwl:([0-9A-Za-z-]{8,})(?:\s*\|\s*mark:([0-9A-Za-z-]{8,}))? -->$/;
 
 function jwlMarker(n) {
   return `<!-- jwl:${n.guid}${n.mark ? ` | mark:${n.mark}` : ''} -->`;
 }
 
-/** Testo delle parole s..e (indici JW Library) di un versetto. */
+/** Text of the words s..e (JW Library indices) of a verse. */
 function jwTokenText(text, s, e) {
   let n = 0;
   let out = '';
@@ -359,8 +359,8 @@ function jwTokenText(text, s, e) {
 }
 
 /**
- * Nota di un versetto: frontmatter, citazione del versetto, blocchi di nota JW Library
- * ("### Titolo" + "<!-- jwl:GUID -->" + testo + riga di etichette) e altro testo libero.
+ * Note of a verse: frontmatter, quotation of the verse, JW Library note blocks
+ * ("### Title" + "<!-- jwl:GUID -->" + text + tags line) and other free text.
  */
 function parseNoteFile(text) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
@@ -409,7 +409,7 @@ function formatNoteBlock(n) {
   return out.join('\n');
 }
 
-/** Testo libero della nota, senza la citazione del versetto in testa. */
+/** Free text of the note, without the verse quotation at the top. */
 function noteFreeText(rest) {
   const lines = rest.split('\n');
   let i = 0;
@@ -426,31 +426,31 @@ function categoryOf(num) {
   return c ? c.id : 'pent';
 }
 
-/* ---------------- frasi e allineamento tra due lingue (interlineare per frase) ---------------- */
+/* ---------------- sentences and alignment between two languages (sentence-by-sentence interlinear) ---------------- */
 
-// Abbreviazioni dopo cui il punto non chiude la frase (italiano, inglese e spagnolo).
+// Abbreviations after which the period does not end the sentence (Italian, English and Spanish).
 const SENT_ABBR_RE = /(?:^|[\s(])(?:a\.E\.V|E\.V|a\.C|d\.C|B\.C\.E|C\.E|ecc|cfr|vol|nn?|pp?|vv?|cap|ca|par|e\.g|i\.e|etc|vs|Mr|Mrs|Dr|St|ft|a\. ?e\. ?c|e\. ?c|págs?|párrs?|núm|Sra?|Uds?)$/i;
 
-/** Posizioni in cui finisce una frase: dopo . ! ? … (e virgolette o parentesi chiuse), prima di spazio e maiuscola. */
+/** Positions where a sentence ends: after . ! ? … (and closed quotes or brackets), before a space and capital letter. */
 function sentenceEnds(text) {
   const out = [];
   const re = /[.!?…]+["”»’)\]]*(?=\s+["“«(‘]?[¿¡]?\p{Lu})/gu;
   let m;
   while ((m = re.exec(text))) {
     const before = text.slice(Math.max(0, m.index - 12), m.index);
-    // "ecc. Poi", "J. F. Rutherford": non sono fine frase.
+    // "ecc. Poi", "J. F. Rutherford": not end of sentence.
     if (m[0][0] === '.' && (SENT_ABBR_RE.test(before) || /(?:^|[\s.])\p{Lu}$/u.test(before))) continue;
     out.push(m.index + m[0].length);
   }
   return out;
 }
 
-/** Frasi di un testo: [{ s, start, end }] (posizioni nel testo; end = dove la frase finisce). */
+/** Sentences of a text: [{ s, start, end }] (positions in the text; end = where the sentence ends). */
 function splitSentences(text) {
   const out = [];
   let start = 0;
   for (const end of [...sentenceEnds(text), text.length]) {
-    // "… messengers. (Ge 16:7) Angels …": il riferimento tra parentesi dopo il punto è della frase prima.
+    // "… messengers. (Ge 16:7) Angels …": the reference in brackets after the period belongs to the sentence before.
     const lead = out.length ? /^\s*\([^()]*\)/.exec(text.slice(start, end)) : null;
     if (lead) {
       const prev = out[out.length - 1];
@@ -465,20 +465,20 @@ function splitSentences(text) {
   return out;
 }
 
-// Normale standard (Abramowitz e Stegun 7.1.26): basta per il metodo di Gale e Church.
+// Standard normal (Abramowitz and Stegun 7.1.26): enough for the Gale and Church method.
 function normCdf(x) {
   const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2);
   const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(x * x) / 2);
   return x >= 0 ? (1 + y) / 2 : (1 - y) / 2;
 }
 
-// Abbinamenti possibili (frasi di qua → frasi di là) e quanto sono frequenti nelle traduzioni.
+// Possible pairings (sentences here → sentences there) and how frequent they are in translations.
 const BEADS = [[1, 1, 0.89], [1, 2, 0.045], [2, 1, 0.045], [2, 2, 0.011], [1, 3, 0.004], [3, 1, 0.004]];
 
 /**
- * Allinea le frasi di due traduzioni dello stesso paragrafo (lunghezze in caratteri), col metodo di Gale e Church:
- * gruppi 1↔1, 1↔2, 2↔1… scelti perché le lunghezze tornino. [[a0, a1, b0, b1]…] (fine esclusa), oppure null
- * se un gruppo è troppo incerto (minP) o non si arriva in fondo: meglio il paragrafo intero che frasi sbagliate.
+ * Aligns the sentences of two translations of the same paragraph (lengths in characters), with the Gale and Church method:
+ * groups 1↔1, 1↔2, 2↔1… chosen so that the lengths match. [[a0, a1, b0, b1]…] (end excluded), or null
+ * if a group is too uncertain (minP) or the end is not reached: better the whole paragraph than wrong sentences.
  */
 function alignSentences(la, lb, minP = 0.02) {
   const n = la.length, m = lb.length;

@@ -3,7 +3,7 @@ import { cleanSnippet, parseNoteFile, sleep, verseCode } from './text.js';
 import { SCRABB_TYPES } from './scrabb-data.js';
 
 /* ------------------------------------------------------------------ */
-/* Indice dei riferimenti biblici nelle note                           */
+/* Index of Bible references in the notes                             */
 /* ------------------------------------------------------------------ */
 
 class NoteIndex {
@@ -20,7 +20,7 @@ class NoteIndex {
     this.onChange = debounce(() => this.app.workspace.trigger('lampada:index-changed'), 400, true);
   }
 
-  /** Solo le note personali: niente pubblicazioni né schede SCRABB (hanno la loro sezione nel pannello). */
+  /** Only personal notes: no publications and no SCRABB cards (they have their own section in the panel). */
   excluded(file) {
     if (!(file instanceof TFile) || file.extension !== 'md' || this.bible.isPublicationFile(file.path)) return true;
     const tipo = this.app.metadataCache.getFileCache(file)?.frontmatter?.tipo;
@@ -28,7 +28,7 @@ class NoteIndex {
   }
 
   get cachePath() {
-    // Un file per tipo di dispositivo: i tempi di modifica cambiano tra computer e telefono.
+    // One file per device type: modification times differ between computer and phone.
     return `${this.plugin.manifest.dir}/index-cache-${Platform.isMobile ? 'mobile' : 'desktop'}.json`;
   }
 
@@ -42,7 +42,7 @@ class NoteIndex {
   }
 
   cacheKey() {
-    // La lingua della Bibbia cambia gli alias dei riferimenti scritti a mano (l'italiano resta com'era).
+    // The Bible language changes the aliases of references typed by hand (Italian stays as it was).
     const bl = this.plugin.settings.bibleLang;
     return `${this.bible.root}|${this.bible.symbol}|${this.plugin.settings.detectPlainRefs}${bl && bl !== 'I' ? `|${bl}` : ''}`;
   }
@@ -105,7 +105,7 @@ class NoteIndex {
     if (this.excluded(file)) return;
     const text = await this.app.vault.cachedRead(file);
     const lines = text.split('\n');
-    // Righe dentro una nota di JW Library®: segnate (jwl), non sono «mie note» (vedi cites)
+    // Lines inside a JW Library® note: marked (jwl), they are not "my notes" (see cites)
     const jwl = text.includes('<!-- jwl:') ? parseNoteFile(text).blocks : [];
     const entries = [];
     let inFm = lines[0] === '---';
@@ -116,7 +116,7 @@ class NoteIndex {
         continue;
       }
       if (line.length > 8000 || !/\d:\d|jwlibrary|\[\[/.test(line)) continue;
-      const inJwl = jwl.some((b) => i >= b.start && i < b.end) || (jwl.length && /^>\s*\[!quote\]/.test(line)); // o la citazione in testa al file
+      const inJwl = jwl.some((b) => i >= b.start && i < b.end) || (jwl.length && /^>\s*\[!quote\]/.test(line)); // or the quotation at the top of the file
       for (const hit of this.bible.scanLine(line)) {
         entries.push({ ...(inJwl && { jwl: true }), path: file.path, line: i, kind: hit.kind, ref: hit.ref, verses: hit.verses, snippet: cleanSnippet(line).slice(0, 400) });
       }
@@ -148,7 +148,7 @@ class NoteIndex {
   }
 
   schedule(file) {
-    // excluded() si guarda in indexFile: qui le proprietà (tipo SCRABB) potrebbero non essere ancora aggiornate.
+    // excluded() is checked in indexFile: here the properties (SCRABB type) might not be up to date yet.
     if (!this.ready || !(file instanceof TFile) || file.extension !== 'md') return;
     window.clearTimeout(this.pending.get(file.path));
     this.pending.set(
@@ -164,7 +164,7 @@ class NoteIndex {
     return this.byCode.get(verseCode(book, chapter, verse)) || [];
   }
 
-  /** Come lookup, senza le note di JW Library®: quelle hanno la loro sezione («Nelle mie note» e segno sul numero). */
+  /** Like lookup, without the JW Library® notes: those have their own section ("In my notes" and a mark on the number). */
   cites(book, chapter, verse) {
     return this.lookup(book, chapter, verse).filter((e) => !e.jwl);
   }

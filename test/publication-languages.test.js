@@ -1,7 +1,7 @@
-// Una biblioteca per lingua: cartelle separate, evidenziazioni e risposte della lingua scelta.
+// One library per language: separate folders, highlights and answers of the chosen language.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const exp = carica(process.argv[2]);
+const { loadPlugin } = require('./fake-obsidian');
+const exp = loadPlugin(process.argv[2]);
 const Plugin = exp.default || exp;
 const { dataDir, langRoot, BibleData } = exp._test;
 
@@ -13,13 +13,13 @@ assert.strictEqual(langRoot(en), '.lampada/E/markdown');
 assert.strictEqual(dataDir(it), '.lampada/data');
 assert.strictEqual(dataDir(en), '.lampada/E/data');
 assert.strictEqual(langRoot(it, 'E'), '.lampada/E/markdown', 'cartella di un’altra lingua');
-// Bibbia inglese già nella cartella principale (versioni di prima): l'inglese resta lì, l'italiano va in .lampada/I/.
-const vecchioEn = { ...en, baseLang: 'E' };
-assert.strictEqual(langRoot(vecchioEn), '.lampada/markdown', 'la biblioteca inglese di prima resta dov’era');
-assert.strictEqual(dataDir(vecchioEn), '.lampada/data');
-assert.strictEqual(langRoot(vecchioEn, 'I'), '.lampada/I/markdown');
+// English Bible already in the main folder (earlier versions): English stays there, Italian goes into .lampada/I/.
+const oldEn = { ...en, baseLang: 'E' };
+assert.strictEqual(langRoot(oldEn), '.lampada/markdown', 'la biblioteca inglese di prima resta dov’era');
+assert.strictEqual(dataDir(oldEn), '.lampada/data');
+assert.strictEqual(langRoot(oldEn, 'I'), '.lampada/I/markdown');
 
-// Bibbia in uso: una per lingua
+// Bible in use: one per language
 const bd = new BibleData({ settings: { ...en }, app: {} });
 assert.strictEqual(bd.prefix, '.lampada/E/markdown/');
 assert.strictEqual(bd.symbol, 'nwt', 'inglese senza scelta: nwt');
@@ -27,7 +27,7 @@ bd.setSymbol('nwtsty');
 assert.deepStrictEqual(bd.plugin.settings.symbols, { E: 'nwtsty' });
 assert.strictEqual(bd.plugin.settings.symbol, 'nwtsty', 'quella italiana non cambia');
 
-// Evidenziazioni e risposte
+// Highlights and answers
 const pl = Object.create(Plugin.prototype);
 Object.assign(pl, { settings: { ...it }, marks: [], answers: {}, requestSave: () => {} });
 pl.addMark(1, 1, 'yellow', [{ v: 1, s: 0, e: 2 }]);

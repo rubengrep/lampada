@@ -1,6 +1,6 @@
-/* Ascolto del capitolo, solo con un'estensione che dà l'audio (hook chapterAudio): il versetto letto
- * diventa il versetto scelto (come toccarlo: pannello di studio su di lui), toccarne un altro ci salta, alla fine si passa al
- * capitolo dopo. */
+/* Listening to the chapter, only with an extension that provides the audio (chapterAudio hook): the verse being read
+ * becomes the chosen verse (like tapping it: study pane on it), tapping another one jumps there, at the end it moves to the
+ * next chapter. */
 import { Notice, setIcon } from 'obsidian';
 import { t } from './i18n.js';
 
@@ -16,12 +16,12 @@ export class ChapterAudio {
     this.auto = false;
   }
 
-  /** Va chiamato dal tocco: su iOS l'elemento audio si può far partire più tardi solo se è nato dentro un gesto. */
+  /** Must be called from the tap: on iOS the audio element can be started later only if it was created inside a gesture. */
   async start() {
     if (!this.audio) {
       const a = (this.audio = new Audio());
-      a.play().catch(() => null); // "sblocca" l'elemento; senza sorgente non suona niente
-      // dopo stop() l'elemento manda ancora eventi (load() azzera il tempo): si ignorano
+      a.play().catch(() => null); // "unlocks" the element; without a source nothing plays
+      // after stop() the element still sends events (load() resets the time): they are ignored
       const on = (ev, fn) => a.addEventListener(ev, () => a === this.audio && fn());
       on('timeupdate', () => this.tick());
       on('ended', () => this.next());
@@ -32,7 +32,7 @@ export class ChapterAudio {
     await this.load(this.view.primary);
   }
 
-  /** Audio del capitolo aperto; from = versetto da cui partire. */
+  /** Audio of the open chapter; from = verse to start from. */
   async load(from) {
     const v = this.view;
     const d = v.chapterData;
@@ -46,7 +46,7 @@ export class ChapterAudio {
       info = null;
       new Notice(t('Audio not available: {msg}', { msg: e.message || e }));
     }
-    if (!this.audio || !v.chapterData || `${v.chapterData.book.num}:${v.chapterData.chapter}` !== key) return; // fermato o capitolo cambiato
+    if (!this.audio || !v.chapterData || `${v.chapterData.book.num}:${v.chapterData.chapter}` !== key) return; // stopped or chapter changed
     if (!info || !info.url) {
       if (info !== null || !this.key) new Notice(t('There’s no audio for this chapter.'));
       return this.stop();
@@ -62,11 +62,11 @@ export class ChapterAudio {
     this.draw();
   }
 
-  /** Dopo ogni capitolo disegnato: si continua (fine del capitolo) o ci si ferma (capitolo cambiato a mano). */
+  /** After each drawn chapter: continue (end of the chapter) or stop (chapter changed by hand). */
   chapterShown() {
     const d = this.view.chapterData;
     if (!this.audio || !d) return;
-    if (`${d.book.num}:${d.chapter}` === this.key) return void (this.verse = null); // ridisegnato: si rievidenzia al prossimo istante
+    if (`${d.book.num}:${d.chapter}` === this.key) return void (this.verse = null); // redrawn: re-highlight at the next instant
     if (this.auto) {
       this.auto = false;
       this.load(null);
@@ -80,11 +80,11 @@ export class ChapterAudio {
     if (cur && cur.verse !== this.verse) this.mark(cur.verse);
   }
 
-  /** Versetto letto: come toccarlo (selezione, resto attenuato, pannello di studio su quel versetto) e in vista. */
+  /** Verse being read: like tapping it (selection, rest dimmed, study pane on that verse) and in view. */
   mark(n) {
     const v = this.view;
     this.verse = n;
-    this.marking = true; // selectVerses chiama seek: qui non deve far saltare l'audio
+    this.marking = true; // selectVerses calls seek: here it must not make the audio jump
     try {
       v.selectVerses([n], n);
     } finally {
@@ -94,10 +94,10 @@ export class ChapterAudio {
     const el = v.mainEl.querySelector(`.lmp-verse[data-v="${n}"]`);
     if (!el) return;
     if (v.pager && v.pager.on) v.pager.layout(el);
-    else if (!v.bodyEl.hasClass('is-narrow') || !v.bodyEl.hasClass('has-pane')) v.scrollIntoViewIfHidden(el); // col foglio dal basso ci pensa verseToTop
+    else if (!v.bodyEl.hasClass('is-narrow') || !v.bodyEl.hasClass('has-pane')) v.scrollIntoViewIfHidden(el); // with the bottom sheet verseToTop takes care of it
   }
 
-  /** Versetto toccato mentre suona: l'audio salta lì. */
+  /** Verse tapped while playing: the audio jumps there. */
   seek(n) {
     if (this.marking) return;
     const m = this.audio && this.audio.src && this.markers.find((x) => x.verse === n);

@@ -10,13 +10,13 @@ import { unzipEntries } from './jwl-formats.js';
 import { nameKey, norm, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
-/* Pubblicazioni dagli EPUB del sito: da un file, per simbolo, nuovi numeri */
+/* Publications from the site's EPUBs: from a file, by symbol, new issues */
 /* ------------------------------------------------------------------ */
 
 const CATEGORY = { w: 'torre-di-guardia', wp: 'torre-di-guardia', ws: 'torre-di-guardia', g: 'svegliatevi', mwb: 'guida-per-ladunanza', km: 'ministero-del-regno' };
 const attr = (tag, name) => (new RegExp(`\\b${name}="([^"]*)"`).exec(tag) || [])[1];
 
-/** "w26.01", "w 202601", "mwb26.01", "g25.3", "lff" → { pub, issue }; null se non sembra un simbolo. */
+/** "w26.01", "w 202601", "mwb26.01", "g25.3", "lff" → { pub, issue }; null if it doesn't look like a symbol. */
 function parseSymbol(s) {
   s = String(s).trim().toLowerCase();
   let m = /^([a-z][a-z0-9-]*?)\s*(\d{2})\.(\d{1,2})$/.exec(s);
@@ -27,8 +27,8 @@ function parseSymbol(s) {
 }
 
 /**
- * Testo di un rimando ("(Matt. 15:21-28)", "Riv. 21:3, 4", "Ebr. 5:14–6:1", "Isa 17-20", "Giuda 3") → [inizio, fine] in codici
- * LLCCCVVV (fine '' se è un versetto solo), con parseReference della Bibbia caricata; null se non è un versetto.
+ * Text of a cross-reference ("(Matt. 15:21-28)", "Riv. 21:3, 4", "Ebr. 5:14–6:1", "Isa 17-20", "Giuda 3") → [start, end] in
+ * LLCCCVVV codes (end '' if it is a single verse), with parseReference of the loaded Bible; null if it is not a verse.
  */
 function refRange(bible, text) {
   const s = text.replace(/[()]/g, '').replace(/[\s;,.]+$/, '').trim();
@@ -51,13 +51,13 @@ function refRange(bible, text) {
   return [start, end > start ? end : ''];
 }
 
-/** Chiusura di un link dell'EPUB: versetto, nota, rimando a un'altra pubblicazione, documento dello stesso EPUB, sito. */
+/** Closing of an EPUB link: verse, note, cross-reference to another publication, document of the same EPUB, website. */
 function linkMd(link, st) {
   let [, pre, txt, post] = /^(\s*)([\s\S]*?)(\s*)$/.exec(link.text);
   const label = () => txt.replace(/\|/g, '');
   let m;
   if ((m = /^#citation(\d+)$/.exec(link.href))) {
-    // Punteggiatura fuori dal link: "([Sal. 34:7](…); [Isa. 54:17](…))".
+    // Punctuation outside the link: "([Sal. 34:7](…); [Isa. 54:17](…))".
     const p = /^([\s\S]*?)([;,.]*)$/.exec(txt);
     txt = p[1];
     post = p[2] + post;
@@ -80,14 +80,14 @@ function linkMd(link, st) {
   return link.text;
 }
 
-/** HTML in linea → Markdown, come le note esportate: grassetto **, corsivo _, <sup>, link (solo il testo, senza stili). */
+/** Inline HTML → Markdown, like the exported notes: bold **, italics _, <sup>, links (only the text, without styles). */
 function inlineMd(html, st) {
   html = html.replace(/<strong>(<a [^>]*>[\s\S]*?<\/a>)<\/strong>/g, '$1');
   let out = '';
   let link = null;
   for (const [tok] of html.matchAll(/<[^>]*>|[^<]+/g)) {
     if (tok[0] !== '<') {
-      // Solo gli spazi normali: quello non separabile resta.
+      // Only normal spaces: the non-breaking one stays.
       const t = decode(tok.replace(/[ \t\r\n]+/g, ' ')).replace(/([[\]*_])/g, '\\$1');
       if (link) link.text += t;
       else out += t;
@@ -110,14 +110,14 @@ const BLOCK_RE =
   /<(p|h[1-6])\b([^>]*)>([\s\S]*?)<\/\1>|<div class="gen-field"[^>]*data-pid="(\d+)"[^>]*>\s*<label[^>]*>([^<]*)<\/label>|<div [^>]*data-pid="(\d+)"[^>]*class="boxTtl[^"]*">([\s\S]*?)<\/div>\s*<\/div>|<img [^>]*src="([^"]+)"|<hr\b|<(\/?)(?:ul|ol)\b|<li\b/g;
 
 /**
- * Un documento dell'EPUB → corpo Markdown nel formato delle pubblicazioni (^pN = data-pid, domande col pid del
- * paragrafo che le segue, "La tua risposta ^pN", immagini ![[nome]], note in calce). ctx: { bible, fileOf, extracted, findRef, images, dir }.
+ * An EPUB document → Markdown body in the publication format (^pN = data-pid, questions with the pid of the
+ * paragraph that follows them, "La tua risposta ^pN", images ![[name]], footnotes). ctx: { bible, fileOf, extracted, findRef, images, dir }.
  */
 function docMd(html, ctx) {
   const st = { ...ctx, pid: 0, cites: [], refs: new Set() };
-  // Versetti citati: id="citationN" → "(Matt. 5:3)", il riferimento completo anche quando il link dice "vv. 15 e 16".
+  // Cited verses: id="citationN" → "(Matt. 5:3)", the full reference even when the link says "vv. 15 e 16".
   st.cite = new Map([...html.matchAll(/id="citation(\d+)"[^>]*>(?:(?!<\/div>)[\s\S])*?<strong>\(([^<]*)\)<\/strong>/g)].map((m) => [m[1], decode(m[2])]));
-  // Altre pubblicazioni: intestazione del testo estratto ("***w18 giugno p. 7 Titolo***") e primo paragrafo (classe pN).
+  // Other publications: header of the extracted text ("***w18 giugno p. 7 Titolo***") and first paragraph (class pN).
   st.pcite = new Map();
   for (const m of (ctx.extracted || '').matchAll(/<span id="pcitation(\d+)"><\/span>([\s\S]*?)<\/a><\/p>([\s\S]*?)(?=<div class="extPubRef">|$)/g))
     st.pcite.set(m[1], { ref: decode(m[2].replace(/<[^>]*>/g, '')).replace(/\*/g, '').trim(), par: (/<p class="p(\d+)\b/.exec(m[3]) || [])[1] });
@@ -137,7 +137,7 @@ function docMd(html, ctx) {
     if (m[1]) {
       const head = m[1][0] === 'h';
       let id = attr(m[2], 'data-pid');
-      // Domanda (p.qu, senza data-pid): il pid è nel data-rel-pid del paragrafo che segue.
+      // Question (p.qu, without data-pid): the pid is in the data-rel-pid of the following paragraph.
       if (!id && /\bqu\b/.test(attr(m[2], 'class') || '')) id = (/data-rel-pid="\[(\d+)/.exec(body.slice(m.index + m[0].length)) || [])[1];
       st.pid = +id || 0;
       let t = trimSp(inlineMd(m[3], st));
@@ -164,14 +164,14 @@ function docMd(html, ctx) {
     else if (m[0] === '<li') liNew = true;
     else depth = Math.max(0, depth + (m[9] ? -1 : 1));
   }
-  // Elenchi come nelle note esportate: righe vuote rientrate tra i blocchi dello stesso elenco.
+  // Lists as in the exported notes: indented blank lines between the blocks of the same list.
   let out = '';
   blocks.forEach((b, i) => {
     if (i) out += blocks[i - 1].li ? (b.li ? '\n    \n' : '\n    \n\n') : '\n\n';
     out += b.t;
   });
   if (blocks.length && blocks[blocks.length - 1].li) out += '\n    \n';
-  // Note in calce in fondo, una per riga: il loro pid va negli anchors e nei cites, ma non nel testo (come nelle note esportate).
+  // Footnotes at the bottom, one per line: their pid goes into anchors and cites, but not into the text (as in the exported notes).
   const notes = [];
   for (const m of html.matchAll(/<div id="footnote(\d+)">\s*<p([^>]*)>\s*<a [^>]*>[^<]*<\/a>([\s\S]*?)<\/p>/g)) {
     st.pid = +attr(m[2], 'data-pid') || 0;
@@ -182,16 +182,16 @@ function docMd(html, ctx) {
   return { body: out, anchors, cites: st.cites, refs: [...st.refs] };
 }
 
-/** "La Torre di Guardia, gennaio 2026" o "The Watchtower, January 2026" → "202601" (titolo dell'EPUB, quando il nome del file non ha il numero). */
+/** "La Torre di Guardia, gennaio 2026" or "The Watchtower, January 2026" → "202601" (EPUB title, when the file name has no issue). */
 function issueFromTitle(title) {
   const m = new RegExp(`\\b(${MONTH_NAMES.join('|')})\\b[^\\d]*(\\d{4})`).exec(norm(title));
   return m ? `${m[2]}${String(monthIndex(m[1]) + 1).padStart(2, '0')}` : '';
 }
 
 /**
- * EPUB di una pubblicazione (ArrayBuffer o { size, read }) → documenti Markdown nel formato di .lampada/markdown/.
- * opts: { symbol, issue, title, fileName, bible, findRef(rimando) → nome del file o null }.
- * Ritorna { symbol, issue, title, docs: [{ id, title, file, rel, md, anchors, cites }], pubFile: [rel, md], images, files }.
+ * EPUB of a publication (ArrayBuffer or { size, read }) → Markdown documents in the .lampada/markdown/ format.
+ * opts: { symbol, issue, title, fileName, bible, findRef(crossReference) → file name or null }.
+ * Returns { symbol, issue, title, docs: [{ id, title, file, rel, md, anchors, cites }], pubFile: [rel, md], images, files }.
  */
 async function convertPubEpub(src, opts = {}) {
   const td = new TextDecoder();
@@ -201,8 +201,8 @@ async function convertPubEpub(src, opts = {}) {
   if (!opfName) throw new Error(t('The file isn’t an EPUB.'));
   const opf = texts[opfName];
   const dir = opfName.replace(/[^/]*$/, '');
-  // Documenti nell'ordine di lettura: le xhtml che hanno come nome il docId. Un documento lungo (es. un mese di
-  // «Esaminiamo le Scritture») continua in <docId>-splitN.xhtml: le parti si convertono una per una e si uniscono.
+  // Documents in reading order: the xhtml files named after the docId. A long document (e.g. a month of
+  // «Esaminiamo le Scritture») continues in <docId>-splitN.xhtml: the parts are converted one by one and joined.
   const hrefOf = new Map([...opf.matchAll(/<item\b[^>]*>/g)].map(([t]) => [attr(t, 'id'), attr(t, 'href')]));
   const partsOf = new Map();
   for (const m of opf.matchAll(/<itemref\b[^>]*\bidref="([^"]+)"/g)) {
@@ -212,7 +212,7 @@ async function convertPubEpub(src, opts = {}) {
     if (!partsOf.has(p[1])) partsOf.set(p[1], []);
     partsOf.get(p[1]).push({ html: texts[dir + h], n: p[2] || '' });
   }
-  // Titolo di un documento diviso: quello dell'indice (es. «Dicembre»), non quello della prima parte (il 1º dicembre).
+  // Title of a split document: that of the table of contents (e.g. «Dicembre»), not that of the first part (1 December).
   const toc = Object.entries(texts).find(([n]) => /(^|\/)toc\.xhtml$/.test(n));
   const tocTitle = new Map(toc ? [...toc[1].matchAll(/<a\b[^>]*href="(\d+)\.xhtml"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], decode(m[2].replace(/<[^>]*>/g, '')).trim()]) : []);
   const docs = [...partsOf].map(([id, parts]) => {
@@ -222,7 +222,7 @@ async function convertPubEpub(src, opts = {}) {
   });
   if (!docs.length) throw new Error(t('The EPUB has no documents to import.'));
   const fromName = /^([a-z0-9-]+)_[a-z]+(?:_(\d{6,8}))?\.epub$/i.exec(opts.fileName || '') || [];
-  // Simbolo dal sito come lo scrive lui (T-31, come le esportazioni .jwpub); ricavato dal file: minuscolo.
+  // Symbol from the site as it writes it (T-31, like the publisher files); derived from the file: lowercase.
   const symbol = opts.symbol || ((/\bpub-(\S+)/.exec(docs[0].cls) || [])[1] || fromName[1] || '').toLowerCase();
   if (!symbol) throw new Error(t('Can’t find the publication symbol.'));
   const dcTitle = decode((/<dc:title[^>]*>([^<]*)</.exec(opf) || [])[1] || '').trim();
@@ -243,7 +243,7 @@ async function convertPubEpub(src, opts = {}) {
     const r = { body: '', anchors: [], cites: [], refs: [] };
     for (const [i, part] of d.parts.entries()) {
       const x = docMd(part.html, { ...ctx, extracted: texts[`${dir}${d.id}-extracted${part.n}.xhtml`] });
-      // Le note in calce ricominciano da 1 in ogni parte: [^N] diventa [^parte-N] dopo la prima.
+      // Footnotes restart from 1 in each part: [^N] becomes [^part-N] after the first.
       r.body += (i ? '\n\n' : '') + (i ? x.body.replace(/\[\^(\d+)\]/g, `[^${i + 1}-$1]`) : x.body);
       r.anchors.push(...x.anchors);
       r.cites.push(...x.cites);
@@ -262,7 +262,7 @@ async function convertPubEpub(src, opts = {}) {
   return { symbol, issue, title, docs, pubFile: [`${base}${code}.md`, pubMd.join('\n')], images: [...images], files };
 }
 
-/** Rimandi ad altre pubblicazioni ("w18 giugno p. 7 Titolo", "sjj cantico 97 Titolo") → nome del file nella biblioteca. */
+/** Cross-references to other publications ("w18 giugno p. 7 Titolo", "sjj cantico 97 Titolo") → file name in the library. */
 function refFinder(lib) {
   return (ref) => {
     const tok = ref.split(/\s/)[0].toLowerCase();
@@ -275,16 +275,16 @@ function refFinder(lib) {
       const k = nameKey(d.title);
       return k.length > 3 && key.endsWith(k);
     });
-    // ponytail: titoli uguali in anni diversi → quello dell'anno della citazione (w18 → 2018), altrimenti il primo.
+    // ponytail: same titles in different years → that of the citation's year (w18 → 2018), otherwise the first.
     if (hits.length > 1 && yy) hits = hits.filter((d) => (d.issue || '').slice(2, 4) === yy).concat(hits);
     return hits.length ? hits[0].file : null;
   };
 }
 
 /**
- * Scrive la pubblicazione convertita in .lampada/markdown/ (stessi percorsi a ogni importazione: niente doppioni).
- * Un indice scritto da un'altra fonte (senza source: "epub") non si tocca: se ha già questi documenti non si importa
- * niente ({ skipped: true }), altrimenti i nuovi documenti vanno in index/<simbolo>.epub.json, che la biblioteca unisce.
+ * Writes the converted publication into .lampada/markdown/ (same paths at every import: no duplicates).
+ * An index written by another source (without source: "epub") is not touched: if it already has these documents nothing
+ * is imported ({ skipped: true }), otherwise the new documents go into index/<symbol>.epub.json, which the library merges.
  */
 async function saveEpub(plugin, res, src, progress) {
   const a = plugin.app.vault.adapter;
@@ -315,7 +315,7 @@ async function saveEpub(plugin, res, src, progress) {
     const want = new Set(res.images);
     for (const [n, data] of Object.entries(await unzipEntries(src, (n) => want.has(n)))) await writeBinary(plugin.app, `${prefix}_media/${res.symbol}/${n.split('/').pop()}`, data.buffer);
   }
-  // L'indice per ultimo: se la scrittura si interrompe, la biblioteca non vede una pubblicazione a metà.
+  // The index last: if writing is interrupted, the library does not see a half-written publication.
   await put(idxPath, JSON.stringify(idx));
   try {
     await epubExtras(plugin, { symbol: res.symbol, issue: res.issue || null, files: res.files });
@@ -325,22 +325,22 @@ async function saveEpub(plugin, res, src, progress) {
   return { skipped: false };
 }
 
-/** EPUB (ArrayBuffer o { size, read }) → pubblicazione nel vault. meta: { symbol, issue, title, fileName }. */
+/** EPUB (ArrayBuffer or { size, read }) → publication in the vault. meta: { symbol, issue, title, fileName }. */
 async function importEpub(plugin, src, meta = {}, progress = () => {}) {
   progress(t('Converting…'));
   const bible = await plugin.bible.ensureLoaded().then(() => plugin.bible, () => null);
   const lib = await plugin.library.ensureLoaded().then(() => plugin.library, () => null);
   const res = await convertPubEpub(src, { ...meta, bible, findRef: lib ? refFinder(lib) : null });
   res.lang = plugin.settings.bibleLang || 'I';
-  // ponytail: una pubblicazione nuova che non è un periodico noto va tra i libri (o nella categoria data da chi chiama).
+  // ponytail: a new publication that is not a known periodical goes among the books (or in the category given by the caller).
   const asked = LIB_CATEGORIES.some(([id]) => id === meta.category) && meta.category;
   res.category = (lib && lib.bySym.get(res.symbol)?.category) || CATEGORY[res.symbol] || asked || 'libri';
   return { ...res, ...(await saveEpub(plugin, res, src, progress)) };
 }
 
 /**
- * Scarica gli EPUB trovati con l'API (una conferma "Scarica da jw.org" per tutti) e li importa.
- * Sul telefono, sopra 40 MB, legge solo le voci che servono.
+ * Downloads the EPUBs found with the API (one "Download from jw.org" confirmation for all) and imports them.
+ * On the phone, above 40 MB, it reads only the entries it needs.
  */
 async function importInfos(plugin, infos, progress) {
   const out = [];
@@ -357,9 +357,9 @@ const importInfo = async (plugin, info, progress) => (await importInfos(plugin, 
 const siteLang = (plugin) => plugin.settings.bibleLang || 'I';
 
 /**
- * Numeri nuovi dei periodici che ci sono già, senza scaricarli: per ogni periodico con un numero nell'ultimo anno prova i
- * successivi all'ultimo, con il passo dei numeri che ci sono (mensile, bimestrale…); 404 = non ancora uscito, lì si
- * ferma. [{ symbol, issue, title, info }]: solo richieste all'API, niente file.
+ * New issues of the periodicals already there, without downloading them: for each periodical with an issue in the last year it tries the
+ * ones after the latest, with the step of the issues there are (monthly, bimonthly…); 404 = not out yet, it
+ * stops there. [{ symbol, issue, title, info }]: only API requests, no files.
  */
 async function findNewIssues(plugin, progress = () => {}) {
   await plugin.library.ensureLoaded();
@@ -382,7 +382,7 @@ async function findNewIssues(plugin, progress = () => {}) {
   return out;
 }
 
-/** Cerca e scarica i numeri nuovi, nel formato preferito (EPUB: una conferma sola per tutti). */
+/** Searches for and downloads the new issues, in the preferred format (EPUB: a single confirmation for all). */
 async function newIssues(plugin, progress = () => {}) {
   const list = await findNewIssues(plugin, progress);
   if (!list.length) return [];
@@ -397,7 +397,7 @@ async function newIssues(plugin, progress = () => {}) {
   return (await importInfos(plugin, list.map((x) => ({ ...x.info, label: x.title })), progress)).filter((r) => !r.skipped);
 }
 
-/** Dopo un'importazione: ricarica e apre la pubblicazione (il numero, per i periodici). */
+/** After an import: reloads and opens the publication (the issue, for periodicals). */
 async function openImported(plugin, r) {
   await plugin.refresh();
   await plugin.openLibraryAt(r.issue ? { mode: 'issue', sym: r.symbol, issue: r.issue } : { mode: 'pub', sym: r.symbol });
@@ -407,7 +407,7 @@ const skippedText = (r) => t('“{title}” is already here, from a more complet
 const errText = (e) => t('Failed: {why}', { why: (e && e.message) || e });
 const addedText = (list) => t('Added: {list}', { list: list.map((r) => `${r.symbol} ${issueLabel(r.issue)}`).join(', ') });
 
-/** Comando "Cerca nuovi numeri": avanzamento in un avviso. */
+/** "Check for new issues" command: progress in a notice. */
 async function runNewIssues(plugin) {
   const n = new Notice(t('Looking for new issues…'), 0);
   try {
@@ -425,8 +425,8 @@ async function runNewIssues(plugin) {
 }
 
 /**
- * Finestra "Scarica pubblicazioni": l'unico posto per scaricare. Il formato (EPUB, o quelli delle estensioni), i nuovi
- * numeri già cercati, per simbolo, da un file EPUB, poi le azioni e le pagine delle estensioni.
+ * "Download publications" window: the only place to download from. The format (EPUB, or those of the extensions), the new
+ * issues already searched for, by symbol, from an EPUB file, then the actions and pages of the extensions.
  */
 class EpubImportModal extends Modal {
   constructor(plugin) {
@@ -444,7 +444,7 @@ class EpubImportModal extends Modal {
     this.modalEl.addClass('lmp-dl-modal');
     this.titleEl.setText(t('Download publications'));
     this.status = createDiv({ cls: 'lmp-bible-dl-status', attr: { 'aria-live': 'polite' } });
-    // Elenco raggruppato come nelle impostazioni di iOS: titoletto, scheda con le righe, nota sotto.
+    // List grouped as in iOS settings: small heading, card with the rows, note below.
     const group = (title, tail) => {
       const head = el.createDiv('lmp-dl-head');
       head.createSpan({ text: title });
@@ -457,10 +457,10 @@ class EpubImportModal extends Modal {
       return b;
     };
 
-    // Per simbolo
+    // By symbol
     const symCard = el.createDiv('lmp-dl-card');
     const row = symCard.createDiv('lmp-dl-row lmp-dl-sym');
-    // Con un'estensione che scarica dai link (hook downloadLink) lo stesso campo accetta anche un link
+    // With an extension that downloads from links (downloadLink hook) the same field also accepts a link
     const links = plugin.has('downloadLink');
     const sym = row.createEl('input', { type: 'text', cls: 'lmp-epub-sym', attr: { placeholder: links ? t('w26.01, lff… or a link') : 'w26.01, mwb26.01, lff…', 'aria-label': links ? t('Symbol or link') : t('Symbol'), autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go' } });
     const get = row.createEl('button', { cls: 'mod-cta', text: t('Download') });
@@ -484,7 +484,7 @@ class EpubImportModal extends Modal {
     get.addEventListener('click', go);
     sym.addEventListener('keydown', (e) => e.key === 'Enter' && go());
 
-    // Nuovi numeri: l'elenco di oggi (cercato da solo una volta al giorno); ↻ cerca di nuovo
+    // New issues: today's list (searched for automatically once a day); ↻ searches again
     const again = createEl('button', { cls: 'lmp-dl-icon lmp-dl-again', attr: { 'aria-label': t('Check again') } });
     setIcon(again, 'refresh-cw');
     const news = group(t('New issues'), again);
@@ -521,8 +521,8 @@ class EpubImportModal extends Modal {
     if (!plugin.ui.newIssues || plugin.ui.newIssues.day !== new Date().toDateString())
       plugin.checkNewIssues().then(() => el.isConnected && drawNews(plugin.pendingIssues()), () => null);
 
-    // File dal dispositivo: EPUB, più i tipi delle estensioni (hook importFile). Con altri tipi niente accept: sul
-    // telefono un'estensione che iOS non conosce renderebbe il file non selezionabile; si sceglie dall'estensione del nome.
+    // File from the device: EPUB, plus the extensions' types (importFile hook). With other types no accept: on the
+    // phone an extension iOS doesn't know would make the file unselectable; the choice is made from the name's extension.
     const types = [{ ext: 'epub', label: 'EPUB', run: (f, say) => importEpub(plugin, { size: f.size, read: async (s, e) => new Uint8Array(await f.slice(s, e).arrayBuffer()) }, { fileName: f.name }, say) }];
     for (const p of plugin.providers) {
       const x = typeof p.importFile === 'function' && p.importFile();
@@ -534,7 +534,7 @@ class EpubImportModal extends Modal {
       input.value = '';
       if (!f) return;
       const type = types.find((x) => f.name.toLowerCase().endsWith(`.${x.ext}`));
-      if (!type) return this.say(t('This file can’t be imported: choose a {tipi} file.', { tipi: types.map((x) => x.label).join(', ') }), true);
+      if (!type) return this.say(t('This file can’t be imported: choose a {types} file.', { types: types.map((x) => x.label).join(', ') }), true);
       this.run(() => type.run(f, this.say));
     });
     const bottom = el.createDiv('lmp-dl-card lmp-dl-more');
@@ -546,9 +546,9 @@ class EpubImportModal extends Modal {
       r.addEventListener('click', fn);
       return r;
     };
-    link('file-up', t('From a file ({tipi})…', { tipi: types.map((x) => x.label).join(', ') }), () => input.click());
+    link('file-up', t('From a file ({types})…', { types: types.map((x) => x.label).join(', ') }), () => input.click());
 
-    // Azioni delle estensioni (hook libraryActions): una riga ciascuna, sotto il file
+    // Extension actions (libraryActions hook): one row each, below the file
     for (const p of plugin.providers)
       if (typeof p.libraryActions === 'function') for (const a of p.libraryActions() || []) link(a.icon || 'download', a.text, () => (this.close(), a.run()));
     el.appendChild(this.status);
@@ -568,7 +568,7 @@ class EpubImportModal extends Modal {
       this.close();
       if (r.open) await this.plugin.openLibraryAt(r.open);
       else if (r.symbol) await openImported(this.plugin, r);
-      else await this.plugin.refresh(); // file di un'estensione: non sempre si sa il simbolo
+      else await this.plugin.refresh(); // an extension's file: the symbol is not always known
     } catch (e) {
       if (e && e.cancelled) return this.say('');
       console.warn('[lampada] importazione EPUB', e);

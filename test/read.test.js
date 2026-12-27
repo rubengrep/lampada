@@ -1,6 +1,6 @@
-// "Leggi senza scaricare": la pubblicazione sta solo in memoria, vince sull'estratto del vault e chiudendola torna tutto com'era.
+// "Read without downloading": the publication is only in memory, wins over the vault excerpt and closing it restores everything.
 const assert = require('assert');
-const { LibraryData, fileAt, linkDest, readFile } = require('./fake-obsidian').carica(process.argv[2])._test;
+const { LibraryData, fileAt, linkDest, readFile } = require('./fake-obsidian').loadPlugin(process.argv[2])._test;
 const P = '.lampada/markdown/';
 const disk = {
   [`${P}index/w.json`]: JSON.stringify({ symbol: 'w', title: 'La Torre di Guardia', category: 'torre-di-guardia', docs: {
@@ -19,7 +19,7 @@ const bytes = (s) => new TextEncoder().encode(s);
 (async () => {
   const lib = new LibraryData({ app, bible, settings: {} });
   await lib.ensureLoaded();
-  const estratto = lib.byDocId.get('2');
+  const extractHtml = lib.byDocId.get('2');
   const open = () => lib.openTemp({
     symbol: 'w', title: 'La Torre di Guardia', category: 'torre-di-guardia',
     docs: { 2: { file: 'b_2', rel: 'w/2026/202601/b_2.md', title: 'B' }, 3: { file: 'c_3', rel: 'w/2026/202601/c_3.md', title: 'C' } },
@@ -33,15 +33,15 @@ const bytes = (s) => new TextEncoder().encode(s);
   assert.strictEqual(await readFile(app, fileAt(app, P + lib.byDocId.get('2').rel)), 'tutto è qui');
   assert.strictEqual(linkDest(app, 'f.jpg').path, `${P}_media/w/f.jpg`);
   assert.strictEqual(lib.byFile.get('it_9').title, 'Voce');
-  // La biblioteca si rilegge (es. dopo un altro download): resta aperta
+  // The library is reread (e.g. after another download): it stays open
   lib.reset();
   await lib.ensureLoaded();
   assert.strictEqual(lib.byDocId.get('3').pub, p);
   lib.closeTemp();
-  assert.ok(lib.byDocId.get('2').extract === estratto.extract && !lib.byDocId.get('2').pub.temp);
+  assert.ok(lib.byDocId.get('2').extract === extractHtml.extract && !lib.byDocId.get('2').pub.temp);
   assert.ok(!lib.byDocId.has('3') && !lib.byDocId.has('9') && !lib.byFile.has('it_9'));
   assert.strictEqual(linkDest(app, 'f.jpg'), null);
-  // Altra lingua: si chiude da sola
+  // Another language: it closes by itself
   await open();
   bible.prefix = '.lampada/E/markdown/';
   lib.reset();

@@ -1,5 +1,5 @@
-// Esegue tutte le prove, ognuna in un processo a parte con un tempo massimo
-// (così anche un ciclo infinito, come quello delle impostazioni, viene preso come errore).
+// Runs all the tests, each one in a separate process with a maximum time
+// (so an infinite loop too, like the settings one, is caught as an error).
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');

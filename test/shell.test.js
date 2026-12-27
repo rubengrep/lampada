@@ -1,11 +1,11 @@
-// Vista unica: una cronologia sola per Bibbia, Biblioteca, SCRABB e Chiedi. Indietro torna dove si era,
-// anche da una sezione all'altra, e il passo fatto arrivando in una sezione non conta due volte.
+// Single view: one history for Bible, Library, SCRABB and Ask. Back returns to where you were,
+// also from one section to another, and the step made on arriving in a section does not count twice.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const { LampadaView } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { LampadaView } = loadPlugin(process.argv[2])._test;
 
-// Sezione finta: pagina attuale, navigate che (come le vere) mette da parte dove era, restore senza cronologia.
-function sezione(area, page, shell) {
+// Fake section: current page, navigate which (like the real ones) sets aside where it was, restore without history.
+function fakeSection(area, page, shell) {
   return {
     shellArea: area,
     page,
@@ -28,15 +28,15 @@ const shell = new LampadaView({}, { ui: {}, requestSave() {} });
 shell.leaf = {};
 shell.app = { workspace: { requestSaveLayout() {} } };
 shell.hostEl = {};
-for (const [a, p] of [['lib', 'home'], ['bible', 'Gv 3'], ['scrabb', 'Davide']]) shell.sections.set(a, sezione(a, p, shell));
+for (const [a, p] of [['lib', 'home'], ['bible', 'Gv 3'], ['scrabb', 'Davide']]) shell.sections.set(a, fakeSection(a, p, shell));
 const where = () => `${shell.area}:${shell.current().page}`;
 
 (async () => {
   await shell.show('lib', { push: false });
-  await shell.go('lib', (v) => v.navigate('A')); // dentro la biblioteca
-  await shell.go('bible'); // cambio sezione
+  await shell.go('lib', (v) => v.navigate('A')); // inside the library
+  await shell.go('bible'); // section change
   await shell.go('bible', (v) => v.navigate('Gv 4'));
-  await shell.go('lib', (v) => v.navigate('B')); // dalla Bibbia un paragrafo della biblioteca
+  await shell.go('lib', (v) => v.navigate('B')); // from the Bible a paragraph of the library
   assert.strictEqual(where(), 'lib:B');
   const back = [];
   while (shell.stack.length) {
@@ -44,10 +44,10 @@ const where = () => `${shell.area}:${shell.current().page}`;
     back.push(where());
   }
   assert.deepStrictEqual(back, ['bible:Gv 4', 'bible:Gv 3', 'lib:A', 'lib:home']);
-  await shell.goBack(); // niente più: resta dov'è
+  await shell.goBack(); // nothing more: stays where it is
   assert.strictEqual(where(), 'lib:home');
 
-  // Una sezione che non si vede non scrive nella cronologia.
+  // A section that is not visible does not write to the history.
   shell.push(shell.sections.get('scrabb'), { page: 'x' });
   assert.strictEqual(shell.stack.length, 0);
   console.log('ok');

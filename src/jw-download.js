@@ -1,20 +1,20 @@
-// Finestra "Scarica da jw.org": mostra da dove arriva ogni file, chiede conferma (con le condizioni d'uso del sito)
-// e scarica con la barra di avanzamento.
+// "Download from jw.org" window: shows where each file comes from, asks for confirmation (with the site's terms of use)
+// and downloads with a progress bar.
 import { Modal, Platform, requestUrl } from 'obsidian';
 import { lang, t } from './i18n.js';
 
-// Condizioni d'uso nella lingua dell'interfaccia.
+// Terms of use in the interface language.
 const TERMS = { it: 'it/condizioni-uso', es: 'es/condiciones-de-uso' };
 const termsUrl = () => `https://www.jw.org/${TERMS[lang()] || 'en/terms-of-use'}/`;
 const CHUNK = 1e6;
 const mb = (n) => `${(n / 1e6).toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 
-/** Sul telefono, sopra 40 MB, non si scarica tutto: si leggono solo le parti che servono (richieste Range). Con `full` sì. */
+/** On the phone, above 40 MB, not everything is downloaded: only the needed parts are read (Range requests). With `full` it is. */
 const partial = (info) => !info.full && Platform.isMobile && info.size > 40e6;
-/** Nome da mostrare: il titolo di jw.org può avere tag (<em>…</em>). */
+/** Name to display: the jw.org title may have tags (<em>…</em>). */
 const nameOf = (i) => String(i.label || i.title || i.pub || '').replace(/<[^>]*>/g, '');
 
-/** Scarica a pezzi (il sito risponde 206), così la barra avanza davvero. Se il sito manda tutto in una volta, va bene lo stesso. */
+/** Downloads in chunks (the site answers 206), so the bar really advances. If the site sends everything at once, that's fine too. */
 async function fetchWithProgress(url, size, onBytes) {
   if (!size) return (await requestUrl({ url })).arrayBuffer;
   const out = new Uint8Array(size);
@@ -29,8 +29,8 @@ async function fetchWithProgress(url, size, onBytes) {
 }
 
 /**
- * Sorgente per unzipEntries che legge con richieste Range (il sito risponde 206): solo le voci che servono, a pezzi da
- * 1 MB, ognuno ritentato (un file grande sono centinaia di richieste). onBytes(letti finora).
+ * Source for unzipEntries that reads with Range requests (the site answers 206): only the needed entries, in chunks of
+ * 1 MB, each retried (a large file is hundreds of requests). onBytes(read so far).
  */
 const rangeSource = (url, size, onBytes = () => {}) => {
   let done = 0;
@@ -124,17 +124,17 @@ class JwDownloadModal extends Modal {
 
   onClose() {
     this.contentEl.empty();
-    // Chiusa senza scaricare: annullato (chi chiama non mostra errori).
+    // Closed without downloading: cancelled (the caller shows no errors).
     if (!this.busy && !this.finished) this.done.reject(Object.assign(new Error(t('Cancelled.')), { cancelled: true }));
   }
 }
 
 /**
- * Chiede conferma e scarica da jw.org i file (infos: [{ url, size, title, pub }]); per ognuno chiama
- * each(info, ArrayBuffer | null, say) — null sul telefono sopra 40 MB: lì si leggono solo le parti con le richieste Range;
- * con `full` (chi ha bisogno del file intero) arriva sempre il file.
- * Se l'utente annulla, l'errore ha `cancelled: true`. Con `auto` parte subito (già confermato, es. i file dopo il primo
- * di uno stesso lavoro): la finestra mostra lo stesso indirizzo e barra, poi si chiude.
+ * Asks for confirmation and downloads the files from jw.org (infos: [{ url, size, title, pub }]); for each one calls
+ * each(info, ArrayBuffer | null, say) — null on the phone above 40 MB: there only the parts are read with Range requests;
+ * with `full` (for whoever needs the whole file) the file always arrives.
+ * If the user cancels, the error has `cancelled: true`. With `auto` it starts right away (already confirmed, e.g. the files after the first
+ * of the same job): the window shows the same address and bar, then closes.
  */
 function jwDownload(app, infos, each, { auto = false, full = false } = {}) {
   if (full) infos = infos.map((i) => ({ ...i, full }));

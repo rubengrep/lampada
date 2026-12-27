@@ -1,7 +1,7 @@
 /*
- * Lampada web: la stessa Lampada in una pagina HTML, per i computer senza Obsidian (repo rubengrep/lampada-web,
- * una release per ogni versione del plugin, con lo stesso numero). Con settings.webViewer Lampada la mette nel vault
- * (WEB_FILE) e la riscarica quando cambia la versione del plugin: la sincronizzazione la porta, per esempio, su OneDrive.
+ * Lampada web: the same Lampada in an HTML page, for computers without Obsidian (repo rubengrep/lampada-web,
+ * one release for each version of the plugin, with the same number). With settings.webViewer Lampada puts it in the vault
+ * (WEB_FILE) and downloads it again when the plugin version changes: sync carries it, for example, to OneDrive.
  */
 import { Notice, Platform, requestUrl } from 'obsidian';
 import { t } from './i18n.js';
@@ -10,8 +10,8 @@ const WEB_FILE = 'Lampada.html';
 const webUrl = (v) => `https://github.com/rubengrep/lampada-web/releases/download/${v}/lampada.html`;
 
 /**
- * Scarica la pagina della versione installata, se non c'è o è di un'altra versione (force: comunque).
- * → true se l'ha scritta. `get` serve alle prove.
+ * Downloads the page of the installed version, if it is missing or of another version (force: anyway).
+ * → true if it wrote it. `get` is for the tests.
  */
 async function updateWebViewer(plugin, force = false, get = requestUrl) {
   const s = plugin.settings;
@@ -19,7 +19,7 @@ async function updateWebViewer(plugin, force = false, get = requestUrl) {
   const a = plugin.app.vault.adapter;
   if (!force && s.webVersion === v && (await a.exists(WEB_FILE))) return false;
   const r = await get({ url: webUrl(v), throw: false });
-  // La pagina web di una versione nuova arriva qualche ora dopo il plugin: si riprova al prossimo avvio.
+  // The web page of a new version arrives a few hours after the plugin: try again at the next startup.
   if (r.status !== 200) {
     if (force) new Notice(t('The web page for Lampada {v} isn\'t ready yet: try again later.', { v }));
     return false;
@@ -30,7 +30,7 @@ async function updateWebViewer(plugin, force = false, get = requestUrl) {
   return true;
 }
 
-/** All'avvio, solo sul computer: telefono e computer aggiornerebbero insieme lo stesso file sincronizzato. */
+/** At startup, only on the computer: phone and computer would update the same synced file together. */
 function autoUpdateWebViewer(plugin) {
   if (!plugin.settings.webViewer || Platform.isMobile || Platform.isWeb) return;
   plugin.app.workspace.onLayoutReady(() =>
@@ -38,7 +38,7 @@ function autoUpdateWebViewer(plugin) {
   );
 }
 
-/** Dal comando e dalle impostazioni: aggiorna subito e dice com'è andata. */
+/** From the command and the settings: updates at once and says how it went. */
 async function updateWebViewerNow(plugin) {
   try {
     if (await updateWebViewer(plugin, true)) new Notice(t('{file} updated (version {v}).', { file: WEB_FILE, v: plugin.manifest.version }));

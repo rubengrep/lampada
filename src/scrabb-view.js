@@ -2,16 +2,16 @@ import { ItemView, Menu, Modal, SuggestModal, FuzzySuggestModal, EditorSuggest, 
 import { fillPar, fillVerses } from './quotes.js';
 import { issueLabel } from './library-data.js';
 import { renderMd } from './file.js';
-import { SCRABB_ALL_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ERAS, SCRABB_FIELD_FOR, SCRABB_INTRO, SCRABB_LANES, SCRABB_LINK_FIELDS, scrabbApprox, scrabbFonti, scrabbLinkpaths, scrabbList, scrabbNum, SCRABB_STUDY_LISTS, SCRABB_TEACHERS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_USABLE, SCRABB_VIEW_TYPE, scrabbBody, scrabbDate, scrabbFmtDate, scrabbFold, scrabbListOf, scrabbListTypes, scrabbSafeName, scrabbUsageText, scrabbYear } from './scrabb-data.js';
+import { SCRABB_ALL_LISTS, SCRABB_BIBLE_LISTS, SCRABB_ERAS, SCRABB_FIELD_FOR, SCRABB_INTRO, SCRABB_LANES, SCRABB_LINK_FIELDS, scrabbApprox, scrabbSources, scrabbLinkpaths, scrabbList, scrabbNum, SCRABB_STUDY_LISTS, SCRABB_TEACHERS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_USABLE, SCRABB_VIEW_TYPE, scrabbBody, scrabbDate, scrabbFmtDate, scrabbFold, scrabbListOf, scrabbListTypes, scrabbSafeName, scrabbUsageText, scrabbYear } from './scrabb-data.js';
 import { cleanSnippet } from './text.js';
 import { geoPlaces, loadMaps, perspicaciaFinder, placeFold, positionText, readMapLabels, unreadMaps } from './maps.js';
 import { climb, distanceKm, enrichWithOpenBible, fetchElevations, parsePoint, pointName, routeFromList, routePoints, routeStats, routeToList } from './maps-geo.js';
 import { compare, t, tLabel } from './i18n.js';
 import { addGoToAction, addViewSwitch, autoHideBars, setBarsHidden } from './ui.js';
 
-/* ---------------- finestre: scelta e creazione delle schede ---------------- */
+/* ---------------- windows: choosing and creating cards ---------------- */
 
-/** Mentre si scrive: "++umil" propone le schede SCRABB e inserisce il link (o crea la scheda al volo). */
+/** While typing: "++umil" suggests SCRABB cards and inserts the link (or creates the card on the fly). */
 class ScrabbSuggest extends EditorSuggest {
   constructor(plugin) {
     super(plugin.app);
@@ -55,8 +55,8 @@ class ScrabbSuggest extends EditorSuggest {
     if (item.create) {
       const icon = el.createSpan(`scrabb-suggest-icon scrabb-t-${item.create}`);
       setIcon(icon, 'plus');
-      el.createSpan({ cls: 'scrabb-suggest-name', text: t('Create “{nome}”', { nome: item.name }) });
-      el.createSpan({ cls: 'scrabb-suggest-meta', text: t('new {tipo}', { tipo: tLabel(SCRABB_TYPES[item.create].label).toLowerCase() }) });
+      el.createSpan({ cls: 'scrabb-suggest-name', text: t('Create “{name}”', { name: item.name }) });
+      el.createSpan({ cls: 'scrabb-suggest-meta', text: t('new {type}', { type: tLabel(SCRABB_TYPES[item.create].label).toLowerCase() }) });
       return;
     }
     const e = item.e;
@@ -97,7 +97,7 @@ class ScrabbPickModal extends SuggestModal {
     const list = this.plugin.scrabb.all(this.opts.types);
     const scored = [];
     for (const e of list) {
-      // Nome o uno degli altri nomi (aliases): vale quello che corrisponde meglio.
+      // Name or one of the other names (aliases): the best match counts.
       let best = null;
       for (const name of [e.name, ...(e.aliases || [])]) {
         const n = scrabbFold(name);
@@ -118,7 +118,7 @@ class ScrabbPickModal extends SuggestModal {
     el.addClass('scrabb-suggest');
     if (item.create) {
       setIcon(el.createSpan('scrabb-suggest-icon'), 'plus');
-      el.createSpan({ text: t('Create the card “{nome}”', { nome: item.name }) });
+      el.createSpan({ text: t('Create the card “{name}”', { name: item.name }) });
       return;
     }
     const icon = el.createSpan(`scrabb-suggest-icon scrabb-t-${item.tipo}`);
@@ -209,11 +209,11 @@ class ScrabbNewModal extends Modal {
       const versetti = o.versetti.split(';').map((s) => s.trim()).filter(Boolean);
       const file = await this.plugin.scrabb.create({ name: o.name, tipo: o.tipo, versetti, links: o.links, body: o.body, fonti: o.fonti });
       this.close();
-      new Notice(t('Card created: {nome}', { nome: file.basename }));
+      new Notice(t('Card created: {name}', { name: file.basename }));
       if (this.plugin.ui.scrabbOpenNew) await this.app.workspace.getLeaf('tab').openFile(file);
       if (this.onDone) this.onDone(file);
     } catch (e) {
-      new Notice(t('Couldn’t create the card: {errore}', { errore: e.message }));
+      new Notice(t('Couldn’t create the card: {error}', { error: e.message }));
     }
   }
 
@@ -222,19 +222,19 @@ class ScrabbNewModal extends Modal {
   }
 }
 
-/** Valore del campo "approssimata" per le due date (vedi scrabbApprox). */
+/** Value of the "approssimata" field for the two dates (see scrabbApprox). */
 function scrabbApproxValue(start, end) {
   return start && end ? true : start ? 'inizio' : end ? 'fine' : null;
 }
 
-// Campi del frontmatter che la finestra «Modifica» gestisce da sé; gli altri testi semplici finiscono in "Altri campi".
+// Frontmatter fields that the "Edit" window handles itself; the other plain texts end up in "Other fields".
 const SCRABB_KNOWN = new Set(['tipo', 'tags', 'aliases', 'versetti', 'fonti', 'perspicacia', 'categoria', 'domanda', 'ordine', 'anno', 'anno_fine', 'approssimata', 'corsia', 'data', 'position', 'posizioni', 'coordinate', 'percorso', ...SCRABB_LINK_FIELDS]);
 
 /**
- * Modifica una scheda senza toccare lo YAML: tipo, versetti, collegamenti, fonti, data per la Cronologia e gli altri campi.
- * Scrive nel frontmatter solo i campi cambiati, con gli stessi nomi che si possono scrivere a mano.
+ * Edits a card without touching the YAML: type, verses, links, sources, date for the Timeline and the other fields.
+ * Writes to the frontmatter only the changed fields, with the same names that can be written by hand.
  */
-/** Conferma prima di creare in una volta le schede dei luoghi delle cartine che non ne hanno una. */
+/** Confirm before creating in one go the cards of the map places that do not have one. */
 class PlaceCardsModal extends Modal {
   constructor(view, places) {
     super(view.app);
@@ -251,7 +251,7 @@ class PlaceCardsModal extends Modal {
     const persp = perspicaciaFinder(docs, places);
     const plan = places.map((p) => ({ p, d: persp(p) })).sort((a, b) => a.p.name.localeCompare(b.p.name));
     const folder = `${view.index.folder}/${SCRABB_TYPES.luogo.folder}`;
-    c.createEl('p', { text: t('I\'ll create {n} “Place” cards in the folder “{cartella}”, with the other names and, where there is one, the Insight entry ({m}). The cards you already have don\'t change.', { n: plan.length, cartella: folder, m: plan.filter((x) => x.d).length }) });
+    c.createEl('p', { text: t('I\'ll create {n} “Place” cards in the folder “{folder}”, with the other names and, where there is one, the Insight entry ({m}). The cards you already have don\'t change.', { n: plan.length, folder: folder, m: plan.filter((x) => x.d).length }) });
     const list = c.createDiv('scrabb-place-cards');
     list.setText(plan.map((x) => x.p.name).join(', '));
     const bar = new Setting(c);
@@ -261,9 +261,9 @@ class PlaceCardsModal extends Modal {
         b.setDisabled(true);
         let n = 0;
         for (const { p, d } of plan) {
-          b.setButtonText(t('Creating… {n} of {tot}', { n: n + 1, tot: plan.length }));
-          // testo nel vault: resta in italiano
-          await view.index.create({ name: p.name, tipo: 'luogo', aliases: scrabbSafeName(p.name) === p.name ? p.aliases : [p.name, ...p.aliases], // «Timna (Giuda/Dan)»: il nome del file perde la «/»
+          b.setButtonText(t('Creating… {n} of {total}', { n: n + 1, total: plan.length }));
+          // text in the vault: stays in Italian
+          await view.index.create({ name: p.name, tipo: 'luogo', aliases: scrabbSafeName(p.name) === p.name ? p.aliases : [p.name, ...p.aliases], // "Timna (Giuda/Dan)": the file name loses the "/"
             extra: d ? { perspicacia: `[[${d.file}|Perspicacia · ${d.title}]]` } : {} }).catch((e) => console.error('[lampada] scheda', p.name, e));
           n++;
         }
@@ -313,7 +313,7 @@ class ScrabbEditModal extends Modal {
     this.init = this.toFm();
   }
 
-  /** Valori del frontmatter (null = campo da togliere); lancia un errore con un messaggio per l'utente. */
+  /** Frontmatter values (null = field to remove); throws an error with a message for the user. */
   toFm() {
     const v = this.v;
     const yr = (y) => {
@@ -340,7 +340,7 @@ class ScrabbEditModal extends Modal {
       ordine,
       anno,
       anno_fine: fine === anno ? null : fine,
-      // Una data sola: il «ca.» vale per lei, da qualunque riga venga.
+      // A single date: the "ca." applies to it, whichever row it comes from.
       approssimata: anno == null ? null : scrabbApproxValue(v.from.ca || (fine == null || fine === anno ? v.to.ca : false), fine != null && fine !== anno && v.to.ca),
       corsia: v.corsia || null,
       data: v.data.trim() || null,
@@ -349,7 +349,7 @@ class ScrabbEditModal extends Modal {
     for (const x of v.extra) {
       const k = x.k.trim();
       if (!k) continue;
-      if (x.isNew && (SCRABB_KNOWN.has(k) || k in out)) throw new Error(t('The field “{nome}” already exists.', { nome: k }));
+      if (x.isNew && (SCRABB_KNOWN.has(k) || k in out)) throw new Error(t('The field “{name}” already exists.', { name: k }));
       out[k] = x.del || x.x.trim() === '' ? null : x.num && Number.isFinite(Number(x.x)) ? Number(x.x) : x.x.trim();
     }
     return out;
@@ -358,7 +358,7 @@ class ScrabbEditModal extends Modal {
   onOpen() {
     const v = this.v;
     const c = this.contentEl;
-    this.titleEl.setText(t('Edit “{nome}”', { nome: this.e.name }));
+    this.titleEl.setText(t('Edit “{name}”', { name: this.e.name }));
     c.addClass('scrabb-edit');
     const head = (name) => new Setting(c).setName(name).setHeading();
     const text = (name, desc, key, ph) =>
@@ -400,18 +400,18 @@ class ScrabbEditModal extends Modal {
     drawChips();
     if (v.fonti.length) {
       const box = new Setting(c).setName(t('Sources')).setDesc(t('Paragraphs of publications. Add them from the Library with “Link to SCRABB”.')).controlEl.createDiv('scrabb-chips');
-      const drawFonti = () => {
+      const drawSources = () => {
         box.empty();
         for (const f of v.fonti) {
-          const info = scrabbFonti(f)[0];
+          const info = scrabbSources(f)[0];
           const ch = box.createSpan({ cls: 'scrabb-chip', text: (info && (info.label || info.file)) || f });
           ch.createSpan({ cls: 'scrabb-chip-x', text: '×' }).addEventListener('click', () => {
             v.fonti = v.fonti.filter((x) => x !== f);
-            drawFonti();
+            drawSources();
           });
         }
       };
-      drawFonti();
+      drawSources();
     }
     let perspInput;
     new Setting(c)
@@ -475,7 +475,7 @@ class ScrabbEditModal extends Modal {
     drawExtra();
 
     const btns = c.createDiv('modal-button-container');
-    // Due tocchi per eliminare: il file va nel cestino scelto in Obsidian, da cui si recupera.
+    // Two taps to delete: the file goes to the trash chosen in Obsidian, from which it can be recovered.
     const del = btns.createEl('button', { cls: 'mod-warning scrabb-edit-del', text: t('Delete') });
     del.addEventListener('click', async () => {
       if (!del.hasClass('is-armed')) {
@@ -485,7 +485,7 @@ class ScrabbEditModal extends Modal {
       }
       await this.app.fileManager.trashFile(this.e.file);
       this.close();
-      new Notice(t('Card deleted: {nome}', { nome: this.e.name }));
+      new Notice(t('Card deleted: {name}', { name: this.e.name }));
     });
     btns.createEl('button', { text: t('Open note') }).addEventListener('click', () => {
       this.close();
@@ -494,7 +494,7 @@ class ScrabbEditModal extends Modal {
     btns.createEl('button', { cls: 'mod-cta', text: t('Save') }).addEventListener('click', () => this.save());
   }
 
-  /** Cerca un articolo di Perspicacia (simbolo "it") tra le pubblicazioni della biblioteca. */
+  /** Looks for an Insight article (symbol "it") among the library publications. */
   async pickPerspicacia(done) {
     const lib = this.plugin.library;
     await lib.ensureLoaded().catch(() => null);
@@ -507,7 +507,7 @@ class ScrabbEditModal extends Modal {
     m.setPlaceholder(t('Search an Insight entry…'));
     m.getItems = () => docs.filter((d) => d.file);
     m.getItemText = (d) => d.title;
-    m.onChooseItem = (d) => done(`[[${d.file}|Perspicacia · ${d.title}]]`); // testo nel vault: resta in italiano
+    m.onChooseItem = (d) => done(`[[${d.file}|Perspicacia · ${d.title}]]`); // text in the vault: stays in Italian
     m.open();
   }
 
@@ -528,7 +528,7 @@ class ScrabbEditModal extends Modal {
     const file = this.e.file;
     const newPath = name === this.e.name ? null : `${file.parent && file.parent.path !== '/' ? file.parent.path + '/' : ''}${name}.md`;
     if (newPath && this.app.vault.getAbstractFileByPath(newPath)) {
-      new Notice(t('There is already a note “{nome}” in this folder.', { nome: name }));
+      new Notice(t('There is already a note “{name}” in this folder.', { name: name }));
       return;
     }
     if (!changed.length && !newPath) return this.close();
@@ -538,7 +538,7 @@ class ScrabbEditModal extends Modal {
           if (out[k] == null) delete fm[k];
           else fm[k] = out[k];
         }
-        // Il tag segue il tipo (scrabb/persona…).
+        // The tag follows the type (scrabb/persona…).
         if (changed.includes('tipo') && fm.tags) {
           const old = `scrabb/${scrabbFold(this.init.tipo)}`;
           fm.tags = scrabbList(fm.tags).map((x) => (String(x) === old ? `scrabb/${scrabbFold(out.tipo)}` : x));
@@ -546,9 +546,9 @@ class ScrabbEditModal extends Modal {
       });
       if (newPath) await this.app.fileManager.renameFile(file, newPath);
       this.close();
-      new Notice(t('Card updated: {nome}', { nome: name }));
+      new Notice(t('Card updated: {name}', { name: name }));
     } catch (err) {
-      new Notice(t('Could not save the card: {errore}', { errore: err.message }));
+      new Notice(t('Could not save the card: {error}', { error: err.message }));
     }
   }
 
@@ -557,11 +557,11 @@ class ScrabbEditModal extends Modal {
   }
 }
 
-/* ---------------- vista SCRABB ---------------- */
+/* ---------------- SCRABB view ---------------- */
 
-// Cartina navigabile: chiave al posto dell'immagine; fondi: nome → [riquadri, zoom massimo del server, attribuzione].
+// Navigable map: key in place of the image; backgrounds: name → [tiles, server maximum zoom, attribution].
 const GEO = '#geo';
-/** Nomi delle tappe da mostrare: i punti qualsiasi (salvati con le coordinate) diventano «Punto 1», «Punto 2»… */
+/** Names of the stops to show: arbitrary points (saved with coordinates) become "Point 1", "Point 2"… */
 const stopLabels = (names) => {
   let n = 0;
   return names.map((x) => (parsePoint(x) ? t('Point {n}', { n: ++n }) : x));
@@ -575,8 +575,8 @@ const GEO_LAYERS = {
 export { GEO_LAYERS, renderToday };
 
 /**
- * Il luogo oggi (p.today): città o rovine, zona, paese, continente, altitudine, Wikipedia; sotto, da dove viene ogni
- * dato (anche la posizione, p.src). Lo usano la scheda, la cartina navigabile e la Bibbia.
+ * The place today (p.today): city or ruins, area, country, continent, altitude, Wikipedia; below, where each
+ * piece of data comes from (the position too, p.src). Used by the card, the navigable map and the Bible.
  */
 function renderToday(el, p) {
   if (!p || (!p.today && !p.src)) return null;
@@ -599,7 +599,7 @@ function renderToday(el, p) {
     box.createSpan('lmp-placenow-v').createEl('a', { text: decodeURIComponent(x.wiki.split('/').pop()).replace(/_/g, ' '), href: x.wiki, cls: 'external-link' });
   }
   if (!box.childElementCount) box.remove();
-  // Fonti: una riga per ciascuna, solo per i dati che ci sono.
+  // Sources: one line each, only for the data that exists.
   const src = wrap.createDiv('lmp-placenow-src');
   src.createDiv({ cls: 'lmp-placenow-src-title', text: t('Sources') });
   const line = (what, name, url, note) => {
@@ -646,7 +646,7 @@ class ScrabbView extends ItemView {
   }
 
   async setState(state, result) {
-    // percorso da mostrare sulla cartina navigabile (dal pannello del versetto): una volta sola, non resta nello stato
+    // route to show on the navigable map (from the verse panel): only once, it does not stay in the state
     if (state && state.route) {
       this.pendingRoute = routeFromList(state.route);
       state = { ...state };
@@ -674,7 +674,7 @@ class ScrabbView extends ItemView {
       this.render();
     };
     this.goHome = home;
-    // Nella vista unica: Indietro (cronologia del guscio) prima del selettore, come nelle altre sezioni.
+    // In the single view: Back (shell history) before the selector, as in the other sections.
     if (this.inShell) {
       this.backBtn = head.createEl('button', { cls: 'lmp-tb-btn clickable-icon', attr: { 'aria-label': t('Back') } });
       setIcon(this.backBtn, 'arrow-left');
@@ -711,7 +711,7 @@ class ScrabbView extends ItemView {
     this.cardEl = body.createDiv('scrabb-card');
     this.mainEl.setText(t('Loading cards…'));
     this.registerEvent(this.app.workspace.on('lampada:scrabb-changed', () => this.requestRender()));
-    // Trascinamento della cronologia col mouse (un solo ascoltatore per tutta la vita della vista).
+    // Dragging the timeline with the mouse (a single listener for the whole life of the view).
     this.registerDomEvent(window, 'pointermove', (evt) => {
       const d = this.tlDrag;
       if (!d) return;
@@ -746,8 +746,8 @@ class ScrabbView extends ItemView {
     this.renderCard();
   }
 
-  /** Seleziona una scheda: si apre il riquadro a destra (e, se serve, la si mostra nella scheda attiva). */
-  /** Per la cronologia del guscio: com'è la vista adesso, e come rimetterla così. */
+  /** Selects a card: the box on the right opens (and, if needed, it is shown in the active tab). */
+  /** For the shell history: how the view is now, and how to put it back that way. */
   snapshot() {
     return { ...this.state, hidden: [...(this.state.hidden || [])] };
   }
@@ -813,14 +813,14 @@ class ScrabbView extends ItemView {
     return c;
   }
 
-  /* ---------- riquadro scheda ---------- */
+  /* ---------- card box ---------- */
 
   async renderCard() {
     const el = this.cardEl;
     const token = ++this.cardToken;
     el.empty();
     let e = this.state.sel && this.index.get(this.state.sel);
-    // In "Schede" la scheda aperta al centro non si ripete nel riquadro a destra.
+    // In "Cards" the card open in the center is not repeated in the box on the right.
     if (e && this.state.tab === 'principi' && this.state.sel === this.state.study) e = null;
     this.contentEl.toggleClass('has-card', !!e);
     if (!e) return;
@@ -856,13 +856,13 @@ class ScrabbView extends ItemView {
       if (pinned) act('map-pin-off', t('Remove the pin'), () => this.removePin(e, map));
     }
     act('link', t('Link'), () =>
-      new ScrabbPickModal(this.plugin, { placeholder: t('Link “{nome}” to…', { nome: e.name }), allowCreate: true }, async (x) => {
+      new ScrabbPickModal(this.plugin, { placeholder: t('Link “{name}” to…', { name: e.name }), allowCreate: true }, async (x) => {
         if (x.create) {
           new ScrabbNewModal(this.plugin, { name: x.name, tipo: 'persona', links: [e.name] }).open();
           return;
         }
         await this.index.addToField(e, SCRABB_FIELD_FOR[x.tipo], `[[${x.name}]]`);
-        new Notice(t('Linked to {nome}', { nome: x.name }));
+        new Notice(t('Linked to {name}', { name: x.name }));
       }).open()
     );
 
@@ -870,7 +870,7 @@ class ScrabbView extends ItemView {
     await this.renderEntityBody(scroll, e, token, { compact: true });
   }
 
-  /** Contenuto di una scheda: testo, versetti, modelli e illustrazioni, collegamenti, dove compare. */
+  /** Content of a card: text, verses, models and illustrations, links, where it appears. */
   async renderEntityBody(el, e, token, opts = {}) {
     const isCurrent = () => token === this.cardToken || opts.token === 'study';
     const text = await this.app.vault.cachedRead(e.file);
@@ -1001,7 +1001,7 @@ class ScrabbView extends ItemView {
       }
     }
 
-    // Illustrazioni: dove sono state usate (discorsi, parti), dalla più recente. Altre schede: note che le citano.
+    // Illustrations: where they were used (talks, parts), most recent first. Other cards: notes that cite them.
     const usable = SCRABB_USABLE.includes(e.tipo);
     const occ = usable ? usage.get(e.path) || [] : this.index.occurrences(e.path);
     if (occ.length || usable) {
@@ -1047,7 +1047,7 @@ class ScrabbView extends ItemView {
     }
   }
 
-  /** Riquadro di un modello o di un'illustrazione sotto un principio. */
+  /** Box of a model or an illustration under a principle. */
   async renderTeachCard(parent, x, usage) {
     const card = parent.createDiv({ cls: `scrabb-example scrabb-t-${x.tipo}`, attr: { 'data-path': x.path } });
     if (x.path === this.state.sel) card.addClass('is-selected');
@@ -1080,9 +1080,9 @@ class ScrabbView extends ItemView {
     });
   }
 
-  /* ---------- Principi, modelli e illustrazioni ---------- */
+  /* ---------- Principles, models and illustrations ---------- */
 
-  /** Gruppo di un principio nell'elenco: l'argomento (tema) a cui appartiene, altrimenti la categoria. */
+  /** Group of a principle in the list: the subject (theme) it belongs to, otherwise the category. */
   principleGroup(e) {
     const g = this.index.related(e.path, ['tema', 'qualità']).find((x) => this.index.isStrong(e.path, x.path));
     return (g && g.name) || e.categoria || t('No topic');
@@ -1223,7 +1223,7 @@ class ScrabbView extends ItemView {
     }
   }
 
-  /* ---------- Cronologia ---------- */
+  /* ---------- Timeline ---------- */
 
   laneOf(e) {
     if (e.corsia) return e.corsia;
@@ -1308,7 +1308,7 @@ class ScrabbView extends ItemView {
     const canvas = scroller.createDiv('scrabb-tl-canvas');
     canvas.style.width = `${totalW}px`;
 
-    // Asse degli anni
+    // Year axis
     const axis = canvas.createDiv('scrabb-tl-axis');
     const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((s) => s * ppy >= 70) || 1000;
     const tick = (y) => {
@@ -1381,7 +1381,7 @@ class ScrabbView extends ItemView {
       for (const e of undated.slice(0, 40)) this.chip(u, e);
     }
 
-    // Zoom con pizzico / ctrl+rotella, mantenendo fermo l'anno sotto il puntatore.
+    // Zoom with pinch / ctrl+wheel, keeping the year under the pointer fixed.
     scroller.addEventListener(
       'wheel',
       (evt) => {
@@ -1392,7 +1392,7 @@ class ScrabbView extends ItemView {
       },
       { passive: false }
     );
-    // Trascinamento col mouse per scorrere.
+    // Dragging with the mouse to scroll.
     scroller.addEventListener('pointerdown', (evt) => {
       if (evt.pointerType !== 'mouse' || evt.button !== 0 || evt.target.closest('.scrabb-tl-item')) return;
       this.tlDrag = { el: scroller, x: evt.clientX, y: evt.clientY, l: scroller.scrollLeft, t: scroller.scrollTop };
@@ -1446,16 +1446,16 @@ class ScrabbView extends ItemView {
     });
   }
 
-  /* ---------- Cartine ---------- */
+  /* ---------- Maps ---------- */
 
-  /** Il luogo è su questa cartina: ha un punto segnato, o uno dei suoi nomi è tra i luoghi della cartina. */
+  /** The place is on this map: it has a marked point, or one of its names is among the map's places. */
   placeOnMap(e, m) {
     if (e.posizioni.some((p) => p.img === m.key)) return true;
     const names = new Set([e.name, ...e.aliases].map(placeFold));
     return m.places.some((p) => [p.name, ...p.aliases].some((n) => names.has(placeFold(n))));
   }
 
-  /** Le cartine di Perspicacia: l'elenco, oppure la cartina aperta con i punti segnati e i suoi luoghi. */
+  /** The Insight maps: the list, or the open map with the marked points and its places. */
   async renderMaps(el) {
     const token = (this.mapsToken = (this.mapsToken || 0) + 1);
     el.createDiv({ cls: 'scrabb-empty', text: t('Loading maps…') });
@@ -1494,7 +1494,7 @@ class ScrabbView extends ItemView {
         });
         n++;
       } else if (!world.length && !q) {
-        // Le coordinate non ci sono: si calcolano solo se l'utente lo chiede (scarica i dati di OpenBible.info).
+        // The coordinates are missing: they are computed only if the user asks (downloads the OpenBible.info data).
         const b = list.createEl('button', { cls: 'scrabb-map-item scrabb-map-geo' });
         setIcon(b.createSpan(), 'globe');
         const txt = b.createSpan('scrabb-map-row-text');
@@ -1514,7 +1514,7 @@ class ScrabbView extends ItemView {
         b.addEventListener('click', () => this.openMap(x.key, q ? this.placePathOn(x, q) : null));
         n++;
       }
-      if (!n) list.createDiv({ cls: 'scrabb-empty', text: t('No map with “{testo}”.', { testo: filter.value.trim() }) });
+      if (!n) list.createDiv({ cls: 'scrabb-empty', text: t('No map with “{text}”.', { text: filter.value.trim() }) });
     };
     filter.addEventListener('input', () => {
       this.state.mapFilter = filter.value;
@@ -1524,14 +1524,14 @@ class ScrabbView extends ItemView {
     draw();
   }
 
-  /** Scheda del luogo cercato su questa cartina (per evidenziarlo aprendola), o null. */
+  /** Card of the place searched on this map (to highlight it when opening it), or null. */
   placePathOn(m, q) {
     const p = m.places.find((x) => [x.name, ...x.aliases].some((n) => placeFold(n) === q)) || m.places.find((x) => [x.name, ...x.aliases].some((n) => placeFold(n).includes(q)));
     const e = p && this.placeCard(p);
     return e ? e.path : null;
   }
 
-  /** Scheda di un luogo della cartina, per nome o altro nome. */
+  /** Card of a map place, by name or other name. */
   placeCard(p) {
     if (!this.placeNames || this.placeNames.index !== this.index || this.placeNames.n !== this.index.all(['luogo']).length) {
       const names = new Map();
@@ -1541,7 +1541,7 @@ class ScrabbView extends ItemView {
     return [p.name, ...p.aliases].map((n) => this.placeNames.names.get(placeFold(n))).find(Boolean) || null;
   }
 
-  /** I luoghi segnati da te (campo `coordinate` della scheda): al posto del punto calcolato, o in più. */
+  /** The places marked by you (card's `coordinate` field): in place of the computed point, or in addition. */
   withMine(world) {
     const left = new Set(this.index.all(['luogo']).filter((e) => e.coordinate));
     if (!left.size) return world;
@@ -1556,7 +1556,7 @@ class ScrabbView extends ItemView {
     return world;
   }
 
-  /** Segnare un luogo sulla cartina navigabile: il prossimo tocco sulla cartina è il suo punto. */
+  /** Marking a place on the navigable map: the next tap on the map is its point. */
   startGeoMark(path, name) {
     this.geoMarking = { path, name };
     if (this.state.tab === 'cartine' && this.state.map === GEO) this.render();
@@ -1570,9 +1570,9 @@ class ScrabbView extends ItemView {
     await this.app.fileManager.processFrontMatter(file, (fm) => {
       fm.coordinate = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     });
-    // Si resta sulla cartina, centrata sul punto appena segnato.
+    // We stay on the map, centered on the point just marked.
     this.geoView = { center: { lat, lng }, zoom: Math.max(this.geoView ? this.geoView.zoom : 0, 9) };
-    new Notice(t('“{nome}” pinned on the map', { nome: file.basename }));
+    new Notice(t('“{name}” pinned on the map', { name: file.basename }));
     this.render();
   }
 
@@ -1618,7 +1618,7 @@ class ScrabbView extends ItemView {
     if (this.marking) {
       const e = this.index.get(this.marking);
       const hint = el.createDiv('scrabb-map-hint');
-      hint.createSpan({ text: t('Tap the map where “{nome}” is.', { nome: e ? e.name : '' }) });
+      hint.createSpan({ text: t('Tap the map where “{name}” is.', { name: e ? e.name : '' }) });
       if (this.markShow) window.requestAnimationFrame(() => hint.scrollIntoView({ block: 'start', behavior: 'smooth' }));
       this.markShow = false;
       const no = hint.createEl('button', { text: t('Cancel') });
@@ -1637,7 +1637,7 @@ class ScrabbView extends ItemView {
     this.revealPin = null;
     let revealEl = null;
     const manual = new Set();
-    const pins = new Map(); // scheda → punto sulla cartina
+    const pins = new Map(); // card → point on the map
     const pinAt = (x, y, name, e, cls) => {
       const pin = stage.createDiv({ cls: `scrabb-map-pin ${cls}`, attr: { 'aria-label': name, ...(e ? { 'data-path': e.path } : {}) } });
       if (e) pins.set(e.path, pin);
@@ -1658,7 +1658,7 @@ class ScrabbView extends ItemView {
         manual.add(e.path);
         pinAt(p.x, p.y, e.name, e, 'is-manual');
       }
-    // Punti trovati da Lampada: solo dove la scheda non ne ha uno suo; il nome si vede sulla cartina, l'etichetta solo se scelto.
+    // Points found by Lampada: only where the card does not have its own; the name shows on the map, the label only if chosen.
     for (const p of m.places) {
       if (p.x == null) continue;
       const e = this.placeCard(p);
@@ -1672,7 +1672,7 @@ class ScrabbView extends ItemView {
       const y = ((evt.clientY - r.top) / r.height) * 100;
       if (x >= 0 && x <= 100 && y >= 0 && y <= 100) this.placePin(this.marking, m.key, x, y);
     });
-    // Dopo aver segnato un punto la vista si ridisegna: si resta dove si era sulla cartina.
+    // After marking a point the view redraws: you stay where you were on the map.
     const keep = this.mapScroll && this.mapScroll.key === m.key ? this.mapScroll : null;
     img.addEventListener('load', () => {
       if (revealEl) revealEl.scrollIntoView({ block: 'center', inline: 'center' });
@@ -1689,7 +1689,7 @@ class ScrabbView extends ItemView {
         c.addEventListener('click', () => new ScrabbNewModal(this.plugin, { name: p.name, tipo: 'luogo' }, (f) => this.selectWhenIndexed(f.path)).open());
         continue;
       }
-      // Un tocco mostra il luogo sulla cartina (sul telefono la scheda la coprirebbe); il secondo apre la scheda.
+      // One tap shows the place on the map (on the phone the card would cover it); the second opens the card.
       const c = this.chip(chips, e, { static: true });
       const pin = pins.get(e.path);
       if (pin) c.addClass('has-pin');
@@ -1705,9 +1705,9 @@ class ScrabbView extends ItemView {
     }
   }
 
-  /** Cartina navigabile: i luoghi con le coordinate su un fondo a riquadri; un tocco apre la scheda e le cartine dove compare. */
-  /** Calcola le coordinate dei luoghi (maps-geo.js) e apre la cartina navigabile. text(testo) mostra a che punto è. */
-  /** Nell'elenco delle cartine: leggere le scritte (solo sul Mac) e creare le schede dei luoghi che mancano. */
+  /** Navigable map: the places with coordinates on a tiled background; a tap opens the card and the maps where it appears. */
+  /** Computes the coordinates of the places (maps-geo.js) and opens the navigable map. text(text) shows the progress. */
+  /** In the map list: read the lettering (only on the Mac) and create the cards of the missing places. */
   async mapTools(el, maps) {
     const row = (icon, title, sub, run) => {
       const b = el.createEl('button', { cls: 'scrabb-map-item scrabb-map-geo' });
@@ -1722,8 +1722,8 @@ class ScrabbView extends ItemView {
       if (todo.length)
         row('scan-text', t('Read the names on the maps'), todo.length === 1 ? t('1 map to read, with the Mac\'s text recognition: it finds where the places are.') : t('{n} maps to read, with the Mac\'s text recognition: it finds where the places are.', { n: todo.length }), (text) => this.readLabels(text, geoPlaces(maps).length > 0));
     }
-    // «Ermon» sull'atlante, «Monte Ermon» in Perspicacia: la scheda c'è già.
-    // ponytail: parole italiane; nelle altre lingue conta solo il nome uguale.
+    // "Ermon" on the atlas, "Monte Ermon" in Insight: the card already exists.
+    // ponytail: Italian words; in other languages only the identical name counts.
     const missing = geoPlaces(maps, true).filter((p) => !this.placeCard(p) && !['Monte', 'Monti', 'Montes', 'Fiume', 'Río', 'Mar', 'Lago'].some((g) => this.placeCard({ name: `${g} ${p.name}`, aliases: [] })));
     if (missing.length)
       row('file-plus', t('Create the place cards'), missing.length === 1 ? t('1 place on the maps has no card yet.') : t('{n} places on the maps have no card yet.', { n: missing.length }), () => new PlaceCardsModal(this, missing).open());
@@ -1733,13 +1733,13 @@ class ScrabbView extends ItemView {
     if (this.reading) return;
     this.reading = true;
     try {
-      const n = await readMapLabels(this.plugin, (i, tot) => text(t('Reading the maps… {n} of {tot}', { n: i, tot })));
+      const n = await readMapLabels(this.plugin, (i, tot) => text(t('Reading the maps… {n} of {total}', { n: i, total: tot })));
       const done = n === 1 ? t('Read 1 map.') : t('Read {n} maps.', { n });
       new Notice(hasGeo ? `${done} ${t('Recalculate the coordinates to use them on the interactive map too.')}` : done);
       this.render();
     } catch (e) {
       console.error('[lampada] scritte delle cartine', e);
-      new Notice(t('Maps not read: {errore}', { errore: e.message || String(e) }));
+      new Notice(t('Maps not read: {error}', { error: e.message || String(e) }));
       text(null);
     } finally {
       this.reading = false;
@@ -1759,7 +1759,7 @@ class ScrabbView extends ItemView {
       this.render();
     } catch (e) {
       console.error('[lampada] coordinate da OpenBible.info', e);
-      new Notice(t('Coordinates not added: {errore}', { errore: e.message || String(e) }));
+      new Notice(t('Coordinates not added: {error}', { error: e.message || String(e) }));
       text(null);
     } finally {
       this.enriching = false;
@@ -1780,12 +1780,12 @@ class ScrabbView extends ItemView {
     const again = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Recalculate coordinates from OpenBible.info') } });
     setIcon(again, 'refresh-cw');
     again.addEventListener('click', () => this.enrichGeo(maps, (x) => x && new Notice(x, 2000)));
-    // Percorsi salvati nelle schede di eventi e periodi, in ordine di data: uno, o tutti insieme (colore = epoca).
+    // Routes saved in event and period cards, in date order: one, or all together (color = era).
     const trips = this.index.all(['evento', 'periodo']).filter((e) => e.percorso.length > 1)
       .sort((a, b) => (a.anno ?? Infinity) - (b.anno ?? Infinity) || compare(a.name, b.name));
     const box = el.createDiv('scrabb-geo');
 
-    const L = require('./vendor/leaflet.js'); // al primo uso: Leaflet tocca il DOM appena caricato
+    const L = require('./vendor/leaflet.js'); // on first use: Leaflet touches the DOM as soon as it is loaded
     if (this.geoMap) this.geoMap.remove();
     const map = (this.geoMap = L.map(box, { worldCopyJump: true, zoomSnap: 0.5, zoomControl: false }));
     map.attributionControl.setPrefix(`<a href="https://leafletjs.com">Leaflet</a> · ${t('Places')}: <a href="https://www.openbible.info/geo/">OpenBible.info</a> (CC BY 4.0)`);
@@ -1799,8 +1799,8 @@ class ScrabbView extends ItemView {
     if (!GEO_LAYERS[this.state.geoLayer]) this.state.geoLayer = 'rilievo';
     layer(this.state.geoLayer);
 
-    // Sulla cartina (si vedono e si raggiungono anche sul telefono): in alto a sinistra la ricerca, in alto a destra
-    // «Misura» e sotto, solo icone, fondo della cartina, percorsi salvati, luoghi sì/no.
+    // On the map (visible and reachable on the phone too): top left the search, top right
+    // "Measure" and below, icons only, map background, saved routes, places yes/no.
     const control = (position, cls, fill) => {
       const c = L.control({ position });
       c.onAdd = () => {
@@ -1817,13 +1817,13 @@ class ScrabbView extends ItemView {
       setIcon(d.createSpan('scrabb-geo-search-icon'), 'search');
       find = d.createEl('input', { attr: { type: 'search', placeholder: t('Search for a place…'), enterkeyhint: 'search' } });
     });
-    // Luogo che non c'è: si crea la scheda (o si usa quella che c'è già) e si segna toccando la cartina.
+    // Place that does not exist: the card is created (or the existing one is used) and marked by tapping the map.
     let miss = null;
     control('topleft', 'scrabb-geo-miss', (d) => (miss = d));
     const marking = this.geoMarking;
     if (marking)
       control('topleft', 'scrabb-geo-mark', (d) => {
-        d.createSpan({ text: t('Tap the map where “{nome}” is.', { nome: marking.name }) });
+        d.createSpan({ text: t('Tap the map where “{name}” is.', { name: marking.name }) });
         d.createEl('button', { text: t('Cancel') }).addEventListener('click', () => {
           this.geoMarking = null;
           this.render();
@@ -1898,14 +1898,14 @@ class ScrabbView extends ItemView {
       tipEl = d.createDiv({ cls: 'scrabb-geo-tip', text: t('Tap a place or any point.') });
     });
 
-    // Percorso misurato: tappe (luoghi) e, per ogni tratto, se si fa in nave. Resta finché la vista è aperta.
-    // Luogo di un percorso salvato, per nome (o per i nomi della sua scheda).
+    // Measured route: stops (places) and, for each leg, whether it is done by ship. Stays while the view is open.
+    // Place of a saved route, by name (or by the names on its card).
     const byName = new Map();
     for (const p of world) for (const n of [p.name, ...p.aliases]) if (!byName.has(placeFold(n))) byName.set(placeFold(n), p);
     const card = (n) => this.index.all(['luogo']).find((e) => placeFold(e.name) === placeFold(n));
     const findPlace = (n) => parsePoint(n) || byName.get(placeFold(n)) || (card(n) && [card(n).name, ...card(n).aliases].map((x) => byName.get(placeFold(x))).find(Boolean));
     if (this.pendingRoute) {
-      // Percorso salvato in una scheda: i luoghi per nome; quelli senza coordinate si saltano (e si dice quali).
+      // Route saved in a card: places by name; those without coordinates are skipped (and we say which).
       const { names, sea } = this.pendingRoute;
       this.pendingRoute = null;
       const find = findPlace;
@@ -1918,7 +1918,7 @@ class ScrabbView extends ItemView {
         if (stops.length) legSea.push(!!sea[i - 1]);
         stops.push(p);
       });
-      if (missing.length) new Notice(t('No coordinates: {nomi}', { nomi: missing.join(', ') }));
+      if (missing.length) new Notice(t('No coordinates: {names}', { names: missing.join(', ') }));
       this.geoRoute = { stops, sea: legSea };
       this.measuring = true;
       this.geoFitRoute = stops.length > 1;
@@ -1973,15 +1973,15 @@ class ScrabbView extends ItemView {
       const sum = panel.createDiv('scrabb-geo-route-sum');
       sum.createDiv({ text: t('{km} km as the crow flies', { km: Math.round(r.air) }) });
       if (r.land) {
-        sum.createDiv({ text: t('On foot: {giorni} (about {km} km of travel, 30 a day)', { giorni: days(r.walk), km: Math.round(r.land) }) });
-        sum.createDiv({ text: t('With a caravan or a family: {giorni} (20 km a day)', { giorni: days(r.caravan) }) });
-        sum.createDiv({ text: t('With donkeys or other pack animals: {giorni} (25 km a day)', { giorni: days(r.donkey) }) });
-        sum.createDiv({ text: t('With camels: {giorni} (40 km a day)', { giorni: days(r.camel) }) });
+        sum.createDiv({ text: t('On foot: {days} (about {km} km of travel, 30 a day)', { days: days(r.walk), km: Math.round(r.land) }) });
+        sum.createDiv({ text: t('With a caravan or a family: {days} (20 km a day)', { days: days(r.caravan) }) });
+        sum.createDiv({ text: t('With donkeys or other pack animals: {days} (25 km a day)', { days: days(r.donkey) }) });
+        sum.createDiv({ text: t('With camels: {days} (40 km a day)', { days: days(r.camel) }) });
       }
       if (r.sea) {
         const a = Math.max(1, Math.round(r.shipFast));
         const b = Math.max(1, Math.round(r.shipSlow));
-        sum.createDiv({ text: a === b ? t('By ship: {giorni}', { giorni: days(r.shipSlow) }) : t('By ship: {a} to {b} days, depending on the wind', { a, b }) });
+        sum.createDiv({ text: a === b ? t('By ship: {days}', { days: days(r.shipSlow) }) : t('By ship: {a} to {b} days, depending on the wind', { a, b }) });
       }
       this.drawClimb(panel.createDiv('scrabb-geo-climb'), route);
       panel.createDiv({ cls: 'scrabb-geo-route-note', text: t('Estimates using average speeds of the time: about 30 km a day on foot; loaded donkeys 24–30; camels 38–48; sailing ships 4–6 knots with a favourable wind, 2–2.5 against. The actual way is longer than a straight line (a quarter more over land). Ships usually did not sail from mid-November to mid-March.') });
@@ -1999,7 +1999,7 @@ class ScrabbView extends ItemView {
 
     const dots = new Map();
     const dotLayer = L.layerGroup().addTo(map);
-    // Luoghi nascosti: si vede solo la cartina; misurando, ogni tocco è un punto qualsiasi.
+    // Places hidden: only the map is visible; when measuring, every tap is an arbitrary point.
     const showDots = () => {
       const hide = !!this.geoHideDots;
       if (hide) dotLayer.remove();
@@ -2022,7 +2022,7 @@ class ScrabbView extends ItemView {
       dot.on('click', (ev) => (marking ? this.setCoord(marking, ev.latlng.wrap()) : this.measuring ? measure(p) : open(p)));
       dots.set(p, dot);
     }
-    // Nomi senza sovrapposizioni: prima i luoghi segnati da te, poi quelli che compaiono su più cartine, poi gli altri dove c'è spazio.
+    // Names without overlaps: first the places marked by you, then those appearing on more maps, then the others where there is room.
     const order = [...dots].sort((a, b) => !!b[0].mine - !!a[0].mine || b[0].maps.length - a[0].maps.length);
     const labels = () => {
       const taken = [];
@@ -2039,8 +2039,8 @@ class ScrabbView extends ItemView {
       }
     };
     map.on('zoomend moveend', labels);
-    // Tocco fuori dai pallini (piccoli per un dito): il luogo più vicino entro qualche pixel; se non c'è, misurando,
-    // una tappa nel punto toccato.
+    // Tap outside the dots (small for a finger): the nearest place within a few pixels; if none, when measuring,
+    // a stop at the tapped point.
     map.on('click', (ev) => {
       if (marking) return this.setCoord(marking, ev.latlng.wrap());
       const tol = Platform.isMobile ? 22 : 10;
@@ -2058,7 +2058,7 @@ class ScrabbView extends ItemView {
     map.on('moveend', () => (this.geoView = { center: map.getCenter(), zoom: map.getZoom() }));
 
     const sel = this.state.sel && this.index.get(this.state.sel);
-    // Aperta da un altro posto (lo studio di una parola) su un luogo: state.geoPlace, una volta sola.
+    // Opened from elsewhere (the study of a word) on a place: state.geoPlace, only once.
     const want = this.state.geoPlace && world.find((p) => [p.name, ...p.aliases].some((n) => placeFold(n) === placeFold(this.state.geoPlace)));
     this.state.geoPlace = null;
     const focus = this.geoFocus || want || (sel && world.find((p) => this.placeCard(p) === sel));
@@ -2070,7 +2070,7 @@ class ScrabbView extends ItemView {
     labels();
     drawRoute();
     if (this.geoTrips) {
-      // Tutti i percorsi: dal più antico (viola) al più recente (arancione); toccane uno per misurarlo.
+      // All routes: from the oldest (purple) to the most recent (orange); tap one to measure it.
       const pts = [];
       const tripLayer = L.layerGroup().addTo(map);
       trips.forEach((e, i) => {
@@ -2108,7 +2108,7 @@ class ScrabbView extends ItemView {
         const name = find.value.trim();
         const e = this.index.all(['luogo']).find((x) => [x.name, ...x.aliases].some((n) => placeFold(n) === q));
         miss.empty();
-        miss.createDiv({ text: e ? t('«{nome}» has no point on the map yet.', { nome: e.name }) : t('No place matching “{testo}”.', { testo: name }) });
+        miss.createDiv({ text: e ? t('«{name}» has no point on the map yet.', { name: e.name }) : t('No place matching “{text}”.', { text: name }) });
         miss.createEl('button', { cls: 'mod-cta', text: e ? t('Mark it on the map') : t('Create the place and mark it') }).addEventListener('click', () => {
           if (e) return this.startGeoMark(e.path, e.name);
           new ScrabbNewModal(this.plugin, { name, tipo: 'luogo' }, (f) => this.startGeoMark(f.path, f.basename)).open();
@@ -2121,18 +2121,18 @@ class ScrabbView extends ItemView {
       else open(p);
     });
     find.addEventListener('input', () => miss.empty());
-    // La scheda a destra cambia la larghezza: Leaflet deve rimisurare.
+    // The card on the right changes the width: Leaflet must re-measure.
     new ResizeObserver(() => map.invalidateSize()).observe(box);
   }
 
-  /** Dislivello del percorso: si chiede alla rete solo col pulsante; il risultato resta finché il percorso non cambia. */
+  /** Route elevation change: requested from the network only with the button; the result stays until the route changes. */
   drawClimb(el, route) {
     const key = route.stops.map((p, i) => `${p.lat},${p.lon},${i ? +!!route.sea[i - 1] : ''}`).join('|');
     const show = (points) => {
       el.empty();
       const c = climb(points);
       const m = (x) => Math.round(x).toLocaleString();
-      el.createDiv({ text: t('Climb {su} m, descent {giu} m: from {da} m to {a} m (highest point {max} m, lowest {min} m).', { su: m(c.up), giu: m(c.down), da: m(c.from), a: m(c.to), max: m(c.max), min: m(c.min) }) });
+      el.createDiv({ text: t('Climb {up} m, descent {down} m: from {da} m to {a} m (highest point {max} m, lowest {min} m).', { up: m(c.up), down: m(c.down), da: m(c.from), a: m(c.to), max: m(c.max), min: m(c.min) }) });
       const W = 600;
       const H = 90;
       const total = points[points.length - 1].km || 1;
@@ -2154,20 +2154,20 @@ class ScrabbView extends ItemView {
         if (el.isConnected) show(points);
       } catch (e) {
         console.error('[lampada] altitudini', e);
-        new Notice(t('Elevations not available: {errore}', { errore: e.message || String(e) }));
+        new Notice(t('Elevations not available: {error}', { error: e.message || String(e) }));
         b.disabled = false;
         b.setText(t('Show elevation'));
       }
     });
   }
 
-  /** Salva il percorso (campo `percorso`) in una scheda di evento, scelta o nuova. */
+  /** Saves the route (`percorso` field) in an event card, chosen or new. */
   saveRoute(list) {
     const save = async (file, name) => {
       await this.app.fileManager.processFrontMatter(file, (fm) => {
         fm.percorso = list;
       });
-      new Notice(t('Route saved to “{nome}”.', { nome: name }));
+      new Notice(t('Route saved to “{name}”.', { name: name }));
     };
     new ScrabbPickModal(this.plugin, { placeholder: t('Save the route to an event card…'), types: ['evento', 'periodo'], allowCreate: true }, (x) => {
       if (x.create) new ScrabbNewModal(this.plugin, { name: x.name, tipo: 'evento' }, (f) => save(f, x.name)).open();
@@ -2175,7 +2175,7 @@ class ScrabbView extends ItemView {
     }).open();
   }
 
-  /** Riquadro di un luogo sulla cartina navigabile: nome, le cartine dove compare, la scheda da creare se manca. */
+  /** Box of a place on the navigable map: name, the maps where it appears, the card to create if missing. */
   geoPopup(p, e, onMeasure) {
     const el = createDiv('scrabb-geo-popup');
     el.createDiv({ cls: 'scrabb-geo-popup-name', text: e ? e.name : p.name });
@@ -2199,14 +2199,14 @@ class ScrabbView extends ItemView {
     return el;
   }
 
-  /** Segnare a mano dove si trova un luogo; `show`: porta la cartina in vista (dall'elenco sotto la cartina). */
+  /** Marking by hand where a place is; `show`: brings the map into view (from the list below the map). */
   startMarking(path, show = false) {
     this.marking = path;
     this.markShow = show;
     this.render();
   }
 
-  /** Punto del luogo su una cartina, in % dell'immagine: uno per cartina, nel campo `posizioni` della scheda. */
+  /** Point of the place on a map, in % of the image: one per map, in the card's `posizioni` field. */
   async placePin(path, img, x, y) {
     const e = this.index.get(path);
     this.marking = null;
@@ -2214,7 +2214,7 @@ class ScrabbView extends ItemView {
     await this.app.fileManager.processFrontMatter(e.file, (fm) => {
       fm.posizioni = [...scrabbList(fm.posizioni).map(String).filter((s) => !s.startsWith(`${img} `)), positionText(img, x, y)];
     });
-    new Notice(t('“{nome}” pinned on the map', { nome: e.name }));
+    new Notice(t('“{name}” pinned on the map', { name: e.name }));
   }
 
   async removePin(e, img) {
@@ -2225,7 +2225,7 @@ class ScrabbView extends ItemView {
     });
   }
 
-  /* ---------- Mappa delle relazioni ---------- */
+  /* ---------- Relationship map ---------- */
 
   renderGraph(el) {
     const idx = this.index;
@@ -2267,7 +2267,7 @@ class ScrabbView extends ItemView {
       });
     }
 
-    // Nodi: visita in ampiezza dal centro.
+    // Nodes: breadth-first visit from the center.
     const visible = (e) => e.path === focus.path || !hidden.has(e.tipo === 'periodo' ? 'evento' : e.tipo);
     const dist = new Map([[focus.path, 0]]);
     const queue = [focus.path];
@@ -2394,7 +2394,7 @@ class ScrabbView extends ItemView {
         }
       }
     };
-    // Prima disposizione calcolata subito, poi una breve animazione di assestamento.
+    // First layout computed right away, then a short settling animation.
     for (let i = 0; i < 120; i++) step();
     alpha = 0.5;
     const animate = () => {
@@ -2410,7 +2410,7 @@ class ScrabbView extends ItemView {
     draw();
     this.sim = requestAnimationFrame(animate);
 
-    // Interazione: trascina i nodi, sposta e ingrandisci la mappa.
+    // Interaction: drag the nodes, move and zoom the map.
     const toSvg = (evt) => {
       const r = svg.getBoundingClientRect();
       return { x: view.x + ((evt.clientX - r.left) / r.width) * view.w, y: view.y + ((evt.clientY - r.top) / r.height) * view.h };
@@ -2454,7 +2454,7 @@ class ScrabbView extends ItemView {
             n.fx = n.wasFixed ? n.fx : null;
             n.fy = n.wasFixed ? n.fy : null;
           }
-          // Doppio tocco/clic (rilevato qui: con la cattura del puntatore "dblclick" non arriva al nodo).
+          // Double tap/click (detected here: with pointer capture "dblclick" does not reach the node).
           const now = Date.now();
           const dbl = this.lastTap && this.lastTap.path === n.e.path && now - this.lastTap.t < 350;
           this.lastTap = { path: n.e.path, t: now };
@@ -2495,7 +2495,7 @@ class ScrabbView extends ItemView {
   }
 }
 
-/** Collega un versetto (etichetta "Giovanni 3:16") a una scheda SCRABB, esistente o nuova; poi `refresh`. */
+/** Links a verse (label "Giovanni 3:16") to a SCRABB card, existing or new; then `refresh`. */
 function linkVerseToScrabb(plugin, label, refresh) {
   new ScrabbPickModal(plugin, { placeholder: t('Link {ref} to…', { ref: label }), allowCreate: true }, async (e) => {
     if (e.create) {
@@ -2503,7 +2503,7 @@ function linkVerseToScrabb(plugin, label, refresh) {
       return;
     }
     await plugin.scrabb.addToField(e, 'versetti', label);
-    new Notice(t('{ref} linked to {nome}', { ref: label, nome: e.name }));
+    new Notice(t('{ref} linked to {name}', { ref: label, name: e.name }));
     window.setTimeout(refresh, 1500);
   }).open();
 }

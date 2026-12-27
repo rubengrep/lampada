@@ -1,6 +1,6 @@
-// "Nelle mie note": le note di JW Library® non ci vanno (hanno la loro sezione), il testo scritto a mano sì.
+// "In my notes": JW Library® notes don't go there (they have their own section), hand-written text does.
 const assert = require('assert');
-const { NoteIndex } = require('./fake-obsidian').carica(process.argv[2])._test;
+const { NoteIndex } = require('./fake-obsidian').loadPlugin(process.argv[2])._test;
 (async () => {
   const text = '---\ntags: [x]\n---\n> [!quote] [Giovanni 3:16](x)\nScritta da me: Giov. 3:16\n\n### Titolo\n<!-- jwl:12345678-aaaa -->\n\nDa JW Library: Giov. 3:16\n\n---\n\nAncora mia, Giov. 3:16';
   const ix = Object.create(NoteIndex.prototype);

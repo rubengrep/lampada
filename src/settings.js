@@ -8,7 +8,7 @@ import { UI_LANGS, setLang, t } from './i18n.js';
 import { BIBLE_LANGS } from './bible-epub.js';
 
 /* ------------------------------------------------------------------ */
-/* Impostazioni                                                        */
+/* Settings                                                            */
 /* ------------------------------------------------------------------ */
 
 class BibleSettingTab extends PluginSettingTab {
@@ -32,7 +32,7 @@ class BibleSettingTab extends PluginSettingTab {
         })
       );
     const folder = (v) => v.trim().replace(/\/+$/, '');
-    // I segni nel testo cambiano subito: il capitolo aperto si ridisegna.
+    // The marks in the text change right away: the open chapter is redrawn.
     const redraw = async () => {
       await this.plugin.settingsChanged();
       for (const view of this.plugin.views()) {
@@ -42,7 +42,7 @@ class BibleSettingTab extends PluginSettingTab {
       }
     };
 
-    /* ---------- Lingua ---------- */
+    /* ---------- Language ---------- */
     new Setting(containerEl)
       .setName(t('Language'))
       .setDesc(t('Language of Lampada’s texts. Commands change at the next start.'))
@@ -109,7 +109,7 @@ class BibleSettingTab extends PluginSettingTab {
       });
     }
 
-    /* ---------- Lettura ---------- */
+    /* ---------- Reading ---------- */
     new Setting(containerEl).setName(t('Reading')).setHeading();
     new Setting(containerEl).setDesc(t('Font, size, line spacing, theme, and pages are set from the reader’s Aa panel.'));
     toggle(t('Hide the bars while scrolling'), t('Tablet and phone. Turn it off if scrolling feels jerky.'), () => s.autoHideBars !== false, async (v) => {
@@ -136,7 +136,7 @@ class BibleSettingTab extends PluginSettingTab {
       await this.plugin.settingsChanged();
     });
 
-    /* ---------- Pannello del versetto: ordine delle sezioni ---------- */
+    /* ---------- Verse panel: order of the sections ---------- */
     new Setting(containerEl).setName(t('Verse panel')).setHeading();
     new Setting(containerEl).setDesc(t('Order of the sections when you tap a verse. The tabs at the top follow the same order.'));
     const order = paneOrder(s);
@@ -161,7 +161,7 @@ class BibleSettingTab extends PluginSettingTab {
         this.display();
       }));
 
-    /* ---------- Riferimenti nelle note ---------- */
+    /* ---------- References in notes ---------- */
     new Setting(containerEl).setName(t('References in notes')).setHeading();
     new Setting(containerEl)
       .setName(t('Clicking a verse in a note'))
@@ -214,7 +214,7 @@ class BibleSettingTab extends PluginSettingTab {
     text(t('Cards folder'), t('Where new cards are created (one subfolder per type). Cards are recognized anywhere by the “tipo” field.'), 'scrabbFolder', { clean: folder });
     text(t('Trigger'), t('While you type, this plus a few letters (e.g. ++humil) links a card. Empty = off.'), 'scrabbTrigger');
 
-    /* ---------- Intelligenza artificiale ---------- */
+    /* ---------- Artificial intelligence ---------- */
     new Setting(containerEl).setName(t('AI')).setHeading();
     new Setting(containerEl)
       .setName(t('OpenRouter key'))
@@ -253,7 +253,7 @@ class BibleSettingTab extends PluginSettingTab {
     this.renderPresets(containerEl.createDiv());
     this.renderChatFolders(containerEl);
 
-    /* ---------- Dati e backup ---------- */
+    /* ---------- Data and backup ---------- */
     new Setting(containerEl).setName(t('Data and backup')).setHeading();
     text(t('Folder for your notes and data'), t('Notes on verses and, in JW Library/, highlights, bookmarks, answers, and reading position.'), 'notesFolder', { clean: folder, after: () => this.plugin.settingsChanged() });
     const formats = this.plugin.downloadFormats();
@@ -274,7 +274,7 @@ class BibleSettingTab extends PluginSettingTab {
       .addButton((b) => b.setButtonText(t('Import…')).onClick(() => new JwlImportModal(this.plugin).open()));
     new Setting(containerEl)
       .setName(t('Export JW Library® backup'))
-      .setDesc(this.plugin.jwlBase ? t('New .jwlibrary with the changes made here, starting from “{nome}”.', { nome: this.plugin.jwlBase.name }) : t('Available after you import a backup.'))
+      .setDesc(this.plugin.jwlBase ? t('New .jwlibrary with the changes made here, starting from “{name}”.', { name: this.plugin.jwlBase.name }) : t('Available after you import a backup.'))
       .addButton((b) => b.setButtonText(t('Export…')).onClick(() => new JwlExportModal(this.plugin).open()));
     new Setting(containerEl)
       .setName(t('Notes index'))
@@ -287,20 +287,20 @@ class BibleSettingTab extends PluginSettingTab {
         })
       );
 
-    /* ---------- Crediti delle cartine ---------- */
+    /* ---------- Map credits ---------- */
     containerEl.createEl('p', {
       cls: 'setting-item-description lmp-legal',
       text: t('Maps and places: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (public domain); Open-Meteo (CC BY 4.0); base maps Esri, DARE (CC BY 4.0) and OpenStreetMap (ODbL).'),
     });
 
-    /* ---------- Marchi ---------- */
+    /* ---------- Trademarks ---------- */
     containerEl.createEl('p', {
       cls: 'setting-item-description lmp-legal',
       text: t('JW Library® is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.'),
     });
   }
 
-  /** Prompt rapidi della lampadina: un elenco da modificare, con i predefiniti già dentro. */
+  /** Quick prompts of the light bulb: an editable list, with the defaults already in it. */
   renderPresets(el) {
     el.empty();
     const s = this.plugin.settings;
@@ -332,7 +332,7 @@ class BibleSettingTab extends PluginSettingTab {
       );
   }
 
-  /** Cartelle di note in cui cerca anche Chiedi; quelle che non esistono si vedono subito. */
+  /** Note folders that Ask also searches in; the ones that do not exist are visible right away. */
   renderChatFolders(containerEl) {
     const s = this.plugin.settings;
     const folders = new Setting(containerEl)
@@ -345,7 +345,7 @@ class BibleSettingTab extends PluginSettingTab {
         .split('\n')
         .map((f) => f.trim().replace(/^\/+|\/+$/g, ''))
         .filter((f) => f && !this.app.vault.getAbstractFileByPath(f));
-      warn.setText(missing.length ? t('Not found: {cartelle}', { cartelle: missing.join(', ') }) : '');
+      warn.setText(missing.length ? t('Not found: {folders}', { folders: missing.join(', ') }) : '');
     };
     folders.addTextArea((c) => {
       c.setPlaceholder(t('Study/Talks\nStudy/Research'))

@@ -1,38 +1,38 @@
-// Chiedi alla biblioteca: parole e radici, indice a pezzi, punteggio, e il giro dell'AI con gli strumenti.
+// Ask the library: words and stems, index in chunks, scoring, and the AI round with the tools.
 const assert = require('assert');
-const { carica, obsidian } = require('./fake-obsidian');
-const { IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, askLibrary } = carica(process.argv[2])._test;
+const { loadPlugin, obsidian } = require('./fake-obsidian');
+const { IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, askLibrary } = loadPlugin(process.argv[2])._test;
 
-// Stessa radice per forme diverse; accenti, parole vuote e numeri corti via.
+// Same stem for different forms; accents, stop words and short numbers removed.
 assert.strictEqual(stem('perdonare'), stem('perdono'));
 assert.strictEqual(stem('perdonati'), stem('perdono'));
 assert.strictEqual(stem('amico'), stem('amiche'));
 assert.deepStrictEqual(terms('La carità di Geova è grande, 12 volte nel 1914'), ['carit', 'geov', 'grand', 'volt', '1914']);
 
-// Inglese: parole vuote e desinenze inglesi; l'italiano resta com'era.
+// English: English stop words and endings; Italian stays as it was.
 assert.strictEqual(stem('forgiving', 'en'), stem('forgiveness', 'en'));
 assert.strictEqual(stem('families', 'en'), stem('family', 'en'));
 assert.deepStrictEqual(terms('The love of Jehovah is great, and his mercy endures', 'en'), ['lov', 'jehovah', 'great', 'merc', 'endur']);
 
-const nota = `# Titolo\n\n**1.** Perché perdonare? ^p1\n\nLa tua risposta ^p2\n\n**<sup>1</sup>** Geova ci [perdona](jwlibrary:///x) e anche noi perdoniamo gli altri di cuore. ^p3\n\nSenza codice\n\n![[img.jpg]]\n\nUn'altra riga su ansia e preoccupazioni della vita ^p5`;
-assert.deepStrictEqual(paragraphsOf(nota).map((p) => p.pid), [1, 2, 3, 5]);
+const noteMd = `# Titolo\n\n**1.** Perché perdonare? ^p1\n\nLa tua risposta ^p2\n\n**<sup>1</sup>** Geova ci [perdona](jwlibrary:///x) e anche noi perdoniamo gli altri di cuore. ^p3\n\nSenza codice\n\n![[img.jpg]]\n\nUn'altra riga su ansia e preoccupazioni della vita ^p5`;
+assert.deepStrictEqual(paragraphsOf(noteMd).map((p) => p.pid), [1, 2, 3, 5]);
 
-// Note tue (cartelle in più): blocchi tra righe vuote, pid = riga d'inizio, senza frontmatter.
+// Your notes (extra folders): blocks between blank lines, pid = starting line, without frontmatter.
 const mia = `---\ntags: [x]\n\nfoo: 1\n---\n# Discorso\n\nPrimo punto sul perdono\ndi Geova verso di noi\n\n\nSecondo punto: ansia e preghiera sincera`;
 assert.deepStrictEqual(notePars(mia).map((p) => p.pid), [5, 7, 11]);
 assert.strictEqual(notePars(mia)[1].md, 'Primo punto sul perdono\ndi Geova verso di noi');
 
 const b = new IndexBuilder();
-assert.strictEqual(b.addDoc('a', nota), 2); // "Perché perdonare?" e "La tua risposta" sono troppo corti
+assert.strictEqual(b.addDoc('a', noteMd), 2); // "Perché perdonare?" and "La tua risposta" are too short
 b.addDoc('b', 'Il perdono di Geova è completo, perdono vero e sincero ^p7\n\nAnsia ansia ansia: come vincere ansia ^p8');
 b.addDoc('vuoto', 'niente ^p1');
-assert.strictEqual(b.addDoc('Studio/discorso.md', mia, { plain: true }), 2); // il titolo è troppo corto
+assert.strictEqual(b.addDoc('Studio/discorso.md', mia, { plain: true }), 2); // the title is too short
 const out = b.finish({ built: 1 });
 assert.deepStrictEqual(out.meta.docs, ['a', 'b', 'Studio/discorso.md']);
 const reader = new IndexReader(out.meta, out.pars, async (k) => out.shards.get(k) || null);
 (async () => {
   const r = await reader.search('perdonare');
-  // "perdona" e "perdoniamo" hanno la stessa radice: due volte in un paragrafo più corto vince.
+  // "perdona" and "perdoniamo" have the same stem: twice in a shorter paragraph wins.
   assert.deepStrictEqual(r.map((x) => `${x.doc}#${x.pid}`).filter((k) => !k.startsWith('Studio')), ['a#3', 'b#7']);
   assert.ok(r.some((x) => x.doc === 'Studio/discorso.md' && x.pid === 7));
   assert.deepStrictEqual((await reader.search('ansia', { docFilter: (d) => !d.includes('/') })).map((x) => `${x.doc}#${x.pid}`), ['b#8', 'a#5']);
@@ -40,7 +40,7 @@ const reader = new IndexReader(out.meta, out.pars, async (k) => out.shards.get(k
   assert.deepStrictEqual((await reader.search('ansia', { docFilter: (d) => d === 'a' })).map((x) => x.pid), [5]);
   assert.deepStrictEqual(await reader.search('zzzz'), []);
 
-  // L'indice ricorda la lingua: un indice inglese cerca con le radici inglesi (senza lang = italiano, indici di prima).
+  // The index remembers the language: an English index searches with English stems (without lang = Italian, earlier indexes).
   assert.strictEqual(out.meta.lang, 'it');
   const be = new IndexBuilder('en');
   be.addDoc('e', 'Jehovah is willing to forgive us when we repent ^p1\n\nWorries and anxiety can weigh us down ^p2');
@@ -50,7 +50,7 @@ const reader = new IndexReader(out.meta, out.pars, async (k) => out.shards.get(k
   assert.deepStrictEqual((await re.search('forgiveness')).map((x) => x.pid), [1]);
   assert.deepStrictEqual((await re.search('the worry')).map((x) => x.pid), [2]);
 
-  // L'AI chiede una ricerca, riceve le fonti [F1]…, poi risponde citandole.
+  // The AI asks for a search, receives the sources [F1]…, then answers citing them.
   const bodies = [];
   const replies = [
     { tool_calls: [{ id: 't1', type: 'function', function: { name: 'cerca', arguments: '{"parole":"perdono"}' } }], content: null },
@@ -78,7 +78,7 @@ const reader = new IndexReader(out.meta, out.pars, async (k) => out.shards.get(k
   const tool = bodies[1].messages.find((m) => m.role === 'tool');
   assert.strictEqual(tool.tool_call_id, 't1');
   assert.ok(tool.content.startsWith('[F1] «Perdono» ¶7 (Torre di Guardia) Il perdono'), tool.content);
-  // La conversazione continua: stessi messaggi e stesse fonti.
+  // The conversation continues: same messages and same sources.
   assert.strictEqual(chat.ctx.messages.length, 4);
   assert.strictEqual(chat.ctx.sources.items.length, 1);
   console.log('ok');

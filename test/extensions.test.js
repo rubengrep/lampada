@@ -1,9 +1,9 @@
-// API per estensioni: registerProvider, has, ask e gli hook dei dati che mancano nel vault.
+// API for extensions: registerProvider, has, ask and the hooks for data missing from the vault.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const exp = carica(process.argv[2]);
+const { loadPlugin } = require('./fake-obsidian');
+const exp = loadPlugin(process.argv[2]);
 const Plugin = exp.default || exp;
-// In Obsidian c'è già.
+// Already in Obsidian.
 Array.prototype.remove ??= function (x) { const i = this.indexOf(x); if (i >= 0) this.splice(i, 1); };
 
 (async () => {
@@ -13,18 +13,18 @@ Array.prototype.remove ??= function (x) { const i = this.indexOf(x); if (i >= 0)
   assert.strictEqual(pl.has('meetingWeek'), false);
   assert.strictEqual(await pl.ask('meetingWeek', 'x'), null, 'senza fornitori: null');
 
-  const vuoto = { meetingWeek: () => null };
-  const pieno = { meetingWeek: async (k) => ({ id: 1, items: [k] }), answerFields: () => ({ 3: ['tt1'] }), imageAlts: (d, f) => ({ [f[0]]: 'nuovo' }) };
-  pl.registerProvider(vuoto);
-  const togli = pl.registerProvider(pieno);
+  const emptyProvider = { meetingWeek: () => null };
+  const fullProvider = { meetingWeek: async (k) => ({ id: 1, items: [k] }), answerFields: () => ({ 3: ['tt1'] }), imageAlts: (d, f) => ({ [f[0]]: 'nuovo' }) };
+  pl.registerProvider(emptyProvider);
+  const togli = pl.registerProvider(fullProvider);
   assert.strictEqual(pl.has('meetingWeek'), true);
   assert.deepStrictEqual(await pl.ask('meetingWeek', 'k'), { id: 1, items: ['k'] }, 'vale il primo risultato non null');
   assert.deepStrictEqual(await pl.meetingWeek('k', true), null, 'cachedOnly: non chiede');
 
-  // Dati nel vault: vincono e non si chiede niente.
+  // Data in the vault: it wins and nothing is asked.
   files[pl.meetingsPath] = { v: 3, weeks: { k: 7 }, docs: { 7: ['a'] } };
   assert.deepStrictEqual(await pl.meetingWeek('k'), { id: 7, items: ['a'] });
-  // Settimana presa dall'EPUB: il fornitore ha la precedenza, l'EPUB resta se il fornitore non risponde.
+  // Week taken from the EPUB: the provider takes precedence, the EPUB stays if the provider does not answer.
   files[pl.meetingsPath] = { v: 3, pubs: { 'mwb|202611': { src: 'epub' } }, weeks: { '2026-11-23': 8 }, docs: { 8: ['epub'] } };
   assert.deepStrictEqual(await pl.meetingWeek('2026-11-23'), { id: 1, items: ['2026-11-23'] });
   assert.deepStrictEqual(await pl.meetingWeek('2026-11-23', true), { id: 8, items: ['epub'] });
@@ -41,7 +41,7 @@ Array.prototype.remove ??= function (x) { const i = this.indexOf(x); if (i >= 0)
   assert.deepStrictEqual(await pl.imageAlts({}, ['b.jpg']), { 'a.jpg': 'noto' }, 'errore: restano quelli noti');
 
   togli();
-  assert.strictEqual(pl.providers.includes(pieno), false, 'la funzione restituita toglie il fornitore');
+  assert.strictEqual(pl.providers.includes(fullProvider), false, 'la funzione restituita toglie il fornitore');
   assert.strictEqual(await pl.docAnswerFields({ id: '6' }), null);
   console.log('OK estensioni');
 })().catch((e) => {

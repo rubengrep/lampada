@@ -3,8 +3,8 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { carica } = require('./fake-obsidian.js');
-const { _test } = carica();
+const { loadPlugin } = require('./fake-obsidian.js');
+const { _test } = loadPlugin();
 const { setLang, lang, t, tLabel, addStrings, contentLang } = _test.i18n;
 
 assert.strictEqual(setLang('auto'), 'it'); // Obsidian's language (fake: it)
@@ -46,4 +46,6 @@ for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js') && x !== 'i1
     assert.ok(k in it, `${f}: no translation for "${k}"`);
   }
 }
+// {risposta} is written by users in their own prompts (study.js looks for it): never translated.
+assert.ok(Object.entries(es).concat(Object.entries(it)).filter(([k]) => k.includes('in the prompt, the item')).every(([k, v]) => k.includes('{risposta}') && v.includes('{risposta}')));
 console.log('ok');

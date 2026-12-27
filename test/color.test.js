@@ -1,7 +1,7 @@
-// Cambiare colore a un'evidenziazione tiene lo stesso id (la nota collegata resta collegata) e segna la modifica.
+// Changing the colour of a highlight keeps the same id (the linked note stays linked) and marks the change.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const exp = carica(process.argv[2]);
+const { loadPlugin } = require('./fake-obsidian');
+const exp = loadPlugin(process.argv[2]);
 const pl = Object.create((exp.default || exp).prototype);
 const m = { id: 'a', b: 1, c: 1, color: 'yellow', ranges: [{ v: 1, s: 0, e: 3 }], src: 'jwl', t: 1 };
 let saves = 0;

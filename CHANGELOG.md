@@ -1,5 +1,13 @@
 # Novità
 
+## 0.30.0 — 2026-12-27
+
+### Novità
+- **Spagnolo**: Lampada ora parla anche spagnolo. Puoi scegliere la lingua dell’interfaccia e quella delle pubblicazioni, con Bibbia, adunanze e ricerca.
+
+### Correzioni
+- Nelle impostazioni i pulsanti non coprono più le descrizioni lunghe.
+
 ## 0.29.0 — 2026-12-26
 
 ### Novità

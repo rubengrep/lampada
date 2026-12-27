@@ -6,7 +6,7 @@ import { JWL_MARKER_RE, jwTokenCount, parseCode } from './text.js';
 import { t } from './i18n.js';
 
 /* ------------------------------------------------------------------ */
-/* Esportazione di un backup JW Library (.jwlibrary)                   */
+/* Export of a JW Library® backup (.jwlibrary)                         */
 /* ------------------------------------------------------------------ */
 
 const JWL_COLOR_INDEX = Object.fromEntries(Object.entries(JWL_COLORS).map(([i, c]) => [c, +i]));
@@ -27,7 +27,7 @@ function crc32(u8) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/** Crea un archivio zip (deflate) senza librerie esterne. */
+/** Creates a zip archive (deflate) without external libraries. */
 async function zipFiles(files) {
   const chunks = [];
   const central = [];
@@ -90,7 +90,7 @@ async function sha256Hex(u8) {
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Data locale nel formato dei manifest di JW Library: 2026-10-17T17:16:41+0200 */
+/** Local date in the format of JW Library® manifests: 2026-10-17T17:16:41+0200 */
 function jwlStamp(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
   const off = -d.getTimezoneOffset();
@@ -99,8 +99,8 @@ function jwlStamp(d = new Date()) {
 }
 
 /**
- * Blocchi di nota JW Library scritti nelle note del vault:
- * "### Titolo" + "<!-- jwl:GUID -->" + testo (fino al blocco o titolo successivo).
+ * JW Library® note blocks written in the vault notes:
+ * "### Title" + "<!-- jwl:GUID -->" + text (up to the next block or heading).
  */
 function parseJwlBlocks(text) {
   const out = [];
@@ -113,7 +113,7 @@ function parseJwlBlocks(text) {
     let body = lines.slice(2);
     let doc = null;
     if (body.length && /^\*\*.*jwlibrary:\/\/\/finder\?docid=/.test(body[0])) {
-      // nota su una pubblicazione: documento, paragrafo e (se non è quella base) lingua
+      // note on a publication: document, paragraph and (if it is not the base one) language
       const m = /docid=(\d+)(?:&par=(\d+))?(?:&wtlocale=([A-Z]+))?/.exec(body[0]);
       doc = { doc: m[1], par: m[2] ? +m[2] : null, lang: m[3] || undefined };
       body = body.slice(1);
@@ -121,7 +121,7 @@ function parseJwlBlocks(text) {
     const stop = body.findIndex((l) => /^(#{1,2} |---\s*$)/.test(l));
     if (stop >= 0) body = body.slice(0, stop);
     let content = body.join('\n').replace(/\r\n/g, '\n').trim();
-    // Riga finale aggiunta all'importazione: tag e data.
+    // Final line added on import: tags and date.
     content = content.replace(/\n*(?:#[^\s#]+(?: #[^\s#]+)*)?(?: · )?(?:\*JW Library · \d{4}-\d{2}-\d{2}\*)?$/, '').trim();
     out.push({ guid: marker[1], mark: marker[2] || '', title: head[1].trim(), content, doc });
   }
@@ -129,8 +129,8 @@ function parseJwlBlocks(text) {
 }
 
 /**
- * Il titolo nella nota (### …, tagliato a 160 caratteri all'importazione, poi letto senza spazi in fondo) è quello del
- * backup? Se sì il backup tiene il titolo intero: senza il trim, un taglio che finisce con uno spazio lo accorciava.
+ * Is the title in the note (### …, cut at 160 characters on import, then read without trailing spaces) that of the
+ * backup? If so the backup keeps the whole title: without the trim, a cut ending with a space shortened it.
  */
 function sameNoteTitle(blockTitle, dbTitle) {
   const old = (dbTitle || '').replace(/\s+/g, ' ').trim();
@@ -173,7 +173,7 @@ class JwlExporter {
 
       const loc = one(`SELECT KeySymbol AS k, MepsLanguage AS m FROM Location WHERE BookNumber IS NOT NULL AND ChapterNumber IS NOT NULL
           GROUP BY KeySymbol, MepsLanguage ORDER BY COUNT(*) DESC LIMIT 1`) || { k: this.bible.symbol, m: 4 };
-      // Bibbia di ogni lingua nel backup: quella più usata in quella lingua, altrimenti la Bibbia di Lampada in quella lingua.
+      // Bible of each language in the backup: the most used one in that language, otherwise Lampada's Bible in that language.
       const bibleLocs = new Map();
       const bibleLoc = (meps) => {
         if (meps === loc.m) return loc;
@@ -215,7 +215,7 @@ class JwlExporter {
       }
       const lib = this.plugin.library;
       await lib.ensureLoaded().catch(() => null);
-      // Documento di una pubblicazione: Location con DocumentId, simbolo e numero (es. 20150801, 20170100; libri: 0)
+      // Document of a publication: Location with DocumentId, symbol and issue (e.g. 20150801, 20170100; books: 0)
       const docLocationId = (m) => {
         const d = lib.byDocId.get(String(m.doc));
         const k = (m.loc && m.loc.k) || (d && d.pub.symbol);
@@ -234,8 +234,8 @@ class JwlExporter {
         if (existing && !m.mod) continue;
         const ranges = [];
         for (const r of m.ranges) {
-          if (m.doc && r.e < 0) continue; // nei documenti gli intervalli sono sempre espliciti
-          // ponytail: "fino alla fine del versetto" si conta sulla Bibbia aperta; per un'altra lingua si salta quel pezzo.
+          if (m.doc && r.e < 0) continue; // in documents the ranges are always explicit
+          // ponytail: "up to the end of the verse" is counted on the open Bible; for another language that piece is skipped.
           if (r.e < 0 && (m.lang || undefined) !== this.plugin.langField().lang) continue;
           ranges.push({ v: r.v, s: r.s, e: r.e < 0 ? await lastToken(m.b, m.c, r.v) : r.e });
         }
@@ -260,9 +260,9 @@ class JwlExporter {
         }
       }
 
-      // Risposte scritte in Obsidian nei campi delle pubblicazioni ("La tua risposta")
+      // Answers written in Obsidian in the publications' fields ("La tua risposta")
       res.answers = 0;
-      // In JW Library le risposte non hanno lingua (Location con MepsLanguage vuoto): valgono per il documento in ogni lingua.
+      // In JW Library® answers have no language (Location with empty MepsLanguage): they apply to the document in every language.
       const answerLocationId = (doc) => {
         const r =
           one('SELECT f.LocationId AS id FROM InputField f JOIN Location l ON l.LocationId = f.LocationId WHERE l.DocumentId = ? LIMIT 1', [+doc]) ||
@@ -313,7 +313,7 @@ class JwlExporter {
             ]);
             res.notesAdded++;
           } else if (blk.doc) {
-            // nota scritta in Lampada su un paragrafo (BlockType 1) o sul documento (0)
+            // note written in Lampada on a paragraph (BlockType 1) or on the document (0)
             const um = blk.mark ? one('SELECT UserMarkId AS id FROM UserMark WHERE UserMarkGuid = ?', [blk.mark]) : null;
             exec('INSERT INTO Note (Guid, UserMarkId, LocationId, Title, Content, BlockType, BlockIdentifier) VALUES (?, ?, ?, ?, ?, ?, ?)', [
               blk.guid,
@@ -350,7 +350,7 @@ class JwlExporter {
     const outPath = `${outFolder}/${name}`;
     await a.writeBinary(outPath, zip.buffer);
 
-    // Il backup esportato diventa la nuova base: è quello che verrà ripristinato in JW Library.
+    // The exported backup becomes the new base: it is what will be restored into JW Library®.
     await a.writeBinary(this.plugin.jwlBasePath, zip.buffer);
     this.plugin.jwlBase = { ...base, name, device: 'Obsidian', date: stamp, importedAt: new Date().toISOString() };
     for (const m of this.plugin.marks) {

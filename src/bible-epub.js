@@ -7,28 +7,28 @@ import { unzipEntries } from './jwl-formats.js';
 import { verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
-/* Bibbia dall'EPUB del sito: download e conversione nel formato aperto */
+/* Bible from the site's EPUB: download and conversion into the open format */
 /* ------------------------------------------------------------------ */
 
-// Lingue provate: i riferimenti nelle note sono link dell'EPUB, quindi valgono in ogni lingua.
+// Tested languages: the references in the notes are EPUB links, so they work in every language.
 const BIBLE_LANGS = [
   ['I', 'Italiano'],
   ['E', 'English'],
   ['S', 'Español'],
 ];
-// Simbolo della Bibbia con l'EPUB (quella per lo studio non ce l'ha).
+// Symbol of the Bible with the EPUB (the study one does not have it).
 const EPUB_SYMBOL = 'nwt';
 
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m));
-// Come i nomi dei file esportati: «1º» → «1o», apostrofi e «/» tolti.
+// Like the exported file names: «1º» → «1o», apostrophes and «/» removed.
 const slugify = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'/]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const jwLink = (a, b) => `jwlibrary:///finder?bible=${a}${b && b !== a ? `-${b}` : ''}`;
 const q = (s) => JSON.stringify(String(s));
 
 /**
- * Testo in linea dell'EPUB → Markdown. st: { book, ch, cur, pending, fns, posCode, file }.
- * Numeri dei versetti → **[n](jwlibrary…)**, note → [^n], link ai versetti → [testo](jwlibrary…), il resto testo.
+ * EPUB inline text → Markdown. st: { book, ch, cur, pending, fns, posCode, file }.
+ * Verse numbers → **[n](jwlibrary…)**, notes → [^n], links to verses → [text](jwlibrary…), the rest text.
  */
 function inlineMd(html, st) {
   html = html
@@ -60,15 +60,15 @@ function inlineMd(html, st) {
     else if (/^<br\b/.test(tok)) out += ' ';
     else if ((m = /^<a [^>]*href="([^"]*)"/.exec(tok))) link = { href: m[1], text: '' };
     else if (tok === '</a>' && link) {
-      // Link a un versetto (file#posN): inizio dal file, fine dal testo ("vv. 15 e 16" → 15-16).
-      // "Esd 4:8 a 6:18": fine in un altro capitolo.
+      // Link to a verse (file#posN): start from the file, end from the text ("vv. 15 e 16" → 15-16).
+      // "Esd 4:8 a 6:18": end in another chapter.
       const code = st.posCode.get(link.href.includes('#') ? link.href : `${link.href}#`);
       const pairs = [...link.text.matchAll(/(\d+):(\d+)/g)];
       const nums = (link.text.split(':').pop().match(/\d+/g) || []).map(Number);
       if (code) {
         const last = pairs.length > 1 ? verseCode(+code.slice(0, 2), +pairs[pairs.length - 1][1], +pairs[pairs.length - 1][2]) : '';
         const end = last > code ? last : nums.length > 1 && nums[nums.length - 1] > +code.slice(5) ? code.slice(0, 5) + String(nums[nums.length - 1]).padStart(3, '0') : '';
-        // Spazi fuori dal link: " [e 24](…)", come nella Bibbia esportata.
+        // Spaces outside the link: " [e 24](…)", as in the exported Bible.
         const [, pre, txt, post] = /^(\s*)([\s\S]*?)(\s*)$/.exec(link.text);
         out += `${pre}[${txt}](${jwLink(code, end)})${post}`;
       } else out += link.text;
@@ -79,9 +79,9 @@ function inlineMd(html, st) {
 }
 
 /**
- * EPUB della Bibbia (ArrayBuffer) → Map percorso → testo, con i percorsi sotto la cartella delle pubblicazioni
- * (stesso formato della Bibbia esportata: capitoli .md, <libro>.versi.json con le note in calce, index/<simbolo>.json).
- * Legge solo le voci dello zip che servono (indici dei libri e capitoli).
+ * EPUB of the Bible (ArrayBuffer) → Map path → text, with the paths under the publications folder
+ * (same format as the exported Bible: .md chapters, <libro>.versi.json with the footnotes, index/<simbolo>.json).
+ * Reads only the zip entries that are needed (book indexes and chapters).
  */
 async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang = '' } = {}) {
   const base = (n) => n.split('/').pop();
@@ -90,13 +90,13 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
   for (const [n, d] of Object.entries(await unzipEntries(buffer, (n) => /^bible(book|chapter)nav\d*\.xhtml$/.test(base(n))))) nav[base(n)] = td.decode(d);
   const books = nav['biblebooknav.xhtml'];
   if (!books) throw new Error(t('The EPUB doesn’t contain the Bible.'));
-  // Abbreviazioni: dall'elenco dei libri (link all'elenco dei capitoli, o al capitolo per i libri di un capitolo solo).
+  // Abbreviations: from the list of books (link to the list of chapters, or to the chapter for single-chapter books).
   const abbrOf = new Map([...books.matchAll(/<a href="([^"#]+)">([^<]+)<\/a>/g)].map((m) => [m[1], decode(m[2]).trim()]));
   const chapterFiles = new Set([...abbrOf.keys()].filter((h) => !h.startsWith('biblechapternav')));
   for (const [n, html] of Object.entries(nav)) if (n.startsWith('biblechapternav')) for (const m of html.matchAll(/<a href="([^"#]+\.xhtml)">\d+<\/a>/g)) chapterFiles.add(m[1]);
   const raw = await unzipEntries(buffer, (n) => chapterFiles.has(base(n)));
 
-  // 1. Capitoli: libro e capitolo dal link "bibleversenavB_C", posizioni (posN) → versetto seguente.
+  // 1. Chapters: book and chapter from the link "bibleversenavB_C", positions (posN) → following verse.
   const chapters = [];
   const posCode = new Map();
   for (const [n, d] of Object.entries(raw)) {
@@ -126,7 +126,7 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
   if (!chapters.length) throw new Error(t('The EPUB doesn’t contain the Bible.'));
   chapters.sort((a, b) => a.book - b.book || a.ch - b.ch);
 
-  // 2. Libri
+  // 2. Books
   const byBook = new Map();
   for (const c of chapters) {
     if (!byBook.has(c.book)) {
@@ -139,13 +139,13 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
     if (c.chapterTitle && c.chapterTitle !== b.title) b.chapterName = c.chapterTitle;
   }
 
-  // 3. Capitoli in Markdown, note in calce per versetto
+  // 3. Chapters in Markdown, footnotes per verse
   const out = new Map();
   const index = { symbol, title: title || symbol, folder: symbol, category: 'bibbie', lang, verses: {}, books: {} };
   for (const c of chapters) {
     const b = byBook.get(c.book);
     const st = { book: c.book, ch: c.ch, cur: 0, pending: 0, fns: new Map(), posCode };
-    // Note in calce: <div epub:type="footnote" id="footnoteN"><p><a …>^ Gen. 1:2</a> testo</p></div>
+    // Footnotes: <div epub:type="footnote" id="footnoteN"><p><a …>^ Gen. 1:2</a> testo</p></div>
     const notes = [];
     let body = c.html.replace(/<div epub:type="footnote" id="footnote(\d+)">\s*<p[^>]*>\s*<a [^>]*>[\s\S]*?<\/a>\s*([\s\S]*?)<\/p>\s*<\/div>/g, (m, n, t) => {
       notes.push([n, t]);
@@ -158,7 +158,7 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
       if (m[1][0] === 'h') t = `${'#'.repeat(+m[1][1])} ${t.replace(/\*\*/g, '').trim()}`;
       if (!t.replace(/\*\*/g, '').trim()) continue;
       paras.push(t);
-      // Soprascritta dei Salmi (prima del versetto 1): versetto 0, come nella Bibbia esportata.
+      // Superscription of the Psalms (before verse 1): verse 0, as in the exported Bible.
       if (!st.cur && /class="[^"]*\bsw\b/.test(m[2])) index.verses[verseCode(c.book, c.ch, 0)] = { chapter: `${b.dir}/${b.slug}_${c.ch}.md` };
     }
     const fnLines = [];
@@ -185,15 +185,15 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
     out.set(versesFile, JSON.stringify({ version: 1, symbol, book: b.num, slug: b.slug, verses: b.verses }));
     index.books[b.num] = { file: b.slug, rel, title: b.title, slug: b.slug, abbr: b.abbr, chapters: b.chapters, versesFile, ...(b.chapterName ? { chapterName: b.chapterName } : {}) };
   }
-  // L'indice per ultimo: se la scrittura si interrompe, Lampada non trova una Bibbia a metà.
+  // The index last: if the writing is interrupted, Lampada does not find a half Bible.
   out.set(`index/${symbol}.json`, JSON.stringify(index));
   return out;
 }
 
 const infoCache = new Map();
 /**
- * Indirizzo, peso e titolo dell'EPUB di una pubblicazione: l'API dei pulsanti "Scarica" del sito, nessuna pagina HTML.
- * null se non c'è (404: numero che non esiste o non ancora uscito).
+ * Address, size and title of a publication's EPUB: the API of the site's "Download" buttons, no HTML page.
+ * null if not there (404: an issue that does not exist or is not out yet).
  */
 function epubInfo(lang, pub, issue = '') {
   const key = `${lang}|${pub}|${issue}`;
@@ -207,14 +207,14 @@ function epubInfo(lang, pub, issue = '') {
       if (!f?.file?.url) return null;
       return { url: f.file.url, size: f.filesize || 0, title: decode((r.json.pubName || '').replace(/<[^>]*>/g, '')).replace(/\u00a0/g, ' '), pub: r.json.pub || pub, issue: r.json.issue || issue };
     });
-    // Errori e "non c'è" non restano in memoria: si può riprovare.
+    // Errors and "not there" do not stay in memory: it can be retried.
     p.then((v) => v || infoCache.delete(key), () => infoCache.delete(key));
     infoCache.set(key, p);
   }
   return infoCache.get(key);
 }
 
-/** EPUB della Bibbia in una lingua. */
+/** Bible EPUB in a language. */
 const bibleEpubInfo = (lang) =>
   epubInfo(lang, EPUB_SYMBOL).then((i) => {
     if (!i) throw new Error(t('There’s no Bible to download in this language.'));
@@ -223,12 +223,12 @@ const bibleEpubInfo = (lang) =>
 
 const mb = (n) => `${Math.max(1, Math.round(n / 1e6))} MB`;
 
-/** Scarica l'EPUB (con la conferma "Scarica da jw.org"), lo converte e scrive la Bibbia nella cartella della sua lingua; poi passa a quella lingua. */
+/** Downloads the EPUB (with the "Download from jw.org" confirmation), converts it and writes the Bible into the folder of its language; then switches to that language. */
 async function downloadBible(plugin, lang, progress = () => {}) {
-  // Ogni lingua ha la sua biblioteca (constants.js, langRoot): la Bibbia va nella cartella della sua lingua.
+  // Each language has its own library (constants.js, langRoot): the Bible goes into the folder of its language.
   const root = normalizePath(langRoot(plugin.settings, lang));
   const prefix = root && root !== '/' ? `${root}/` : '';
-  // In quella lingua c'è già una Bibbia: si passa solo a quella lingua.
+  // There is already a Bible in that language: just switch to that language.
   const a = plugin.app.vault.adapter;
   for (const sym of ['nwtsty', EPUB_SYMBOL]) if (await a.exists(`${prefix}index/${sym}.json`)) return plugin.setPubLang(lang);
   progress(t('Looking for the Bible…'));
@@ -248,7 +248,7 @@ async function downloadBible(plugin, lang, progress = () => {}) {
     if (lang === baseLang(s)) s.symbol = EPUB_SYMBOL;
     else s.symbols = { ...(s.symbols || {}), [lang]: EPUB_SYMBOL };
     p(t('Opening…'));
-    // Poi si passa a quella lingua (se era un'altra, le viste si riaprono nella nuova).
+    // Then switch to that language (if it was another one, the views reopen in the new one).
     if (pubLang(s) !== lang) await plugin.setPubLang(lang);
     else {
       await plugin.saveAll(false);
@@ -258,7 +258,7 @@ async function downloadBible(plugin, lang, progress = () => {}) {
 }
 
 /**
- * Pannello "scarica la Bibbia": lingua, pulsante con il peso, avanzamento, errore con "Riprova".
+ * "download the Bible" panel: language, button with the size, progress, error with "Try again".
  * opts: { title, desc, button, onDone }.
  */
 function renderBibleDownload(plugin, el, opts = {}) {
@@ -305,7 +305,7 @@ function renderBibleDownload(plugin, el, opts = {}) {
   return box;
 }
 
-/** Comando "Scarica la Bibbia": solo se non ce n'è già una (non sostituisce mai una Bibbia più completa). */
+/** "Download the Bible" command: only if there isn't one already (it never replaces a more complete Bible). */
 class BibleDownloadModal extends Modal {
   constructor(plugin) {
     super(plugin.app);

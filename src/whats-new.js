@@ -1,9 +1,9 @@
-/* Novità dopo un aggiornamento: dal CHANGELOG.md del plugin, incluso in main.js come testo (niente internet).
- * Ogni plugin passa il suo: Lampada mostra solo le sue novità, un'estensione solo le proprie. */
+/* What's new after an update: from the plugin's CHANGELOG.md, included in main.js as text (no internet).
+ * Each plugin passes its own: Lampada shows only its own news, an extension only its own. */
 import { Component, MarkdownRenderer, Modal } from 'obsidian';
 import { t } from './i18n.js';
 
-/** > 0 se la versione a ("x.y.z") è più nuova di b. */
+/** > 0 if version a ("x.y.z") is newer than b. */
 function cmpVersion(a, b) {
   const x = a.split('.').map(Number);
   const y = b.split('.').map(Number);
@@ -11,7 +11,7 @@ function cmpVersion(a, b) {
   return 0;
 }
 
-/** Sezioni "## x.y.z — data" con from < versione <= to. Senza from: solo la to; senza from né to: tutte. */
+/** Sections "## x.y.z — date" with from < version <= to. Without from: only to; without from or to: all. */
 function newsBetween(md, from, to) {
   return md
     .split(/^(?=## )/m)
@@ -26,7 +26,7 @@ function newsBetween(md, from, to) {
     .trim();
 }
 
-/** Sezioni di all più vecchie di tutte quelle già in shown (per «Vedi gli aggiornamenti precedenti»). */
+/** Sections of all older than all those already in shown (for «See earlier updates»). */
 function olderNews(all, shown) {
   const vers = [...String(shown).matchAll(/^## (\d+(?:\.\d+)*)/gm)].map((m) => m[1]);
   if (!all || !vers.length) return '';
@@ -42,7 +42,7 @@ function olderNews(all, shown) {
 }
 
 class NewsModal extends Modal {
-  /** all: il CHANGELOG intero, per mostrare a richiesta le versioni prima di quelle in md. */
+  /** all: the whole CHANGELOG, to show on request the versions before those in md. */
   constructor(app, title, md, all = '') {
     super(app);
     this.parts = [{ title, md, all }];
@@ -55,7 +55,7 @@ class NewsModal extends Modal {
     this.draw();
   }
 
-  /** Le novità di un altro plugin nella stessa finestra, anche se è già aperta. */
+  /** Another plugin's news in the same window, even if it is already open. */
   addPart(part) {
     this.parts.push(part);
     if (this.comp) this.draw();
@@ -88,8 +88,8 @@ class NewsModal extends Modal {
 }
 
 /**
- * Una finestra sola anche quando si aggiornano più plugin insieme: la prima aspetta un momento le altre, e chi arriva
- * con la finestra aperta si aggiunge in fondo. Ogni plugin ha la sua copia di questo modulo, quindi lo stato sta sull'app.
+ * A single window even when several plugins are updated together: the first waits a moment for the others, and whoever arrives
+ * with the window open is added at the bottom. Each plugin has its own copy of this module, so the state lives on the app.
  */
 function showTogether(app, part, wait = 1500, make = (p) => new NewsModal(app, p.title, p.md, p.all)) {
   const s = (app.lmpNews = app.lmpNews || { modal: null });
@@ -100,8 +100,8 @@ function showTogether(app, part, wait = 1500, make = (p) => new NewsModal(app, p
 }
 
 /**
- * Una volta per versione: dopo un aggiornamento apre le novità dalla versione vista l'ultima volta (settings.seenVersion).
- * Alla prima installazione (isNew) nessuna finestra. save(): salva le impostazioni.
+ * Once per version: after an update it opens the news from the version seen last time (settings.seenVersion).
+ * On first installation (isNew) no window. save(): saves the settings.
  */
 async function newsAfterUpdate(plugin, md, title, settings, save, isNew) {
   const cur = plugin.manifest.version;

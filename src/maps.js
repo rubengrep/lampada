@@ -4,22 +4,22 @@ import { folderFiles } from './file.js';
 import { mapWords } from './content-languages.js';
 
 /*
- * Cartine della biblioteca, per la scheda «Cartine» di SCRABB. Tre fonti, unite per luogo:
- * - l'«Indice delle cartine» di Perspicacia: luogo → articoli; negli articoli la cartina è l'immagine con «CARTINA: …»;
- * - l'«Indice dei nomi» di un atlante: luogo → pagina e quadrato della griglia («Abila **29** F5»);
- * - i documenti con un disegno SVG e l'elenco «Luoghi indicati sulla cartina» (appendici della Bibbia per lo studio).
- * Dove si trova un luogo sulla cartina: il punto segnato nella sua scheda (campo `posizioni`); se non c'è, quello trovato
- * da Lampada (centro del quadrato della griglia, o la scritta col suo nome nei testi letti sulle cartine,
- * `map-labels.json` nei dati ricavati: { maps: { immagine: [[testo, x, y, larghezza, altezza]] } } in % dell'immagine,
- * size: { immagine: [larghezza, altezza] } in pixel).
- * Coordinate geografiche dei luoghi (cartina navigabile): `places-geo.json` nei dati ricavati,
- * { places: { nome: [lat, lon, fonte] } }; fonte 'c' = ricavata dalle cartine, quindi approssimativa.
+ * Library maps, for SCRABB's «Maps» tab. Three sources, merged by place:
+ * - the «Indice delle cartine» of Insight: place → articles; in the articles the map is the image with «CARTINA: …»;
+ * - the «Indice dei nomi» of an atlas: place → page and grid square («Abila **29** F5»);
+ * - the documents with an SVG drawing and the list «Luoghi indicati sulla cartina» (appendices of the study Bible).
+ * Where a place is on the map: the point marked in its card (`posizioni` field); if there is none, the one found
+ * by Lampada (center of the grid square, or the lettering with its name in the texts read on the maps,
+ * `map-labels.json` in the derived data: { maps: { immagine: [[testo, x, y, larghezza, altezza]] } } in % of the image,
+ * size: { immagine: [larghezza, altezza] } in pixels).
+ * Geographic coordinates of the places (navigable map): `places-geo.json` in the derived data,
+ * { places: { nome: [lat, lon, fonte] } }; source 'c' = derived from the maps, therefore approximate.
  */
 
 const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-// Nell'indice il nome comune va dopo la virgola: «Carmelo, M.» → «Monte Carmelo», «Rosso, Mar» → «Mar Rosso».
-// ponytail: solo le abbreviazioni dell'indice italiano e di quello spagnolo; nelle altre lingue il nome resta com'è scritto.
+// In the index the common noun goes after the comma: «Carmelo, M.» → «Monte Carmelo», «Rosso, Mar» → «Mar Rosso».
+// ponytail: only the abbreviations of the Italian and Spanish indexes; in other languages the name stays as written.
 const EXPAND = {
   'M.': 'Monte', 'Mt.': 'Monte', 'M. dell’': 'Monte dell’', 'M. degli': 'Monte degli', 'Mti di': 'Monti di', 'Mti del': 'Monti del',
   'V. del t.': 'Valle del torrente', 'V. del t. di': 'Valle del torrente di', 'V. del t. d’': 'Valle del torrente d’', fiume: 'Fiume',
@@ -27,7 +27,7 @@ const EXPAND = {
 };
 const GENERIC = /^(Monte|Monti|Monti della|Lago|Lago di|Mar|Mare di|Mar di|Golfo|Golfo di|Pianura di|Pianure di|Bassopiano di|Deserto|Deserto di|Deserto della|Deserto del|Regno di|Piscina di|Valle di|Valle del|Isola di|Giardino di|Pozzo di|Caverna di|Città di|Città del|Mercato|Golfo de|Isla|Isla de|Llanuras? de|Llanura baja de|Desierto de|Reino de|Estanque de|Valle de|Pozo de|Cueva de|Ciudad de|Fuente de|Casa de|Mar de)$/;
 
-/** Righe dell'indice: «Afec (Efraim): [[it_…|1:737]], [[it_…]]» → [{ raw, files }]. */
+/** Index lines: «Afec (Efraim): [[it_…|1:737]], [[it_…]]» → [{ raw, files }]. */
 function parseMapIndex(md) {
   const out = [];
   for (const line of String(md).split('\n')) {
@@ -39,7 +39,7 @@ function parseMapIndex(md) {
   return out;
 }
 
-/** Nome e altri nomi di una riga: «Dibon, Dibon-Gad» → Dibon (anche Dibon-Gad); «Ulivi, M. degli» → Monte degli Ulivi. */
+/** Name and other names of a line: «Dibon, Dibon-Gad» → Dibon (also Dibon-Gad); «Ulivi, M. degli» → Monte degli Ulivi. */
 function splitName(raw) {
   const c = /^(.+?), (.+)$/.exec(raw);
   if (!c) return [raw];
@@ -52,11 +52,11 @@ function splitName(raw) {
 }
 
 /**
- * Luoghi dell'indice, uno per riga: { name, aliases, files }. Tra parentesi c'è di solito la zona che distingue due luoghi
- * con lo stesso nome («Afec (Efraim)», «Afec (Aser)»): resta nel nome. Se il nome è uno solo, la parentesi va tra gli altri
- * nomi («Asia (romana)» → Asia). Due righe con un nome in comune sono lo stesso luogo («Tebe, No, No-Amon» e
- * «No, No-Amon, Tebez»): diventano una, chiamata col nome che non è mai un altro nome (Tebe). Un nome che ha una riga
- * tutta sua è un luogo diverso (Tebez): non diventa un altro nome di nessuno.
+ * Places of the index, one per line: { name, aliases, files }. In parentheses there is usually the area that tells apart two places
+ * with the same name («Afec (Efraim)», «Afec (Aser)»): it stays in the name. If there is only one such name, the parenthesis goes among the other
+ * names («Asia (romana)» → Asia). Two lines with a name in common are the same place («Tebe, No, No-Amon» and
+ * «No, No-Amon, Tebez»): they become one, called by the name that is never an other name (Tebe). A name that has a line
+ * all of its own is a different place (Tebez): it does not become another name of anyone.
  */
 function placeEntries(rows) {
   const parsed = rows.map((r) => ({ names: splitName(r.raw), files: r.files }));
@@ -86,7 +86,7 @@ function placeEntries(rows) {
   });
 }
 
-/** Le cartine di un articolo: ![[immagine]] seguita dalla didascalia «CARTINA: titolo». */
+/** The maps of an article: ![[immagine]] followed by the caption «CARTINA: titolo». */
 function mapImages(md) {
   const lines = String(md).split('\n');
   const heads = mapWords('caption').map(fold);
@@ -105,29 +105,29 @@ function mapImages(md) {
   return out;
 }
 
-/** Immagini di un documento, nell'ordine: ![[nome.ext]]. */
+/** Images of a document, in order: ![[nome.ext]]. */
 const embeds = (md) => [...String(md).matchAll(/^!\[\[([^\]|]+\.(?:jpe?g|png|webp|gif|svg))/gim)].map((m) => m[1].trim());
 
-/** «MAR GRANDE» → «Mar Grande» (solo i nomi tutti maiuscoli). */
+/** «MAR GRANDE» → «Mar Grande» (only all-uppercase names). */
 function nice(s) {
   if (s !== s.toUpperCase()) return s;
   return s.toLowerCase().replace(/(^|[\s(’'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/ (Di|De|Del|Dei|Della|Degli|D’|E|Al|La) /g, (m) => m.toLowerCase());
 }
 
 /**
- * Nome di un elenco: «Tadmor (Palmira)» → [Tadmor, Palmira]; «MAR GRANDE, MARE DEI FILISTEI» → [Mar Grande, Mare dei Filistei];
- * «Betania al di là del Giordano (?)» → [Betania al di là del Giordano]. Tra parentesi c'è un altro nome, non la zona.
+ * Name in a list: «Tadmor (Palmira)» → [Tadmor, Palmira]; «MAR GRANDE, MARE DEI FILISTEI» → [Mar Grande, Mare dei Filistei];
+ * «Betania al di là del Giordano (?)» → [Betania al di là del Giordano]. In parentheses there is another name, not the area.
  */
 function listNames(raw) {
   let s = raw.replace(/[_*]/g, '').replace(/\s*\(\?\)/g, '').trim();
   const alts = [];
   for (let m; (m = /\s*\(([^()]+)\)\s*$/.exec(s)); s = s.slice(0, m.index).trim()) alts.unshift(...m[1].split(/,\s*/));
-  // «M. Carmelo» → «Monte Carmelo»; un nome minuscolo è una voce della legenda («rame»), non un luogo.
-  // ponytail: abbreviazioni italiane, come EXPAND.
+  // «M. Carmelo» → «Monte Carmelo»; a lowercase name is a legend entry («rame»), not a place.
+  // ponytail: Italian abbreviations, like EXPAND.
   return [...s.split(/,\s*/), ...alts].map((n) => nice(n.trim()).replace(/^M\.\s/, 'Monte ').replace(/^Mti\s/, 'Monti ')).filter((n) => /^\p{Lu}/u.test(n));
 }
 
-/** L'elenco «Luoghi indicati sulla cartina» di un documento: un nome (con gli altri nomi) per riga. */
+/** The list «Luoghi indicati sulla cartina» of a document: one name (with its other names) per line. */
 function placeList(md) {
   const lines = String(md).split('\n');
   const heads = mapWords('places').map(fold);
@@ -137,7 +137,7 @@ function placeList(md) {
   for (const l of lines.slice(at + 1)) {
     if (!l.trim()) continue;
     const m = /^-\s+(.+?)\s*(?:\^p\d+)?$/.exec(l.trim());
-    if (!m || /^\*\*/.test(m[1])) break; // fine dell'elenco: un altro titolo («Nella cronologia») o del testo
+    if (!m || /^\*\*/.test(m[1])) break; // end of the list: another heading («Nella cronologia») or some text
     const names = listNames(m[1]);
     if (names.length) out.push(names);
   }
@@ -145,9 +145,9 @@ function placeList(md) {
 }
 
 /**
- * «Indice dei nomi» di un atlante: «Afec (Antipatride) [Efraim] **11** E6; **17** D8» →
- * { names: ['Afec (Efraim)', 'Antipatride'], refs: [{ page: 11, cells: [[4, 5]] }, …] } (colonna e riga da 0);
- * «Acmeta (Vedi Ecbatana)» → { names: ['Ecbatana', 'Acmeta'], refs: [] }. Tra quadre la zona, tra tonde gli altri nomi.
+ * «Indice dei nomi» of an atlas: «Afec (Antipatride) [Efraim] **11** E6; **17** D8» →
+ * { names: ['Afec (Efraim)', 'Antipatride'], refs: [{ page: 11, cells: [[4, 5]] }, …] } (column and row from 0);
+ * «Acmeta (Vedi Ecbatana)» → { names: ['Ecbatana', 'Acmeta'], refs: [] }. In square brackets the area, in round ones the other names.
  */
 function parseNameIndex(md) {
   const see = fold(t('See'));
@@ -180,10 +180,10 @@ function parseNameIndex(md) {
 }
 
 /**
- * Griglia di una cartina: quadrati uguali a partire dall'angolo in alto a sinistra, con le lettere ai bordi in alto e in
- * basso e i numeri a sinistra e a destra, ognuna al centro del suo quadrato. Basta leggerne due: ognuna dice quanto è
- * grande un quadrato (in pixel, size = [larghezza, altezza]); vale la media delle stime vicine alla mediana.
- * → { cw, ch (lato del quadrato in % di larghezza e altezza), cols, rows } o null.
+ * Grid of a map: equal squares starting from the top left corner, with letters on the top and bottom edges
+ * and numbers on the left and right, each at the center of its square. Reading two is enough: each one says how
+ * big a square is (in pixels, size = [larghezza, altezza]); the mean of the estimates close to the median counts.
+ * → { cw, ch (side of the square in % of width and height), cols, rows } or null.
  */
 function gridOf(labels, size) {
   if (!size) return null;
@@ -198,7 +198,7 @@ function gridOf(labels, size) {
   const mid = [...est].sort((a, b) => a - b)[Math.floor(est.length / 2)];
   const ok = est.filter((e) => Math.abs(e - mid) < mid * 0.08);
   const side = ok.reduce((a, b) => a + b, 0) / ok.length;
-  // Una stima sola vale se l'immagine contiene un numero intero di quadrati in tutte e due le direzioni.
+  // A single estimate is valid if the image contains a whole number of squares in both directions.
   const whole = (n) => Math.abs(n - Math.round(n)) < 0.12;
   if (ok.length < 2 && !(whole(W / side) && whole(H / side))) return null;
   return { cw: (side / W) * 100, ch: (side / H) * 100, cols: Math.round(W / side), rows: Math.round(H / side) };
@@ -208,12 +208,12 @@ const inGrid = (g, [c, r]) => c < g.cols && r < g.rows;
 const cellAt = (g, [c, r]) => ({ x: (c + 0.5) * g.cw, y: (r + 0.5) * g.ch });
 
 /**
- * Griglia di una cartina dell'atlante senza le scritte lette, dall'«Indice dei nomi»: quadrati uguali dall'angolo in alto
- * a sinistra, tante colonne quanto l'ultima lettera citata (se le righe non bastano, comandano le righe citate).
- * `pages`: [{ page, c, r }] = ultima colonna e riga citate per pagina di un documento; `images`: [[immagine, W, H]].
- * Le pagine con la stessa ultima colonna sono la stessa cartina su due pagine; a ogni gruppo va l'immagine con le
- * proporzioni più vicine, una diversa per gruppo. → Map(pagina → { img, grid }).
- * ponytail: tarata sull'atlante italiano (13 cartine su 14 uguali a quelle dalle scritte); è una stima.
+ * Grid of an atlas map without the lettering read, from the «Indice dei nomi»: equal squares from the top
+ * left corner, as many columns as the last letter cited (if the rows are not enough, the cited rows rule).
+ * `pages`: [{ page, c, r }] = last column and row cited per page of a document; `images`: [[immagine, W, H]].
+ * Pages with the same last column are the same map on two pages; each group gets the image with the
+ * closest proportions, a different one per group. → Map(page → { img, grid }).
+ * ponytail: tuned on the Italian atlas (13 maps out of 14 identical to those from the lettering); it is an estimate.
  */
 function guessGrids(pages, images) {
   const groups = new Map();
@@ -243,10 +243,10 @@ function guessGrids(pages, images) {
   return out;
 }
 
-/** Testo per il confronto con le scritte delle cartine: «M. Ermon» = «Monte Ermon», solo lettere e cifre. */
+/** Text for comparison with the map lettering: «M. Ermon» = «Monte Ermon», only letters and digits. */
 const loose = (s) => fold(s).replace(/\bm\.\s*/g, 'monte ').replace(/\bmti\.?\s+/g, 'monti ').replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** Scritte di una cartina da confrontare: ognuna, i suoi pezzi («GIUDEA •Efraim») e quella con la riga sotto («Cesarea di» «Filippo»). */
+/** Lettering of a map to compare: each one, its pieces («GIUDEA •Efraim») and the one joined with the line below («Cesarea di» «Filippo»). */
 function labelTexts(labels) {
   const out = [];
   const list = (labels || []).map(([s, x, y, w, h]) => ({ s: String(s), x, y, w, h }));
@@ -264,7 +264,7 @@ function labelTexts(labels) {
   return out.filter((o) => o.s.length > 1);
 }
 
-/** Distanza di modifica (Levenshtein), fermandosi oltre max. */
+/** Edit distance (Levenshtein), stopping beyond max. */
 function edits(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -278,10 +278,10 @@ function edits(a, b, max) {
 }
 
 /**
- * Dove sta scritto uno dei nomi sulla cartina: { x, y } in %, o null. Tollera gli errori dell'OCR (una lettera dai 5
- * caratteri, due dai 9; vicino al quadrato della griglia una anche dai 4). Con near (centro del quadrato) vince la
- * scritta più vicina, entro tol. Senza: lo stesso nome scritto due volte (cartina e riquadro ingrandito) dà il primo;
- * due scritte solo somiglianti in punti diversi non danno nessun punto.
+ * Where one of the names is written on the map: { x, y } in %, or null. Tolerates OCR errors (one letter from 5
+ * characters, two from 9; near the grid square one even from 4). With near (center of the square) the
+ * closest lettering wins, within tol. Without it: the same name written twice (map and enlarged inset) gives the first;
+ * two merely similar letterings in different points give no point.
  */
 function findLabel(texts, names, near = null, tol = Infinity) {
   const keys = [...new Set(names.map((n) => loose(n.replace(/\s*\([^)]*\)/g, ''))))].filter((k) => k.length > 1);
@@ -302,9 +302,9 @@ function findLabel(texts, names, near = null, tol = Infinity) {
 }
 
 /**
- * Luoghi di tutte le fonti: righe { names, at: [{ key, x?, y? }] } → gruppi con un nome in comune. Un nome senza zona che
- * ha più luoghi con la zona («Afec»: Afec (Aser), Afec (Efraim)) non unisce niente. Nome del gruppo: il primo della prima
- * riga (le fonti vanno in ordine: Perspicacia, atlante, elenchi).
+ * Places from all sources: rows { names, at: [{ key, x?, y? }] } → groups with a name in common. A name without an area that
+ * has several places with an area («Afec»: Afec (Aser), Afec (Efraim)) merges nothing. Group name: the first of the first
+ * row (sources go in order: Insight, atlas, lists).
  */
 function groupPlaces(rows) {
   const zoned = new Map();
@@ -336,7 +336,7 @@ function groupPlaces(rows) {
   return [...groups.values()].map((g) => ({ name: g.names[0], aliases: g.names.slice(1), at: g.at }));
 }
 
-/** Campo `posizioni` di una scheda: «1200004129_I_cnt_1.jpg 51.2 33.4» → { img, x, y } (in % dell'immagine). */
+/** `posizioni` field of a card: «1200004129_I_cnt_1.jpg 51.2 33.4» → { img, x, y } (in % of the image). */
 function parsePositions(list) {
   const out = [];
   for (const s of list) {
@@ -349,9 +349,9 @@ function parsePositions(list) {
 const positionText = (img, x, y) => `${img} ${x.toFixed(1)} ${y.toFixed(1)}`;
 
 /**
- * Tutte le cartine: [{ key (nome dell'immagine), title, pub (titolo della pubblicazione), doc, src,
- * places: [{ name, aliases, x?, y? }] }], per pubblicazione e titolo. x e y: dove l'ha trovato Lampada.
- * Ricalcolate a ogni caricamento della biblioteca (in memoria finché la biblioteca non cambia).
+ * All the maps: [{ key (image name), title, pub (publication title), doc, src,
+ * places: [{ name, aliases, x?, y? }] }], by publication and title. x and y: where Lampada found it.
+ * Recomputed at every library load (in memory as long as the library doesn't change).
  */
 async function loadMaps(plugin) {
   const lib = plugin.library;
@@ -367,7 +367,7 @@ async function loadMaps(plugin) {
   const textsOf = (img) => texts.get(img) || (texts.set(img, labelTexts(labels[img])), texts.get(img));
   const auto = (img, names) => findLabel(textsOf(img), names) || {};
   const srcs = new Map();
-  const paths = new Map(); // immagine → percorso nel vault (per leggerne le scritte)
+  const paths = new Map(); // image → path in the vault (to read its lettering)
   const srcOf = async (pub, img) => {
     if (!srcs.has(img)) {
       let path = null;
@@ -384,7 +384,7 @@ async function loadMaps(plugin) {
     return maps.get(key);
   };
 
-  // 1. Perspicacia: «Indice delle cartine» → articoli con la cartina.
+  // 1. Insight: «Indice delle cartine» → articles with the map.
   const want = mapWords('index').map(fold);
   for (const pub of lib.pubs)
     for (const d of pub.docs) {
@@ -409,14 +409,14 @@ async function loadMaps(plugin) {
       }
     }
 
-  // 2. Atlante: «Indice dei nomi» con pagina e quadrato della griglia.
+  // 2. Atlas: «Indice dei nomi» with page and grid square.
   const wantNames = mapWords('names').map(fold);
   for (const pub of lib.pubs)
     for (const d of pub.docs) {
       if (!wantNames.includes(fold(d.title))) continue;
       const entries = parseNameIndex(await read(d));
       const pageDocs = new Map();
-      // Il primo documento è il frontespizio: la sua immagine a tutta pagina (la copertina) non è una cartina da elencare.
+      // The first document is the title page: its full-page image (the cover) is not a map to list.
       for (const doc of pub.docs.slice(1)) for (const [, page] of doc.pages || []) (pageDocs.get(page) || pageDocs.set(page, []).get(page)).push(doc);
       const images = new Map();
       for (const doc of new Set([...pageDocs.values()].flat())) {
@@ -426,9 +426,9 @@ async function loadMaps(plugin) {
       }
       const grids = new Map();
       const gridAt = (img) => (grids.has(img) ? grids.get(img) : (grids.set(img, gridOf(labels[img], sizes[img])), grids.get(img)));
-      // Cartine senza le scritte lette (sul telefono): griglia stimata dall'indice, con la misura dell'immagine.
-      const guess = new Map(); // pagina → { img, grid }
-      const cited = new Map(); // documento → Map(pagina → { page, c, r })
+      // Maps without the lettering read (on the phone): grid estimated from the index, with the image size.
+      const guess = new Map(); // page → { img, grid }
+      const cited = new Map(); // document → Map(page → { page, c, r })
       for (const e of entries)
         for (const ref of e.refs)
           for (const [c, r] of ref.cells)
@@ -450,8 +450,8 @@ async function loadMaps(plugin) {
       }
       const gridFor = (page, img) => gridAt(img) || (guess.get(page) && guess.get(page).img === img ? guess.get(page).grid : null);
       const mapOf = (doc, img) => add(img, { title: doc.title, pub: pub.title, doc, src: srcs.get(img), order: images.get(doc).indexOf(img) });
-      // Con la griglia: la cartina dove il nome è scritto vicino al suo quadrato; se l'OCR non lo trova, quella che vale
-      // per gli altri nomi della stessa pagina (due cartine nello stesso documento).
+      // With the grid: the map where the name is written near its square; if OCR doesn't find it, the one that holds
+      // for the other names on the same page (two maps in the same document).
       const tries = entries.map((e) =>
         e.refs.map((ref) => {
           const cands = (pageDocs.get(ref.page) || []).flatMap((doc) => images.get(doc).map((img) => ({ doc, img })));
@@ -473,7 +473,7 @@ async function loadMaps(plugin) {
             mapOf(c.doc, c.img);
             at.push({ key: c.img, ...(c.ocr || cellAt(c.g, x.ref.cells[0])) });
           } else {
-            // Solo la pagina: una cartina senza griglia (un riquadro) dove c'è scritto il nome.
+            // Only the page: a map without a grid (an inset) where the name is written.
             for (const c of x.cands.filter((y) => !gridFor(x.ref.page, y.img))) {
               const ocr = findLabel(textsOf(c.img), e.names);
               if (!ocr) continue;
@@ -486,7 +486,7 @@ async function loadMaps(plugin) {
       });
     }
 
-  // 3. Disegni SVG con l'elenco «Luoghi indicati sulla cartina».
+  // 3. SVG drawings with the list «Luoghi indicati sulla cartina».
   for (const pub of lib.pubs)
     for (const f of folderFiles(app, `${pub.prefix}_media/${pub.symbol}`)) {
       if (!/\.svg$/i.test(f.name)) continue;
@@ -513,19 +513,19 @@ async function loadMaps(plugin) {
         if (have.x == null && at.x != null) Object.assign(have, { x: at.x, y: at.y });
       } else m.places.push({ name: p.name, aliases: p.aliases, ...(at.x != null ? { x: at.x, y: at.y } : {}), ...geoOf(p) });
     }
-  // Più cartine nello stesso documento: «Titolo (1)», «Titolo (2)», nell'ordine del testo.
+  // Several maps in the same document: «Titolo (1)», «Titolo (2)», in the order of the text.
   const byDoc = new Map();
   for (const m of maps.values()) if (m.order != null && m.places.length) (byDoc.get(m.doc) || byDoc.set(m.doc, []).get(m.doc)).push(m);
   for (const list of byDoc.values()) if (list.length > 1) list.sort((x, y) => x.order - y.order).forEach((m, i) => (m.title = `${m.doc.title} (${i + 1})`));
   const order = new Map(lib.pubs.map((p, i) => [p.title, i]));
   const list = [...maps.values()].filter((m) => m.places.length && m.src).sort((x, y) => (x.pub === y.pub ? x.title.localeCompare(y.title) : (order.get(x.pub) ?? 0) - (order.get(y.pub) ?? 0)));
-  // images: tutte le immagini che possono essere cartine, anche quelle dove non si è trovato niente (senza le scritte
-  // l'atlante non sa dove sono i luoghi): sono quelle da leggere.
+  // images: all the images that may be maps, even those where nothing was found (without the lettering
+  // the atlas doesn't know where the places are): they are the ones to read.
   lib.maps = { pubs: lib.pubs, list, images: [...paths].map(([key, path]) => ({ key, path })) };
   return list;
 }
 
-/** I luoghi con le coordinate, una volta sola: [{ name, aliases, lat, lon, approx, maps: [cartine dove compare] }]. */
+/** The places with coordinates, once only: [{ name, aliases, lat, lon, approx, maps: [maps where it appears] }]. */
 function geoPlaces(maps, all = false) {
   const out = new Map();
   for (const m of maps)
@@ -538,8 +538,8 @@ function geoPlaces(maps, all = false) {
 }
 
 /*
- * Scritte sulle cartine lette dal Mac (riconoscimento del testo di Apple Vision, con osascript: niente da installare).
- * Uso: osascript -l JavaScript ocr.js lingue immagine… (lingue: «it-IT,en-US») → JSON, una lista per immagine: [[testo, x, y, larghezza, altezza]] in %.
+ * Lettering on the maps read by the Mac (Apple Vision text recognition, with osascript: nothing to install).
+ * Usage: osascript -l JavaScript ocr.js languages image… (languages: «it-IT,en-US») → JSON, one list per image: [[testo, x, y, larghezza, altezza]] in %.
  */
 const OCR_JXA = `ObjC.import('Vision');
 function run(argv) {
@@ -565,7 +565,7 @@ function run(argv) {
   }));
 }`;
 
-/** Immagini delle cartine di cui `map-labels.json` non ha ancora le scritte: [{ key, path }]. */
+/** Map images whose lettering `map-labels.json` does not have yet: [{ key, path }]. */
 async function unreadMaps(plugin) {
   await loadMaps(plugin);
   const known = (await plugin.readJson(`${dataDir(plugin.settings)}/map-labels.json`).catch(() => null)) || {};
@@ -580,12 +580,12 @@ const loadImg = (src) => new Promise((ok, ko) => {
 });
 
 /**
- * Legge le scritte delle cartine che non le hanno ancora e le aggiunge a `map-labels.json` (salvato a ogni gruppo:
- * se si interrompe, il lavoro fatto resta). I disegni SVG diventano prima un'immagine (lato lungo 3200 px).
- * progress(fatte, totale). → numero di cartine lette.
+ * Reads the lettering of the maps that don't have it yet and adds it to `map-labels.json` (saved at every group:
+ * if interrupted, the work done remains). SVG drawings first become an image (long side 3200 px).
+ * progress(done, total). → number of maps read.
  */
 async function readMapLabels(plugin, progress = () => {}) {
-  const req = window.require; // moduli di Node: ci sono solo nell'app del computer
+  const req = window.require; // Node modules: they exist only in the desktop app
   const fs = req('fs');
   const os = req('os');
   const path = req('path');
@@ -596,7 +596,7 @@ async function readMapLabels(plugin, progress = () => {}) {
   const data = { v: 1, maps: known.maps || {}, size: known.size || {} };
   const todo = await unreadMaps(plugin);
   if (!todo.length) return 0;
-  // Lingua delle pubblicazioni (codice del sito) → lingua del riconoscimento; l'inglese sempre, per i nomi stranieri.
+  // Publication language (site code) → recognition language; English always, for foreign names.
   const langs = [...new Set([{ I: 'it-IT', E: 'en-US', S: 'es-ES', F: 'fr-FR', X: 'de-DE', T: 'pt-BR', O: 'nl-NL', P: 'pl-PL' }[plugin.settings.bibleLang || 'I'] || 'it-IT', 'en-US'])].join(',');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lampada-ocr-'));
   try {
@@ -641,15 +641,15 @@ async function readMapLabels(plugin, progress = () => {}) {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
-  plugin.library.maps = null; // loadMaps ricalcola i punti con le scritte nuove
+  plugin.library.maps = null; // loadMaps recomputes the points with the new lettering
   return todo.length;
 }
 
 /*
- * Voce di Perspicacia per un luogo: titolo uguale al nome (o a un altro nome), poi la parte prima della virgola
- * («Creta, Cretesi»), «Arnon, Valle del torrente» = «Valle del torrente Arnon»; ma non «Giuda, II» (due voci con lo stesso
- * nome). Togliendo «Monte», «Valle di»… solo se il resto non è a sua volta un luogo: «Mar Nero» non è Nerone.
- * ponytail: parole italiane; nelle altre lingue trova solo i titoli uguali al nome.
+ * Insight entry for a place: title equal to the name (or to another name), then the part before the comma
+ * («Creta, Cretesi»), «Arnon, Valle del torrente» = «Valle del torrente Arnon»; but not «Giuda, II» (two entries with the same
+ * name). Dropping «Monte», «Valle di»… only if the rest is not itself a place: «Mar Nero» is not Nero.
+ * ponytail: Italian words; in other languages it finds only titles equal to the name.
  */
 const GEN_HEAD = /^(Monte|Monti|Mar|Mare|Lago|Fiume|Valle|Golfo|Giardino|Pianura|Pianure|Bassopiano|Deserto|Regno|Piscina|Isola|Pozzo|Caverna|Città|Mercato|Montes|Río|Isla|Llanuras?|Desierto|Reino|Estanque|Pozo|Cueva|Ciudad|Fuente)\b/;
 function perspicaciaFinder(docs, places) {

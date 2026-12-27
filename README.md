@@ -6,7 +6,7 @@
 
 Lampada è un plugin per [Obsidian](https://obsidian.md) che riunisce in un solo posto tutto lo studio: leggere, cercare, prendere appunti, preparare le adunanze. Importi gli EPUB delle pubblicazioni, e Lampada li impagina, li indicizza versetto per versetto e paragrafo per paragrafo, e li collega alle tue note. Così ritrovi in un attimo tutto quello che le pubblicazioni dicono su un versetto, e tutto quello che *tu* hai scritto su un argomento.
 
-*Italian only for now. Lampada is an all-in-one, local-first Bible study workspace in Obsidian: reading, full-text and scripture indexing, on-device retrieval (RAG), scripture linking in your notes, highlights tied to notes, study cards and meeting preparation. Your data never leaves your device. Independent, unofficial, free and non-commercial.*
+*Available in Italian, English and Spanish. Lampada is an all-in-one, local-first Bible study workspace in Obsidian: reading, full-text and scripture indexing, on-device retrieval (RAG), scripture linking in your notes, highlights tied to notes, study cards and meeting preparation. Your data never leaves your device. Independent, unofficial, free and non-commercial.*
 
 ![Genesi 3 con evidenziazioni e note collegate](docs/bibbia-note.webp)
 
@@ -142,7 +142,7 @@ Articoli di approfondimento:
 
 ### Più lingue
 
-Per chi serve in un gruppo o in una congregazione di un'altra lingua, o va alle adunanze in una lingua che non è la sua. Le lingue sono l'italiano e l'inglese.
+Per chi serve in un gruppo o in una congregazione di un'altra lingua, o va alle adunanze in una lingua che non è la sua. Le lingue sono l'italiano, l'inglese e lo spagnolo.
 
 - **Una biblioteca per lingua**: il pulsantino «IT» in cima a Oggi, alla Bibbia e alla Biblioteca passa all'altra lingua e apre la stessa pagina; da lì scarichi anche una pubblicazione o la Bibbia in quella lingua.
 - **Lingue affiancate**: se una pubblicazione c'è in tutte e due le lingue, il pulsante a due colonne in cima al documento mostra lo stesso testo anche nell'altra lingua, in tre modi:

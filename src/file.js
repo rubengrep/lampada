@@ -1,13 +1,13 @@
 /*
- * File delle pubblicazioni, anche in cartelle nascoste (.lampada/…): Obsidian non le indicizza, quindi lì si legge dal
- * disco con un elenco dei file fatto all'avvio (scanHidden). Fuori dalle cartelle nascoste vale il vault come sempre.
- * Le funzioni prendono e restituiscono TFile oppure DiskFile (stessi campi usati qui: path, name, basename, extension, stat).
+ * Publication files, also in hidden folders (.lampada/…): Obsidian doesn't index them, so there they are read from
+ * disk with a file list made at startup (scanHidden). Outside hidden folders the vault applies as usual.
+ * The functions take and return TFile or DiskFile (same fields used here: path, name, basename, extension, stat).
  */
 import { MarkdownRenderer, TFile, parseYaml } from 'obsidian';
 
 const byPath = new Map();
-const byName = new Map(); // "nome.md" → DiskFile (il primo trovato)
-const byFolder = new Map(); // cartella → [DiskFile]
+const byName = new Map(); // "name.md" → DiskFile (the first one found)
+const byFolder = new Map(); // folder → [DiskFile]
 
 const isHidden = (path) => path.split('/').some((s) => s.startsWith('.'));
 
@@ -18,7 +18,7 @@ class DiskFile {
     const i = this.name.lastIndexOf('.');
     this.basename = i > 0 ? this.name.slice(0, i) : this.name;
     this.extension = i > 0 ? this.name.slice(i + 1).toLowerCase() : '';
-    // ponytail: mtime 0 finché non lo si legge; basta per le cache, perché il plugin aggiorna l'elenco quando scrive.
+    // ponytail: mtime 0 until it is read; enough for the caches, because the plugin updates the list when it writes.
     this.stat = { mtime: 0, size: 0 };
     this.disk = true;
     this.meta = null;
@@ -36,12 +36,12 @@ function addHidden(path) {
   return f;
 }
 
-// Pubblicazione aperta senza salvarla (LibraryData.openTemp): i suoi file stanno solo qui, in memoria, e vengono prima di
-// quelli del vault (dove dello stesso documento ci può essere solo un estratto).
-const temp = new Map(); // percorso → DiskFile con data (Uint8Array)
+// Publication opened without saving it (LibraryData.openTemp): its files are only here, in memory, and come before
+// those of the vault (where there may be only an extract of the same document).
+const temp = new Map(); // path → DiskFile with data (Uint8Array)
 const tempByName = new Map();
 
-/** files: [[percorso, Uint8Array]]. Sostituisce quelli di prima; senza argomenti li toglie. */
+/** files: [[path, Uint8Array]]. Replaces the previous ones; without arguments removes them. */
 function setTemp(files = []) {
   for (const f of temp.values()) if (f.url) URL.revokeObjectURL(f.url);
   temp.clear();
@@ -57,8 +57,8 @@ function setTemp(files = []) {
 const scanned = new Set();
 
 /**
- * Elenca tutti i file sotto root (se è una cartella nascosta). Qualche secondo con decine di migliaia di file:
- * con force=false una cartella già elencata non si rilegge (es. cambio di lingua, i file non sono cambiati).
+ * Lists all files under root (if it is a hidden folder). A few seconds with tens of thousands of files:
+ * with force=false an already listed folder is not reread (e.g. language change, the files haven't changed).
  */
 async function scanHidden(app, root, force = true) {
   root = root.replace(/\/$/, '');
@@ -79,7 +79,7 @@ async function scanHidden(app, root, force = true) {
   }
 }
 
-/** File in path: TFile del vault, DiskFile in una cartella nascosta, oppure null. */
+/** File at path: vault TFile, DiskFile in a hidden folder, or null. */
 function fileAt(app, path) {
   if (temp.has(path)) return temp.get(path);
   const f = app.vault.getAbstractFileByPath(path);
@@ -87,14 +87,14 @@ function fileAt(app, path) {
   return byPath.get(path) || null;
 }
 
-/** File (non cartelle) direttamente dentro una cartella. */
+/** Files (not folders) directly inside a folder. */
 function folderFiles(app, path) {
   const f = app.vault.getAbstractFileByPath(path);
   if (f && f.children) return f.children.filter((c) => c instanceof TFile);
   return byFolder.get(path.replace(/\/$/, '')) || [];
 }
 
-/** Percorsi delle sottocartelle dirette di una cartella. */
+/** Paths of the direct subfolders of a folder. */
 function subfolders(app, path) {
   path = path.replace(/\/$/, '');
   const f = app.vault.getAbstractFileByPath(path);
@@ -102,7 +102,7 @@ function subfolders(app, path) {
   return [...byFolder.keys()].filter((k) => k.startsWith(`${path}/`) && !k.slice(path.length + 1).includes('/'));
 }
 
-/** Note .md sotto prefix (anche nelle sottocartelle). */
+/** .md notes under prefix (also in subfolders). */
 function mdFiles(app, prefix) {
   if (!isHidden(prefix)) return app.vault.getMarkdownFiles().filter((f) => f.path.startsWith(prefix));
   return [...byPath.values()].filter((f) => f.extension === 'md' && f.path.startsWith(prefix));
@@ -114,7 +114,7 @@ function parseMeta(text) {
   try {
     frontmatter = m ? parseYaml(m[1]) : null;
   } catch (e) {
-    /* frontmatter illeggibile */
+    /* unreadable frontmatter */
   }
   const headings = [];
   for (const h of text.matchAll(/^(#{1,6})\s+(.+?)\s*$/gm)) headings.push({ heading: h[2], level: h[1].length });
@@ -128,12 +128,12 @@ async function readFile(app, f) {
   return text;
 }
 
-/** Come metadataCache.getFileCache: per i file nascosti c'è solo dopo averli letti (frontmatter e titoli). */
+/** Like metadataCache.getFileCache: for hidden files it exists only after reading them (frontmatter and headings). */
 function fileMeta(app, f) {
   return f.disk ? f.meta : app.metadataCache.getFileCache(f);
 }
 
-/** Destinazione di un link [[nome]] o ![[immagine]]. Nelle cartelle nascoste si cerca per nome del file. */
+/** Target of a [[name]] or ![[image]] link. In hidden folders it is searched by file name. */
 function linkDest(app, link, sourcePath = '') {
   const own = temp.size && (tempByName.get(link.split('/').pop()) || tempByName.get(`${link.split('/').pop()}.md`));
   if (own) return own;
@@ -142,11 +142,11 @@ function linkDest(app, link, sourcePath = '') {
   if (!byPath.size) return null;
   if (byPath.has(link)) return byPath.get(link);
   const name = link.split('/').pop();
-  // ponytail: con due file dallo stesso nome vale il primo trovato (Obsidian sceglie il più vicino alla nota).
+  // ponytail: with two files of the same name the first found wins (Obsidian picks the closest to the note).
   return byName.get(name) || byName.get(`${name}.md`) || null;
 }
 
-/** Indirizzo da mettere in <img src>. */
+/** Address to put in <img src>. */
 function fileSrc(app, f) {
   if (f.data) return (f.url = f.url || URL.createObjectURL(new Blob([f.data], f.extension === 'svg' ? { type: 'image/svg+xml' } : {})));
   return f.disk ? app.vault.adapter.getResourcePath(f.path) : app.vault.getResourcePath(f);
@@ -155,8 +155,8 @@ function fileSrc(app, f) {
 const IMAGE = /^(png|jpe?g|gif|webp|svg|avif)$/;
 
 /**
- * MarkdownRenderer.render, più le immagini ![[…]] che stanno in una cartella nascosta: Obsidian le lascia come
- * segnaposto non risolto, qui diventano <img>.
+ * MarkdownRenderer.render, plus the ![[…]] images that are in a hidden folder: Obsidian leaves them as an
+ * unresolved placeholder, here they become <img>.
  */
 async function renderMd(app, md, el, sourcePath, comp) {
   await MarkdownRenderer.render(app, md, el, sourcePath, comp);
@@ -171,7 +171,7 @@ async function renderMd(app, md, el, sourcePath, comp) {
   }
 }
 
-/** Scrive un file binario anche in una cartella nascosta (il vault non ci può creare file) e lo aggiunge all'elenco. */
+/** Writes a binary file also in a hidden folder (the vault can't create files there) and adds it to the list. */
 async function writeBinary(app, path, data) {
   const a = app.vault.adapter;
   const dir = path.split('/').slice(0, -1).join('/');

@@ -1,7 +1,7 @@
-// Sigla della pubblicazione come nei rimandi tra le pubblicazioni.
+// Publication symbol as in the cross-references between publications.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const { pageAt, pubRef } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { pageAt, pubRef } = loadPlugin(process.argv[2])._test;
 
 assert.strictEqual(pubRef('w', '202301'), 'w23.01');
 assert.strictEqual(pubRef('w', '20120301'), 'w12 1/3');
@@ -12,11 +12,11 @@ assert.strictEqual(pubRef('lfb', ''), 'lfb');
 assert.strictEqual(pubRef('it', 'altro'), 'it');
 assert.strictEqual(pubRef('video', 'x'), '');
 
-// pagina del paragrafo: l'ultimo cambio prima di lui nell'ordine del testo (la didascalia 63 sta tra 50 e 54)
+// page of the paragraph: the last change before it in text order (caption 63 is between 50 and 54)
 const pages = [[1, 2], [42, 3], [63, 6], [54, 7]];
 const order = [1, 2, 42, 50, 63, 54, 55];
 assert.strictEqual(pageAt(pages, 2, order), 2);
-assert.strictEqual(pageAt([[1, 8], [5, 9]], 2, [2, 1, 5]), 8); // prima del primo cambio: la prima pagina
+assert.strictEqual(pageAt([[1, 8], [5, 9]], 2, [2, 1, 5]), 8); // before the first change: the first page
 assert.strictEqual(pageAt(pages, 50, order), 3);
 assert.strictEqual(pageAt(pages, 63, order), 6);
 assert.strictEqual(pageAt(pages, 55, order), 7);

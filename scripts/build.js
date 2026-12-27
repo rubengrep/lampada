@@ -1,5 +1,5 @@
-// Genera main.js da src/ con esbuild (scaricato da npx, niente node_modules nel vault),
-// poi esegue le prove.
+// Generates main.js from src/ with esbuild (downloaded by npx, no node_modules in the vault),
+// then runs the tests.
 const { execFileSync } = require('child_process');
 const path = require('path');
 

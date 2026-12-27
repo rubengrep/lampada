@@ -7,7 +7,7 @@ import { fileAt, fileMeta, linkDest, readFile, scanHidden } from './file.js';
 import { JWLIB_LINK_RE, codesFromJwUrl, extractBlock, jwLibraryUrl, nameKey, norm, parseChapterMarkdown, parseCode, parseOutline, parseVerseList, refFromCodes, stripFrontmatter, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
-/* Dati della Bibbia                                                   */
+/* Bible data                                                          */
 /* ------------------------------------------------------------------ */
 
 class BibleData {
@@ -28,12 +28,12 @@ class BibleData {
     this.verseDataCache = new Map();
   }
 
-  /** Cartella delle pubblicazioni nella lingua scelta (constants.js, langRoot). */
+  /** Folder of the publications in the chosen language (constants.js, langRoot). */
   get root() {
     return normalizePath(langRoot(this.plugin.settings));
   }
 
-  /** Bibbia in uso nella lingua scelta: settings.symbol per la lingua base (constants.js baseLang), settings.symbols[lingua] per le altre. */
+  /** Bible in use in the chosen language: settings.symbol for the base language (constants.js baseLang), settings.symbols[language] for the others. */
   get symbol() {
     const s = this.plugin.settings;
     const l = pubLang(s);
@@ -60,7 +60,7 @@ class BibleData {
     return this.pubFolders.some((f) => path.startsWith(f));
   }
 
-  /** rescan=false: non rielenca i file della cartella nascosta (già elencati, es. tornando a una lingua). */
+  /** rescan=false: does not list the files of the hidden folder again (already listed, e.g. going back to a language). */
   reset(rescan = true) {
     this.rescan = rescan;
     this.loadPromise = null;
@@ -83,22 +83,22 @@ class BibleData {
     return this.loadPromise;
   }
 
-  /** Cerca la cartella con gli indici (index, o Indici col nome vecchio): prima nella cartella impostata, poi nel vault. */
+  /** Looks for the folder with the indexes (index, or Indici with the old name): first in the configured folder, then in the vault. */
   async findIndexDir() {
     const a = this.app.vault.adapter;
     const candidates = (prefix) => [INDEX_MIRROR, 'Indici'].map((d) => ({ prefix, dir: `${prefix}${d}` }));
     const prefixes = [this.prefix];
-    // Le altre lingue hanno solo la loro cartella: cercare nel vault troverebbe la Bibbia italiana.
+    // The other languages have only their own folder: searching the vault would find the Italian Bible.
     if (pubLang(this.plugin.settings) === baseLang(this.plugin.settings)) {
       try {
         const top = await a.list('');
         for (const f of top.folders) if (!f.split('/').pop().startsWith('.')) prefixes.push(`${f}/`);
       } catch (e) {
-        /* elenco non disponibile */
+        /* list not available */
       }
       prefixes.push('');
     }
-    // La Bibbia impostata, altrimenti quella per lo studio o quella dall'EPUB.
+    // The configured Bible, otherwise the study one or the one from the EPUB.
     const syms = [...new Set([this.symbol, 'nwtsty', 'nwt'].filter(Boolean))];
     for (const prefix of prefixes) {
       for (const c of candidates(prefix)) for (const sym of syms) if (await a.exists(`${c.dir}/${sym}.json`)) return { ...c, sym };
@@ -108,7 +108,7 @@ class BibleData {
 
   async load() {
     const found = await this.findIndexDir();
-    // noBible: le viste mostrano il pannello per scaricarla (bible-epub.js).
+    // noBible: the views show the panel to download it (bible-epub.js).
     if (!found) throw Object.assign(new Error(t('Bible not found: download or import it.')), { noBible: true });
     if (found.sym !== this.symbol) {
       this.setSymbol(found.sym);
@@ -119,7 +119,7 @@ class BibleData {
       await this.plugin.saveAll(false);
       new Notice(t('Lampada: found the Bible in “{folder}”', { folder: this.plugin.settings.rootFolder || '/' }));
     }
-    // Pubblicazioni in una cartella nascosta (.lampada/…): Obsidian non le vede, se ne fa l'elenco.
+    // Publications in a hidden folder (.lampada/…): Obsidian doesn't see them, so they are listed.
     await scanHidden(this.app, found.prefix, this.rescan !== false);
     this.rescan = true;
     const path = `${found.dir}/${this.symbol}.json`;
@@ -128,16 +128,16 @@ class BibleData {
     if (!idx.books) throw new Error(t('{path} contains no Bible books.', { path }));
     this.folder = idx.folder || this.symbol;
 
-    // Cartelle delle pubblicazioni (Bibbie, Glossario, Torre di Guardia, …): non sono note personali.
+    // Publication folders (Bibles, Glossario, Torre di Guardia, …): they are not personal notes.
     const pubs = new Set([this.folder, '_media', INDEX_MIRROR]);
     try {
-      // Gli indici secondari pesano ~15 MB: si leggono solo se cambiati, altrimenti basta la cartella memorizzata (per dispositivo).
+      // The secondary indexes weigh ~15 MB: they are read only if changed, otherwise the stored folder is enough (per device).
       const lsKey = `lampada:pub-folders:${this.app.vault.getName()}${this.root === '.lampada/markdown' ? '' : `:${this.root}`}`;
       let known = {};
       try {
         known = JSON.parse(window.localStorage.getItem(lsKey) || '{}');
       } catch (e) {
-        /* memoria locale non disponibile: si rileggono gli indici */
+        /* local storage not available: the indexes are read again */
       }
       const next = {};
       const others = [];
@@ -147,7 +147,7 @@ class BibleData {
           const name = f.split('/').pop();
           const st = await this.app.vault.adapter.stat(f);
           const sig = st ? `${st.mtime}:${st.size}` : '';
-          // [firma, cartella, titolo se è una Bibbia completa (con i libri)]
+          // [signature, folder, title if it is a complete Bible (with the books)]
           let entry = known[name] && known[name][0] === sig && known[name].length === 3 ? known[name] : null;
           if (!entry) {
             const idx = JSON.parse(await this.app.vault.adapter.read(f));
@@ -162,17 +162,17 @@ class BibleData {
       try {
         window.localStorage.setItem(lsKey, JSON.stringify(next));
       } catch (e) {
-        /* memoria locale non disponibile */
+        /* local storage not available */
       }
     } catch (e) {
-      /* indici secondari illeggibili */
+      /* secondary indexes unreadable */
     }
     this.pubFolders = [...pubs].map((n) => `${this.prefix}${n}/`);
 
     this.title = idx.title || this.symbol;
-    // Bibbie complete nel vault (per il selettore): quella in uso e le altre con i libri
+    // Complete Bibles in the vault (for the selector): the one in use and the others with the books
     this.bibles = [{ symbol: this.symbol, title: this.title }, ...(this.others || [])].sort((a, b) => compare(a.title, b.title));
-    // Bibbia in un'altra lingua (dall'EPUB): abbreviazioni dell'EPUB e gli alias della sua lingua, non quelli italiani.
+    // Bible in another language (from the EPUB): EPUB abbreviations and the aliases of its language, not the Italian ones.
     this.italian = !idx.lang || idx.lang === 'I';
     this.words = sheet(JW_LANGS[idx.lang || 'I']);
     this.aliases = this.italian ? EXTRA_ALIASES : this.words.aliases || {};
@@ -239,7 +239,7 @@ class BibleData {
     return info;
   }
 
-  /** Schema del libro: tra i documenti collegati dalla nota del libro, l'elenco di passi più lungo (Sommario, Panoramica). */
+  /** Outline of the book: among the documents linked from the book note, the longest list of passages (Sommario, Panoramica). */
   async getOutline(book) {
     if (this.outlines.has(book.num)) return this.outlines.get(book.num);
     let items = [];
@@ -248,7 +248,7 @@ class BibleData {
       for (const m of stripFrontmatter(await readFile(this.app, file)).matchAll(/^- \[\[([^\]|]+)\|[^\]]+\]\]/gm)) {
         const doc = this.resolveLink(m[1], file.path);
         const found = doc ? parseOutline(await this.readDoc(doc), book.num) : [];
-        if (found.length > items.length) items = found; // l'introduzione ha qualche punto con i passi, lo schema molti di più
+        if (found.length > items.length) items = found; // the introduction has a few points with passages, the outline many more
       }
       if (items.length < 8) items = [];
     }
@@ -274,8 +274,8 @@ class BibleData {
   }
 
   /**
-   * Lo stesso capitolo nella Bibbia di un'altra lingua (lingue affiancate): stessi numeri dei versetti, quindi
-   * l'allineamento è esatto. Letto dal disco (le cartelle delle altre lingue non sono elencate). parseChapterMarkdown o null.
+   * The same chapter in the Bible of another language (side-by-side languages): same verse numbers, so
+   * the alignment is exact. Read from disk (the folders of the other languages are not listed). parseChapterMarkdown or null.
    */
   async chapterInLang(code, bookNum, ch) {
     const s = this.plugin.settings;
@@ -301,14 +301,14 @@ class BibleData {
     return lines ? lines.join(' ').replace(/\s+/g, ' ').trim() : '';
   }
 
-  /** File degli indici delle pubblicazioni (.json, senza quelli che iniziano con "_"). */
+  /** Index files of the publications (.json, without those starting with "_"). */
   async indexFiles() {
     if (!this.indexDir) return [];
     const files = await this.app.vault.adapter.list(this.indexDir).then((l) => l.files, () => []);
-    return files.filter((f) => f.endsWith('.json') && !f.split('/').pop().startsWith('_') && !f.includes('.sync-conflict-')); // non le copie in conflitto di Syncthing
+    return files.filter((f) => f.endsWith('.json') && !f.split('/').pop().startsWith('_') && !f.includes('.sync-conflict-')); // not the Syncthing conflict copies
   }
 
-  /** Nome file del documento → nome della pubblicazione, dagli indici di tutte le pubblicazioni. */
+  /** Document file name → publication name, from the indexes of all the publications. */
   async docPublications() {
     if (this.docPubs) return this.docPubs;
     const map = new Map();
@@ -322,19 +322,19 @@ class BibleData {
         const idx = JSON.parse(await a.read(f));
         const title = idx.title || name.replace(/\.json$/, '');
         const sym = idx.symbol || name.replace(/\.json$/, '');
-        // Categoria per "Citato in": quella della biblioteca, con video e annuari a parte.
+        // Category for "Citato in": the library one, with videos and yearbooks separate.
         const cat = sym === 'video' ? 'video' : /^yb\d*$/.test(sym) ? 'annuari' : idx.category || 'altre';
         for (const d of Object.values(idx.docs || {})) {
           if (!d.file) continue;
           cats.set(d.file, cat);
-          // Periodici: data del numero dal nome del file (w20100301_…, wp201601_…, g19850622_…, mwb201601_…)
+          // Periodicals: issue date from the file name (w20100301_…, wp201601_…, g19850622_…, mwb201601_…)
           const pd = CITE_PERIODICALS.has(cat) && /^[a-z]+(\d{4})(\d{2})(\d{2})?_/i.exec(d.file);
           if (pd) {
             const when = issueLabel(`${pd[1]}${pd[2]}${pd[3] || ''}`);
             dates.set(d.file, { key: `${pd[1]}${pd[2]}${pd[3] || '00'}`, label: sym === 'wp' ? t('{date} · public edition', { date: when }) : when });
           }
           let label = title;
-          // La Torre di Guardia: un solo indice per tutti i numeri, il numero è nel nome del file.
+          // The Watchtower: a single index for all the issues, the issue is in the file name.
           const w = idx.symbol === 'w' && /^w(\d{4})(\d{2})(\d{2})?_/.exec(d.file);
           if (w) label = `${t('The Watchtower')} · ${issueLabel(`${w[1]}${w[2]}${w[3] || ''}`)}`;
           map.set(d.file, label);
@@ -349,7 +349,7 @@ class BibleData {
     return map;
   }
 
-  /** Formato nuovo: un file <libro>.versi.json con le sezioni di studio di tutti i versetti. */
+  /** New format: a <libro>.versi.json file with the study sections of all the verses. */
   async getBookVerses(book) {
     if (!book.versesFile) return null;
     if (this.verseDataCache.has(book.num)) return this.verseDataCache.get(book.num);
@@ -360,7 +360,7 @@ class BibleData {
     return data;
   }
 
-  /** Il versetto ha "Approfondimenti"? Solo con i dati del libro già in memoria (getBookVerses). */
+  /** Does the verse have "Approfondimenti"? Only with the book data already in memory (getBookVerses). */
   hasStudyCached(book, ch, v) {
     const data = this.verseDataCache.get(book.num);
     if (!data) return false;
@@ -368,7 +368,7 @@ class BibleData {
     return !!e && (e.sections || []).some((s) => s.title === 'Approfondimenti');
   }
 
-  /** Il versetto ha la sezione indicata (es. "Riferimenti")? Solo con i dati già in memoria. */
+  /** Does the verse have the given section (e.g. "Riferimenti")? Only with the data already in memory. */
   verseHasSection(book, ch, v, title) {
     const data = this.verseDataCache.get(book.num);
     const e = data && data[`${ch}:${v}`];
@@ -406,7 +406,7 @@ class BibleData {
     return md == null ? null : { file, md };
   }
 
-  /** Converte un file del vault in un riferimento biblico (libro/capitolo/versetto) se ne fa parte. */
+  /** Converts a vault file into a Bible reference (book/chapter/verse) if it belongs to one. */
   refFromFile(file) {
     if (!file || file.extension !== 'md') return null;
     if (!file.path.startsWith(this.bibleFolder + '/')) return null;
@@ -485,7 +485,7 @@ class BibleData {
 
   bookName(book, withChapter) {
     if (!this.plugin.settings.expandBookName) return book.abbr;
-    // Come in JW Library: "Salmo 23", ma il libro è "Salmi".
+    // As in JW Library: "Salmo 23", but the book is "Salmi".
     return withChapter && book.num === 19 ? book.chapterName || this.words.psalm || book.title : book.title;
   }
 
@@ -499,7 +499,7 @@ class BibleData {
     return s;
   }
 
-  /** Link JW Library al versetto (si apre in Lampada o nell'app, anche dal telefono). */
+  /** JW Library link to the verse (opens in Lampada or in the app, also from the phone). */
   formatLink(ref, versesText) {
     return `[${this.refLabel(ref, versesText)}](${jwLibraryUrl(ref)})`;
   }
@@ -529,7 +529,7 @@ class BibleData {
       v = norm(v).replace(/[-\s]+/g, ' ').trim();
       const key = nameKey(v);
       if (!v || variants.has(key)) return;
-      // Le abbreviazioni brevi (Gv, Mt, Es…) vanno scritte con la maiuscola, per evitare falsi positivi.
+      // Short abbreviations (Gv, Mt, Es…) must be written with a capital, to avoid false positives.
       variants.set(key, { v, book, short: v.replace(/^\d\s?/, '').length <= 3 });
     };
     for (const b of this.books) {
@@ -550,8 +550,8 @@ class BibleData {
   }
 
   /**
-   * Trova i riferimenti biblici in una riga: link JW Library, wikilink ai file dei versetti
-   * e (se attivo) riferimenti scritti in testo semplice come "Gv 3:16".
+   * Finds the Bible references in a line: JW Library links, wikilinks to the verse files
+   * and (if enabled) references written in plain text like "Gv 3:16".
    */
   scanLine(line, withPlain = this.plugin.settings.detectPlainRefs) {
     const hits = [];

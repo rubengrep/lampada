@@ -2,27 +2,27 @@
 import { t, tLabel } from './i18n.js';
 
 const VIEW_TYPE = 'lampada';
-// Indici delle pubblicazioni nel formato aperto (<cartella>/index/<simbolo>.json; prima "Indici", ancora letto).
+// Publication indexes in the open format (<folder>/index/<symbol>.json; formerly "Indici", still read).
 const INDEX_MIRROR = 'index';
-// Dati che il plugin ricava da solo (campi risposta, adunanze, copertine, indice di Chiedi…): nascosti, si rigenerano.
+// Data the plugin derives on its own (answer fields, meetings, covers, Ask index…): hidden, regenerated.
 const DATA_DIR = '.lampada/data';
-// Una biblioteca per lingua delle pubblicazioni (settings.bibleLang, codice del sito: I, E…). L'italiano resta dov'era
-// (rootFolder e DATA_DIR); le altre lingue in .lampada/<codice>/markdown e .lampada/<codice>/data, ognuna con la sua
-// Bibbia, i suoi indici, copertine, adunanze e indice di Chiedi.
+// One library per publication language (settings.bibleLang, site code: I, E…). Italian stays where it was
+// (rootFolder and DATA_DIR); the other languages in .lampada/<code>/markdown and .lampada/<code>/data, each with its own
+// Bible, indexes, covers, meetings and Ask index.
 const pubLang = (s) => (s && s.bibleLang) || 'I';
-// Lingua della cartella principale (rootFolder e DATA_DIR): italiano, o quella della Bibbia già scaricata lì dalle
-// versioni prima delle biblioteche per lingua (plugin.js, detectBaseLang). Le altre lingue in .lampada/<lingua>/.
+// Language of the main folder (rootFolder and DATA_DIR): Italian, or that of the Bible already downloaded there by the
+// versions before per-language libraries (plugin.js, detectBaseLang). The other languages in .lampada/<language>/.
 const baseLang = (s) => (s && s.baseLang) || 'I';
 const langRoot = (s, l = pubLang(s)) => (l === baseLang(s) ? (s && s.rootFolder) || '' : `.lampada/${l}/markdown`);
 const dataDir = (s, l = pubLang(s)) => (l === baseLang(s) ? DATA_DIR : `.lampada/${l}/data`);
 
 const DEFAULT_SETTINGS = {
-  // Pubblicazioni nel formato aperto (Markdown e Indici/*.json): cartella nascosta, Obsidian non le indicizza.
+  // Publications in the open format (Markdown and Indici/*.json): hidden folder, Obsidian doesn't index them.
   rootFolder: '.lampada/markdown',
   symbol: 'nwtsty',
-  // Lingua della Bibbia scaricata dall'EPUB (codice del sito: I, E…).
+  // Language of the Bible downloaded from the EPUB (site code: I, E…).
   bibleLang: 'I',
-  // Lingua dell'interfaccia: 'auto' = quella di Obsidian (vedi i18n.js).
+  // Interface language: 'auto' = that of Obsidian (see i18n.js).
   uiLang: 'auto',
   fontSize: 19,
   lineHeight: 1.75,
@@ -45,23 +45,23 @@ const DEFAULT_SETTINGS = {
   scrabbTrigger: '++',
   openrouterKey: '',
   aiModel: '',
-  // Prompt rapidi: [{ name, prompt }]; vuoto = quelli predefiniti.
+  // Quick prompts: [{ name, prompt }]; empty = the predefined ones.
   aiPresets: '',
   aiInstructions: '',
-  // Cartelle di note in cui cerca anche Chiedi, una per riga.
+  // Note folders that Ask also searches, one per line.
   chatFolders: '',
   pageMode: 'scroll',
   readingTheme: 'auto',
   margins: 'normal',
   justify: false,
-  // Vista unica (guscio): Bibbia, Biblioteca, SCRABB e Chiedi in una sola scheda.
+  // Single view (shell): Bible, Library, SCRABB and Ask in a single tab.
   appShell: true,
-  // Lampada web (web.js): Lampada.html nel vault, aggiornato a ogni versione; webVersion = quella scaricata.
+  // Lampada web (web.js): Lampada.html in the vault, updated at each version; webVersion = the downloaded one.
   webViewer: false,
   webVersion: '',
 };
 
-// Abbreviazioni usate in JW Library (italiano), indicizzate per numero di libro - 1.
+// Abbreviations used in JW Library® (Italian), indexed by book number - 1.
 const BOOK_ABBR = [
   'Ge', 'Eso', 'Le', 'Nu', 'De', 'Gsè', 'Gdc', 'Ru', '1Sa', '2Sa', '1Re', '2Re', '1Cr', '2Cr',
   'Esd', 'Ne', 'Est', 'Gb', 'Sl', 'Pr', 'Ec', 'Ca', 'Isa', 'Ger', 'La', 'Ez', 'Da', 'Os', 'Gle',
@@ -70,7 +70,7 @@ const BOOK_ABBR = [
   '1Tm', '2Tm', 'Tit', 'Flm', 'Eb', 'Gc', '1Pt', '2Pt', '1Gv', '2Gv', '3Gv', 'Gda', 'Ri',
 ];
 
-// Alias aggiuntivi accettati in "Vai a…" (chiavi già normalizzate, senza spazi/accenti).
+// Additional aliases accepted in "Go to…" (keys already normalised, without spaces/accents).
 const EXTRA_ALIASES = {
   ge: 1, gen: 1, es: 2, eso: 2, lev: 3, num: 4, deut: 5, dt: 5, gs: 6, gios: 6, giud: 7,
   sal: 19, salmo: 19, prov: 20, eccl: 21, qo: 21, cant: 22, is: 23, lam: 25, dan: 27,
@@ -112,8 +112,8 @@ const FONT_CHOICES = [
 ];
 
 const SECTION_ORDER = ['Approfondimenti', 'Note in calce', 'Riferimenti', 'Media', 'Citato in'];
-// Sezioni del pannello del versetto (chiave → nome mostrato, uguale ovunque), nell'ordine predefinito; l'utente lo cambia
-// (settings.paneOrder). Le chiavi restano quelle vecchie: le usano paneOrder, ui.collapsed e ui.paneTabs.
+// Sections of the verse pane (key → displayed name, the same everywhere), in the default order; the user changes it
+// (settings.paneOrder). The keys stay the old ones: paneOrder, ui.collapsed and ui.paneTabs use them.
 const PANE_SECTIONS = [
   ['Note', 'Note JW Library®'],
   ['Approfondimenti', 'Approfondimenti'],
@@ -127,9 +127,9 @@ const PANE_SECTIONS = [
   ['SCRABB', 'SCRABB'],
 ];
 const PANE_LABELS = new Map(PANE_SECTIONS);
-/** Nome mostrato di una sezione del pannello (chiave di PANE_SECTIONS, o il titolo così com'è). */
+/** Displayed name of a pane section (key of PANE_SECTIONS, or the title as it is). */
 const paneLabel = (title) => tLabel(PANE_LABELS.get(title) || title);
-/** Ordine delle sezioni del pannello: quello scelto (settings.paneOrder), le sezioni che mancano in fondo. */
+/** Order of the pane sections: the chosen one (settings.paneOrder), missing sections at the bottom. */
 function paneOrder(settings) {
   const all = PANE_SECTIONS.map(([t]) => t);
   const saved = ((settings && settings.paneOrder) || []).filter((t) => all.includes(t));

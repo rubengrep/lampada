@@ -14,8 +14,8 @@ import { DATA_DIR, DEFAULT_SETTINGS, INDEX_MIRROR, VIEW_TYPE, baseLang, dataDir,
 import { fileSrc, linkDest, writeBinary } from './file.js';
 import { contentLang, setLang, t } from './i18n.js';
 
-// Impostazioni salvate per dispositivo (computer e telefono di solito le vogliono diverse): stanno nel localStorage di
-// Obsidian e non in data.json, che si sincronizza. Se ci fossero, data.json sarebbe sempre diverso tra i dispositivi.
+// Settings saved per device (computer and phone usually want them different): they live in Obsidian's
+// localStorage and not in data.json, which syncs. If they were there, data.json would always differ between devices.
 const DEVICE_KEY = 'lampada-lettura';
 const DEVICE_SETTINGS = ['fontFamily', 'fontSize', 'lineHeight', 'margins', 'justify', 'pageMode', 'readingTheme', 'paneWidth', 'readerLocation', 'seenVersion'];
 const DEVICE_UI_KEY = 'lampada-ui-dispositivo';
@@ -23,9 +23,9 @@ const DEVICE_UI = ['appMode', 'recent'];
 const without = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
 
 /**
- * data.json cambiato da un altro dispositivo: unione a tre (base = il file come l'abbiamo letto o scritto l'ultima volta).
- * Per ogni voce di settings e ui vince chi l'ha cambiata: se qui è uguale alla base, quella dell'altro; per `last`
- * (dove si legge nella Bibbia) la più recente.
+ * data.json changed by another device: three-way merge (base = the file as we last read or wrote it).
+ * For each entry of settings and ui, whoever changed it wins: if here it equals the base, the other one's; for `last`
+ * (where you are reading in the Bible) the most recent one.
  */
 function mergeData(base, mine, theirs) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -61,7 +61,7 @@ import CHANGELOG from '../CHANGELOG.md';
 
 class LampadaPlugin extends Plugin {
   async onload() {
-    // Estensioni: fornitori di dati e azioni (vedi "API per estensioni" in CLAUDE.md).
+    // Extensions: data and action providers (see "API per estensioni" in CLAUDE.md).
     this.providers = [];
     await this.loadAll();
     await this.detectBaseLang();
@@ -69,20 +69,20 @@ class LampadaPlugin extends Plugin {
     this.bible = new BibleData(this);
     this.lastMarkdownView = null;
     const save = debounce(() => this.saveAll(false), 800, true);
-    // userData = true quando cambiano evidenziazioni, segnalibri o risposte: il file condiviso (3+ MB)
-    // si riscrive solo allora, non a ogni capitolo aperto o sezione chiusa.
+    // userData = true when highlights, bookmarks or answers change: the shared file (3+ MB)
+    // is rewritten only then, not at every chapter opened or section closed.
     this.requestSave = (userData) => {
       if (userData) this.userDataDirty = true;
       save();
     };
 
     this.noteIndex = new NoteIndex(this);
-    // Evidenziazioni e segnalibri: si caricano subito, non a fine avvio, così compaiono insieme al testo.
+    // Highlights and bookmarks: loaded right away, not at the end of startup, so they appear together with the text.
     this.userDataReady = this.loadUserData().catch((e) => console.warn('[lampada] evidenziazioni non caricate', e));
     this.registerView(VIEW_TYPE, (leaf) => new BibleView(leaf, this));
     this.library = new LibraryData(this);
     this.registerView(LIB_VIEW_TYPE, (leaf) => new LibraryView(leaf, this));
-    // Vista unica: Bibbia, Biblioteca, SCRABB e Chiedi dentro un solo guscio, con una cronologia sola.
+    // Single view: Bible, Library, SCRABB and Ask inside one shell, with a single history.
     this.registerView(APP_VIEW_TYPE, (leaf) => new LampadaView(leaf, this));
     this.registerView(TODAY_VIEW_TYPE, (leaf) => new TodayView(leaf, this));
     this.addCommand({ id: 'open-today', name: t('Today (week, resume, bookmarks)'), callback: () => this.openToday() });
@@ -95,14 +95,14 @@ class LampadaPlugin extends Plugin {
     });
     this.addCommand({ id: 'download-bible', name: t('Download the Bible'), callback: () => new BibleDownloadModal(this).open() });
     this.addCommand({ id: 'news', name: t('What\'s new in Lampada'), callback: () => this.showNews() });
-    // ponytail: temporaneo, per adattare il layout a Obsidian 1.16 sul telefono; da togliere quando è fatto
+    // ponytail: temporary, to adapt the layout to Obsidian 1.16 on the phone; remove when done
     if (!Platform.isWeb) this.addCommand({ id: 'web-update', name: t('Lampada web: update Lampada.html in the vault'), callback: () => updateWebViewerNow(this) });
     this.addCommand({ id: 'import-epub', name: t('Download publications…'), callback: () => new EpubImportModal(this).open() });
     this.addCommand({ id: 'new-issues', name: t('Check for new issues'), callback: () => runNewIssues(this) });
     this.addCommand({ id: 'open-app', name: t('Open Lampada (Bible, Library, SCRABB, Ask)'), callback: () => this.openApp() });
     this.addCommand({ id: 'app-mode', name: t('App mode: hide Obsidian around Lampada (on/off)'), icon: 'maximize-2', callback: () => this.toggleAppMode() });
     ribbon('library-big', t('Open the library'), () => this.openLibrary());
-    // Da mettere nella barra degli strumenti del telefono: piegando l'iPhone Duo si passa a due pagine con un tocco.
+    // To put in the phone toolbar: when folding the iPhone Duo you switch to two pages with one tap.
     this.addCommand({
       id: 'two-pages',
       name: t('Reading: two pages side by side (on/off)'),
@@ -119,7 +119,7 @@ class LampadaPlugin extends Plugin {
     });
     this.addCommand({ id: 'open-library', name: t('Open the library (publications)'), callback: () => this.openLibrary() });
     this.addCommand({ id: 'open-week', name: t('This week’s meetings'), callback: () => this.openLibraryAt({ mode: 'week' }) });
-    // Chiedi alla biblioteca: l'AI cerca nei paragrafi delle pubblicazioni (indice in .lampada/data/search) e risponde con le fonti.
+    // Ask the library: the AI searches the paragraphs of the publications (index in .lampada/data/search) and answers with sources.
     this.librarySearch = new LibrarySearch(this);
     this.registerView(CHAT_VIEW_TYPE, (leaf) => new LibraryChatView(leaf, this));
     ribbon('messages-square', t('Ask the library'), () => this.openLibraryChat());
@@ -182,7 +182,7 @@ class LampadaPlugin extends Plugin {
       },
     });
     this.registerEditorSuggest(new ScrabbSuggest(this));
-    // Tasto destro nell'editor: collegare il testo a una scheda senza cercare i comandi.
+    // Right click in the editor: link the text to a card without looking for the commands.
     this.registerEvent(
       this.app.workspace.on('editor-menu', (menu, editor, info) => {
         const sel = editor.somethingSelected();
@@ -197,7 +197,7 @@ class LampadaPlugin extends Plugin {
     this.registerHoverLinkSource(VIEW_TYPE, { display: 'Lampada', defaultMod: true });
     ribbon('book-open', t('Open the Bible'), () => this.openReader());
     this.addSettingTab(new BibleSettingTab(this.app, this));
-    // Lingua cambiata nelle impostazioni: le viste aperte si ricreano coi testi nuovi (i comandi cambiano al prossimo avvio).
+    // Language changed in settings: open views are recreated with the new texts (commands change at the next startup).
     this.registerEvent(this.app.workspace.on('lampada:language', () => this.reopenViews()));
 
     this.addCommand({ id: 'open', name: t('Open the Bible'), callback: () => this.openReader() });
@@ -296,9 +296,9 @@ class LampadaPlugin extends Plugin {
     });
 
     this.setupLinkHandling();
-    // Le schede SCRABB si indicizzano dopo la Bibbia (servono i versetti), anche se la vista non è aperta.
+    // SCRABB cards are indexed after the Bible (the verses are needed), even if the view is not open.
     this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.scrabb.ensure(), Platform.isMobile ? 9000 : 3500));
-    // Scheda vuota di Obsidian: "Apri Lampada" accanto a Nuova nota, Nuova Base…
+    // Obsidian's empty tab: "Open Lampada" next to New note, New Base…
     const emptyTabs = () => {
       for (const leaf of this.app.workspace.getLeavesOfType('empty')) {
         const list = leaf.view.containerEl.querySelector('.empty-state-action-list');
@@ -308,7 +308,7 @@ class LampadaPlugin extends Plugin {
         b.createSpan({ cls: 'text-button-label', text: t('Open Lampada') });
         const open = async () => {
           await this.openApp();
-          if (leaf.view.getViewType() === 'empty') leaf.detach(); // Lampada si è aperta altrove (vista unica spenta)
+          if (leaf.view.getViewType() === 'empty') leaf.detach(); // Lampada opened elsewhere (single view off)
         };
         b.addEventListener('click', open);
         b.addEventListener('keydown', (e) => e.key === 'Enter' && open());
@@ -317,15 +317,15 @@ class LampadaPlugin extends Plugin {
     };
     this.app.workspace.onLayoutReady(emptyTabs);
     this.app.workspace.onLayoutReady(() => this.redirectRightSidebar());
-    // nuovi numeri: una volta al giorno, un po' dopo l'avvio (solo l'elenco, poche richieste)
+    // new issues: once a day, a little after startup (only the list, few requests)
     this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.checkNewIssues().catch(() => null), Platform.isMobile ? 15000 : 8000));
-    // Dopo un aggiornamento: le novità (CHANGELOG.md), una volta per versione.
+    // After an update: what's new (CHANGELOG.md), once per version.
     this.app.workspace.onLayoutReady(() =>
       window.setTimeout(() => newsAfterUpdate(this, CHANGELOG, t('What\'s new in Lampada'), this.settings, () => this.saveAll(false), this.firstRun).catch(() => null), 1500)
     );
     autoUpdateWebViewer(this);
     this.registerEvent(this.app.workspace.on('layout-change', emptyTabs));
-    // girando il telefono la striscia di sistema cambia lato
+    // when turning the phone the system strip changes side
     this.registerEvent(this.app.workspace.on('resize', () => this.applyAppMode()));
     this.register(() => document.querySelectorAll('.lmp-empty-open').forEach((e) => e.remove()));
     this.app.workspace.onLayoutReady(async () => {
@@ -343,7 +343,7 @@ class LampadaPlugin extends Plugin {
           if (f.path === this.userDataPath) this.onUserDataChanged();
         })
       );
-      // Lascia finire l'avvio di Obsidian (e degli altri plugin) prima di indicizzare.
+      // Let Obsidian (and the other plugins) finish starting up before indexing.
       await sleep(Platform.isMobile ? 8000 : 3000);
       try {
         await this.bible.ensureLoaded();
@@ -390,9 +390,9 @@ class LampadaPlugin extends Plugin {
     this.app.workspace.trigger('lampada:ready', this);
   }
 
-  /* ---------------- estensioni ---------------- */
+  /* ---------------- extensions ---------------- */
 
-  /** Aggiunge un fornitore; la funzione restituita lo toglie. */
+  /** Adds a provider; the returned function removes it. */
   registerProvider(p) {
     this.providers.push(p);
     return () => this.providers.remove(p);
@@ -402,7 +402,7 @@ class LampadaPlugin extends Plugin {
     return this.providers.some((p) => typeof p[name] === 'function');
   }
 
-  /** Primo risultato non null dei fornitori che hanno l'hook; gli errori salgono al chiamante. */
+  /** First non-null result of the providers that have the hook; errors go up to the caller. */
   async ask(name, ...args) {
     for (const p of this.providers)
       if (typeof p[name] === 'function') {
@@ -412,19 +412,19 @@ class LampadaPlugin extends Plugin {
     return null;
   }
 
-  /** Scrive un file binario anche nelle cartelle nascoste, così Lampada lo vede subito (per i fornitori). */
+  /** Writes a binary file even in hidden folders, so Lampada sees it right away (for providers). */
   writeBinary(path, data) {
     return writeBinary(this.app, path, data);
   }
 
-  /** Per le estensioni che cambiano le impostazioni. */
+  /** For extensions that change the settings. */
   saveSettings() {
     return this.saveAll(false);
   }
 
-  /* ---------------- vista unica e modalità app ---------------- */
+  /* ---------------- single view and app mode ---------------- */
 
-  /** Ricrea le viste aperte di Lampada nello stesso stato (con lo stesso tipo setViewState non le ridisegnerebbe). */
+  /** Recreates the open Lampada views in the same state (with the same type setViewState would not redraw them). */
   async reopenViews() {
     for (const type of [APP_VIEW_TYPE, VIEW_TYPE, LIB_VIEW_TYPE, TODAY_VIEW_TYPE, CHAT_VIEW_TYPE, SCRABB_VIEW_TYPE]) {
       for (const leaf of this.app.workspace.getLeavesOfType(type)) {
@@ -435,15 +435,15 @@ class LampadaPlugin extends Plugin {
     }
   }
 
-  /** Il guscio aperto (quello nell'area principale, se ce n'è più d'uno). */
+  /** The open shell (the one in the main area, if there is more than one). */
   shellLeaf() {
     const leaves = this.app.workspace.getLeavesOfType(APP_VIEW_TYPE);
-    // Con più schede di Lampada: quella usata per ultima.
+    // With several Lampada tabs: the one used last.
     if (this.lastShellLeaf && leaves.includes(this.lastShellLeaf)) return this.lastShellLeaf;
     return leaves.find((l) => this.leafLocation(l) === 'tab') || leaves[0] || null;
   }
 
-  /** Sezioni aperte di un tipo, sia come schede sia dentro il guscio. */
+  /** Open sections of a type, both as tabs and inside the shell. */
   viewsOf(type, area) {
     const ws = this.app.workspace;
     const out = ws.getLeavesOfType(type).map((l) => l.view);
@@ -454,7 +454,7 @@ class LampadaPlugin extends Plugin {
     return out;
   }
 
-  /** La Bibbia attiva: una scheda della Bibbia, oppure il guscio quando mostra la Bibbia. */
+  /** The active Bible: a Bible tab, or the shell when it is showing the Bible. */
   activeBible() {
     const ws = this.app.workspace;
     const v = ws.getActiveViewOfType(BibleView);
@@ -464,14 +464,14 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Con la vista unica (impostazione appShell) ogni apertura passa dal guscio: `fn(sezione)` ci fa qualcosa
-   * (navigate…). Lo crea se non c'è. → la sezione, o null se la vista unica è spenta.
+   * With the single view (appShell setting) every opening goes through the shell: `fn(section)` does something with it
+   * (navigate…). Creates it if missing. → the section, or null if the single view is off.
    */
   async shellGo(area, fn) {
     if (!this.settings.appShell) return null;
     const ws = this.app.workspace;
     let leaf = this.shellLeaf();
-    // Su una scheda vuota Lampada si apre lì, anche se è già aperta in un'altra scheda (più Lampade insieme).
+    // On an empty tab Lampada opens there, even if it is already open in another tab (several Lampadas together).
     const recent = ws.getMostRecentLeaf(ws.rootSplit);
     const empty = recent && recent.view && recent.view.getViewType() === 'empty';
     if (!leaf || empty) {
@@ -486,13 +486,13 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Una volta sola, accendendo la vista unica: le schede separate di Bibbia, Biblioteca, SCRABB e Chiedi diventano un
-   * guscio solo (con il loro stato). La Bibbia fissa nella barra laterale sinistra resta.
+   * Only once, when turning on the single view: the separate Bible, Library, SCRABB and Ask tabs become a
+   * single shell (with their state). The Bible pinned in the left sidebar stays.
    */
   async migrateToShell() {
-    // Il segno resta su questo dispositivo (ognuno ha la sua disposizione delle schede; data.json si sincronizza).
+    // The mark stays on this device (each one has its own tab layout; data.json syncs).
     const KEY = 'lampada-vista-unica';
-    // ponytail: nome vecchio ("jw-…") letto fino alla pubblicazione, poi togliere questa riga e quella dell'aspetto.
+    // ponytail: old name ("jw-…") read until publication, then remove this line and the appearance one.
     if (!this.settings.appShell || this.app.loadLocalStorage(KEY) || this.app.loadLocalStorage('jw-' + KEY)) return;
     this.app.saveLocalStorage(KEY, '1');
     const ws = this.app.workspace;
@@ -516,7 +516,7 @@ class LampadaPlugin extends Plugin {
     for (const l of old) l.detach();
   }
 
-  /** Oggi: nel guscio, o da sola in una scheda se la vista unica è spenta. */
+  /** Today: in the shell, or on its own in a tab if the single view is off. */
   async openToday() {
     if (await this.shellGo('home')) return;
     const ws = this.app.workspace;
@@ -525,7 +525,7 @@ class LampadaPlugin extends Plugin {
     await ws.revealLeaf(leaf);
   }
 
-  /** Una domanda a Chiedi alla biblioteca (da "Cerca o chiedi"). */
+  /** A question to Ask the library (from "Search or ask"). */
   async askLibrary(q) {
     const v = (await this.shellGo('chat')) || (await this.openLibraryChat(), this.app.workspace.getLeavesOfType(CHAT_VIEW_TYPE)[0]?.view);
     if (v && v.askNow) await v.askNow(q);
@@ -543,12 +543,12 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Modalità app: barra delle icone, linguette, barre laterali e barra di stato nascoste, ma solo mentre si è nel
-   * guscio. Aprendo una nota (o un'altra scheda) Obsidian torna com'è; tornando al guscio si nasconde di nuovo.
+   * App mode: ribbon, tab headers, sidebars and status bar hidden, but only while you are in the
+   * shell. Opening a note (or another tab) Obsidian goes back to how it was; returning to the shell it hides again.
    */
   /**
-   * Telefono con Obsidian 1.16: il pulsante della barra laterale destra (lo disegna iOS, non si può togliere) apre e chiude
-   * il pannello di studio quando Lampada è davanti, nella Bibbia o in un documento; altrove fa il suo lavoro.
+   * Phone with Obsidian 1.16: the right sidebar button (drawn by iOS, cannot be removed) opens and closes
+   * the study panel when Lampada is in front, in the Bible or in a document; elsewhere it does its normal job.
    */
   redirectRightSidebar() {
     const right = this.app.workspace.rightSplit;
@@ -567,10 +567,10 @@ class LampadaPlugin extends Plugin {
   applyAppMode() {
     const ws = this.app.workspace;
     const leaf = ws.getMostRecentLeaf(ws.rootSplit);
-    // con l'interfaccia nativa (Obsidian 1.16 sul telefono) non c'è niente da nascondere: intestazione e barra sono native
+    // with the native interface (Obsidian 1.16 on the phone) there is nothing to hide: header and bar are native
     const on = !!this.ui.appMode && !!this.settings.appShell && !!leaf && leaf.view instanceof LampadaView && !nativeChrome();
     document.body.toggleClass('lmp-app', on);
-    // Striscia di sistema (ora, Wi-Fi, fotocamera) a sinistra: la colonna dei comandi va da quel lato, come nelle app di iOS.
+    // System strip (time, Wi-Fi, camera) on the left: the control column goes on that side, as in iOS apps.
     const probe = document.body.createDiv({ attr: { style: 'position:fixed;visibility:hidden;padding-left:var(--safe-area-inset-left);padding-right:var(--safe-area-inset-right)' } });
     const cs = getComputedStyle(probe);
     document.body.toggleClass('lmp-rail-left', on && parseFloat(cs.paddingLeft) > parseFloat(cs.paddingRight));
@@ -583,24 +583,24 @@ class LampadaPlugin extends Plugin {
   }
 
   onunload() {
-    // (in Node, nelle prove, document non c'è)
+    // (in Node, in tests, there is no document)
     if (typeof document !== 'undefined') document.body.removeClass('lmp-app', 'lmp-rail-left');
-    // Una modifica fatta meno di un secondo prima di chiudere non va persa.
+    // A change made less than a second before closing must not be lost.
     if (this.userDataDirty) this.saveUserData();
   }
 
   async loadAll() {
     const d = (await this.loadData()) || {};
-    this.firstRun = !d.settings; // prima installazione: niente finestra delle novità
+    this.firstRun = !d.settings; // first installation: no what's new window
     this.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
-    // Aspetto della lettura: ogni dispositivo ha il suo (data.json si sincronizza, questo no).
+    // Reading appearance: each device has its own (data.json syncs, this does not).
     Object.assign(this.settings, this.app.loadLocalStorage?.(DEVICE_KEY) || this.app.loadLocalStorage?.('jw-' + DEVICE_KEY) || {});
     setLang(this.settings.uiLang);
     this.last = d.last || null;
     this.ui = { ...(d.ui || {}), ...(this.app.loadLocalStorage?.(DEVICE_UI_KEY) || {}) };
     this.dataBase = JSON.parse(JSON.stringify(this.fileData()));
     this.dataSig = await this.dataFileSig();
-    // Evidenziazioni, segnalibri e stato JW Library: file condiviso nel vault (vedi loadUserData).
+    // Highlights, bookmarks and JW Library state: shared file in the vault (see loadUserData).
     this.marks = [];
     this.bookmarks = [];
     this.deletedJwl = [];
@@ -611,16 +611,16 @@ class LampadaPlugin extends Plugin {
     this.rebuildMarkIndex();
   }
 
-  /* ---------------- dati dell'utente condivisi tra dispositivi ---------------- */
+  /* ---------------- user data shared between devices ---------------- */
 
   /**
-   * Una volta: nomi in inglese, e i dati ricavati passano da <note>/JW Library e Indici/ a .lampada/data. I dati
-   * dell'utente (highlights.json, position.json, backup) restano nella cartella delle note, che si sincronizza sempre.
+   * Once: English names, and derived data moves from <note>/JW Library and Indici/ to .lampada/data. The user's
+   * data (highlights.json, position.json, backup) stays in the notes folder, which always syncs.
    */
   /**
-   * Una volta: lingua della cartella principale. Prima delle biblioteche per lingua la Bibbia di un'altra lingua (es. inglese)
-   * si scaricava lì: allora quella cartella resta di quella lingua (le sue evidenziazioni non hanno `lang`) e l'italiano va
-   * in .lampada/I/. Altrimenti è l'italiano.
+   * Once: language of the main folder. Before per-language libraries the Bible of another language (e.g. English)
+   * was downloaded there: in that case that folder stays in that language (its highlights have no `lang`) and Italian goes
+   * to .lampada/I/. Otherwise it is Italian.
    */
   async detectBaseLang() {
     const s = this.settings;
@@ -641,7 +641,7 @@ class LampadaPlugin extends Plugin {
     await this.saveAll(false);
   }
 
-  /** Cartella dei dati della lingua scelta (.lampada/<lingua>/data): chi ci scrive (anche le estensioni) la trova già. */
+  /** Data folder of the chosen language (.lampada/<lingua>/data): whoever writes there (extensions too) finds it ready. */
   async ensureDataDir() {
     const a = this.app.vault.adapter;
     const d = dataDir(this.settings);
@@ -654,7 +654,7 @@ class LampadaPlugin extends Plugin {
     await this.ensureDataDir();
     const notes = normalizePath(`${this.settings.notesFolder}/JW Library`);
     const idx = normalizePath(`${this.settings.rootFolder}/Indici`);
-    // I file vecchi erano tutti in italiano: vanno nella cartella italiana anche se ora la lingua è un'altra.
+    // The old files were all in Italian: they go in the Italian folder even if the language is now another one.
     const moves = [
       [`${notes}/campi-risposta.json`, `${DATA_DIR}/answer-fields.json`],
       [`${notes}/immagini.json`, `${DATA_DIR}/image-alts.json`],
@@ -663,7 +663,7 @@ class LampadaPlugin extends Plugin {
       [`${idx}/copertine`, `${DATA_DIR}/covers`],
       [`${idx}/ricerca`, `${DATA_DIR}/search`],
       [idx, normalizePath(`${this.settings.rootFolder}/${INDEX_MIRROR}`)],
-      // Se un dispositivo non aggiornato riscrive il nome vecchio, mergeConflictCopies lo unisce.
+      // If a device that is not updated rewrites the old name, mergeConflictCopies merges it.
       [`${notes}/evidenziazioni.json`, this.userDataPath],
       [`${notes}/posizione.json`, this.positionPath],
     ];
@@ -691,8 +691,8 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Unisce più copie dei dati (file condiviso, copia del dispositivo, vecchio data.json):
-   * per ogni evidenziazione/segnalibro vince la modifica più recente, le cancellazioni sono ricordate.
+   * Merges several copies of the data (shared file, device copy, old data.json):
+   * for each highlight/bookmark the most recent change wins, deletions are remembered.
    */
   mergeUserData(parts) {
     const marks = new Map();
@@ -718,7 +718,7 @@ class LampadaPlugin extends Plugin {
       for (const id of p.deletedJwl || []) deleted.add(id);
       for (const [k, a] of Object.entries(p.answers || {})) if (!answers[k] || (a.t || 0) > (answers[k].t || 0)) answers[k] = a;
       if (p.jwlBase && (!base || (p.jwlBase.importedAt || '') > (base.importedAt || ''))) base = p.jwlBase;
-      // Vecchio formato: un colore per versetto intero.
+      // Old format: one color per whole verse.
       for (const [code, color] of Object.entries(p.highlights || {})) {
         const r = parseCode(code);
         const id = `hl-${code}`;
@@ -749,9 +749,9 @@ class LampadaPlugin extends Plugin {
     };
   }
 
-  /* ---------------- campi di risposta delle pubblicazioni ---------------- */
+  /* ---------------- answer fields of the publications ---------------- */
 
-  /** Risposte del backup importato (sola lettura): "documento|tt12" → testo. */
+  /** Answers from the imported backup (read only): "document|tt12" → text. */
   async baseAnswers() {
     const base = this.jwlBase;
     if (!base) return new Map();
@@ -785,15 +785,15 @@ class LampadaPlugin extends Plugin {
     return `${dataDir(this.settings)}/image-alts.json`;
   }
 
-  /** Campi di risposta di un documento della biblioteca: { paragrafo: [tt12, …] }, o null se non si sanno. */
+  /** Answer fields of a library document: { paragraph: [tt12, …] }, or null if unknown. */
   async docAnswerFields(d) {
     const known = await this.readJson(this.answerFieldsPath);
     if (known && known.docs && known.docs[d.id]) return known.docs[d.id];
-    if (d.pub?.temp) return null; // aperta senza salvarla: i fornitori scriverebbero nel vault
+    if (d.pub?.temp) return null; // opened without saving it: the providers would write into the vault
     return this.ask('answerFields', d);
   }
 
-  /** Testi alternativi delle immagini del documento: { file: testo }. Se ne manca qualcuno, li chiede ai fornitori. */
+  /** Alternative texts of the document's images: { file: text }. If some are missing, asks the providers for them. */
   async imageAlts(d, files, url) {
     const data = await this.readJson(this.imageAltsPath);
     const alts = (data && data.alts) || {};
@@ -810,7 +810,7 @@ class LampadaPlugin extends Plugin {
     return `${dataDir(this.settings)}/reference-bible`;
   }
 
-  /** Versetto della Bibbia con riferimenti: dati, null se manca in quell'edizione, undefined se non è ancora scaricata. */
+  /** Bible verse with references: data, null if missing in that edition, undefined if not downloaded yet. */
   async rbi8Verse(book, c, v) {
     const a = this.app.vault.adapter;
     this.rbi8Cache = this.rbi8Cache || new Map();
@@ -830,16 +830,16 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Programma dell'adunanza infrasettimanale di una settimana (lunedì "AAAA-MM-GG"): { id, items } oppure null.
-   * Da meetings.json; se manca, lo chiede ai fornitori.
-   * cachedOnly: solo quello già salvato (la home della biblioteca non deve scaricarlo da sola).
+   * Midweek meeting schedule of a week (Monday "AAAA-MM-GG"): { id, items } or null.
+   * From meetings.json; if missing, asks the providers for it.
+   * cachedOnly: only what is already saved (the library home must not download it on its own).
    */
   async meetingWeek(k, cachedOnly) {
     const j = await this.readJson(this.meetingsPath);
     const id = j && j.v === 3 && j.weeks && j.weeks[k];
     const hit = id && j.docs && j.docs[id] ? { id, items: j.docs[id] } : null;
     if (cachedOnly) return hit;
-    // Settimana presa dall'EPUB: se un'estensione ha una fonte più completa, ha la precedenza (l'EPUB resta di riserva).
+    // Week taken from the EPUB: if an extension has a more complete source, it takes precedence (the EPUB stays as backup).
     const [y, m] = k.split('-').map(Number);
     const fromEpub = hit && [m % 2 ? m : m - 1, m].some((x) => j.pubs?.[`mwb|${y}${String(x).padStart(2, '0')}`]?.src === 'epub');
     if (hit && !(fromEpub && this.has('meetingWeek'))) return hit;
@@ -850,14 +850,14 @@ class LampadaPlugin extends Plugin {
     return r || hit;
   }
 
-  /** Campo "La tua risposta": la risposta salvata qui, altrimenti quella del backup di JW Library. */
+  /** "La tua risposta" field: the answer saved here, otherwise the one from the JW Library backup. */
   answerBox(docId, tag, label, base) {
     const key = `${docId}|${tag}`;
     const own = this.answers[key];
     const ta = createEl('textarea', { cls: 'lmp-answer', attr: { rows: '2', placeholder: label, 'aria-label': label } });
     ta.value = own ? own.v : (base && base.get(key)) || '';
     const fit = () => {
-      if (!ta.offsetWidth) return; // non ancora in pagina o nascosto: l'altezza verrebbe sbagliata
+      if (!ta.offsetWidth) return; // not on the page yet or hidden: the height would come out wrong
       ta.style.height = 'auto';
       ta.style.height = `${ta.scrollHeight + 2}px`;
     };
@@ -865,8 +865,8 @@ class LampadaPlugin extends Plugin {
       fit();
       this.setAnswer(docId, tag, ta.value);
     });
-    // Sul telefono il campo spesso non ha ancora la sua larghezza quando viene creato (pagina che si
-    // monta, pannello che si apre, rotazione): si ricalcola l'altezza ogni volta che cambia la larghezza.
+    // On the phone the field often does not have its width yet when it is created (page being
+    // mounted, panel opening, rotation): the height is recalculated every time the width changes.
     let lastW = 0;
     const ro = new ResizeObserver(() => {
       if (!ta.isConnected) return ro.disconnect();
@@ -881,7 +881,7 @@ class LampadaPlugin extends Plugin {
     return ta;
   }
 
-  /** Risposta di un campo: come in JW Library vale per il documento in tutte le lingue (stesso DocumentId e tag). */
+  /** Answer of a field: as in JW Library it applies to the document in all languages (same DocumentId and tag). */
   setAnswer(doc, tag, v) {
     this.answers[`${doc}|${tag}`] = { doc: String(doc), tag, v, t: Date.now() };
     this.requestSave(true);
@@ -898,22 +898,22 @@ class LampadaPlugin extends Plugin {
     this.registerInterval(window.setInterval(() => this.checkUserDataFile(), 5000));
     this.registerInterval(window.setInterval(() => this.mergeConflictCopies(), 30000));
     this.mergeConflictCopies();
-    // La copia del dispositivo resta aggiornata anche se poi il file condiviso viene sovrascritto.
+    // The device copy stays up to date even if the shared file is later overwritten.
     await this.saveUserData(shared, local);
   }
 
-  /** shared/local: contenuto già letto dei due file, se noto; quelli già identici non si riscrivono. */
+  /** shared/local: content already read from the two files, if known; those already identical are not rewritten. */
   async saveUserData(shared, local) {
     if (!this.userDataLoaded) return;
     const text = JSON.stringify(this.userDataSnapshot());
-    // Si riscrive solo se qualcosa è cambiato: meno sincronizzazioni e meno conflitti.
+    // Rewritten only if something changed: fewer syncs and fewer conflicts.
     if (text === this.lastUserDataText) return;
     this.lastUserDataText = text;
     const a = this.app.vault.adapter;
     try {
       const folder = this.userDataPath.split('/').slice(0, -1).join('/');
       if (folder && !(await a.exists(folder))) await a.mkdir(folder);
-      // Riscrivere un file identico cambia solo la data, e Syncthing lo rimanda a tutti i dispositivi.
+      // Rewriting an identical file only changes the date, and Syncthing sends it again to all devices.
       if (!shared || JSON.stringify(shared) !== text) {
         this.ownWriteAt = Date.now();
         await a.write(this.userDataPath, text);
@@ -927,8 +927,8 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Controllo periodico: sul telefono Obsidian spesso non avvisa quando la sincronizzazione
-   * sostituisce un file, quindi si guarda direttamente la data di modifica.
+   * Periodic check: on the phone Obsidian often does not notify when sync
+   * replaces a file, so we look at the modification date directly.
    */
   async checkUserDataFile() {
     try {
@@ -940,13 +940,13 @@ class LampadaPlugin extends Plugin {
       this.userDataSig = sig;
       if (!first) await this.onUserDataChanged(true);
     } catch (e) {
-      /* file non ancora sincronizzato */
+      /* file not synced yet */
     }
   }
 
   /**
-   * Syncthing: se due dispositivi cambiano il file prima di sincronizzarsi, una versione diventa
-   * "highlights.sync-conflict-….json" e le sue modifiche sparirebbero. Si uniscono e la copia si cancella.
+   * Syncthing: if two devices change the file before syncing, one version becomes
+   * "highlights.sync-conflict-….json" and its changes would disappear. They are merged and the copy is deleted.
    */
   async mergeConflictCopies() {
     if (this.mergingConflicts) return;
@@ -957,18 +957,18 @@ class LampadaPlugin extends Plugin {
       const path = this.userDataPath;
       const dir = path.slice(0, path.lastIndexOf('/'));
       const prefix = `${path.replace(/\.json$/, '')}.sync-conflict-`;
-      // Nome di prima (evidenziazioni.json e le sue copie): un dispositivo non ancora aggiornato può riscriverlo.
+      // Previous name (evidenziazioni.json and its copies): a device not yet updated may rewrite it.
       const legacy = `${dir}/evidenziazioni.`;
       const list = await a.list(dir).catch(() => null);
       const copies = [];
       for (const f of list ? list.files : []) {
         if (!(f.startsWith(prefix) || f.startsWith(legacy)) || !f.endsWith('.json')) continue;
         const data = await this.readJson(f);
-        if (data) copies.push([f, data]); // illeggibile = ancora in arrivo: si riprova al giro dopo
+        if (data) copies.push([f, data]); // unreadable = still arriving: retried on the next round
       }
       if (!copies.length) return;
       await this.onUserDataChanged(true, copies.map(([, d]) => d));
-      // Si cancella solo ciò che il file condiviso ora contiene già tutto (se il salvataggio non è riuscito, la copia resta).
+      // Only what the shared file now fully contains is deleted (if saving failed, the copy stays).
       const shared = await this.readJson(path);
       const same = (x) => JSON.stringify(this.mergeUserData([shared, x])) === JSON.stringify(this.mergeUserData([shared]));
       for (const [f, d] of copies) if (shared && same(d)) await a.remove(f).catch(() => null);
@@ -977,7 +977,7 @@ class LampadaPlugin extends Plugin {
     }
   }
 
-  /** Il file condiviso è arrivato da un altro dispositivo: unisci e aggiorna il lettore. */
+  /** The shared file arrived from another device: merge and update the reader. */
   async onUserDataChanged(force, extra = []) {
     if (!force && Date.now() - (this.ownWriteAt || 0) < 3000) return;
     const shared = await this.readJson(this.userDataPath);
@@ -1003,7 +1003,7 @@ class LampadaPlugin extends Plugin {
     }
   }
 
-  /** Quello che va in data.json: tutto tranne le impostazioni di questo dispositivo. */
+  /** What goes into data.json: everything except this device's settings. */
   fileData() {
     return { settings: without(this.settings, DEVICE_SETTINGS), last: this.last, ui: without(this.ui, DEVICE_UI) };
   }
@@ -1014,14 +1014,14 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Se data.json è cambiato da quando l'abbiamo letto o scritto (Syncthing dall'altro dispositivo), le sue modifiche si
-   * uniscono alle nostre invece di essere sovrascritte. true = è cambiato qualcosa.
+   * If data.json changed since we read or wrote it (Syncthing from the other device), its changes are
+   * merged with ours instead of being overwritten. true = something changed.
    */
   async mergeExternalData() {
     const sig = await this.dataFileSig();
     if (!sig || sig === this.dataSig) return false;
     const theirs = await this.readJson(`${this.manifest.dir}/data.json`);
-    if (!theirs || !theirs.settings) return false; // a metà della sincronizzazione: si riprova al prossimo salvataggio
+    if (!theirs || !theirs.settings) return false; // halfway through the sync: retried at the next save
     this.dataSig = sig;
     const other = { settings: without(theirs.settings, DEVICE_SETTINGS), last: theirs.last || null, ui: without(theirs.ui, DEVICE_UI) };
     const m = mergeData(this.dataBase || {}, this.fileData(), other);
@@ -1033,12 +1033,12 @@ class LampadaPlugin extends Plugin {
     return changed;
   }
 
-  /** Obsidian avvisa che data.json è cambiato fuori (sincronizzazione): si unisce e si aggiorna l'aspetto. */
+  /** Obsidian notifies that data.json changed outside (sync): merge and update the appearance. */
   async onExternalSettingsChange() {
     if (await this.mergeExternalData()) this.restyle();
   }
 
-  /** userData = false: solo impostazioni e stato dell'interfaccia (data.json), più i dati utente se sono cambiati. */
+  /** userData = false: only settings and interface state (data.json), plus user data if it changed. */
   async saveAll(userData = true) {
     await this.mergeExternalData().catch((e) => console.warn('[lampada] data.json dell’altro dispositivo non unito', e));
     const data = this.fileData();
@@ -1047,7 +1047,7 @@ class LampadaPlugin extends Plugin {
     this.dataSig = await this.dataFileSig();
     this.app.saveLocalStorage?.(DEVICE_KEY, Object.fromEntries(DEVICE_SETTINGS.map((k) => [k, this.settings[k]])));
     this.app.saveLocalStorage?.(DEVICE_UI_KEY, Object.fromEntries(DEVICE_UI.map((k) => [k, this.ui[k]])));
-    // Convertire in testo i dati utente costa (3+ MB, lento sul telefono): solo se c'è qualcosa da salvare.
+    // Converting the user data to text is costly (3+ MB, slow on the phone): only if there is something to save.
     if (!userData && !this.userDataDirty) return;
     this.userDataDirty = false;
     await this.saveUserData();
@@ -1057,12 +1057,12 @@ class LampadaPlugin extends Plugin {
     return this.viewsOf(VIEW_TYPE, 'bible').filter((v) => v instanceof BibleView);
   }
 
-  /** Cambia la Bibbia in uso (simbolo di un indice con i libri) e ricarica: le viste restano sullo stesso capitolo. */
+  /** Changes the Bible in use (symbol of an index with books) and reloads: the views stay on the same chapter. */
   async setBible(symbol) {
     if (symbol === this.bible.symbol) return;
     this.bible.setSymbol(symbol);
     await this.saveAll(false);
-    for (const v of this.views()) v.chapterData = null; // altrimenti resta il testo della Bibbia di prima
+    for (const v of this.views()) v.chapterData = null; // otherwise the text of the previous Bible remains
     await this.refresh();
   }
 
@@ -1084,12 +1084,12 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Rilegge pubblicazioni e indici dal disco (anche le cartelle nascoste) e aggiorna le viste aperte.
-   * Da chiamare dopo aver aggiunto o cambiato file in .lampada/, es. da un importatore: plugins.lampada.refresh().
+   * Re-reads publications and indexes from disk (hidden folders too) and updates the open views.
+   * To be called after adding or changing files in .lampada/, e.g. from an importer: plugins.lampada.refresh().
    */
   /**
-   * Lingua delle pubblicazioni (codice del sito: I, E…): ogni lingua ha la sua biblioteca (constants.js, langRoot). Le viste
-   * restano aperte e si ridisegnano sulla stessa pagina (la cronologia resta); evidenziazioni della nuova lingua.
+   * Publication language (site code: I, E…): each language has its own library (constants.js, langRoot). The views
+   * stay open and redraw on the same page (history remains); highlights of the new language.
    */
   async setPubLang(code) {
     if (code === pubLang(this.settings)) return;
@@ -1102,7 +1102,7 @@ class LampadaPlugin extends Plugin {
     this.librarySearch.reader = null;
     this.rebuildMarkIndex();
     this.app.workspace.trigger('lampada:publang', code);
-    // Senza Bibbia in quella lingua le viste mostrano il pannello per scaricarla (noBible).
+    // Without a Bible in that language the views show the panel to download it (noBible).
     await this.bible.ensureLoaded().catch(() => null);
     for (const v of this.views()) {
       v.chapterData = null;
@@ -1127,7 +1127,7 @@ class LampadaPlugin extends Plugin {
     this.restyle();
   }
 
-  /** Scheda fissa "Bibbia" nella barra laterale sinistra, accanto a File, Cerca, Segnalibri. */
+  /** Pinned "Bibbia" tab in the left sidebar, next to Files, Search, Bookmarks. */
   async ensureLeftTab() {
     const ws = this.app.workspace;
     const existing = ws.getLeavesOfType(VIEW_TYPE).filter((l) => this.leafLocation(l) === 'left');
@@ -1147,26 +1147,26 @@ class LampadaPlugin extends Plugin {
     return root === ws.leftSplit ? 'left' : 'right';
   }
 
-  /** Opzione "Apri il versetto dopo averlo citato": lo mostra nel lettore; su computer e tablet il cursore torna nella nota. */
+  /** "Open the verse after quoting it" option: shows it in the reader; on computer and tablet the cursor returns to the note. */
   async openAfterCite(ref, editor) {
     if (!this.settings.openAfterCite) return;
     const noteLeaf = this.app.workspace.getMostRecentLeaf();
     await this.openReader(ref);
-    // Sul telefono si vede una scheda alla volta: tornare alla nota nasconderebbe subito il lettore.
+    // On the phone you see one tab at a time: going back to the note would hide the reader right away.
     if (Platform.isPhone || !noteLeaf) return;
     this.app.workspace.setActiveLeaf(noteLeaf, { focus: true });
     editor.focus();
   }
 
   async openReader(ref, location, move) {
-    // Senza un posto preciso (scheda, barra laterale): nel guscio.
+    // Without a specific place (tab, sidebar): in the shell.
     if (!location && !move) {
       const s = await this.shellGo('bible', (v) => ref && v.navigate(ref));
       if (s) return s;
     }
     const ws = this.app.workspace;
     const where = location || this.settings.readerLocation;
-    // Scheda vuota in primo piano: la Bibbia si apre lì come copia nuova (più capitoli aperti insieme).
+    // Empty tab in the foreground: the Bible opens there as a new copy (several chapters open together).
     const recent = ws.getMostRecentLeaf();
     if (where === 'tab' && !move && recent && recent.view && recent.view.getViewType() === 'empty') {
       await recent.setViewState({ type: VIEW_TYPE, active: true, state: ref || this.last || { mode: 'books' } });
@@ -1176,8 +1176,8 @@ class LampadaPlugin extends Plugin {
     const leaves = ws.getLeavesOfType(VIEW_TYPE);
     let leaf = leaves.find((l) => this.leafLocation(l) === where);
     if (!leaf) {
-      // Spostamento dal menu: il lettore cambia posto mantenendo dove eri arrivato.
-      // Altrimenti se ne apre uno nuovo (la scheda fissa nella barra sinistra resta dov'è).
+      // Move from the menu: the reader changes place while keeping where you had got to.
+      // Otherwise a new one is opened (the pinned tab in the left bar stays where it is).
       const old = move ? leaves.find((l) => this.leafLocation(l) !== 'left' || !this.settings.leftTab) || leaves[0] : null;
       const state = ref || (old && old.view instanceof BibleView ? old.view.getState() : null) || this.last || { mode: 'books' };
       leaf = (where === 'right' && ws.getRightLeaf(false)) || (where === 'left' && ws.getLeftLeaf(false)) || ws.getLeaf('tab');
@@ -1213,26 +1213,26 @@ class LampadaPlugin extends Plugin {
     await this.scrabb.ensure();
     const view = await this.openScrabb();
     if (!(view instanceof ScrabbView)) return;
-    // Dalla nota di una scheda: si apre la sua pagina nella scheda "Schede" (anche se eri in Mappa o Cronologia).
+    // From a card's note: its page opens in the "Cards" tab (even if you were in Map or Timeline).
     const e = this.scrabb.get(path);
     if (e && SCRABB_ALL_LISTS.includes(scrabbListOf(e.tipo))) view.state.tab = 'principi';
     view.select(path, true);
   }
 
-  /** Inserisce un link a una scheda (sulla selezione, se c'è): la nota comparirà nella scheda sotto "Nelle mie note". */
+  /** Inserts a link to a card (on the selection, if any): the note will appear in the card under "In my notes". */
   async scrabbLink(editor) {
     await this.scrabb.ensure();
     const sel = editor.getSelection();
     const insert = (name) => editor.replaceSelection(sel ? `[[${name}|${sel}]]` : `[[${name}]]`);
-    new ScrabbPickModal(this, { placeholder: sel ? t('Link “{testo}” to…', { testo: sel.slice(0, 40) }) : t('Link to a SCRABB card…'), allowCreate: true }, (e) => {
+    new ScrabbPickModal(this, { placeholder: sel ? t('Link “{text}” to…', { text: sel.slice(0, 40) }) : t('Link to a SCRABB card…'), allowCreate: true }, (e) => {
       if (e.create) new ScrabbNewModal(this, { name: e.name, tipo: 'principio' }, (f) => insert(f.basename)).open();
       else insert(e.name);
     }).open();
   }
 
   /**
-   * Dalla selezione (un passaggio di un discorso, una nota…) nasce un modello o un'illustrazione collegata a un principio:
-   * il paragrafo riceve un ^id e la scheda lo cita, così si torna sempre alla fonte.
+   * From the selection (a passage of a talk, a note…) a model or an illustration linked to a principle is born:
+   * the paragraph gets a ^id and the card quotes it, so you can always get back to the source.
    */
   async scrabbFromSelection(editor, file, tipo) {
     await this.scrabb.ensure();
@@ -1265,7 +1265,7 @@ class LampadaPlugin extends Plugin {
     }).open();
   }
 
-  /** Inserisce nel discorso un'illustrazione (link + testo): la scheda registra così dove e quando è stata usata. */
+  /** Inserts an illustration (link + text) into the talk: the card records where and when it was used. */
   async scrabbInsertIllustration(editor) {
     await this.scrabb.ensure();
     const insert = async (name, file) => {
@@ -1284,7 +1284,7 @@ class LampadaPlugin extends Plugin {
     }).open();
   }
 
-  /** Articolo di Perspicacia di una scheda: nella biblioteca (con evidenziazioni e note), altrimenti il file. */
+  /** Insight article of a card: in the library (with highlights and notes), otherwise the file. */
   async openPerspicacia(e) {
     const f = linkDest(this.app, e.perspicacia, e.path);
     await this.library.ensureLoaded().catch(() => null);
@@ -1294,7 +1294,7 @@ class LampadaPlugin extends Plugin {
     if (f) this.mainAreaLeaf().openFile(f, { active: true });
   }
 
-  /** Formati per scaricare: EPUB (di Lampada) e quelli delle estensioni (hook downloadFormats). [{ id, label }] */
+  /** Download formats: EPUB (Lampada's) and those of the extensions (downloadFormats hook). [{ id, label }] */
   downloadFormats() {
     const out = [{ id: 'epub', label: 'EPUB' }];
     for (const p of this.providers) {
@@ -1304,7 +1304,7 @@ class LampadaPlugin extends Plugin {
     return out;
   }
 
-  /** Formato preferito (Impostazioni → Dati e backup). Non scelto: quello dell'estensione, se c'è (più completo dell'EPUB). */
+  /** Preferred format (Settings → Data and backup). Not chosen: the extension's, if any (more complete than the EPUB). */
   downloadFormat() {
     const all = this.downloadFormats();
     const f = this.settings.downloadFormat;
@@ -1312,8 +1312,8 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Scarica una pubblicazione o un numero: prima nel formato preferito, poi negli altri (EPUB da jw.org con la conferma,
-   * gli altri dall'estensione, hook downloadPub). { symbol, issue, title, skipped? } o null se non c'è in nessuno; gli errori salgono.
+   * Downloads a publication or an issue: first in the preferred format, then in the others (EPUB from jw.org with confirmation,
+   * the others from the extension, downloadPub hook). { symbol, issue, title, skipped? } or null if in none; errors go up.
    */
   async downloadPub(symbol, issue = '', progress = () => {}, category = '') {
     const pref = this.downloadFormat();
@@ -1326,9 +1326,9 @@ class LampadaPlugin extends Plugin {
     return null;
   }
 
-  /** Apre una pubblicazione o un numero senza salvarlo nel vault (hook readPub): stato della Biblioteca da aprire, null = non c'è. */
+  /** Opens a publication or an issue without saving it in the vault (readPub hook): Library state to open, null = not available. */
   async readPub(symbol, issue = '', progress = () => {}) {
-    const open = this.library.temp; // già aperta: niente da scaricare
+    const open = this.library.temp; // already open: nothing to download
     const same = open && open.symbol.toLowerCase() === symbol.toLowerCase() && (open.issues ? issue && open.issues[0].key.startsWith(issue) : !issue);
     const r = !same && (await this.ask('readPub', { symbol, issue }, progress));
     if (!same && !r) return null;
@@ -1337,8 +1337,8 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Nuovi numeri una volta al giorno (solo l'elenco, niente download): ui.newIssues = { day, list: [{ symbol, issue,
-   * title }] }. La Biblioteca li mostra in "Ultimi numeri", la finestra Scarica in cima.
+   * New issues once a day (only the list, no downloads): ui.newIssues = { day, list: [{ symbol, issue,
+   * title }] }. The Library shows them in "Latest issues", the Download window at the top.
    */
   async checkNewIssues(force = false) {
     const day = new Date().toDateString();
@@ -1350,16 +1350,16 @@ class LampadaPlugin extends Plugin {
     return list;
   }
 
-  /** Numeri nuovi non ancora nella biblioteca (scaricati intanto, anche da un'altra fonte, spariscono). */
+  /** New issues not yet in the library (those downloaded meanwhile, even from another source, disappear). */
   pendingIssues() {
     const lib = this.library;
     return ((this.ui.newIssues && this.ui.newIssues.list) || []).filter((x) => !(lib.bySym && lib.bySym.get(x.symbol)?.issues?.some((i) => String(i.key).startsWith(x.issue) && hasOwnDocs(i.docs))));
   }
 
   /**
-   * Per le estensioni: pubblicazione da jw.org in EPUB (finestra "Scarica da jw.org", va anche sul telefono), poi la
-   * biblioteca si rilegge. null = non c'è in EPUB; { skipped: true } = c'è già da un'altra fonte. Annullato: errore con cancelled.
-   * category: id di una categoria della biblioteca (es. "volantini") per una pubblicazione nuova; ignorato se non esiste.
+   * For extensions: publication from jw.org in EPUB ("Download from jw.org" window, works on the phone too), then the
+   * library is re-read. null = not available in EPUB; { skipped: true } = already there from another source. Cancelled: error with cancelled.
+   * category: id of a library category (e.g. "volantini") for a new publication; ignored if it does not exist.
    */
   async importFromJw(pub, issue = '', progress = () => {}, category = '') {
     const info = await epubInfo(this.settings.bibleLang || 'I', pub, issue || '');
@@ -1381,16 +1381,16 @@ class LampadaPlugin extends Plugin {
     await ws.revealLeaf(leaf);
   }
 
-  /** Il versetto in una scheda nuova della Bibbia (le altre restano dove sono). */
+  /** The verse in a new Bible tab (the others stay where they are). */
   async openReaderInNewTab(ref) {
-    // Con la vista unica: una scheda di Lampada intera (Bibbia, Biblioteca…), non il lettore da solo.
+    // With the single view: a whole Lampada tab (Bible, Library…), not the reader alone.
     if (this.settings.appShell) return this.openShellTab({ area: 'bible', bible: ref });
     const leaf = this.app.workspace.getLeaf('tab');
     await leaf.setViewState({ type: VIEW_TYPE, active: true, state: ref });
     await this.app.workspace.revealLeaf(leaf);
   }
 
-  /** Una scheda di Lampada in più (state come quello del guscio: { area, bible, lib… }). */
+  /** One more Lampada tab (state like the shell's: { area, bible, lib… }). */
   async openShellTab(state) {
     const leaf = this.app.workspace.getLeaf('tab');
     await leaf.setViewState({ type: APP_VIEW_TYPE, active: true, state });
@@ -1398,7 +1398,7 @@ class LampadaPlugin extends Plugin {
     this.lastShellLeaf = leaf;
   }
 
-  /** Un documento della biblioteca in una scheda nuova (le altre restano dove sono). */
+  /** A library document in a new tab (the others stay where they are). */
   async openLibraryDocInNewTab(d, par) {
     const state = { mode: 'doc', sym: d.pub.symbol, doc: d.id, par: par ?? undefined };
     if (this.settings.appShell) return this.openShellTab({ area: 'lib', lib: state });
@@ -1421,8 +1421,8 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Nelle note delle schede SCRABB (es. Personaggi Biblici/Davide.md) un pulsante nell'intestazione
-   * apre la scheda nella vista SCRABB.
+   * In the notes of SCRABB cards (e.g. Personaggi Biblici/Davide.md) a button in the header
+   * opens the card in the SCRABB view.
    */
   updateScrabbAction(leaf) {
     const view = leaf && leaf.view;
@@ -1436,7 +1436,7 @@ class LampadaPlugin extends Plugin {
     if (view.lmpScrabbAction) view.lmpScrabbAction.toggle(isCard);
   }
 
-  /** La chat sulla biblioteca: nella barra laterale destra sul computer (le fonti si aprono nella scheda accanto). */
+  /** The chat on the library: in the right sidebar on computer (sources open in the tab next to it). */
   async openLibraryChat() {
     if (await this.shellGo('chat')) return;
     const ws = this.app.workspace;
@@ -1459,12 +1459,12 @@ class LampadaPlugin extends Plugin {
     await ws.revealLeaf(leaf);
   }
 
-  /** Carattere e dimensione del testo (Bibbia e biblioteca). */
-  /** Carattere, misura della riga, allineamento e tema di lettura (il tema sulla scheda intera, intestazione compresa). */
+  /** Text font and size (Bible and library). */
+  /** Font, line length, alignment and reading theme (the theme on the whole tab, header included). */
   applyFont(el) {
     const s = this.settings;
     el.style.setProperty('--lmp-font-size', `${s.fontSize}px`);
-    // pannello di studio: tutto in proporzione alla dimensione del testo (19 = come prima)
+    // study panel: everything in proportion to the text size (19 = as before)
     el.style.setProperty('--lmp-pane-zoom', (s.fontSize / 19).toFixed(3));
     el.style.setProperty('--lmp-line-height', String(s.lineHeight));
     el.style.setProperty('--lmp-measure', `${MEASURES[s.margins] || 720}px`);
@@ -1475,13 +1475,13 @@ class LampadaPlugin extends Plugin {
     for (const t of READING_THEMES) host.toggleClass(`lmp-theme-${t}`, s.readingTheme === t);
   }
 
-  /** Dopo un cambio di aspetto: tutte le viste di lettura. */
+  /** After an appearance change: all the reading views. */
   restyle() {
     for (const v of this.views()) v.applyTypography();
     for (const v of this.viewsOf(LIB_VIEW_TYPE, 'lib')) if (v instanceof LibraryView) v.applyTypography();
   }
 
-  /** Ultimo backup di JW Library importato (base per l'esportazione). Calcolato: jwlBase.path può avere una cartella vecchia. */
+  /** Last imported JW Library backup (base for export). Computed: jwlBase.path may have an old folder. */
   get jwlBasePath() {
     return normalizePath(`${this.settings.notesFolder}/JW Library/backup-base.jwlibrary`);
   }
@@ -1491,12 +1491,12 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Dove si è arrivati a leggere (Bibbia e ogni documento), condiviso tra dispositivi: vince la lettura più recente.
-   * File piccolo a parte: quello dei dati utente è grande e lento da riscrivere a ogni pagina.
+   * How far you have read (Bible and each document), shared between devices: the most recent reading wins.
+   * Small separate file: the user data one is large and slow to rewrite at every page.
    */
   async readPositions(extra = []) {
     const newer = (a, b) => (!a ? b : !b ? a : (a.t || 0) >= (b.t || 0) ? a : b);
-    // File, copie in conflitto, memoria: a parità di ora vince l'ultimo.
+    // File, conflict copies, memory: with equal time the last one wins.
     let bible = null;
     const docs = {};
     for (const p of [(await this.readJson(this.positionPath)) || {}, ...extra, this.positions || {}]) {
@@ -1512,7 +1512,7 @@ class LampadaPlugin extends Plugin {
     await this.app.vault.adapter.write(this.positionPath, JSON.stringify(cur));
   }
 
-  /** Copie in conflitto di position.json (Syncthing): unite (vince la lettura più recente) e poi cancellate. */
+  /** Conflict copies of position.json (Syncthing): merged (the most recent reading wins) and then deleted. */
   async mergePositionCopies() {
     const a = this.app.vault.adapter;
     const path = this.positionPath;
@@ -1522,14 +1522,14 @@ class LampadaPlugin extends Plugin {
     for (const f of list ? list.files : []) {
       if (!f.startsWith(prefix) || !f.endsWith('.json')) continue;
       const data = await this.readJson(f);
-      if (data) copies.push([f, data]); // illeggibile = ancora in arrivo
+      if (data) copies.push([f, data]); // unreadable = still arriving
     }
     if (!copies.length) return;
     await this.writePositions(await this.readPositions(copies.map(([, d]) => d)));
     for (const [f] of copies) await a.remove(f).catch(() => null);
   }
 
-  /** doc: id del documento, oppure null per la Bibbia. */
+  /** doc: document id, or null for the Bible. */
   savePosition(doc, place) {
     this.positions = this.positions || { docs: {} };
     const p = { ...place, t: Date.now() };
@@ -1550,7 +1550,7 @@ class LampadaPlugin extends Plugin {
   }
 
   async openFileRaw(file, mode, subpath) {
-    // In una cartella nascosta Obsidian non lo può aprire: documento in Lampada, immagine nel browser.
+    // In a hidden folder Obsidian cannot open it: document in Lampada, image in the browser.
     if (file.disk) {
       await this.library.ensureLoaded().catch(() => null);
       const d = this.library.byFile && this.library.byFile.get(file.basename);
@@ -1563,14 +1563,14 @@ class LampadaPlugin extends Plugin {
     await leaf.openFile(file, subpath ? { eState: { subpath } } : undefined);
   }
 
-  /* ---------------- etichette (tag di JW Library) ---------------- */
+  /* ---------------- labels (JW Library tags) ---------------- */
 
-  /** Nome da mostrare: quello originale di JW Library (con spazi ed emoji) se conosciuto. */
+  /** Name to show: the original JW Library one (with spaces and emoji) if known. */
   tagLabel(tag) {
     return (this.tagNames && this.tagNames[tag]) || String(tag).replace(/-/g, ' ');
   }
 
-  /** Nomi originali delle etichette, letti una volta dal backup importato. */
+  /** Original names of the labels, read once from the imported backup. */
   async loadTagNames() {
     if (this.tagNames || !this.jwlBase) return;
     this.tagNames = {};
@@ -1593,7 +1593,7 @@ class LampadaPlugin extends Plugin {
     }
   }
 
-  /** Tutte le note (blocchi JW Library) nella cartella delle note, con le loro etichette. */
+  /** All the notes (JW Library blocks) in the notes folder, with their labels. */
   async collectTaggedNotes() {
     await this.loadTagNames();
     const folder = normalizePath(this.settings.notesFolder);
@@ -1635,12 +1635,12 @@ class LampadaPlugin extends Plugin {
     return out;
   }
 
-  /* ---------------- evidenziazioni (formato JW Library) ---------------- */
+  /* ---------------- highlights (JW Library format) ---------------- */
 
   rebuildMarkIndex() {
     this.marksByCh = new Map();
     this.marksByDoc = new Map();
-    // Le parole cambiano con la lingua: si vedono solo le evidenziazioni della lingua scelta (senza lang = lingua base).
+    // Words change with the language: only the highlights of the chosen language are shown (without lang = base language).
     const l = pubLang(this.settings);
     const base = baseLang(this.settings);
     for (const m of this.marks) {
@@ -1652,7 +1652,7 @@ class LampadaPlugin extends Plugin {
     }
   }
 
-  /** Evidenziazioni di un documento della biblioteca (intervalli di parole per paragrafo). */
+  /** Highlights of a library document (word ranges per paragraph). */
   marksForDoc(doc) {
     return (this.marksByDoc && this.marksByDoc.get(String(doc))) || [];
   }
@@ -1673,7 +1673,7 @@ class LampadaPlugin extends Plugin {
     return (this.marksByCh && this.marksByCh.get(`${b}:${c}`)) || [];
   }
 
-  /** { lang } per le evidenziazioni in una lingua diversa da quella base (le parole cambiano con la lingua). */
+  /** { lang } for highlights in a language other than the base one (words change with the language). */
   langField() {
     const l = pubLang(this.settings);
     return l === baseLang(this.settings) ? {} : { lang: l };
@@ -1693,7 +1693,7 @@ class LampadaPlugin extends Plugin {
     return m;
   }
 
-  /** Cambia colore tenendo la stessa evidenziazione (stesso id): le note collegate restano collegate. */
+  /** Changes color keeping the same highlight (same id): linked notes stay linked. */
   recolorMark(m, color) {
     if (m.color === color) return;
     Object.assign(m, { color, mod: true, t: Date.now() });
@@ -1707,7 +1707,7 @@ class LampadaPlugin extends Plugin {
     if (m.src === 'jwl' && !this.deletedJwl.includes(m.id)) this.deletedJwl.push(m.id);
   }
 
-  /** Toglie le parti di evidenziazione che cadono negli intervalli dati (come quando si riscrive sopra in JW Library). */
+  /** Removes the parts of highlights that fall in the given ranges (as when you highlight over in JW Library). */
   cutMarks(b, c, ranges) {
     this.cutMarksIn(this.marksFor(b, c), ranges, { b, c });
   }
@@ -1742,7 +1742,7 @@ class LampadaPlugin extends Plugin {
     this.requestSave(true);
   }
 
-  /** place: { book, chapter, verse } (Bibbia) oppure { doc, par } (paragrafo di una pubblicazione). */
+  /** place: { book, chapter, verse } (Bible) or { doc, par } (paragraph of a publication). */
   findBookmark(place) {
     const k = bookmarkKey(place);
     return this.bookmarks.find((b) => bookmarkKey(b) === k);
@@ -1758,7 +1758,7 @@ class LampadaPlugin extends Plugin {
     new Notice(existing ? t('Bookmark removed') : t('Bookmark added'));
   }
 
-  /** Aperti di recente (capitoli della Bibbia e documenti), su questo dispositivo. */
+  /** Recently opened (Bible chapters and documents), on this device. */
   addRecent(place) {
     const key = (p) => (p.doc ? `d:${p.doc}` : `${p.book}:${p.chapter}`);
     const list = (this.ui.recent || []).filter((p) => key(p) !== key(place));
@@ -1767,8 +1767,8 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Segnalibri e letture recenti, Bibbia e pubblicazioni insieme. done: chiamata prima di aprire (es. per chiudere una finestra).
-   * compact (home della Bibbia e della Biblioteca): una riga per sezione che scorre di lato, "Tutti" apre l'elenco completo.
+   * Bookmarks and recent readings, Bible and publications together. done: called before opening (e.g. to close a window).
+   * compact (Bible and Library home): one row per section that scrolls sideways, "All" opens the full list.
    */
   async renderPlaces(el, done, compact, only = '') {
     await this.library.ensureLoaded().catch(() => null);
@@ -1805,7 +1805,7 @@ class LampadaPlugin extends Plugin {
       if (!items.length) return;
       if (compact) return strip(title, items, kind);
       el.createEl('h4', { cls: 'lmp-section-title', text: title });
-      // Due colonne: Bibbia e pubblicazioni (una sotto l'altra quando non c'è posto)
+      // Two columns: Bible and publications (one below the other when there is no room)
       const cols = el.createDiv('lmp-places-cols');
       for (const [label, part] of [[t('Bible'), items.filter(([p]) => !p.doc)], [t('Publications'), items.filter(([p]) => p.doc)]]) {
         if (!part.length) continue;
@@ -1839,7 +1839,7 @@ class LampadaPlugin extends Plugin {
     section(t('Recently opened'), this.ui.recent || [], false, 'recent');
   }
 
-  /** Tutte le novità (CHANGELOG.md). */
+  /** All the news (CHANGELOG.md). */
   showNews() {
     new NewsModal(this.app, t('What\'s new in Lampada'), newsBetween(CHANGELOG)).open();
   }
@@ -1849,15 +1849,15 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * File delle note di un versetto: col nome nella lingua della Bibbia aperta, altrimenti per codice ("codice" nelle
-   * proprietà, text.js verseCode). Come in JW Library la nota resta sul versetto in ogni lingua: "Giovanni 3-16.md"
-   * si trova anche leggendo John 3.
+   * Notes file of a verse: with the name in the language of the open Bible, otherwise by code ("codice" in the
+   * properties, text.js verseCode). As in JW Library the note stays on the verse in every language: "Giovanni 3-16.md"
+   * is found also when reading John 3.
    */
   verseNoteFile(book, chapter, verse) {
     return this.bible.getFile(this.notePath(book, chapter, verse)) || this.verseNotesByCode().get(verseCode(book.num, chapter, verse)) || null;
   }
 
-  /** codice del versetto → file delle note (cartella delle note). Si ricostruisce quando quei file cambiano. */
+  /** verse code → notes file (notes folder). Rebuilt when those files change. */
   verseNotesByCode() {
     if (!this.verseNoteIdx) {
       const folder = this.settings.notesFolder ? `${normalizePath(this.settings.notesFolder)}/` : '';
@@ -1895,14 +1895,14 @@ class LampadaPlugin extends Plugin {
     return file;
   }
 
-  /** Scrive (o aggiorna) un blocco di nota JW Library nella nota del versetto. */
+  /** Writes (or updates) a JW Library note block in the verse note. */
   async saveJwlNote(ctx, note) {
     await this.writeNoteBlock(await this.ensureNoteFile(ctx.book, ctx.c, ctx.v, ctx.verseText), note);
   }
 
   /**
-   * Nota su un paragrafo (par; null = sul documento) della pubblicazione d: nel file della pubblicazione in
-   * «<note>/JW Library», lo stesso dell'importazione da JW Library®. Una nota che c'è già resta nel suo file.
+   * Note on a paragraph (par; null = on the document) of publication d: in the publication's file in
+   * "<note>/JW Library", the same as the JW Library® import. A note that already exists stays in its file.
    */
   async savePubNote(d, note) {
     let file = note.file;
@@ -1919,7 +1919,7 @@ class LampadaPlugin extends Plugin {
     }
     const { par } = note;
     const { lang } = this.langField();
-    // stessa riga dell'importazione; wtlocale = lingua del documento, se non è quella base (serve all'esportazione)
+    // same line as the import; wtlocale = document language, if not the base one (needed for export)
     const linkLine =
       note.linkLine ||
       `**${d.title}** · [${par ? `¶${par}` : 'Apri'} in JW Library](jwlibrary:///finder?docid=${d.id}${par ? `&par=${par}` : ''}${lang ? `&wtlocale=${lang}` : ''})` +
@@ -1928,7 +1928,7 @@ class LampadaPlugin extends Plugin {
     this.pubNoteIndex = null;
   }
 
-  /** Toglie la nota `guid` dal suo file (l'evidenziazione collegata resta, come in JW Library®). */
+  /** Removes the note `guid` from its file (the linked highlight stays, as in JW Library®). */
   async removeNoteBlock(file, guid) {
     await this.app.vault.process(file, (text) => {
       const parsed = parseNoteFile(text);
@@ -1970,7 +1970,7 @@ class LampadaPlugin extends Plugin {
     return !!leaf && leaf.getRoot() === ws.rootSplit;
   }
 
-  /** Una nuova scheda nell'area principale (anche se il lettore è nella barra laterale). */
+  /** A new tab in the main area (even if the reader is in the sidebar). */
   mainAreaLeaf() {
     const ws = this.app.workspace;
     const recent = ws.getMostRecentLeaf(ws.rootSplit);
@@ -1982,8 +1982,8 @@ class LampadaPlugin extends Plugin {
   }
 
   /**
-   * Note di JW Library sulle pubblicazioni (file in "Note Bibbia/JW Library"), per documento:
-   * { guid, mark, title, content, tags, date, par, file, line }. Si ricostruisce quando quei file cambiano.
+   * JW Library notes on publications (files in "Note Bibbia/JW Library"), per document:
+   * { guid, mark, title, content, tags, date, par, file, line }. Rebuilt when those files change.
    */
   async pubNotesFor(doc) {
     if (!this.pubNoteIndex) {
@@ -2006,7 +2006,7 @@ class LampadaPlugin extends Plugin {
 
   onPubNoteFileChange(f) {
     const folder = normalizePath(`${this.settings.notesFolder}/JW Library`) + '/';
-    // Solo le note (.md): position.json si riscrive mentre si legge e ridisegnare il pannello lo riporterebbe in cima.
+    // Only the notes (.md): position.json is rewritten while you read, and redrawing the panel would bring it back to the top.
     if (!f || f.extension !== 'md' || !f.path.startsWith(folder) || !this.pubNoteIndex) return;
     this.pubNoteIndex = null;
     window.clearTimeout(this.pubNoteTimer);
@@ -2089,13 +2089,13 @@ class LampadaPlugin extends Plugin {
     new NoteRefsModal(this, file, hits).open();
   }
 
-  /* ---------------- link biblici nelle note ---------------- */
+  /* ---------------- Bible links in notes ---------------- */
 
   setupLinkHandling() {
     for (const type of ['mousedown', 'mouseup', 'click']) {
       this.registerDomEvent(document, type, (evt) => this.onDocPointer(evt), { capture: true });
     }
-    // Immagini nei contenuti di Lampada: a tutto schermo con lo zoom, invece di aprire il file in una scheda.
+    // Images in Lampada content: full screen with zoom, instead of opening the file in a tab.
     this.registerDomEvent(document, 'click', (evt) => {
       const img = zoomableImage(evt.target);
       if (!img) return;
@@ -2112,10 +2112,10 @@ class LampadaPlugin extends Plugin {
     this.register(() => this.hoverEl.remove());
   }
 
-  /** Riconosce un link biblico sotto il puntatore, in modalità lettura o in anteprima live. */
+  /** Recognizes a Bible link under the pointer, in reading mode or live preview. */
   detectBibleLink(target, forClick) {
     if (!(target instanceof HTMLElement) || !this.bible.validCodes) return null;
-    // Bibbia, testo delle pubblicazioni e pannello "approfondisci" gestiscono da sé i loro link.
+    // Bible, publication text and the "dig deeper" panel handle their own links.
     if (target.closest('.lmp-view, .lmp-hover-card, .modal-container, .lmp-lib-doc, .lmp-deep')) return null;
     const a = target.closest('a');
     if (a) {
@@ -2138,7 +2138,7 @@ class LampadaPlugin extends Plugin {
     const view = leaf && leaf.view;
     const cm = view && view.editor && view.editor.cm;
     if (!cm || !cm.posAtDOM) return null;
-    if (forClick && view.getState().source) return null; // sorgente pura: lascia modificare
+    if (forClick && view.getState().source) return null; // pure source: let it be edited
     let pos;
     try {
       pos = cm.posAtDOM(span);
@@ -2150,7 +2150,7 @@ class LampadaPlugin extends Plugin {
     const hit = this.bible.scanLine(line.text, false).find((h) => off >= h.start && off < h.end);
     if (!hit) return null;
     if (forClick) {
-      // Se il cursore è dentro il link, il markdown è visibile: l'utente lo sta modificando.
+      // If the cursor is inside the link, the markdown is visible: the user is editing it.
       const head = cm.state.selection.main.head;
       if (head >= line.from + hit.start && head <= line.from + hit.end) return null;
     }
@@ -2158,7 +2158,7 @@ class LampadaPlugin extends Plugin {
   }
 
   onDocPointer(evt) {
-    // Popup aperto col clic: si chiude toccando fuori.
+    // Popup opened with a click: closes by tapping outside.
     const pinned = this.hoverInfo && this.hoverInfo.pinned;
     if (evt.type === 'mousedown' && pinned && !this.hoverEl.contains(evt.target) && !this.hoverInfo.el.contains(evt.target)) this.hideHover(true);
     if (evt.button !== 0) return;
@@ -2167,7 +2167,7 @@ class LampadaPlugin extends Plugin {
     const mod = evt.metaKey || evt.ctrlKey;
     const set = this.settings.clickAction || 'reader';
     const action = mod ? (set === 'jwlibrary' ? 'reader' : 'jwlibrary') : set;
-    // Lasciamo fare a Obsidian quando il comportamento normale coincide con quello voluto.
+    // We let Obsidian handle it when the normal behavior matches the wanted one.
     if (action === 'jwlibrary' && (info.kind === 'jw' || (info.kind === 'wiki' && mod))) return;
     evt.preventDefault();
     evt.stopPropagation();
@@ -2263,7 +2263,7 @@ class LampadaPlugin extends Plugin {
       return;
     }
     view.editor.replaceSelection(this.fillTemplate(info));
-    new Notice(t('Inserted into {nota}', { nota: view.file ? view.file.basename : t('note') }));
+    new Notice(t('Inserted into {note}', { note: view.file ? view.file.basename : t('note') }));
   }
 }
 

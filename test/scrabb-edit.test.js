@@ -1,7 +1,7 @@
-// Finestra «Modifica» di SCRABB: legge il frontmatter e cambia solo i campi toccati.
+// SCRABB «Edit» window: reads the frontmatter and changes only the fields touched.
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const { ScrabbEditModal } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { ScrabbEditModal } = loadPlugin(process.argv[2])._test;
 
 const fm = {
   tipo: 'persona',
@@ -10,7 +10,7 @@ const fm = {
   corsia: 'Patriarchi',
   versetti: ['Genesi 39:2, 9', 'Genesi 45:4-8'],
   persone: ['[[Giacobbe]]'],
-  luoghi: [[['Egitto']]], // [[Egitto]] senza virgolette: YAML lo legge come lista annidata
+  luoghi: [[['Egitto']]], // [[Egitto]] without quotes: YAML reads it as a nested list
   perspicacia: '[[it_giuseppe_1200002515|Perspicacia · Giuseppe]]',
   oratore: 'Tizio',
   tags: ['scrabb/persona'],
@@ -50,8 +50,8 @@ m.v.extra[0].del = true;
 assert.strictEqual(m.toFm().esito, 'da imitare');
 assert.strictEqual(m.toFm().oratore, null);
 
-// «ca.» per ogni data: true = tutte e due (come prima), "inizio" o "fine" = solo quella.
-const { scrabbDate, scrabbApprox } = require('./fake-obsidian').carica(process.argv[2])._test;
+// «ca.» for each date: true = both (as before), "inizio" or "fine" = only that one.
+const { scrabbDate, scrabbApprox } = require('./fake-obsidian').loadPlugin(process.argv[2])._test;
 const d = (approssimata, anno, fine) => scrabbDate({ anno, fine, approx: scrabbApprox(approssimata) });
 assert.strictEqual(d(true, -647, -580), 'ca. 647–ca. 580 a.E.V.');
 assert.strictEqual(d('inizio', -647, -580), 'ca. 647–580 a.E.V.');

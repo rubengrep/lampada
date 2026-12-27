@@ -4,7 +4,7 @@ import { t, tLabel } from './i18n.js';
 import { categoryOf, norm } from './text.js';
 
 /* ------------------------------------------------------------------ */
-/* Modali                                                              */
+/* Modals                                                              */
 /* ------------------------------------------------------------------ */
 
 class GotoModal extends SuggestModal {
@@ -113,7 +113,7 @@ class SearchModal extends Modal {
       item.addEventListener('click', () => this.pick(ref));
     }
 
-    // Una domanda ("perché…?", frase lunga): prima di tutto la proposta di chiederla alla biblioteca.
+    // A question ("why…?", long sentence): first of all the proposal to ask the library.
     const question = /\?\s*$/.test(query) || /^(perch[eé]|come|cosa|che cosa|chi|quando|dove|quale|quali|quanto|in che modo|cosa dice|cosa insegna|why|how|what|who|when|where|which)\b/i.test(query.trim()) || q.split(/\s+/).length >= 5;
     if (question) this.askItem(query);
     this.searchOthers(q);
@@ -140,7 +140,7 @@ class SearchModal extends Modal {
     }
   }
 
-  /** "Chiedi alla biblioteca": l'AI cerca nelle pubblicazioni e risponde con le fonti. */
+  /** "Ask the library": the AI searches the publications and answers with the sources. */
   askItem(query) {
     const item = this.resultsEl.createDiv('lmp-search-item lmp-search-ask');
     item.createDiv({ cls: 'lmp-search-ref', text: t('Ask the library') });
@@ -151,7 +151,7 @@ class SearchModal extends Modal {
     });
   }
 
-  /** Paragrafi delle pubblicazioni che parlano dell'argomento (indice delle parole di Chiedi), sotto i titoli. */
+  /** Paragraphs of the publications that talk about the topic (Ask word index), under the titles. */
   searchParagraphs(query) {
     const ls = this.plugin.librarySearch;
     if (!ls || query.trim().length < 3) return;
@@ -175,7 +175,7 @@ class SearchModal extends Modal {
       .catch(() => null);
   }
 
-  /** Prima dei versetti: pubblicazioni, schede SCRABB e note che hanno la ricerca nel titolo (poche per gruppo). */
+  /** Before the verses: publications, SCRABB cards and notes that have the search in the title (few per group). */
   searchOthers(q) {
     const MAX = 6;
     const group = (title, items, render) => {
@@ -252,7 +252,7 @@ class SearchModal extends Modal {
   }
 }
 
-/** Scrivi "@gv 3:16" (o il prefisso scelto) per inserire un link o una citazione. */
+/** Type "@gv 3:16" (or the chosen prefix) to insert a link or a quote. */
 class RefSuggest extends EditorSuggest {
   constructor(plugin) {
     super(plugin.app);
@@ -282,7 +282,7 @@ class RefSuggest extends EditorSuggest {
         const verses = ref.verse ? this.bible.versesOf(ref) : [];
         text = verses.map((v) => (verses.length > 1 ? `${v} ` : '') + this.bible.verseText(data, v)).join(' ');
       } catch (e) {
-        /* capitolo non trovato */
+        /* chapter not found */
       }
       const items = [{ type: 'link', ref, text }];
       if (ref.verse) items.push({ type: 'quote', ref, text });
@@ -336,7 +336,7 @@ class RefSuggest extends EditorSuggest {
   }
 }
 
-/** Elenco dei riferimenti biblici presenti nella nota attiva, con il testo dei versetti. */
+/** List of the Bible references present in the active note, with the text of the verses. */
 class NoteRefsModal extends Modal {
   constructor(plugin, file, hits) {
     super(plugin.app);

@@ -1,13 +1,13 @@
-// Importazione e archivio dei backup JW Library (.jwlibrary).
-// Con il backup del vault (o JWL_BACKUP=percorso) prova anche la lettura vera del database.
+// Import and archive of JW Library backups (.jwlibrary).
+// With the vault's backup (or JWL_BACKUP=path) it also tests the real reading of the database.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { carica } = require('./fake-obsidian');
-const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, langOfMeps, mepsOf } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, langOfMeps, mepsOf } = loadPlugin(process.argv[2])._test;
 
-// Titolo lungo: all'importazione si taglia a 160 caratteri; se il taglio finisce con uno spazio, all'esportazione
-// il titolo intero del backup deve restare (prima veniva sostituito da quello tagliato).
+// Long title: on import it is cut to 160 characters; if the cut ends with a space, on export
+// the whole title from the backup must remain (before it was replaced by the cut one).
 {
   const long = 'Così Giuseppe fece stabilire suo padre e i suoi fratelli in Egitto e diede loro una proprietà nella parte migliore del paese, nel paese di Ràmses, proprio come il faraone aveva comandato.  12 E Giuseppe continuò';
   const md = jwlNoteBlock({ title: long, content: 'x', tags: [], guid: 'ABCDEF12-3456' });
@@ -18,9 +18,9 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
   assert.ok(!sameNoteTitle('Altro titolo', long));
 }
 
-// Nota scritta in Lampada su un paragrafo: l'esportazione ne legge documento, paragrafo e lingua dalla riga del link.
+// Note written in Lampada on a paragraph: the export reads document, paragraph and language from the link line.
 {
-  const { formatNoteBlock } = carica(process.argv[2])._test;
+  const { formatNoteBlock } = loadPlugin(process.argv[2])._test;
   const linkLine = '**Titolo** · [¶7 in JW Library](jwlibrary:///finder?docid=2023401&par=7&wtlocale=E) · [[w_x_2023401#^p7|¶7 nel vault]]';
   const [blk] = parseJwlBlocks(formatNoteBlock({ guid: 'ABCDEF12-3456', title: 'T', content: 'testo', tags: [], linkLine }));
   assert.deepStrictEqual(blk.doc, { doc: '2023401', par: 7, lang: 'E' });
@@ -30,7 +30,7 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
 }
 
 (async () => {
-  // zip → unzip restituisce gli stessi file
+  // zip → unzip returns the same files
   const files = [{ name: 'a.txt', data: new TextEncoder().encode('ciao '.repeat(200)) }, { name: 'b.bin', data: new Uint8Array([0, 1, 2, 255]) }];
   const zip = await zipFiles(files);
   const back = await unzipEntries(zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength));
@@ -38,14 +38,14 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
   assert.strictEqual(new TextDecoder().decode(back['a.txt']), 'ciao '.repeat(200));
   assert.deepStrictEqual([...back['b.bin']], [0, 1, 2, 255]);
 
-  // sql.js incluso in main.js: si carica senza rete
+  // sql.js included in main.js: loads without network
   const SQL = await new JwlImporter({}).loadSqlJs();
   assert.deepStrictEqual(new SQL.Database().exec('select 1+1')[0].values, [[2]]);
 
-  // Backup neutro rispetto alla lingua: ogni evidenziazione porta la sua (Location.MepsLanguage: 4 = I, 0 = E).
+  // Language-neutral backup: each highlight carries its own (Location.MepsLanguage: 4 = I, 0 = E).
   assert.deepStrictEqual([langOfMeps(4), langOfMeps(null), langOfMeps(0), langOfMeps(7)], [undefined, undefined, 'E', 'meps7']);
   assert.deepStrictEqual([mepsOf(undefined), mepsOf('E'), mepsOf('meps7')], [4, 0, 7]);
-  // Cartella principale in inglese (Bibbia inglese scaricata con le versioni di prima): lì niente `lang`, l'italiano ha 'I'.
+  // Main folder in English (English Bible downloaded with earlier versions): there no `lang`, Italian has 'I'.
   assert.deepStrictEqual([langOfMeps(0, 'E'), langOfMeps(4, 'E'), langOfMeps(null, 'E')], [undefined, 'I', undefined]);
   assert.deepStrictEqual([mepsOf(undefined, 'E'), mepsOf('I', 'E')], [0, 4]);
   {
@@ -61,7 +61,7 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
       INSERT INTO UserMark VALUES (1, 1, 1, 'bi'), (2, 2, 2, 'be'), (3, 1, 3, 'di'), (4, 3, 4, 'de');
       INSERT INTO BlockRange VALUES (2, 16, 0, 3, 1), (2, 16, 0, 2, 2), (1, 5, 0, 4, 3), (1, 5, 1, 6, 4);`);
     const bytes = d.export();
-    // Biblioteca italiana aperta senza quel documento: si salta solo l'evidenziazione italiana del documento.
+    // Italian library open without that document: only the document's Italian highlight is skipped.
     const p = buildJwlPlan(SQL, bytes, { validCode: () => true, hasDoc: () => false, lang: undefined });
     assert.deepStrictEqual(p.marks.map((m) => [m.id, m.lang]), [['bi', undefined], ['be', 'E']]);
     assert.deepStrictEqual(p.docMarks.map((m) => [m.id, m.lang, m.loc.lang]), [['de', 'E', 0]]);

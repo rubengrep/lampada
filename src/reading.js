@@ -5,18 +5,18 @@ import { quickDefinition } from './study.js';
 import { hasSelection, setBarsHidden } from './ui.js';
 
 /* ------------------------------------------------------------------ */
-/* Lettura "come un Kindle": pagine, piè di pagina, aspetto del testo   */
+/* Reading "like a Kindle": pages, footer, text appearance             */
 /* ------------------------------------------------------------------ */
 
-// ponytail: velocità di lettura fissa per i minuti che mancano; un'impostazione se mai servisse
+// ponytail: fixed reading speed for the minutes left; a setting if ever needed
 const WPM = 200;
-/** Larghezza massima del testo per i tre margini (px, come il vecchio max-width di 720). */
+/** Maximum text width for the three margins (px, like the old max-width of 720). */
 const MEASURES = { narrow: 860, normal: 720, wide: 600 };
 const READING_THEMES = ['paper', 'sepia', 'night'];
 
 /**
- * Piega dello schermo (iPhone Duo aperto a libro, altri pieghevoli): dove cade nel riquadro e quanto è larga.
- * Prima i segmenti del viewport (posizione esatta), poi la postura "folded" (piega al centro dello schermo).
+ * Screen fold (iPhone Duo opened like a book, other foldables): where it falls in the box and how wide it is.
+ * First the viewport segments (exact position), then the "folded" posture (fold at the center of the screen).
  */
 function foldIn(el) {
   const r = el.getBoundingClientRect();
@@ -36,11 +36,11 @@ function foldIn(el) {
 }
 
 /**
- * Pagine da libro e piè di pagina per il lettore della Bibbia e per i documenti della biblioteca.
- * In modalità "Pagine" il testo va in colonne CSS alte quanto il riquadro; si gira pagina spostando scrollLeft.
- * o.content(): il blocco del testo (null fuori dalla lettura); o.label(): nome nel piè di pagina;
- * o.edge(delta): oltre l'ultima o prima pagina (capitolo/documento accanto); o.settle(): lettura ferma, salva la posizione;
- * o.anchor(): l'elemento scelto (versetto o paragrafo con il pannello aperto) da tenere in vista quando si reimpagina.
+ * Book pages and footer for the Bible reader and for library documents.
+ * In "Pages" mode the text goes into CSS columns as tall as the box; you turn the page by moving scrollLeft.
+ * o.content(): the text block (null outside reading); o.label(): name in the footer;
+ * o.edge(delta): past the last or first page (adjacent chapter/document); o.settle(): reading still, save the position;
+ * o.anchor(): the chosen element (verse or paragraph with the panel open) to keep in view when repaginating.
  */
 class Pager {
   constructor(view, scroller, footParent, o) {
@@ -78,19 +78,19 @@ class Pager {
     const ro = new ResizeObserver(() => relayout());
     ro.observe(scroller);
     view.register(() => ro.disconnect());
-    // Piegare o aprire il telefono non cambia sempre le dimensioni: si ascolta la piega stessa.
+    // Folding or opening the phone does not always change the dimensions: we listen to the fold itself.
     const targets = [navigator.devicePosture, window.matchMedia('(horizontal-viewport-segments: 2)')].filter(Boolean);
     for (const t of targets) t.addEventListener('change', relayout);
     view.register(() => targets.forEach((t) => t.removeEventListener('change', relayout)));
   }
 
-  /** A pagine: scelto nel pannello Aa, oppure sempre (due pagine affiancate) con lo schermo piegato a libro. */
+  /** Paged: chosen in the Aa panel, or always (two pages side by side) with the screen folded like a book. */
   get on() {
     const mode = this.view.plugin.settings.pageMode;
     return !!this.o.content() && (mode === 'pages' || mode === 'spread' || !!foldIn(this.el));
   }
 
-  /** Il primo versetto o paragrafo che si vede: in alto scorrendo, sulla pagina aperta a pagine. */
+  /** The first visible verse or paragraph: at the top when scrolling, on the open page when paged. */
   anchorEl() {
     const c = this.o.content();
     if (!c) return null;
@@ -103,7 +103,7 @@ class Pager {
     return null;
   }
 
-  /** Numero di pagine. Un segnaposto dopo l'ultima fa sì che anche una pagina mezza vuota si apra intera. */
+  /** Number of pages. A placeholder after the last one makes even a half-empty page open whole. */
   pages() {
     const c = this.o.content();
     const n = c && this.on ? Math.max(1, Math.ceil((c.scrollWidth - 4) / this.W)) : 1;
@@ -132,12 +132,12 @@ class Pager {
     if (!this.on) return;
     const p = this.page + delta;
     if (p >= 0 && p < this.pages()) return this.goTo(p);
-    // Capitolo precedente: si arriva sulla sua ultima pagina.
+    // Previous chapter: you arrive on its last page.
     this.landing = delta < 0 ? Date.now() : 0;
     this.o.edge(delta);
   }
 
-  /** Impagina (o torna allo scorrimento) tenendo fermo il punto di lettura. */
+  /** Paginates (or goes back to scrolling) keeping the reading point fixed. */
   layout(anchor) {
     const c = this.o.content();
     const paged = this.on;
@@ -150,12 +150,12 @@ class Pager {
       const W = this.el.clientWidth || 1;
       const H = this.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const fold = foldIn(this.el);
-      // Due pagine: schermo largo, piega rilevata, o scelte a mano ("Due pagine": iPhone Duo piegato, dove la piega non si legge).
+      // Two pages: wide screen, fold detected, or chosen by hand ("Two pages": folded iPhone Duo, where the fold cannot be read).
       const n = fold || s.pageMode === 'spread' || W >= 1000 ? 2 : 1;
-      // Margine laterale: almeno un po' (30 con due pagine: lo spazio centrale scavalca la piega), di più se la riga verrebbe troppo lunga.
+      // Side margin: at least a little (30 with two pages: the central space clears the fold), more if the line would get too long.
       const pad = Math.max(Platform.isPhone && n === 1 ? 20 : 30, Math.round((W / n - (MEASURES[s.margins] || 720) + 52) / 2));
-      // Le colonne distano W/n: lo spazio tra le due pagine (gap) si centra sulla piega, abbastanza largo da scavalcarla.
-      // ponytail: le colonne CSS sono larghe uguali; con una piega lontana dal centro del riquadro resta un margine largo da un lato.
+      // Columns are W/n apart: the space between the two pages (gap) is centered on the fold, wide enough to clear it.
+      // ponytail: CSS columns are equally wide; with a fold far from the center of the box a wide margin remains on one side.
       let gap = 2 * pad;
       let left = pad;
       if (fold) {
@@ -179,12 +179,12 @@ class Pager {
       this.el.removeClass('is-folded');
       if (was && anchor) anchor.scrollIntoView({ block: 'start' });
     }
-    // Piè di pagina solo a pagine ("Pagina 3 di 7"); scorrendo quella riga va al testo.
+    // Footer only when paged ("Page 3 of 7"); when scrolling that line goes to the text.
     this.foot.toggle(!!c && paged);
     this.updateFoot();
   }
 
-  /** Dopo aver disegnato un nuovo capitolo o documento. */
+  /** After drawing a new chapter or document. */
   refresh() {
     const c = this.o.content();
     this.words = c ? (c.textContent.match(/\S+/g) || []).length : 0;
@@ -194,13 +194,13 @@ class Pager {
     this.layout(null);
     if (!this.on) return;
     if (land) this.goTo(this.pages() - 1);
-    // A pagine si legge a schermo pieno: le barre tornano toccando in alto o il piè di pagina.
+    // Paged mode reads full screen: the bars come back by tapping at the top or on the footer.
     if (Platform.isMobile && this.view.plugin.settings.autoHideBars !== false) setBarsHidden(this.view, true);
   }
 
-  /** Porta in vista un elemento: la sua pagina, oppure (scorrendo) in alto o al centro. */
+  /** Brings an element into view: its page, or (when scrolling) at the top or center. */
   reveal(el, block = 'start') {
-    // Dentro una sezione chiusa (Guida alle ricerche): prima si apre, poi si va lì.
+    // Inside a closed section (Research guide): first it opens, then we go there.
     let opened = false;
     for (let d = el.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) opened = d.open = true;
     if (opened && this.on) this.layout(null);
@@ -229,7 +229,7 @@ class Pager {
     this.foot.createSpan({ text: `${where} · ${p > 0.99 ? t('end') : min <= 1 ? t('less than 1 min') : `${min} min`}` });
   }
 
-  /** A pagine: tocco ai lati per girare, in alto (telefono e tablet) per le barre. */
+  /** Paged: tap on the sides to turn, at the top (phone and tablet) for the bars. */
   onTap(e) {
     if (!this.on || e.button) return;
     const t = e.target;
@@ -250,7 +250,7 @@ class Pager {
     this.turn(d);
   }
 
-  /** Rotella e trackpad: un gesto, una pagina. */
+  /** Wheel and trackpad: one gesture, one page. */
   onWheel(e) {
     if (!this.on || e.ctrlKey) return;
     e.preventDefault();
@@ -263,7 +263,7 @@ class Pager {
   }
 }
 
-/** Frecce ← → a pagine (non mentre si scrive in un campo). */
+/** ← → arrows when paged (not while typing in a field). */
 function pageKey(pager, delta) {
   const a = document.activeElement;
   if (!pager.on || a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement) return true;
@@ -271,7 +271,7 @@ function pageKey(pager, delta) {
   return false;
 }
 
-/** Tocco lungo su una parola: sopra la barra della selezione, la definizione breve (Glossario o Perspicacia). */
+/** Long press on a word: above the selection bar, the short definition (Glossary or Insight). */
 function showDefinition(view, el, text, open, placed) {
   const word = String(text || '').trim();
   const token = (view.defToken = (view.defToken || 0) + 1);
@@ -292,14 +292,14 @@ function showDefinition(view, el, text, open, placed) {
     .catch(() => null);
 }
 
-/** Barra della selezione: sotto il testo scelto; al tocco lontano dal menu di iOS (in fondo, o in colonna di lato se largo). */
+/** Selection bar: below the chosen text; on touch, away from the iOS menu (at the bottom, or in a side column if wide). */
 function placeSelBar(view) {
   const info = view.selInfo;
   const bar = view.selBar;
   if (!info || !bar) return;
   const root = view.contentEl.getBoundingClientRect();
-  // Schermo largo al tocco (iPhone Duo aperto, tablet): colonna sul bordo del testo, a metà altezza, a portata di pollice
-  // e lontana dal menu di iOS. Dal lato della colonna dei comandi (a sinistra se la striscia di sistema è a sinistra).
+  // Wide touch screen (open iPhone Duo, tablet): column on the text edge, at mid height, within thumb reach
+  // and away from the iOS menu. On the side of the control column (left if the system strip is on the left).
   const main = view.mainEl && view.mainEl.getBoundingClientRect();
   const side = Platform.isMobile && !!main && main.width >= 600;
   bar.toggleClass('is-side', side);
@@ -318,8 +318,8 @@ function placeSelBar(view) {
   left = Math.max(8, Math.min(left, root.width - w - 8));
   let top;
   if (Platform.isMobile) {
-    // Telefono e tablet (anche iPhone Duo aperto): il menu di iOS (Copia, Cerca info…) va sopra la selezione, o sotto se sopra non c'è posto, e copre
-    // qualsiasi cosa vicina. La barra sta in fondo, sopra il piè di pagina; in alto se la selezione arriva fin lì.
+    // Phone and tablet (open iPhone Duo too): the iOS menu (Copy, Look Up…) goes above the selection, or below if there is no room above, and covers
+    // anything nearby. The bar stays at the bottom, above the footer; at the top if the selection reaches that far.
     left = (root.width - w) / 2;
     const foot = view.contentEl.querySelector('.lmp-foot');
     const fr = foot && foot.offsetParent ? foot.getBoundingClientRect() : null;
@@ -327,7 +327,7 @@ function placeSelBar(view) {
     top = bottom - h - 10;
     if (info.rect.bottom - root.top > top - 8) top = 56;
   } else {
-    // Sotto la selezione (sopra se in fondo non c'è posto).
+    // Below the selection (above if there is no room at the bottom).
     top = info.rect.bottom - root.top + 10;
     if (top + h + 6 > root.height) top = info.rect.top - root.top - h - 10;
   }
@@ -335,7 +335,7 @@ function placeSelBar(view) {
   bar.style.top = `${Math.max(4, top)}px`;
 }
 
-/** Tocco su un'evidenziazione: il suo testo diventa la selezione, con la barra (colori, togli, nota…) come in JW Library®. */
+/** Tap on a highlight: its text becomes the selection, with the bar (colors, remove, note…) as in JW Library®. */
 function selectMark(root, mid) {
   const words = root.querySelectorAll(`.lmp-w[data-mid="${CSS.escape(mid)}"]`);
   if (!words.length) return;
@@ -347,14 +347,14 @@ function selectMark(root, mid) {
   sel.addRange(range);
 }
 
-/** Id dell'evidenziazione che coincide con le parole selezionate (els, nell'ordine del testo), o ''. */
+/** Id of the highlight that matches the selected words (els, in text order), or ''. */
 function selectedMark(root, els) {
   const mid = els.length ? els[0].dataset.mid : '';
   if (!mid || els[els.length - 1].dataset.mid !== mid) return '';
   return els.filter((e) => e.dataset.mid === mid).length === root.querySelectorAll(`.lmp-w[data-mid="${CSS.escape(mid)}"]`).length ? mid : '';
 }
 
-/** Barra della selezione su un'evidenziazione: segna il suo colore; il pulsante della nota apre quella che c'è già. */
+/** Selection bar on a highlight: marks its color; the note button opens the one that already exists. */
 function paintSelBar(view, mark, hasNote) {
   view.selBar.querySelectorAll('[data-color]').forEach((b) => {
     b.toggleClass('is-active', !!mark && b.dataset.color === mark.color);
@@ -364,7 +364,7 @@ function paintSelBar(view, mark, hasNote) {
   view.selNote.setAttr('aria-label', hasNote ? t('Open the note') : t('Note on the selected text'));
 }
 
-/** Pannello "Aa": carattere, dimensione, interlinea, margini, allineamento, tema e pagine, con anteprima dal vivo. */
+/** "Aa" panel: font, size, line spacing, margins, alignment, theme and pages, with live preview. */
 class ReadingModal extends Modal {
   constructor(plugin) {
     super(plugin.app);
@@ -413,7 +413,7 @@ class ReadingModal extends Modal {
     choice('Allineamento', 'justify', [[false, 'A sinistra'], [true, 'Giustificato']]);
     choice('Tema', 'readingTheme', [['auto', 'Come Obsidian'], ['paper', 'Carta', 'lmp-aa-sw-paper'], ['sepia', 'Seppia', 'lmp-aa-sw-sepia'], ['night', 'Notte', 'lmp-aa-sw-night']]);
     choice('Lettura', 'pageMode', [['scroll', 'Scorrimento'], ['pages', 'Pagine'], ['spread', 'Due pagine']]);
-    // Modi di vedere la Bibbia (prima erano in Altre opzioni): si accendono e si spengono con un tocco
+    // Ways of viewing the Bible (they used to be in More options): turned on and off with one tap
     const ui = this.plugin.ui;
     const views = () => this.plugin.views();
     const toggles = [

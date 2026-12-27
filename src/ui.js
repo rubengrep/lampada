@@ -8,13 +8,13 @@ import { JW_LANGS, compare, t, tLabel } from './i18n.js';
 import { BIBLE_LANGS } from './bible-epub.js';
 import { langRoot } from './constants.js';
 
-/** Obsidian 1.16 sul telefono con l'interfaccia nativa: intestazione, barra e menu sono di iOS/Android (classe sul body). */
+/** Obsidian 1.16 on phones with the native interface: header, bar and menu belong to iOS/Android (class on the body). */
 const nativeChrome = () => Platform.isPhone && document.body.hasClass('has-native-chrome');
 
 
 /**
- * Pannello di studio affiancato: si allarga o si stringe trascinando il bordo (doppio tocco: misura di prima).
- * La larghezza vale per Bibbia e Biblioteca (settings.paneWidth, px).
+ * Side-by-side study panel: it is widened or narrowed by dragging the edge (double tap: previous size).
+ * The width applies to Bible and Library (settings.paneWidth, px).
  */
 function paneResizer(view) {
   const { bodyEl, paneEl, plugin } = view;
@@ -50,19 +50,19 @@ function paneResizer(view) {
   });
 }
 
-/** C'è del testo selezionato (col dito o col mouse). */
+/** There is selected text (with a finger or with the mouse). */
 const hasSelection = () => {
   const s = window.getSelection();
   return !!(s && !s.isCollapsed && s.toString().trim());
 };
 
 /**
- * Telefono e tablet: scorrendo in giù le barre si chiudono, in su (o in cima) tornano.
- * Si collega alle viste Bibbia, Biblioteca e SCRABB; scroller è l'elemento che scorre.
+ * Phone and tablet: scrolling down the bars close, scrolling up (or at the top) they come back.
+ * It attaches to the Bible, Library and SCRABB views; scroller is the element that scrolls.
  */
 function autoHideBars(view, scroller) {
   if (!Platform.isMobile) return;
-  // Solo col dito sullo schermo: setBarsHidden corregge scrollTop, e su iOS farlo mentre la pagina scorre da sola la ferma.
+  // Only with a finger on the screen: setBarsHidden corrects scrollTop, and on iOS doing it while the page scrolls by itself stops it.
   let touching = false;
   view.registerDomEvent(scroller, 'touchstart', () => (touching = true), { passive: true });
   for (const ev of ['touchend', 'touchcancel']) view.registerDomEvent(scroller, ev, () => (touching = false), { passive: true });
@@ -71,8 +71,8 @@ function autoHideBars(view, scroller) {
     const top = scroller.scrollTop;
     const delta = top - (view.lastScrollTop || 0);
     view.lastScrollTop = top;
-    // In fondo iOS "rimbalza": quel piccolo ritorno in su non deve riaprire le barre.
-    // Trascinando le maniglie della selezione iOS scorre da solo: le barre che si aprono e chiudono facevano saltare il testo.
+    // At the bottom iOS "bounces": that small return upwards must not reopen the bars.
+    // Dragging the selection handles iOS scrolls by itself: the bars opening and closing made the text jump.
     if (!touching || hasSelection() || Math.abs(delta) < 6 || top + scroller.clientHeight >= scroller.scrollHeight - 2) return;
     setBarsHidden(view, delta > 0 && top > 80);
   }, { passive: true });
@@ -87,18 +87,18 @@ function setBarsHidden(view, hidden) {
   view.containerEl.toggleClass('lmp-bars-hidden', hidden);
   const tabs = view.containerEl.closest('.workspace-tabs');
   if (tabs) tabs.toggleClass('lmp-bars-hidden', hidden);
-  // anche la barra in basso di Obsidian sul telefono
+  // also Obsidian's bottom bar on phones
   document.body.toggleClass('lmp-immersive', hidden);
-  // Lettura concentrata: anche i pulsanti di Obsidian (barra in alto, schede, ricerca, "+") si nascondono come nelle note
-  // quando si scorre. ponytail: API interna (app.mobileNavbar, la usa l'editor di Obsidian); se cambia nome, niente.
+  // Focused reading: Obsidian's buttons too (top bar, tabs, search, "+") hide as in notes
+  // when you scroll. ponytail: internal API (app.mobileNavbar, used by Obsidian's editor); if it is renamed, nothing.
   const nav = view.app.mobileNavbar;
   try {
     if (nav && Platform.isPhone) hidden ? nav.hideNavigation() : nav.restoreNavigation();
   } catch (e) {
-    /* versione di Obsidian senza queste funzioni */
+    /* version of Obsidian without these functions */
   }
-  // Le barre in alto si chiudono senza animazione e il testo resta fermo: l'area che scorre si allunga verso l'alto, si
-  // toglie lo stesso tratto da scrollTop. Senza, il testo saltava su di colpo (sembrava scorrere più veloce del dito).
+  // The top bars close without animation and the text stays still: the scrolling area stretches upwards, the
+  // same stretch is removed from scrollTop. Without this, the text suddenly jumped up (it seemed to scroll faster than the finger).
   if (y0 == null) return;
   const dy = y0 - sc.getBoundingClientRect().top;
   if (dy) {
@@ -107,12 +107,12 @@ function setBarsHidden(view, hidden) {
   }
 }
 
-/** Chiave di un segnalibro: versetto della Bibbia o paragrafo di una pubblicazione. */
+/** Key of a bookmark: Bible verse or paragraph of a publication. */
 function bookmarkKey(b) {
   return b.doc ? `d:${b.doc}:${b.par || 0}` : `${b.book}:${b.chapter}:${b.verse}`;
 }
 
-/** Le aree del plugin, nello stesso ordine ovunque (con la vista unica sono le sezioni del guscio). Nomi in italiano: t(nome) dove si mostrano. */
+/** The areas of the plugin, in the same order everywhere (with the single view they are the sections of the shell). Names in Italian: t(name) where shown. */
 const AREAS = [
   ['home', 'sun', 'Oggi', (p) => p.openToday()],
   ['bible', 'book-open', 'Bibbia', (p) => p.openReader()],
@@ -122,8 +122,8 @@ const AREAS = [
 ];
 
 /**
- * Tasti di una vista ([tasto, funzione]…). Da sola ha il suo Scope; dentro il guscio è il guscio a passarglieli
- * quando la sezione si vede.
+ * Keys of a view ([key, function]…). On its own it has its own Scope; inside the shell it is the shell that passes them to it
+ * when the section is visible.
  */
 function viewKeys(view, keys) {
   view.keyHandlers = keys;
@@ -132,7 +132,7 @@ function viewKeys(view, keys) {
   for (const [k, fn] of keys) view.scope.register([], k, fn);
 }
 
-/** Pulsante della modalità app (nasconde l'interfaccia di Obsidian intorno al guscio). */
+/** App mode button (hides Obsidian's interface around the shell). */
 function addAppToggle(parent, plugin, cls = 'lmp-tb-btn clickable-icon') {
   const b = parent.createEl('button', { cls: `${cls} lmp-app-toggle`, attr: { 'aria-label': t('App mode (hides Obsidian)') } });
   setIcon(b, plugin.ui.appMode ? 'minimize-2' : 'maximize-2');
@@ -141,10 +141,10 @@ function addAppToggle(parent, plugin, cls = 'lmp-tb-btn clickable-icon') {
   return b;
 }
 
-/** Selettore "Bibbia | Biblioteca | SCRABB" nelle barre: un'altra voce apre quella vista, quella attiva torna alla sua home. */
+/** "Bible | Library | SCRABB" selector in the bars: another item opens that view, the active one goes back to its home. */
 function addViewSwitch(tb, plugin, current, goHome, shell) {
-  // Sul tablet e sul telefono un tocco qui (vicino al bordo sinistro) apriva la barra laterale di Obsidian come uno swipe:
-  // data-ignore-swipe è il segnale con cui Obsidian salta il gesto (lo usa anche lui per cursori e maniglie).
+  // On tablet and phone a tap here (near the left edge) opened Obsidian's sidebar like a swipe:
+  // data-ignore-swipe is the signal with which Obsidian skips the gesture (it uses it too for sliders and handles).
   tb.dataset.ignoreSwipe = 'true';
   const sw = tb.createDiv({ cls: 'lmp-switch', attr: { role: 'group', 'aria-label': t('Bible, Library or SCRABB') } });
   for (const [id, icon, name, open] of AREAS) {
@@ -155,11 +155,11 @@ function addViewSwitch(tb, plugin, current, goHome, shell) {
     b.createSpan({ cls: 'lmp-switch-label', text });
     b.addEventListener('click', on ? goHome : () => open(plugin));
   }
-  // Con il guscio stretto lo stesso pulsante è nelle linguette in basso (il CSS nasconde questo).
+  // With the narrow shell the same button is in the bottom tabs (the CSS hides this one).
   if (shell) addAppToggle(tb, plugin);
 }
 
-/** Sul telefono (barra nascosta): una sola azione "Vai a…" con lo stesso elenco del selettore. */
+/** On phones (bar hidden): a single "Go to…" action with the same list as the selector. */
 function addGoToAction(view, current, goHome) {
   view.addAction('compass', t('Go to…'), (evt) => {
     const menu = new Menu();
@@ -172,7 +172,7 @@ function addGoToAction(view, current, goHome) {
   });
 }
 
-/** Finestra dei segnalibri (con il segnalibro dove sei) o dei recenti; kind: 'bookmarks' | 'recent' | '' (tutti e due). */
+/** Bookmarks window (with the bookmark where you are) or recent window; kind: 'bookmarks' | 'recent' | '' (both). */
 class PlacesModal extends Modal {
   constructor(plugin, here, kind = '') {
     super(plugin.app);
@@ -203,7 +203,7 @@ class PlacesModal extends Modal {
   }
 }
 
-/** "Citato in": le pubblicazioni che citano il versetto, raggruppate per tipo (Bibbia e biblioteca). */
+/** "Citato in": the publications that cite the verse, grouped by type (Bible and library). */
 async function renderCitedIn(plugin, el, md, sourcePath, comp) {
   const app = plugin.app;
   const pubs = await plugin.bible.docPublications();
@@ -243,7 +243,7 @@ async function renderCitedIn(plugin, el, md, sourcePath, comp) {
       rendered = true;
       await renderMd(app, items.map((x) => x.line).join('\n'), body, sourcePath, comp);
       const lis = [...body.querySelectorAll(':scope > ul > li')];
-      // Da quale pubblicazione viene (se nel gruppo ce n'è più d'una): "Torre di Guardia · 1° marzo 2010", "Gesù: la via…"
+      // Which publication it comes from (if the group has more than one): "Torre di Guardia · 1° marzo 2010", "Gesù: la via…"
       const many = new Set(items.map((x) => x.pub)).size > 1;
       if (many) lis.forEach((li, i) => items[i] && items[i].pub && li.prepend(createDiv({ cls: 'lmp-cite-src', text: items[i].pub })));
       if (lis.length > SHOW + 3) {
@@ -265,8 +265,8 @@ async function renderCitedIn(plugin, el, md, sourcePath, comp) {
 }
 
 /**
- * "Nelle mie note": una riga per nota (le più recenti prima, 3 e poi "Mostra tutte") con le righe che citano il versetto.
- * cites = voci di noteIndex.lookup ({ path, line, snippet }); openAt(file, line, evt). Usata da Bibbia e Biblioteca.
+ * "In my notes": one row per note (most recent first, 3 and then "Show all") with the lines that cite the verse.
+ * cites = entries of noteIndex.lookup ({ path, line, snippet }); openAt(file, line, evt). Used by Bible and Library.
  */
 function renderNoteCites(plugin, sec, cites, openAt) {
   const byPath = new Map();
@@ -300,7 +300,7 @@ function renderNoteCites(plugin, sec, cites, openAt) {
   }
 }
 
-/** Paragrafi citati da un link (#^pN); senza ¶ nel link, tutti quelli della stessa riga dell'elenco. */
+/** Paragraphs cited by a link (#^pN); without ¶ in the link, all those on the same line of the list. */
 function citedPars(a, linktext) {
   const parOf = (s) => +((/#\^p(\d+)$/.exec(s || '') || [])[1] || 0);
   const one = parOf(linktext);
@@ -310,9 +310,9 @@ function citedPars(a, linktext) {
 }
 
 /**
- * Anteprima di una pubblicazione citata: titolo, i paragrafi citati (senza, l'inizio), «Continua a leggere» per i successivi
- * e i pulsanti per aprirla qui o in una nuova scheda di Lampada. Toccando un paragrafo si apre lì. Scrive in el; open(par) la
- * apre qui, close() chiude il popup, grown() dopo che si è allungato. Popup della Bibbia e finestra della Biblioteca.
+ * Preview of a cited publication: title, the cited paragraphs (without them, the beginning), «Continue reading» for the following ones
+ * and the buttons to open it here or in a new Lampada tab. Tapping a paragraph opens it there. Writes into el; open(par)
+ * opens it here, close() closes the popup, grown() after it has got longer. Bible popup and Library window.
  */
 async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = () => {}, grown = () => {} } = {}) {
   const STEP = 5;
@@ -327,7 +327,7 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = 
   }
   if (cited.pars.length) pars = cited.pars;
   const all = await plugin.library.docPars(d);
-  // prima i citati, poi il documento da lì in avanti
+  // first the cited ones, then the document from there onwards
   const queue = [...pars, ...all.slice(all.indexOf(pars[pars.length - 1]) + 1).filter((p) => !pars.includes(p))];
   const list = el.createDiv('lmp-cite-pop-list');
   const row = async (p) => {
@@ -365,7 +365,7 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = '', close = 
   bar.createEl('button', { cls: 'mod-cta', text: t('Open here') }).addEventListener('click', () => open(pars[0]));
 }
 
-/** La stessa anteprima in una finestra (Biblioteca, dove non c'è il popup della Bibbia). */
+/** The same preview in a window (Library, where there is no Bible popup). */
 class CitePreviewModal extends Modal {
   constructor(plugin, d, pars, open, label = '') {
     super(plugin.app);
@@ -384,7 +384,7 @@ class CitePreviewModal extends Modal {
   }
 }
 
-/** In quella lingua c'è già il file indice (index/<nome>.json) di una di queste pubblicazioni? */
+/** In that language, is there already the index file (index/<nome>.json) of one of these publications? */
 async function hasInLang(plugin, code, names) {
   const root = normalizePath(langRoot(plugin.settings, code));
   const pre = root && root !== '/' ? `${root}/index/` : 'index/';
@@ -395,12 +395,12 @@ const hasBibleIn = (plugin, code) => hasInLang(plugin, code, ['nwtsty', 'nwt']);
 const langName = (code) => (BIBLE_LANGS.find(([c]) => c === code) || [code, code])[1];
 
 /**
- * Lingua delle pubblicazioni: un pulsantino "IT" che apre un menu con le lingue. Ogni lingua è una biblioteca a parte
- * (plugin.setPubLang); quella senza Bibbia si apre sul pannello per scaricarla. onClick: un menu diverso (es. della pubblicazione).
+ * Publication language: a small "IT" button that opens a menu with the languages. Each language is a separate library
+ * (plugin.setPubLang); one without a Bible opens on the panel to download it. onClick: a different menu (e.g. of the publication).
  */
 function pubLangButton(plugin, parent, onClick) {
   const cur = plugin.settings.bibleLang || 'I';
-  const b = parent.createEl('button', { cls: 'lmp-lang-btn', attr: { 'aria-label': t('Publication language: {lingua}', { lingua: langName(cur) }) } });
+  const b = parent.createEl('button', { cls: 'lmp-lang-btn', attr: { 'aria-label': t('Publication language: {language}', { language: langName(cur) }) } });
   setIcon(b.createSpan('lmp-lang-btn-icon'), 'languages');
   b.createSpan({ text: (JW_LANGS[cur] || cur).toUpperCase() });
   if (onClick) {
@@ -415,16 +415,16 @@ function pubLangButton(plugin, parent, onClick) {
   return b;
 }
 
-/** Voci del menu per cambiare la lingua delle pubblicazioni (quelle senza Bibbia: "da scaricare"). */
+/** Menu items to change the publication language (those without a Bible: "not downloaded"). */
 async function pubLangItems(plugin, menu) {
   const cur = plugin.settings.bibleLang || 'I';
   const ready = await Promise.all(BIBLE_LANGS.map(([code]) => (code === cur ? true : hasBibleIn(plugin, code))));
   BIBLE_LANGS.forEach(([code, name], i) =>
-    menu.addItem((it) => it.setTitle(ready[i] ? name : t('{lingua} · not downloaded', { lingua: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)))
+    menu.addItem((it) => it.setTitle(ready[i] ? name : t('{language} · not downloaded', { language: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)))
   );
 }
 
-/** Immagini dei contenuti di Lampada (studio, documenti, programma, schede): un tocco le apre a tutto schermo. */
+/** Images of Lampada's content (study, documents, program, cards): a tap opens them full screen. */
 const ZOOMABLE = '.lmp-figure, .lmp-week-figure, .lmp-md, .lmp-lib-doc-body, .scrabb-md';
 function zoomableImage(target) {
   const img = target instanceof HTMLImageElement ? target : null;
@@ -433,8 +433,8 @@ function zoomableImage(target) {
 }
 
 /**
- * Didascalia (quella stampata: figcaption o .lmp-img-caption) e descrizione (testo alternativo: .lmp-img-alt o alt)
- * di un'immagine nella pagina. Il nome del file che Obsidian mette come alt non conta.
+ * Caption (the printed one: figcaption or .lmp-img-caption) and description (alternative text: .lmp-img-alt or alt)
+ * of an image in the page. The file name that Obsidian puts as alt does not count.
  */
 function imageTexts(img) {
   let caption = '', alt = '';
@@ -455,8 +455,8 @@ function imageTexts(img) {
 }
 
 /**
- * Immagine a tutto schermo. Ingrandire: pizzico, doppio tocco (o doppio clic), rotella; trascinare: spostare.
- * Chiudere: ✕, Esc, tocco fuori dall'immagine quando non è ingrandita.
+ * Full-screen image. Zoom in: pinch, double tap (or double click), wheel; drag: move.
+ * Close: ✕, Esc, tap outside the image when not zoomed.
  */
 function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
   const bg = document.body.createDiv('lmp-imgview');
@@ -473,7 +473,7 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
     img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
     bg.toggleClass('is-zoomed', s > 1);
   };
-  // Ingrandisce di f tenendo fermo il punto (cx, cy) dello schermo.
+  // Zooms by f keeping the screen point (cx, cy) fixed.
   const zoomAt = (f, cx, cy) => {
     const r = bg.getBoundingClientRect();
     const ox = cx - r.left - r.width / 2, oy = cy - r.top - r.height / 2;
@@ -505,7 +505,7 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
   };
   bg.addEventListener('pointerdown', (e) => {
     if (e.target === closeBtn || closeBtn.contains(e.target)) return;
-    try { bg.setPointerCapture(e.pointerId); } catch { /* puntatore già sparito */ }
+    try { bg.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 1) { moved = false; downAt = Date.now(); onImg = e.target === img; }
     if (pts.size === 2) pinch = two();
@@ -541,7 +541,7 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
       if (s > 1) { s = 1; x = y = 0; apply(); } else zoomAt(2.5, e.clientX, e.clientY);
     } else {
       lastTap = now;
-      // Tocco singolo fuori dall'immagine, non ingrandita: chiude (dopo l'attesa del doppio tocco).
+      // Single tap outside the image, not zoomed: closes (after waiting for a double tap).
       if (!onImg && s === 1) window.setTimeout(() => lastTap === now && close(), 300);
     }
   };
@@ -552,9 +552,9 @@ function openImageViewer(app, src, { caption = '', alt = '' } = {}) {
 
 
 /**
- * Modulo per scrivere o modificare una nota come in JW Library® (titolo, testo, etichette), per i versetti e per i
- * paragrafi delle pubblicazioni. L'evidenziazione collegata è initial.mark (si sceglie toccandola nel testo).
- * onSave(nota) la scrive; un errore lascia il modulo aperto.
+ * Form to write or edit a note as in JW Library® (title, text, tags), for verses and for
+ * paragraphs of the publications. The linked highlight is initial.mark (chosen by tapping it in the text).
+ * onSave(note) writes it; an error leaves the form open.
  */
 async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete, before }) {
   await plugin.loadTagNames();
@@ -610,7 +610,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   drawChips();
 
   const buttons = form.createDiv('lmp-note-form-buttons');
-  // Nota già salvata: Elimina, con un secondo tocco di conferma (niente finestra: va bene anche sul telefono)
+  // Note already saved: Delete, with a second confirmation tap (no window: fine on phones too)
   if (initial.guid && onDelete) {
     const del = buttons.createEl('button', { cls: 'mod-warning lmp-note-delete', text: t('Delete') });
     let armed = 0;
@@ -629,7 +629,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
         await onDelete(initial);
       } catch (e) {
         console.error('[lampada] eliminazione della nota non riuscita', e);
-        new Notice(t('Note not deleted: {errore}', { errore: e.message }));
+        new Notice(t('Note not deleted: {error}', { error: e.message }));
         del.disabled = false;
       }
     });
@@ -657,7 +657,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
       });
     } catch (e) {
       console.error('[lampada] salvataggio della nota non riuscito', e);
-      new Notice(t('Note not saved: {errore}', { errore: e.message }));
+      new Notice(t('Note not saved: {error}', { error: e.message }));
       save.disabled = false;
     }
   });

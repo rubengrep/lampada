@@ -5,7 +5,7 @@ import { fileAt, folderFiles, readFile, scanHidden, setTemp, subfolders } from '
 import { cleanSnippet, stripFrontmatter, verseCode } from './text.js';
 
 /* ------------------------------------------------------------------ */
-/* Biblioteca: tutte le pubblicazioni di JWSTUDY, in stile JW Library  */
+/* Library: all the JWSTUDY publications, in JW Library® style         */
 /* ------------------------------------------------------------------ */
 
 const LIB_VIEW_TYPE = 'lampada-biblioteca';
@@ -30,7 +30,7 @@ const LIB_CATEGORIES = [
   ['altre', 'Altre pubblicazioni'],
 ];
 
-// Gruppi di "Citato in" nel pannello di studio, in quest'ordine.
+// "Citato in" groups in the study pane, in this order.
 const CITE_CATEGORIES = [
   ['torre-di-guardia', 'La Torre di Guardia'],
   ['svegliatevi', 'Svegliatevi!'],
@@ -53,7 +53,7 @@ const CITE_CATEGORIES = [
 ];
 const CITE_PERIODICALS = new Set(['torre-di-guardia', 'svegliatevi', 'guida-per-ladunanza', 'ministero-del-regno', 'annuari']);
 
-// "**CAPITOLO 23**", "**CANTICO 4**", "**LEZIONE 05**"… nelle prime righe del documento (parole di ogni lingua: content-languages.js)
+// "**CAPITOLO 23**", "**CANTICO 4**", "**LEZIONE 05**"… in the first lines of the document (words of each language: content-languages.js)
 const DOC_LABEL_RE = new RegExp(`^\\s*(?:\\*\\*|#+\\s*)?(${LABEL_WORDS})[\\s\\u00a0]+(\\d{1,3}|[A-Z])(?:\\*\\*)?\\s*(?:\\^[\\w-]+)?\\s*$`, 'i');
 
 function findDocLabel(body) {
@@ -63,8 +63,8 @@ function findDocLabel(body) {
     if (!lines[i].trim()) continue;
     seen++;
     const m = DOC_LABEL_RE.exec(lines[i]);
-    const k = m && LABEL_KIND[m[1].toLowerCase()]; // in italiano (chiave), si traduce dove si mostra
-    if (m && !/^\d+$/.test(m[2]) && k !== 'appendice') continue; // lettere solo per le appendici
+    const k = m && LABEL_KIND[m[1].toLowerCase()]; // in Italian (key), translated where it is shown
+    if (m && !/^\d+$/.test(m[2]) && k !== 'appendice') continue; // letters only for appendices
     if (m) {
       return { kind: k.charAt(0).toUpperCase() + k.slice(1), num: /^\d+$/.test(m[2]) ? +m[2] : m[2].toUpperCase(), line: i }; // «Appendice A»
     }
@@ -73,8 +73,8 @@ function findDocLabel(body) {
 }
 
 /**
- * Sigla della pubblicazione come nei rimandi tra le pubblicazioni: "w23.01" (mensile), "w12 1/3" (quindicinale; in inglese "w12 3/1"),
- * per i libri solo la sigla ("lfb"). Vuota per i video.
+ * Publication code as in the cross-references between publications: "w23.01" (monthly), "w12 1/3" (semimonthly; in English "w12 3/1"),
+ * for books only the code ("lfb"). Empty for videos.
  */
 function pubRef(symbol, issue, dates) {
   if (!symbol || symbol === 'video') return '';
@@ -86,9 +86,9 @@ function pubRef(symbol, issue, dates) {
 }
 
 /**
- * Pagina stampata del paragrafo pid: pages = [[pid, pagina], ...] (solo i cambi), order = i pid nell'ordine del testo
- * (non sempre crescenti: le didascalie hanno numeri più alti). Prima del primo cambio (es. «ARTICOLO DI STUDIO», messo
- * in cima): la prima pagina. null se non si sa.
+ * Printed page of paragraph pid: pages = [[pid, page], ...] (changes only), order = the pids in text order
+ * (not always increasing: captions have higher numbers). Before the first change (e.g. «ARTICOLO DI STUDIO», put
+ * at the top): the first page. null if unknown.
  */
 function pageAt(pages, pid, order) {
   if (!pages || !pages.length) return null;
@@ -102,7 +102,7 @@ function pageAt(pages, pid, order) {
 }
 
 const MONTHS = SHEETS.it.months;
-/** "19540801" → "1° agosto 1954", "201808" → "agosto 2018" (in inglese "August 1, 1954", "August 2018") */
+/** "19540801" → "1° agosto 1954", "201808" → "agosto 2018" (in English "August 1, 1954", "August 2018") */
 function issueLabel(key) {
   const m = /^(\d{4})(\d{2})(\d{2})?$/.exec(key || '');
   if (!m) return key;
@@ -117,10 +117,10 @@ function issueLabel(key) {
 }
 
 /**
- * Scrittura del giorno nel testo di un mese di «Esaminiamo le Scritture ogni giorno»: un titolo "## …" per giorno
- * (es. "## Giovedì 10 dicembre", "## Thursday, December 10"), poi la scrittura e il commento.
- * day: numero del giorno; month: nome del mese, minuscolo, nella lingua della pubblicazione.
- * → { title, theme, codes, text, pid } (codes: codici LLCCCVVV del versetto della scrittura) o null.
+ * Daily text in the text of a month of «Esaminiamo le Scritture ogni giorno»: one "## …" heading per day
+ * (e.g. "## Giovedì 10 dicembre", "## Thursday, December 10"), then the scripture and the comment.
+ * day: day number; month: month name, lowercase, in the publication's language.
+ * → { title, theme, codes, text, pid } (codes: LLCCCVVV codes of the scripture verse) or null.
  */
 function dayTextIn(md, day, month) {
   const lines = md.split('\n');
@@ -142,7 +142,7 @@ function dayTextIn(md, day, month) {
   };
 }
 
-/** C'è la pubblicazione (o il numero) vera, non solo paragrafi citati da altre (extract: true). */
+/** The real publication (or issue) is there, not just paragraphs cited by others (extract: true). */
 const hasOwnDocs = (docs) => docs.some((d) => !d.extract);
 
 const issueOf = (d) => {
@@ -152,17 +152,17 @@ const issueOf = (d) => {
 
 class LibraryData {
   /**
-   * Scrittura del giorno dalla pubblicazione dell'anno (es26…). undefined = l'opuscolo dell'anno non c'è;
-   * null = c'è ma non trovo il giorno. locale: lingua delle pubblicazioni (contentLang), per il nome del mese.
+   * Daily text from the year's publication (es26…). undefined = the year's booklet is not there;
+   * null = it is there but I can't find the day. locale: publication language (contentLang), for the month name.
    */
   async dailyText(date, locale) {
     await this.ensureLoaded();
-    // Dall'EPUB il simbolo ha l'anno (es26); da altre fonti può essere solo "es": allora l'anno è nel titolo.
+    // From the EPUB the symbol has the year (es26); from other sources it may be just "es": then the year is in the title.
     const year = String(date.getFullYear());
     const pub = this.bySym.get(`es${year.slice(2)}`) || [...this.bySym.values()].find((p) => /^es\d*$/i.test(p.symbol) && String(p.title).includes(year));
     if (!pub) return undefined;
     const month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date).toLowerCase();
-    // Prima il documento del mese (titolo "Dicembre"), poi gli altri.
+    // First the month's document (title "Dicembre"), then the others.
     const docs = [...pub.docs].sort((a, b) => (b.title.toLowerCase() === month) - (a.title.toLowerCase() === month));
     for (const d of docs) {
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
@@ -172,14 +172,14 @@ class LibraryData {
     return null;
   }
 
-  /** Articolo di studio della Torre di Guardia per settimana: lunedì → documento della biblioteca. */
+  /** Watchtower study article by week: Monday → library document. */
   async studyArticles() {
     if (this.weeks) return this.weeks;
-    await this.ensureLoaded(); // prima del caricamento non ci sono numeri: niente elenco vuoto tenuto per sempre
+    await this.ensureLoaded(); // before loading there are no issues: no empty list kept forever
     if (this.weeks) return this.weeks;
     const weeks = new Map();
-    // Dall'indice di ogni numero: "### Articolo di studio 2-8 novembre 2026" (in inglese "### Study article for
-    // November 2-8, 2026", nel documento "Table of Contents") e il link subito sotto.
+    // From the table of contents of each issue: "### Articolo di studio 2-8 novembre 2026" (in English "### Study article for
+    // November 2-8, 2026", in the document "Table of Contents") and the link right below.
     for (const d of this.bySym.get('w')?.docs || []) {
       if (!CONTENTS_TITLES.has(d.title)) continue;
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
@@ -197,19 +197,19 @@ class LibraryData {
     return weeks;
   }
 
-  /** Paragrafi del rimando che ci sono davvero nel documento d (vedi citedParsIn). */
+  /** Paragraphs of the cross-reference that really are in document d (see citedParsIn). */
   async citedIn(d, pars, label) {
     const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     return citedParsIn(f ? await readFile(this.app, f) : '', pars, label);
   }
 
-  /** Paragrafi (^pN) del documento, nell'ordine del testo, senza i campi delle risposte. */
+  /** Paragraphs (^pN) of the document, in text order, without the answer fields. */
   async docPars(d) {
     const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     return docParList(f ? await readFile(this.app, f).catch(() => '') : '');
   }
 
-  /** exact: vedi docParagraphText. */
+  /** exact: see docParagraphText. */
   async paragraphText(d, par, exact) {
     const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
     if (!f) return '';
@@ -256,11 +256,11 @@ class LibraryData {
       const docs = Object.entries(idx.docs)
         .filter(([, d]) => d && d.rel && d.title)
         .map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, ...(idx.source === 'epub' && { epub: true }), ...(d.extractedFrom && { extract: true }), ...(Array.isArray(d.pages) && d.pages.length && { pages: d.pages }) }));
-      // Indici con lo stesso simbolo (w.json dell'esportatore e w.wol.json dei documenti scaricati): una sola
-      // pubblicazione; se un documento è in tutti e due vale quello dell'esportatore.
+      // Indexes with the same symbol (the exporter's w.json and the downloaded documents' w.wol.json): a single
+      // publication; if a document is in both, the exporter's one wins.
       const same = pubs.find((p) => p.symbol === symbol);
       if (same) {
-        const fromWol = name.endsWith('.wol.json'); // documenti scaricati
+        const fromWol = name.endsWith('.wol.json'); // downloaded documents
         const ids = new Set((fromWol ? same.docs : docs).map((d) => d.id));
         if (fromWol) same.docs.push(...docs.filter((d) => !ids.has(d.id)));
         else same.docs = [...docs, ...same.docs.filter((d) => !ids.has(d.id))];
@@ -269,7 +269,7 @@ class LibraryData {
       }
       pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: /^yb\d*$/.test(symbol) && (idx.category || 'altre') === 'altre' ? 'annuari' : idx.category || 'altre', folder: idx.folder || symbol, year: idx.year, toc: idx.toc, docs, prefix });
     }
-    // Periodici: documenti raggruppati per numero (cartella …/AAAAMMGG/)
+    // Periodicals: documents grouped by issue (folder …/AAAAMMGG/)
     const byDocId = new Map();
     const byFile = new Map();
     for (const pub of pubs) {
@@ -290,7 +290,7 @@ class LibraryData {
         if (d.file) byFile.set(d.file, d);
       }
     }
-    // Stesso titolo (es. due edizioni di Pascete): si distinguono con l'anno, se è diverso, se no col simbolo.
+    // Same title (e.g. two editions of Pascete): they are told apart by the year, if different, otherwise by the symbol.
     const sameTitle = new Map();
     for (const p of pubs) sameTitle.set(p.title, [...(sameTitle.get(p.title) || []), p]);
     for (const list of sameTitle.values()) {
@@ -299,19 +299,19 @@ class LibraryData {
       for (const p of list) p.title += ` (${years.size === list.length ? p.year : p.symbol})`;
     }
     pubs.sort((x, y) => compare(x.title, y.title));
-    // Mappe nuove a ogni caricamento: cambiando lingua non restano i documenti dell'altra.
+    // New maps at each load: when changing language the other one's documents don't remain.
     this.byDocId = byDocId;
     this.byFile = byFile;
     this.pubs = pubs;
     this.weeks = null;
     this.bySym = new Map(pubs.map((p) => [p.symbol, p]));
-    if (this.temp && this.temp.prefix !== prefix) this.closeTemp(); // un'altra lingua
+    if (this.temp && this.temp.prefix !== prefix) this.closeTemp(); // another language
 
-    // Copertine delle pubblicazioni: .lampada/data/covers/<simbolo>.jpg
+    // Publication covers: .lampada/data/covers/<symbol>.jpg
     this.symCovers = new Map();
     await scanHidden(this.app, this.coversFolder);
     for (const file of folderFiles(this.app, this.coversFolder)) if (/\.(jpe?g|png|webp)$/i.test(file.name || '')) this.symCovers.set(file.name.replace(/\.[^.]+$/, ''), file);
-    // Copertine dei documenti esportati: _media/<simbolo>/<docId>_..._cvr.jpg
+    // Covers of the exported documents: _media/<symbol>/<docId>_..._cvr.jpg
     this.covers = new Map();
     for (const dir of subfolders(this.app, `${prefix}_media`)) {
       for (const file of folderFiles(this.app, dir)) {
@@ -323,11 +323,11 @@ class LibraryData {
   }
 
   /**
-   * Apre una pubblicazione senza salvarla (hook readPub): { symbol, title, category, toc, docs, others, files, cover }.
-   * docs come in un indice ({ id: { file, rel, title, pages } }); others: documenti di altre pubblicazioni che cita
-   * ({ simbolo: { title, category, docs } }); files: [[percorso relativo, Uint8Array]]; cover: Uint8Array.
-   * Non entra in this.pubs: niente ricerca, elenchi, numeri nuovi. Si trova con pubOf e dagli id dei documenti.
-   * ponytail: una alla volta, la prossima prende il suo posto; se ne servono di più, una Map con un limite di memoria.
+   * Opens a publication without saving it (readPub hook): { symbol, title, category, toc, docs, others, files, cover }.
+   * docs as in an index ({ id: { file, rel, title, pages } }); others: documents of other publications it cites
+   * ({ symbol: { title, category, docs } }); files: [[relative path, Uint8Array]]; cover: Uint8Array.
+   * Doesn't go into this.pubs: no search, lists, new issues. It is found with pubOf and from the document ids.
+   * ponytail: one at a time, the next takes its place; if more are needed, a Map with a memory limit.
    */
   async openTemp(r) {
     await this.ensureLoaded();
@@ -338,7 +338,7 @@ class LibraryData {
     pub.docs = own(r.docs, pub);
     const key = pub.docs.length ? issueOf(pub.docs[0]) : '';
     if (key) {
-      pub.title = pub.title.replace(/\s*\(?\d{4}\)?$/, ''); // l'anno del titolo è quello di un altro numero
+      pub.title = pub.title.replace(/\s*\(?\d{4}\)?$/, ''); // the year of the title is that of another issue
       for (const d of pub.docs) d.issue = key;
       pub.issues = [{ key, docs: pub.docs }];
     }
@@ -355,7 +355,7 @@ class LibraryData {
     return pub;
   }
 
-  /** Mette i documenti della pubblicazione temporanea nelle mappe (di nuovo dopo ogni load). */
+  /** Puts the documents of the temporary publication into the maps (again after every load). */
   linkTemp() {
     this.tempOver = [];
     if (!this.temp) return;
@@ -370,7 +370,7 @@ class LibraryData {
 
   closeTemp() {
     if (!this.temp) return;
-    // Al contrario: torna quello che c'era prima (es. l'estratto del vault)
+    // The reverse: restores what was there before (e.g. the vault extract)
     for (const [d, byId, byFile] of (this.tempOver || []).reverse()) {
       if (this.byDocId.get(d.id) === d) byId ? this.byDocId.set(d.id, byId) : this.byDocId.delete(d.id);
       if (this.byFile.get(d.file) === d) byFile ? this.byFile.set(d.file, byFile) : this.byFile.delete(d.file);
@@ -380,7 +380,7 @@ class LibraryData {
     setTemp();
   }
 
-  /** Pubblicazione col simbolo (e numero, se c'è): quella aperta senza salvarla, o quella della biblioteca. */
+  /** Publication with the symbol (and issue, if any): the one opened without saving it, or the library one. */
   pubOf(symbol, issue = '') {
     const p = this.temp;
     return p && p.symbol === symbol && (!p.issues || p.issues[0].key === issue) ? p : this.bySym.get(symbol);
@@ -391,8 +391,8 @@ class LibraryData {
   }
 
   /**
-   * Toglie dal vault una pubblicazione, o un solo numero (issue): note, immagini, voci degli indici e di
-   * index/_sources.json (così si può scaricare di nuovo). La Bibbia in uso non si toglie. Poi ricarica tutto.
+   * Removes a publication from the vault, or a single issue (issue): notes, images, entries of the indexes and of
+   * index/_sources.json (so it can be downloaded again). The Bible in use is not removed. Then reloads everything.
    */
   async remove(symbol, issue = '') {
     const pub = this.bySym.get(symbol);
@@ -403,7 +403,7 @@ class LibraryData {
     const docs = issue ? pub.issues?.find((i) => i.key === issue)?.docs || [] : pub.docs;
     const ids = new Set(docs.map((d) => d.id));
     const files = new Set(docs.map((d) => d.rel));
-    // Cartelle tutte di questa pubblicazione: un nome semplice, non usato da altre né dalla Bibbia in uso
+    // Folders all of this publication: a simple name, not used by others nor by the Bible in use
     const own = (f) => f && !/[\\/]|^\.|^_/.test(f) && f !== INDEX_MIRROR && f !== this.bible.folder && !this.pubs.some((q) => q !== pub && q.folder === f);
     for (const f of await this.bible.indexFiles()) {
       let idx;
@@ -452,7 +452,7 @@ class LibraryData {
     return this.symCovers.get(p.symbol) || this.coverOf(p.issues ? p.issues[0].docs : p.docs);
   }
 
-  /** Numero di capitolo/cantico/lezione del documento (letto dalle sue prime righe, poi ricordato). */
+  /** Chapter/song/lesson number of the document (read from its first lines, then remembered). */
   async docLabel(d) {
     if (d.label !== undefined) return d.label;
     const file = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
@@ -461,7 +461,7 @@ class LibraryData {
       try {
         d.label = findDocLabel(stripFrontmatter(await readFile(this.app, file)));
       } catch (e) {
-        /* file illeggibile */
+        /* unreadable file */
       }
     }
     return d.label;
@@ -472,17 +472,17 @@ class LibraryData {
     return null;
   }
 
-  /** Categorie con le loro pubblicazioni; all = anche quelle vuote (c'è un catalogo da cui scaricare). */
+  /** Categories with their publications; all = also the empty ones (there is a catalogue to download from). */
   categories(all = false) {
     const known = new Map(LIB_CATEGORIES);
     const out = [];
-    // local = solo nel vault (materiale che non è in nessun catalogo): vuota non si mostra.
+    // local = only in the vault (material that is in no catalogue): not shown when empty.
     for (const [id, label, local] of LIB_CATEGORIES) {
       const list = this.pubs.filter((p) => p.category === id);
       if (list.length || (all && !local)) out.push({ id, label, pubs: list });
     }
     const others = this.pubs.filter((p) => !known.has(p.category));
-    // label in italiano come quelle di LIB_CATEGORIES: si traduce dove si mostra.
+    // label in Italian like those of LIB_CATEGORIES: translated where it is shown.
     if (others.length) out.push({ id: 'varie', label: 'Varie', pubs: others });
     return out;
   }
@@ -493,8 +493,8 @@ const docParList = (md) =>
 
 const LIST_MARK_RE = /^\s*(?:#+|[-*]|\d+\.)\s+/;
 /**
- * Testo semplice di un paragrafo (^pN) di un documento della biblioteca. exact: con il numero delle domande («4. …»), cioè
- * con le stesse parole della pagina aperta, contate per le evidenziazioni (vedi wrapDocWords).
+ * Plain text of a paragraph (^pN) of a library document. exact: with the question number («4. …»), that is
+ * with the same words as the open page, counted for highlights (see wrapDocWords).
  */
 function docParagraphText(md, par, exact = false) {
   const m = new RegExp(`^(.*?)[ \\t]+\\^p${par}[ \\t]*$`, 'm').exec(md);
@@ -509,7 +509,7 @@ function docParagraphText(md, par, exact = false) {
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, '')
     .replace(/\*\*|__/g, '')
-    .replace(/(^|[^\\*])\*([^*\s](?:[^*]*[^*\s\\])?)\*/g, '$1$2') // corsivo
+    .replace(/(^|[^\\*])\*([^*\s](?:[^*]*[^*\s\\])?)\*/g, '$1$2') // italics
     .replace(/_+/g, (u, at, all) => (u.length > 1 || all[at - 1] === '\\' || (/[\p{L}\p{N}]/u.test(all[at - 1] || '') && /[\p{L}\p{N}]/u.test(all[at + 1] || '')) ? u : ''))
     .replace(/\\([\\`*_\[\]().!-])/g, '$1');
   return (exact ? text : text.replace(LIST_MARK_RE, '')).trim();
@@ -518,10 +518,10 @@ function docParagraphText(md, par, exact = false) {
 const CITED_PARS_RE = new RegExp(`${PAR_ABBR}\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+)(?!\\d)(?!\\s*${PAR_ABBR}))?`);
 
 /**
- * Molti documenti della biblioteca sono estratti: solo la parte che un'altra pubblicazione cita. Un rimando può quindi
- * portare a un paragrafo che nel file non c'è. pars: paragrafi del link (^pN); senza, i numeri stampati dell'etichetta
- * («parr. 7-8», cercati tra i <sup>N</sup>; il primo paragrafo non ha il numero). → { pars: quelli che ci sono,
- * missing: il punto citato non c'è }. Un documento senza numeri stampati (es. le voci di Perspicacia) non si giudica.
+ * Many library documents are extracts: only the part another publication cites. So a cross-reference can
+ * lead to a paragraph that isn't in the file. pars: paragraphs of the link (^pN); without them, the printed numbers of the label
+ * («parr. 7-8», searched among the <sup>N</sup>; the first paragraph has no number). → { pars: those that exist,
+ * missing: the cited point isn't there }. A document without printed numbers (e.g. Insight entries) is not judged.
  */
 function citedParsIn(md, pars, label) {
   const have = [...md.matchAll(/\^p(\d+)[ \t]*$/gm)].map((m) => +m[1]);
@@ -541,12 +541,12 @@ function citedParsIn(md, pars, label) {
   return { pars: out, missing: !out.length };
 }
 
-/** Il documento su jw.org (anche nell'app, se c'è), al paragrafo par se si sa. */
+/** The document on jw.org (also in the app, if there is one), at paragraph par if known. */
 function jwFinderUrl(settings, docid, par) {
   return `https://www.jw.org/finder?wtlocale=${settings.bibleLang || 'I'}&docid=${docid}${par ? `&par=${par}` : ''}`;
 }
 
-/** La pagina di jw.org di una pubblicazione o di un numero ("w", "202609" → pub=w26&issue=2026-09); quelle solo online vanno lì. */
+/** The jw.org page of a publication or issue ("w", "202609" → pub=w26&issue=2026-09); online-only ones go there. */
 function jwPubUrl(settings, symbol, issue = '') {
   const m = /^(\d{2})(\d{2})(\d{2})(\d{2})?$/.exec(issue || '');
   const pub = m ? `${symbol}${m[2]}&issue=${m[1]}${m[2]}-${m[3]}${m[4] ? `-${m[4]}` : ''}` : encodeURIComponent(symbol);
@@ -554,8 +554,8 @@ function jwPubUrl(settings, symbol, issue = '') {
 }
 
 /**
- * Periodici per anno, dal più recente: numeri della biblioteca (pubs con issues) e gruppi del catalogo che finiscono con
- * l'anno ("Svegliatevi! 2026"), insieme. [{ year, have: [{ p, iss }], groups }]; year '' = numeri senza data, in fondo.
+ * Periodicals by year, most recent first: library issues (pubs with issues) and catalogue groups that end with
+ * the year ("Svegliatevi! 2026"), together. [{ year, have: [{ p, iss }], groups }]; year '' = issues without a date, at the bottom.
  */
 function issueYears(pubs, groups = []) {
   const years = new Map();
@@ -567,8 +567,8 @@ function issueYears(pubs, groups = []) {
 const yearOfGroup = (g) => (/\b(\d{4})\s*$/.exec(g.title || '') || ['', ''])[1];
 
 /**
- * Numeri di un anno, scaricati ({ p, iss }) e solo nel catalogo ({ x }), in un elenco solo dal più recente. Un numero di
- * cui ci sono solo paragrafi citati da altre pubblicazioni conta come da scaricare.
+ * Issues of a year, downloaded ({ p, iss }) and only in the catalogue ({ x }), in a single list from the most recent. An issue of
+ * which there are only paragraphs cited by other publications counts as to be downloaded.
  */
 function mergeIssues(have, list) {
   const same = (h, x) => h.p.symbol.toLowerCase() === x.symbol.toLowerCase() && (h.iss.key.startsWith(x.issue) || x.issue.startsWith(h.iss.key));
@@ -584,13 +584,13 @@ function mergeIssues(have, list) {
   return [...out.values()].sort((a, b) => key(b).localeCompare(key(a)));
 }
 
-/* ---------------- settimana delle adunanze ---------------- */
+/* ---------------- meeting week ---------------- */
 
 function isoDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** Lunedì della settimana di una data, "2026-11-02". */
+/** Monday of the week of a date, "2026-11-02". */
 function mondayOf(date) {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -599,8 +599,8 @@ function mondayOf(date) {
 
 /**
  * "2-8 novembre", "26 gennaio–1° febbraio", "30 novembre 2026 – 6 dicembre 2026", "28 (5-11 settembre 2022)"
- * → lunedì di quella settimana. Anche in inglese, col mese prima: "NOVEMBER 3-9", "JANUARY 26–FEBRUARY 1",
- * "DECEMBER 29, 2025–JANUARY 4, 2026", e in spagnolo: "26 DE ENERO A 1 DE FEBRERO", "del 2 al 8 de marzo de 2026". Senza anno vale quello del numero (AAAAMM), +1 se il mese è già dell'anno dopo.
+ * → Monday of that week. Also in English, month first: "NOVEMBER 3-9", "JANUARY 26–FEBRUARY 1",
+ * "DECEMBER 29, 2025–JANUARY 4, 2026", and in Spanish: "26 DE ENERO A 1 DE FEBRERO", "del 2 al 8 de marzo de 2026". Without a year the issue's one (AAAAMM) applies, +1 if the month already belongs to the following year.
  */
 function weekStartFromLabel(text, issue) {
   const clean = String(text || '').replace(/<sup>o<\/sup>|\.?[°º]|\\/g, '');
@@ -616,7 +616,7 @@ function weekStartFromLabel(text, issue) {
   return year ? mondayOf(new Date(year, month, +day)) : null;
 }
 
-/** "2026-11-02" → "2–8 novembre 2026", "30 novembre – 6 dicembre 2026"; nella lingua dell'interfaccia ("November 2 – 8, 2026"). */
+/** "2026-11-02" → "2–8 novembre 2026", "30 novembre – 6 dicembre 2026"; in the interface language ("November 2 – 8, 2026"). */
 function weekLabel(iso) {
   const a = new Date(`${iso}T12:00:00`);
   const b = new Date(a);
@@ -629,12 +629,12 @@ function weekLabel(iso) {
 }
 
 /**
- * HTML di un documento della Guida per l'adunanza (.jwpub) → elenco di blocchi:
- * { k: 'h1'|'h2'|'h3'|'p'|'f', s: 'teal'|'gold'|'maroon', song, x: [segmento…], f: [tt…] } e le immagini
- * { k: 'img', file, alt, cap } (file nel .jwpub, testo alternativo, didascalia).
- * Segmenti: testo | [testo, codice, codiceFine] (Bibbia) | { t, doc, a, b } (pubblicazione, paragrafi a-b) | { t, url }
- * Con epub = { bible, files } legge l'HTML di un EPUB: versetti dalle note "#citationN", rimandi
- * { t, ex: [paragrafo…] } col testo citato nei file "-extracted.xhtml" (files: nome → testo).
+ * HTML of a meeting Workbook document → list of blocks:
+ * { k: 'h1'|'h2'|'h3'|'p'|'f', s: 'teal'|'gold'|'maroon', song, x: [segment…], f: [tt…] } and the images
+ * { k: 'img', file, alt, cap } (file in the publication, alternative text, caption).
+ * Segments: text | [text, code, endCode] (Bible) | { t, doc, a, b } (publication, paragraphs a-b) | { t, url }
+ * With epub = { bible, files } it reads the HTML of an EPUB: verses from the "#citationN" notes, cross-references
+ * { t, ex: [paragraph…] } with the cited text in the "-extracted.xhtml" files (files: name → text).
  */
 function parseMeetingHtml(html, epub) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -686,8 +686,8 @@ function parseMeetingHtml(html, epub) {
 }
 
 /**
- * Link dell'EPUB → segmento: "#citationN" → [testo, codice, codiceFine] dal riferimento della nota, es. "(Ger. 49:1-50:46)";
- * "NNN-extracted.xhtml#pcitationN" → { t, ex } con i paragrafi del testo citato (al massimo ~3000 caratteri). Altrimenti null.
+ * EPUB link → segment: "#citationN" → [text, code, endCode] from the note's reference, e.g. "(Ger. 49:1-50:46)";
+ * "NNN-extracted.xhtml#pcitationN" → { t, ex } with the paragraphs of the cited text (at most ~3000 characters). Otherwise null.
  */
 function epubLink(epub, doc, link) {
   const href = link.getAttribute('href') || '';

@@ -1,16 +1,16 @@
-// Spunti per il commento: prompt rapidi, tetto delle fonti, risposta del modello → spunti con le fonti.
+// Ideas for the comment: quick prompts, source cap, model response → ideas with the sources.
 const assert = require('assert');
-const { carica, obsidian } = require('./fake-obsidian');
-const { BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, parseOutline } = carica(process.argv[2])._test;
+const { loadPlugin, obsidian } = require('./fake-obsidian');
+const { BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, parseOutline } = loadPlugin(process.argv[2])._test;
 
-// Schema del libro: punti dell'elenco col primo link biblico; i numeri soli sono i capitoli (Sommario).
+// Book outline: points of the list with the first Bible link; bare numbers are the chapters (Sommario).
 const schema = parseOutline(['---', 'title: x', '---', '# SOMMARIO', '-   [3](jwlibrary:///finder?bible=43003001-43003036) ^p11', '',
   '    -   Gesù e **Nicodemo** ([1-21](jwlibrary:///finder?bible=43003001-43003021)) ^p11', '        -   Nascere di nuovo ([3-8](jwlibrary:///finder?bible=43003003-43003008)) ^p12',
   '-   Fuori dal libro ([1:1](jwlibrary:///finder?bible=40001001))', '-   Senza link'].join('\n'), 43);
 assert.deepStrictEqual(schema.map((o) => [o.depth, o.label, o.chapter, o.verse, o.endChapter, o.endVerse]), [
   [0, '3', 3, 1, 3, 36], [1, 'Gesù e Nicodemo (1-21)', 3, 1, 3, 21], [2, 'Nascere di nuovo (3-8)', 3, 3, 3, 8]]);
 
-// Definizione al tocco lungo: prima riga vera dell'articolo, senza titolo, link e codici dei paragrafi.
+// Long-press definition: first real line of the article, without title, links and paragraph codes.
 assert.strictEqual(leadText('---\ntitle: x\n---\n\n# SPIRITO SANTO\n\nVedi [[it_spirito_1|SPIRITO]]. ^p2\n'), 'Vedi SPIRITO.');
 const lead = leadText(`# Spirito\n\nIl sostantivo **ebraico** [rùach](jwlibrary:///x) e quello greco pnèuma hanno vari significati. ${'parola '.repeat(60)}^p3\n`);
 assert.ok(lead.startsWith('Il sostantivo ebraico rùach e quello greco') && lead.endsWith('…') && lead.length <= 241, lead);
@@ -23,7 +23,7 @@ assert.strictEqual(src.add('¶1', 'uno due tre', { par: 1 }), 'F1');
 assert.strictEqual(src.add('¶2', 'testo troppo lungo per il tetto', { par: 2 }), null);
 assert.strictEqual(src.add('Gv 3:16', 'Dio ha amato', { verse: {} }), 'F2');
 assert.strictEqual(src.skipped, 1);
-assert.strictEqual(src.add('¶1', 'uno due tre', { par: 1 }), 'F1'); // stessa fonte: stesso id
+assert.strictEqual(src.add('¶1', 'uno due tre', { par: 1 }), 'F1'); // same source: same id
 
 let body;
 obsidian.requestUrl = async (o) => {
@@ -49,7 +49,7 @@ obsidian.requestUrl = async (o) => {
   );
   assert.ok(body.messages[1].content.includes('nessuna domanda stampata'));
   assert.ok(body.messages[1].content.includes('TESTO SELEZIONATO (i commenti partono da qui): «Dio ha amato»'));
-  // Prompt caching: l'articolo (le prime `shared` fonti) va per primo, con cache_control, uguale per ogni domanda.
+  // Prompt caching: the article (the first `shared` sources) goes first, with cache_control, the same for every question.
   const art = new SourceList();
   art.add('¶1', 'Primo paragrafo', { par: 1 });
   art.add('¶2', 'Secondo paragrafo', { par: 2 });
@@ -65,9 +65,9 @@ obsidian.requestUrl = async (o) => {
   assert.ok(c1[0].text.startsWith('ARTICOLO: Art') && c1[0].text.includes('[F2] (¶2) Secondo paragrafo') && !c1[0].text.includes('Gv 3:16'));
   assert.ok(c1[1].text.includes('DOMANDA DA COMMENTARE: 1. Prima domanda?') && c1[1].text.includes('[F3] (Gv 3:16) Dio ha amato'));
   assert.ok(!c1[1].text.includes('ARTICOLO:') && !c1[1].cache_control);
-  assert.strictEqual(c1[0].text, c2[0].text); // stessa parte in cache per due domande diverse
+  assert.strictEqual(c1[0].text, c2[0].text); // same cached part for two different questions
   assert.ok(bodies[0].session_id && bodies[0].session_id === bodies[1].session_id);
-  // Domande libere: stessa parte in cache e stesso prompt di sistema degli spunti; fonti dentro il testo.
+  // Free questions: same cached part and same system prompt as the ideas; sources inside the text.
   obsidian.requestUrl = async (o) => {
     body = JSON.parse(o.body);
     return { status: 200, json: { choices: [{ message: { content: '{"risposta":"Perché ama [F1] e salva [F3, F2].","fonti":["F1"]}' } }] } };
@@ -84,7 +84,7 @@ obsidian.requestUrl = async (o) => {
   };
   await assert.rejects(suggestComments({ settings: {} }, { title: '', question: '', paragraphIds: [], sources: src, notes: [] }, { prompt: 'x' }), /Manca la chiave/);
 
-  // Spunti sulla Bibbia: tutto il capitolo come contesto, i versetti scelti come "paragrafi della domanda".
+  // Ideas on the Bible: the whole chapter as context, the chosen verses as "paragraphs of the question".
   const lines = new Map([[1, ['In principio']], [2, ['la terra']], [3, ['Sia la luce']]]);
   const bible = {
     byNum: new Map(),
@@ -104,7 +104,7 @@ obsidian.requestUrl = async (o) => {
   assert.strictEqual(sel.focus, 'Sia la luce');
   const cap = await BibleView.prototype.bibleAiCtx.call(view, d, null, 'Gen 1', '');
   assert.deepStrictEqual(cap.paragraphIds, ['F1', 'F2', 'F3']);
-  // Gemme spirituali: i capitoli della lettura (Gen 1, con versetti 1-3) sono la parte in cache.
+  // Spiritual gems: the chapters of the reading (Gen 1, with verses 1-3) are the cached part.
   const gem = await LibraryView.prototype.readingAiCtx.call(view, ['GENESI 1', '01001000'], 'Quali gemme spirituali avete trovato nella lettura?');
   assert.deepStrictEqual(gem.sources.items.slice(0, gem.shared).map((x) => x.label), ['Gen 1:1', 'Gen 1:2', 'Gen 1:3']);
   assert.ok(gem.sources.items.some((x) => x.label.startsWith('Mia nota «Luce»')));
@@ -116,7 +116,7 @@ obsidian.requestUrl = async (o) => {
   process.exit(1);
 });
 
-// Guida alle ricerche: argomenti (anche sotto-argomenti), rimandi «Vedi:», riferimenti con ¶ e citazione, video.
+// Research Guide: topics (also sub-topics), «Vedi:» cross-references, references with ¶ and quotation, videos.
 {
   const g = parseGuide(['---', 'title: "Preghiera"', '---', '', '# Preghiera', '', 'Vedi: ^p2', '', '[[rsg_lodare_1|Lodare Geova]] ^p4', '',
     '**Aiuto dagli altri**', '', '**Anziani** ^p8', '', '[[w1995_geova_1995884#^p21|Geova dà allo stanco potenza]] ^p11', '', '_w95 1/12 pp. 18-19_ ^p12', '',
@@ -126,7 +126,7 @@ obsidian.requestUrl = async (o) => {
   assert.deepStrictEqual(g.groups[2].items.map((x) => [x.url || x.file, x.par || 0, x.cite || '']), [['https://www.jw.org/finder?lank=x', 0, 'jwb-099-9.v'], ['w2022_la_2022486', 0, '']]);
 }
 
-// Paragrafi di un riferimento della Guida: dai numeri della citazione, altrimenti dal link.
+// Paragraphs of a Research Guide reference: from the numbers of the citation, otherwise from the link.
 {
   const doc = ['**Titolo** ^p1', '', 'Primo. ^p2', '', '<sup>2</sup> Due. ^p3', '', '**<sup>3</sup>** Tre. ^p4', '', '<sup>4</sup> Quattro. ^p6'].join('\n');
   assert.deepStrictEqual(guidePars(doc, 'w97 15/11 pp. 22-24 parr. 2-3', 0), [3, 4]);

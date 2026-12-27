@@ -19,7 +19,7 @@ import { ChapterAudio } from './audio.js';
 import { PlacesModal, addGoToAction, nativeChrome, pubLangItems, noteForm, addViewSwitch, autoHideBars, citedPars, fillCitePreview, hasBibleIn, langName, paneResizer, renderCitedIn, renderNoteCites, pubLangButton, setBarsHidden, viewKeys } from './ui.js';
 
 /* ------------------------------------------------------------------ */
-/* Vista lettore                                                       */
+/* Reader view                                                         */
 /* ------------------------------------------------------------------ */
 
 class BibleView extends ItemView {
@@ -61,7 +61,7 @@ class BibleView extends ItemView {
 
   getState() {
     const s = this.state;
-    // at: il versetto in cima, per riaprire Obsidian dove si stava leggendo
+    // at: the verse at the top, to reopen Obsidian where you were reading
     const top = s.mode === 'reader' && this.primary == null && this.pager ? this.pager.anchorEl() : null;
     return { mode: s.mode, book: s.book, chapter: s.chapter, tag: s.tag, verse: this.primary ?? undefined, at: top ? +top.dataset.v : undefined };
   }
@@ -76,8 +76,8 @@ class BibleView extends ItemView {
     const root = this.contentEl;
     root.empty();
     root.addClass('lmp-view');
-    // Telefono e tablet: un tocco che si sposta di poco (es. su un libro della colonna di sinistra) Obsidian lo prendeva per
-    // uno swipe e apriva la sua barra laterale. Qui i gesti orizzontali sono di Lampada (capitolo, pagina): Obsidian li salta.
+    // Phone and tablet: a tap that moves slightly (e.g. on a book of the left column) was taken by Obsidian for
+    // a swipe and it opened its sidebar. Here horizontal gestures belong to Lampada (chapter, page): Obsidian skips them.
     root.dataset.ignoreSwipe = 'true';
     this.applyTypography();
 
@@ -99,7 +99,7 @@ class BibleView extends ItemView {
     this.registerDomEvent(document, 'selectionchange', debounce(() => this.onSelectionChange(), 200, true));
     this.buildToolbar();
     if (Platform.isPhone && this.addAction && !this.inShell) {
-      // L'intestazione di Obsidian mostra già il titolo: le azioni vanno lì, la barra del plugin si nasconde.
+      // Obsidian's header already shows the title: the actions go there, the plugin bar is hidden.
       this.addAction('chevron-right', t('Next chapter'), () => this.stepChapter(1));
       this.addAction('chevron-left', t('Previous chapter'), () => this.stepChapter(-1));
       this.addAction('search', t('Search everywhere'), () => this.plugin.openSearch(this));
@@ -124,7 +124,7 @@ class BibleView extends ItemView {
       if (links.length) this.showNoteLinks(links);
       else this.showSelectedNoteLinks();
     });
-    // Lavoro dello scorrimento al massimo una volta per fotogramma.
+    // Scroll work at most once per frame.
     let scrollFrame = 0;
     this.registerDomEvent(this.mainEl, 'scroll', () => {
       if (scrollFrame) return;
@@ -144,7 +144,7 @@ class BibleView extends ItemView {
     this.registerDomEvent(this.mainEl, 'click', (evt) => this.onNameClick(evt), { capture: true });
     this.registerDomEvent(this.paneEl, 'mouseover', (evt) => this.onLinkHover(evt));
 
-    // Niente swipe per cambiare capitolo: scattava selezionando il testo. Si cambia con ‹ › (o girando pagina a pagine).
+    // No swipe to change chapter: it fired while selecting text. Change with ‹ › (or turning the page in paged mode).
 
     viewKeys(this, [
       ['ArrowLeft', () => (this.pager.on ? pageKey(this.pager, -1) : (this.stepChapter(-1), false))],
@@ -154,7 +154,7 @@ class BibleView extends ItemView {
       ['Escape', () => (this.clearSelection(), false)],
     ]);
 
-    // Ridimensionamenti a raffica (barre che si chiudono, telefono che si apre): si ricalcola una volta sola alla fine.
+    // Bursts of resizes (bars closing, phone opening): recalculate only once at the end.
     const relayout = debounce(() => this.applyLayout(), 120, true);
     const ro = new ResizeObserver(() => relayout());
     ro.observe(this.bodyEl);
@@ -179,7 +179,7 @@ class BibleView extends ItemView {
     this.plugin.checkUserDataFile();
   }
 
-  /** Ascolta il capitolo dal versetto scelto (o dall'inizio); di nuovo: ferma. */
+  /** Listens to the chapter from the chosen verse (or from the start); again: stops. */
   toggleAudio() {
     if (!this.player) this.player = new ChapterAudio(this);
     if (this.player.audio) this.player.stop();
@@ -195,7 +195,7 @@ class BibleView extends ItemView {
 
   onVaultChange(file) {
     const folder = normalizePath(this.plugin.settings.notesFolder || '');
-    // Solo le note (.md): chat, copie di Syncthing e backup nella stessa cartella riporterebbero il pannello in cima.
+    // Only notes (.md): chats, Syncthing copies and backups in the same folder would bring the pane back to the top.
     if (this.state.mode === 'reader' && file && file.extension === 'md' && file.path.startsWith(folder)) {
       this.decorateVerses();
       this.renderPane();
@@ -207,7 +207,7 @@ class BibleView extends ItemView {
     if (this.pager) this.pager.layout();
   }
 
-  /** Dove si è arrivati a leggere: il versetto in cima, per "Continua a leggere" anche su un altro dispositivo. */
+  /** How far the reading got: the verse at the top, for "Continue reading" also on another device. */
   savePlace() {
     const d = this.chapterData;
     const el = this.pager.anchorEl();
@@ -239,10 +239,10 @@ class BibleView extends ItemView {
     tb.createDiv('lmp-tb-spacer');
     this.prevBtn = btn('chevron-left', t('Previous chapter (←)'), () => this.stepChapter(-1), 'lmp-reader-only');
     this.nextBtn = btn('chevron-right', t('Next chapter (→)'), () => this.stepChapter(1), 'lmp-reader-only');
-    // Ascolto: solo se un'estensione dà l'audio (hook chapterAudio), vedi updateToolbar
+    // Listening: only if an extension provides the audio (chapterAudio hook), see updateToolbar
     this.audioBtn = btn('headphones', t('Listen to the chapter'), () => this.toggleAudio(), 'lmp-reader-only lmp-desktop-only');
     btn('search', t('Search everywhere'), () => this.plugin.openSearch(this));
-    // Sul telefono questi stanno nel menu ⋯ (fillMenu): la barra resta leggibile, col titolo intero.
+    // On the phone these are in the ⋯ menu (fillMenu): the bar stays readable, with the full title.
     this.parBtn = btn('columns-3', t('Parallel accounts'), () => this.toggleParallels(), 'lmp-reader-only lmp-desktop-only');
     this.outlineBtn = btn('list-tree', t('Chapter outline'), () => this.openOutline(), 'lmp-reader-only lmp-desktop-only');
     this.histBtn = btn('history', t('Recently opened'), () => new PlacesModal(this.plugin, null, 'recent').open(), 'lmp-desktop-only');
@@ -261,7 +261,7 @@ class BibleView extends ItemView {
     new GotoModal(this.plugin, (ref) => this.navigate(ref)).open();
   }
 
-  /** Pulsante della barra laterale destra di Obsidian, con Lampada davanti (shell.js). false = qui non c'è il pannello. */
+  /** Button of Obsidian's right sidebar, with Lampada in front (shell.js). false = there is no pane here. */
   toggleStudyPane() {
     if (this.state.mode !== 'reader') return false;
     this.togglePane();
@@ -276,14 +276,14 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Lingue affiancate (la stessa scelta della Biblioteca, plugin.ui.libPar2): sotto ogni versetto lo stesso versetto
-   * nella Bibbia dell'altra lingua. Fuori da .lmp-verse, così parole, evidenziazioni e note non cambiano.
+   * Side-by-side languages (the same choice as the Library, plugin.ui.libPar2): under each verse the same verse
+   * in the Bible of the other language. Outside .lmp-verse, so words, highlights and notes don't change.
    */
   par2Key() {
     return `${this.plugin.ui.libPar2 || ''}|${this.plugin.ui.libPar2Mode || 'cols'}`;
   }
 
-  /** Nel guscio, tornando alla Bibbia: lingua o modo cambiati nella Biblioteca si vedono subito. */
+  /** In the shell, going back to the Bible: language or mode changed in the Library show up right away. */
   onShown() {
     if (this.state.mode === 'reader' && this.par2Shown !== undefined && this.par2Shown !== this.par2Key()) this.setOtherLang(this.plugin.ui.libPar2);
   }
@@ -295,11 +295,11 @@ class BibleView extends ItemView {
     const other = await this.bible.chapterInLang(code, book.num, chapter).catch(() => null);
     if (!other || token !== this.renderToken) return;
     const mode = this.plugin.ui.libPar2Mode || 'cols';
-    // L'ultimo pezzo di ogni versetto (un versetto può continuare nel paragrafo dopo).
+    // The last piece of each verse (a verse can continue in the following paragraph).
     const last = new Map();
     for (const el of wrap.querySelectorAll('.lmp-verse[data-v]')) last.set(+el.dataset.v, el);
     if (mode === 'lines') {
-      // Interlineare per frase, come nella Biblioteca. Versetti su più righe di poesia, o frasi non abbinate: sotto il versetto.
+      // Sentence-by-sentence interlinear, as in the Library. Verses over several poetry lines, or unmatched sentences: under the verse.
       for (const [v, el] of last) {
         const text = this.bible.verseText(other, v);
         if (!text) continue;
@@ -307,14 +307,14 @@ class BibleView extends ItemView {
         if (pieces > 1 || !interline(el, text)) el.after(createSpan({ cls: 'lmp-par2-line lmp-par2-verse', text }));
       }
     } else {
-      // Colonne o sotto: i versetti numerati, a gruppi. Un gruppo comincia col paragrafo dove comincia un versetto e
-      // comprende i paragrafi che seguono senza versetti nuovi (le righe della poesia): la traduzione va dopo l'ultimo
-      // (da stretto si legge sotto) e, a colonne, accanto a tutte quelle righe, dalla prima.
+      // Columns or under: the numbered verses, in groups. A group starts with the paragraph where a verse starts and
+      // includes the following paragraphs without new verses (the poetry lines): the translation goes after the last one
+      // (when narrow it is read below) and, in columns, next to all those lines, from the first.
       const started = new Set();
       const groups = [];
       for (const el of wrap.children) {
         if (!el.matches('p.lmp-p')) {
-          if (!el.matches('p')) groups.push(null); // un titolo chiude il gruppo
+          if (!el.matches('p')) groups.push(null); // a title closes the group
           continue;
         }
         const vs = [...new Set([...el.querySelectorAll('.lmp-verse[data-v]')].map((x) => +x.dataset.v))].filter((v) => !started.has(v));
@@ -323,7 +323,7 @@ class BibleView extends ItemView {
         if (vs.length || !g) groups.push(vs.length ? { ps: [el], vs } : null);
         else g.ps.push(el);
       }
-      const boxes = new Map(); // primo paragrafo del gruppo → traduzione
+      const boxes = new Map(); // first paragraph of the group → translation
       for (const g of groups) {
         if (!g) continue;
         const box = createDiv('lmp-par2 lmp-par2-bible');
@@ -338,7 +338,7 @@ class BibleView extends ItemView {
         g.ps[g.ps.length - 1].after(box);
         boxes.set(g.ps[0], box);
       }
-      // Righe della griglia (contano solo a colonne): ogni traduzione dalla riga del suo primo paragrafo all'ultimo.
+      // Grid rows (they only count in columns): each translation from the row of its first paragraph to the last.
       let row = 0;
       const from = new Map();
       for (const el of wrap.children) {
@@ -356,7 +356,7 @@ class BibleView extends ItemView {
     this.applyLayout();
   }
 
-  /** Lingue con una Bibbia, oltre a quella in uso (per il menu ⋯): calcolate in anticipo, il menu non aspetta. */
+  /** Languages with a Bible, besides the one in use (for the ⋯ menu): computed in advance, the menu doesn't wait. */
   async loadOtherLangs() {
     const cur = pubLang(this.plugin.settings);
     const others = BIBLE_LANGS.map(([c]) => c).filter((c) => c !== cur);
@@ -368,7 +368,7 @@ class BibleView extends ItemView {
     this.plugin.ui.libPar2 = code;
     this.plugin.requestSave();
     if (this.state.mode !== 'reader') return;
-    this.chapterData = null; // stesso capitolo: senza questo navigate non lo ridisegna
+    this.chapterData = null; // same chapter: without this navigate does not redraw it
     this.navigate({ ...this.state }, { push: false });
   }
 
@@ -378,7 +378,7 @@ class BibleView extends ItemView {
     menu.showAtMouseEvent(evt);
   }
 
-  /** Sul telefono le opzioni stanno nel menu ⋮ di Obsidian della scheda. */
+  /** On the phone the options are in Obsidian's ⋮ menu of the tab. */
   onPaneMenu(menu, source) {
     if (super.onPaneMenu) super.onPaneMenu(menu, source);
     if (!Platform.isPhone) return;
@@ -386,7 +386,7 @@ class BibleView extends ItemView {
     this.fillMenu(menu);
   }
 
-  /** Pulsante Lingua: lingua delle pubblicazioni, poi traduzione e lingua affiancata. */
+  /** Language button: publication language, then translation and side-by-side language. */
   async langItems(menu) {
     await pubLangItems(this.plugin, menu);
     menu.addSeparator();
@@ -395,7 +395,7 @@ class BibleView extends ItemView {
       menu.addItem((i) => i.setTitle(t('Copy highlights to another language…')).setIcon('languages').onClick(() => this.copyMarksToLang()));
   }
 
-  /** Traduzioni della Bibbia e lingua affiancata (con il modo). */
+  /** Bible translations and side-by-side language (with the mode). */
   translationItems(menu) {
     if ((this.bible.bibles || []).length > 1) {
       menu.addSeparator();
@@ -406,7 +406,7 @@ class BibleView extends ItemView {
     if (langs.length) {
       const par2 = this.plugin.ui.libPar2;
       menu.addItem((i) => i.setTitle(t('This language only')).setIcon('languages').setChecked(!langs.includes(par2)).onClick(() => this.setOtherLang(null)));
-      for (const code of langs) menu.addItem((i) => i.setTitle(t('Alongside: {lingua}', { lingua: langName(code) })).setIcon('languages').setChecked(code === par2).onClick(() => this.setOtherLang(code)));
+      for (const code of langs) menu.addItem((i) => i.setTitle(t('Alongside: {language}', { language: langName(code) })).setIcon('languages').setChecked(code === par2).onClick(() => this.setOtherLang(code)));
       const mode = this.plugin.ui.libPar2Mode || 'cols';
       for (const [k, label, icon] of [['cols', t('In columns'), 'columns-2'], ['below', t('Under each paragraph'), 'rows-2'], ['lines', t('Interlinear, sentence by sentence'), 'list']])
         menu.addItem((i) => i.setTitle(label).setIcon(icon).setChecked(langs.includes(par2) && k === mode).onClick(() => {
@@ -419,15 +419,15 @@ class BibleView extends ItemView {
 
   fillMenu(menu) {
     const s = this.plugin.settings;
-    // barra compatta (telefono, colonna della modalità app): recenti e segnalibri passano qui
-    // con l'interfaccia nativa i pulsanti stanno già nella barra di Obsidian (shell.js syncNative)
+    // compact bar (phone, app mode column): recents and bookmarks move here
+    // with the native interface the buttons are already in Obsidian's bar (shell.js syncNative)
     if (!(this.inShell && nativeChrome()) && (Platform.isPhone || (this.histBtn && !this.histBtn.offsetParent))) {
       menu.addItem((i) => i.setTitle(t('Bookmarks')).setIcon('bookmark').onClick(() => new PlacesModal(this.plugin, this.herePlace(), 'bookmarks').open()));
       menu.addItem((i) => i.setTitle(t('Recently opened')).setIcon('history').onClick(() => new PlacesModal(this.plugin, null, 'recent').open()));
       menu.addSeparator();
     }
-    // Interfaccia nativa (guscio): i pulsanti della barra di Obsidian non si ripetono qui (quelli che non ci stanno li
-    // aggiunge il guscio); lingue e traduzioni stanno nel pulsante Lingua, gli interruttori in Aspetto del testo.
+    // Native interface (shell): the buttons of Obsidian's bar are not repeated here (those that don't fit there are
+    // added by the shell); languages and translations are in the Language button, the switches in Text appearance.
     const rail = this.inShell && nativeChrome();
     menu.addItem((i) => i.setTitle(t('Go to reference…')).setIcon('locate').onClick(() => this.openGoto()));
     if (rail) menu.addItem((i) => i.setTitle(t('Books and chapters')).setIcon('list').onClick(() => this.titleBtn.click()));
@@ -441,7 +441,7 @@ class BibleView extends ItemView {
       if (!rail) {
         if (Platform.isPhone || (this.outlineBtn && !this.outlineBtn.offsetParent))
           menu.addItem((i) => i.setTitle(t('Chapter outline')).setIcon('list-tree').onClick(() => this.openOutline()));
-        // barra compatta: le cuffie non si vedono, l'ascolto passa qui
+        // compact bar: the headphones are not visible, listening moves here
         if (this.plugin.has('chapterAudio') && !this.audioBtn.offsetParent)
           menu.addItem((i) => i.setTitle(t('Listen to the chapter')).setIcon('headphones').setChecked(!!(this.player && this.player.audio)).onClick(() => this.toggleAudio()));
         menu.addItem((i) =>
@@ -481,7 +481,7 @@ class BibleView extends ItemView {
     const s = this.state;
     this.toolbarEl.toggleClass('is-reader', s.mode === 'reader');
     this.backBtn.toggleClass('is-disabled', !this.canGoBack());
-    // Nella home il selettore dice già "Bibbia": il titolo serve solo dentro un libro o un'etichetta.
+    // In the home the selector already says "Bibbia": the title is only needed inside a book or a tag.
     this.titleBtn.setText(s.mode === 'books' || !s.mode ? '' : this.getDisplayText());
     this.paneBtn.toggleClass('is-active', this.paneVisible);
     this.parBtn.toggle(this.isGospel());
@@ -491,7 +491,7 @@ class BibleView extends ItemView {
     this.applyLayout();
   }
 
-  /** Larghezza della vista: note a margine e linea di avanzamento. */
+  /** View width: margin notes and progress line. */
   applyLayout() {
     if (!this.bodyEl) return;
     this.bodyEl.toggleClass('is-narrow', this.bodyEl.clientWidth < 760);
@@ -501,9 +501,9 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Segno sottile a destra dei versetti più citati nelle pubblicazioni ("Citato in"), più intenso dove ce ne sono di più.
-   * Relativo al capitolo: solo i versetti citati almeno il doppio della mediana (×3 e ×5 per i livelli più forti),
-   * circa il 6% dei versetti; nei capitoli dove tutti sono citati in modo simile non compare nulla.
+   * Thin mark to the right of the verses most cited in the publications ("Citato in"), stronger where there are more.
+   * Relative to the chapter: only the verses cited at least twice the median (×3 and ×5 for the stronger levels),
+   * about 6% of the verses; in chapters where all are cited similarly nothing appears.
    */
   async layoutCiteHeat() {
     const d = this.chapterData;
@@ -526,7 +526,7 @@ class BibleView extends ItemView {
     const cs = getComputedStyle(wrap);
     const lineH = parseFloat(cs.lineHeight) || 30;
     const glyph = parseFloat(cs.fontSize) || 19;
-    // Più versetti sulla stessa riga: un segno solo, il più intenso.
+    // Several verses on the same line: only one mark, the strongest.
     const lines = new Map();
     for (const [v, n] of counts) {
       const level = levelOf(n);
@@ -549,7 +549,7 @@ class BibleView extends ItemView {
     }
   }
 
-  /** Dove sei: il versetto scelto, altrimenti il primo visibile. */
+  /** Where you are: the chosen verse, otherwise the first visible one. */
   herePlace() {
     const d = this.chapterData;
     if (this.state.mode !== 'reader' || !d) return null;
@@ -562,7 +562,7 @@ class BibleView extends ItemView {
     return { place, label: this.bible.refLabel(place) };
   }
 
-  /** Linea sottile in alto: quanto manca alla fine del capitolo. */
+  /** Thin line at the top: how much is left to the end of the chapter. */
   updateProgress() {
     if (!this.progressEl || !this.mainEl) return;
     const m = this.mainEl;
@@ -570,14 +570,14 @@ class BibleView extends ItemView {
     this.progressEl.style.transform = `scaleX(${Math.min(1, Math.max(0, p)).toFixed(3)})`;
   }
 
-  /** Modalità "riquadro a parte" (non sul telefono, dove non si può dividere lo schermo). */
+  /** "Separate pane" mode (not on the phone, where the screen can't be split). */
   wantSplit() {
     return !!this.plugin.ui.splitRefs && !Platform.isPhone;
   }
 
   /**
-   * Apre un versetto, un documento della biblioteca o una nota in un riquadro accanto al lettore.
-   * Il riquadro è sempre lo stesso: i clic successivi ne cambiano il contenuto.
+   * Opens a verse, a library document or a note in a pane next to the reader.
+   * The pane is always the same: later clicks change its content.
    */
   async openInSplit(target) {
     const ws = this.app.workspace;
@@ -589,7 +589,7 @@ class BibleView extends ItemView {
       this.splitLeaf = leaf;
     }
     if (target.ref) {
-      // Nel riquadro a parte il versetto citato resta solo evidenziato: il pannello di studio si apre toccandolo.
+      // In the separate pane the cited verse stays only highlighted: the study pane opens by tapping it.
       if (leaf.view instanceof BibleView) {
         leaf.view.peek = true;
         await leaf.view.navigate(target.ref);
@@ -602,24 +602,24 @@ class BibleView extends ItemView {
     ws.revealLeaf(leaf);
   }
 
-  /** Un file aperto da un riferimento o da "Citato in": nel riquadro a parte, come documento della biblioteca se lo è. */
+  /** A file opened from a reference or from "Citato in": in the separate pane, as a library document if it is one. */
   async openFileInSplit(file, subpath) {
     await this.plugin.library.ensureLoaded().catch(() => null);
     const doc = this.plugin.library.byFile && this.plugin.library.byFile.get(file.basename);
     if (doc && !(subpath && subpath.startsWith('#^'))) return this.openInSplit({ doc });
-    // Nascosto (Obsidian non lo apre): nella biblioteca, al paragrafo.
+    // Hidden (Obsidian doesn't open it): in the library, at the paragraph.
     if (file.disk) return this.plugin.openFileRaw(file, 'tab', subpath);
     return this.openInSplit({ file, subpath });
   }
 
-  /* ---------------- navigazione ---------------- */
+  /* ---------------- navigation ---------------- */
 
   snapshot() {
     const s = this.state;
     return { mode: s.mode, book: s.book, chapter: s.chapter, tag: s.tag, verse: this.primary ?? undefined, scroll: this.mainEl?.scrollTop || 0 };
   }
 
-  /** Prima di cambiare pagina: dove si era (nella vista unica la cronologia è del guscio). */
+  /** Before changing page: where you were (in the single view the history belongs to the shell). */
   pushHistory() {
     if (this.inShell) return this.inShell.push(this, this.snapshot());
     this.history.push(this.snapshot());
@@ -690,7 +690,7 @@ class BibleView extends ItemView {
       return;
     }
     if (this.isPhoneNavigator() && (target.chapter || (target.book && this.bible.byNum.get(+target.book)?.chapters.length === 1 && target.mode !== 'chapters' && target.mode !== 'books'))) {
-      // Sul telefono la scheda nella barra laterale fa da indice: il capitolo si apre nella scheda principale.
+      // On the phone the tab in the sidebar works as an index: the chapter opens in the main tab.
       const ws = this.app.workspace;
       const side = this.plugin.leafLocation(this.leaf) === 'left' ? ws.leftSplit : ws.rightSplit;
       if (side && side.collapse) side.collapse();
@@ -749,9 +749,9 @@ class BibleView extends ItemView {
 
   renderError(e) {
     this.mainEl.empty();
-    // Nessuna Bibbia nel vault: si scarica da qui.
+    // No Bible in the vault: download it from here.
     if (e && e.noBible) {
-      // Anche il cambio di lingua: per tornare a una lingua in cui la Bibbia c'è già.
+      // Also the language change: to go back to a language in which the Bible is already there.
       pubLangButton(this.plugin, this.mainEl.createDiv('lmp-pub-lang-row'));
       return renderBibleDownload(this.plugin, this.mainEl.createDiv('lmp-error'), { onDone: () => this.navigate({ book: 1, chapter: 1 }) });
     }
@@ -765,9 +765,9 @@ class BibleView extends ItemView {
     });
   }
 
-  /* ---------------- home: libri ---------------- */
+  /* ---------------- home: books ---------------- */
 
-  /** Selettore della Bibbia in uso, se nel vault ce n'è più di una completa. */
+  /** Selector of the Bible in use, if the vault has more than one complete one. */
   biblePicker(parent) {
     const list = this.bible.bibles || [];
     if (list.length < 2) return;
@@ -782,13 +782,13 @@ class BibleView extends ItemView {
     main.empty();
     main.scrollTop = 0;
     const wrap = main.createDiv('lmp-home');
-    // In cima: la Bibbia in uso (se ce n'è più d'una) e la lingua delle pubblicazioni, sulla stessa riga.
+    // At the top: the Bible in use (if there is more than one) and the publication language, on the same line.
     const top = wrap.createDiv('lmp-home-top');
     this.biblePicker(top);
     pubLangButton(this.plugin, top);
 
     const quick = wrap.createDiv('lmp-quick');
-    // L'ultima lettura, anche se fatta su un altro dispositivo.
+    // The last reading, even if done on another device.
     const card = quick.createDiv('lmp-continue');
     card.hide();
     this.plugin.readPositions().catch(() => ({})).then(({ bible }) => {
@@ -837,7 +837,7 @@ class BibleView extends ItemView {
     Promise.all(tiles.map((t) => this.bible.getBookInfo(t.b).then((info) => ({ ...t, info })))).then((list) => {
       for (const { b, tile, writer, date, info } of list) {
         if (!tile.isConnected) return;
-        // "Matteo / Matteo": lo scrittore si mostra solo se dice qualcosa in più del nome del libro.
+        // "Matteo / Matteo": the writer is shown only if it says something more than the book name.
         writer.setText(info.writer && info.writer !== b.title ? info.writer : '');
         date.setText(info.completed || '');
         const cat = CATEGORIES.find((c) => b.num >= c.from && b.num <= c.to);
@@ -845,10 +845,10 @@ class BibleView extends ItemView {
           'title',
           [
             `${b.title}${cat ? ` · ${tLabel(cat.label)}` : ''}`,
-            info.writer && t('Writer: {nome}', { nome: info.writer }),
-            info.place && t('Place: {luogo}', { luogo: info.place }),
-            info.completed && t('Completed: {data}', { data: info.completed }),
-            info.period && t('Period: {periodo}', { periodo: info.period }),
+            info.writer && t('Writer: {name}', { name: info.writer }),
+            info.place && t('Place: {place}', { place: info.place }),
+            info.completed && t('Completed: {date}', { date: info.completed }),
+            info.period && t('Period: {period}', { period: info.period }),
           ]
             .filter(Boolean)
             .join('\n')
@@ -857,7 +857,7 @@ class BibleView extends ItemView {
     });
   }
 
-  /* ---------------- etichette ---------------- */
+  /* ---------------- tags ---------------- */
 
   async renderTags(token) {
     const main = this.mainEl;
@@ -905,7 +905,7 @@ class BibleView extends ItemView {
     head.createEl('h2', { text: this.plugin.tagLabel(tag) });
     const notes = (await this.plugin.collectTaggedNotes()).filter((n) => n.tags.includes(tag));
     if (token !== this.renderToken) return;
-    // Prima le note sulla Bibbia, in ordine di libro/capitolo/versetto, poi quelle sulle pubblicazioni.
+    // First the notes on the Bible, in book/chapter/verse order, then those on the publications.
     notes.sort((a, b) => (a.ref ? 0 : 1) - (b.ref ? 0 : 1) || (a.ref && b.ref ? verseCode(a.ref.book, a.ref.chapter, a.ref.verse || 0).localeCompare(verseCode(b.ref.book, b.ref.chapter, b.ref.verse || 0)) : a.where.localeCompare(b.where)));
     head.createSpan({ cls: 'lmp-badge', text: String(notes.length) });
     for (const n of notes) {
@@ -935,7 +935,7 @@ class BibleView extends ItemView {
     }
   }
 
-  /* ---------------- capitoli ---------------- */
+  /* ---------------- chapters ---------------- */
 
   async renderChapters(book, token) {
     await this.plugin.userDataReady;
@@ -993,7 +993,7 @@ class BibleView extends ItemView {
     }
   }
 
-  /* ---------------- lettore ---------------- */
+  /* ---------------- reader ---------------- */
 
   async renderReader(book, chapter, target, token) {
     let data;
@@ -1025,7 +1025,7 @@ class BibleView extends ItemView {
 
     const counters = new Map();
     let refCount = 0;
-    // Lettera e parola di ogni rimando e nota del capitolo, per mostrarle nel pannello (anche senza i segni nel testo)
+    // Letter and word of each cross-reference and footnote of the chapter, to show them in the pane (also without the marks in the text)
     const marks = (this.chapterMarks = { key: `${book.num}:${chapter}`, refs: new Map(), fns: new Map() });
     for (const block of data.blocks) {
       if (block.type === 'heading') {
@@ -1047,7 +1047,7 @@ class BibleView extends ItemView {
         for (const tok of seg.tokens) {
           if (tok.t === 'text') word = (/([\p{L}\p{N}’'-]+)[^\p{L}\p{N}]*$/u.exec(tok.s) || [])[1] || word;
           if (tok.t === 'ref') {
-            // Lettera del rimando (a, b, c… lungo il capitolo, soprascritta compresa): la mostra lo stile «noto».
+            // Letter of the cross-reference (a, b, c… along the chapter, superscription included): the «noto» style shows it.
             const letter = String.fromCharCode(97 + (refCount++ % 26));
             if (seg.v) marks.refs.set(`${seg.v}|${tok.n}`, { l: letter, w: word });
             if (seg.v && this.plugin.settings.showRefMarkers) {
@@ -1065,7 +1065,7 @@ class BibleView extends ItemView {
             into.appendText(tok.s);
             continue;
           }
-          // Ogni parola ha il suo indice (come in JW Library), così le evidenziazioni sono parola per parola.
+          // Each word has its own index (as in JW Library), so highlights are word by word.
           for (const part of splitJwTokens(tok.s)) {
             const n = counters.get(seg.v) || 0;
             if (part.w) {
@@ -1095,7 +1095,7 @@ class BibleView extends ItemView {
     };
     navBtn(prev, '', 'chevron-left', false);
     navBtn(next, '', 'chevron-right', true);
-    // il capitolo dopo e quello prima si leggono in anticipo: cambiare capitolo non aspetta il file
+    // the next and previous chapter are read in advance: changing chapter doesn't wait for the file
     window.setTimeout(() => [next, prev].forEach((r) => r && this.bible.getChapter(+r.book, +r.chapter).catch(() => null)), 400);
 
     this.decorateVerses();
@@ -1109,8 +1109,8 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Evidenziazione collegata a una nota: quella indicata nel blocco oppure, per le note importate prima
-   * che il collegamento venisse salvato, quella del versetto il cui testo coincide con il titolo (come in JW Library).
+   * Highlight linked to a note: the one given in the block or, for notes imported before
+   * the link was saved, that of the verse whose text matches the title (as in JW Library).
    */
   noteMark(blk, book, chapter, v, data) {
     const marks = this.plugin.marksFor(book.num, chapter);
@@ -1133,7 +1133,7 @@ class BibleView extends ItemView {
     return null;
   }
 
-  /** Note dei versetti del capitolo: titolo e colore dell'evidenziazione collegata. */
+  /** Notes of the chapter's verses: title and color of the linked highlight. */
   async loadChapterNotes(book, chapter) {
     const out = new Map();
     const prefix = this.plugin.notePath(book, chapter, 1).replace(/-1\.md$/, '-');
@@ -1141,7 +1141,7 @@ class BibleView extends ItemView {
     const byVerse = new Map();
     for (const f of this.app.vault.getMarkdownFiles())
       if (f.path.startsWith(prefix) && /-\d+\.md$/.test(f.path) && f.path.split('/').slice(0, -1).join('/') === folder) byVerse.set(+/-(\d+)\.md$/.exec(f.path)[1], f);
-    // Note col nome del libro in un'altra lingua: per codice (plugin.verseNoteFile).
+    // Notes with the book name in another language: by code (plugin.verseNoteFile).
     const chCode = verseCode(book.num, chapter, 0).slice(0, -3);
     for (const [code, f] of this.plugin.verseNotesByCode()) if (code.startsWith(chCode) && !byVerse.has(+code.slice(-3))) byVerse.set(+code.slice(-3), f);
     for (const [v, f] of byVerse) {
@@ -1157,14 +1157,14 @@ class BibleView extends ItemView {
     return out;
   }
 
-  /** Apre il pannello sul versetto, alla sezione Note. */
+  /** Opens the pane on the verse, at the Note section. */
   openNotesOf(v) {
     this.paneVisible = true;
     this.scrollNotesOnRender = true;
     this.selectVerses([v], v);
   }
 
-  /** Come in JW Library: un quadratino del colore della nota nel margine sinistro, accanto alla prima riga del versetto. */
+  /** As in JW Library: a small square of the note color in the left margin, next to the first line of the verse. */
   layoutMarginNotes() {
     const margin = this.marginEl;
     if (!margin || !margin.isConnected) return;
@@ -1174,8 +1174,8 @@ class BibleView extends ItemView {
     if (!has) return;
     const wrap = margin.parentElement;
     const lineH = parseFloat(getComputedStyle(wrap).lineHeight) || 30;
-    // Come in JW Library: il quadratino sta sulla riga dove inizia l'evidenziazione della nota
-    // (o dove inizia il versetto, se la nota non ha evidenziazione). Note sulla stessa riga: un quadratino con il numero.
+    // As in JW Library: the small square is on the line where the note's highlight starts
+    // (or where the verse starts, if the note has no highlight). Notes on the same line: a small square with the number.
     const wrapTop = wrap.getBoundingClientRect().top;
     const lines = new Map();
     for (const [v, list] of this.chapterNotes) {
@@ -1199,7 +1199,7 @@ class BibleView extends ItemView {
       const colored = line.notes.find((n) => n.color);
       if (colored) sq.dataset.hl = colored.color;
       if (many) sq.setText(String(line.notes.length));
-      // la riga inizia dove inizia il testo: centrato sull'altezza della riga
+      // the line starts where the text starts: centred on the line height
       const glyph = parseFloat(getComputedStyle(wrap).fontSize) || 19;
       sq.style.top = `${line.top + (glyph * 1.15 - size) / 2}px`;
       sq.addEventListener('click', () => this.openNotesOf(line.v));
@@ -1212,8 +1212,8 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Collegamento tra un'evidenziazione e la sua nota nel pannello: una linea curva e leggera
-   * dalla parola evidenziata al riquadro della nota (che deve essere visibile).
+   * Link between a highlight and its note in the pane: a light curved line
+   * from the highlighted word to the note box (which must be visible).
    */
   showNoteLinks(links) {
     this.clearNoteLinks();
@@ -1231,10 +1231,10 @@ class BibleView extends ItemView {
     const root = this.contentEl.getBoundingClientRect();
     const c = card.getBoundingClientRect();
     const pane = this.paneEl.getBoundingClientRect();
-    if (c.bottom < pane.top + 10 || c.top > pane.bottom - 10) return; // nota fuori dalla vista del pannello
+    if (c.bottom < pane.top + 10 || c.top > pane.bottom - 10) return; // note outside the visible area of the pane
     const w = words[words.length - 1].getBoundingClientRect();
     const narrow = this.bodyEl.hasClass('is-narrow');
-    // Pannello di lato: dalla fine dell'evidenziazione al bordo sinistro della nota. Pannello sotto: verso il bordo alto.
+    // Side pane: from the end of the highlight to the left edge of the note. Bottom pane: towards the top edge.
     const x1 = (w.left + w.right) / 2 - root.left;
     const y1 = w.bottom - root.top;
     const x2 = narrow ? c.left + 24 - root.left : c.left - root.left;
@@ -1272,19 +1272,19 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Linee tra le evidenziazioni e le note aperte nel pannello: compaiono da sole
-   * (si possono spegnere col pulsante nella sezione Note); altrimenti solo passando sopra.
+   * Lines between the highlights and the notes open in the pane: they appear on their own
+   * (they can be turned off with the button in the Note section); otherwise only on hover.
    */
   showSelectedNoteLinks() {
     this.clearNoteLinks();
     if (this.plugin.ui.autoLinks === false || !this.paneEl || Platform.isPhone) return;
-    // solo le note visibili (con le schede la sezione Note può essere nascosta)
+    // only the visible notes (with tabs the Note section can be hidden)
     this.paneEl.querySelectorAll('.lmp-note-card[data-mid]').forEach((card) => card.offsetParent && this.drawNoteConnector(card.dataset.mid, card));
   }
 
-  /** Dopo uno scorrimento le linee si ridisegnano quando il testo è fermo. */
+  /** After a scroll the lines are redrawn when the text is still. */
   redrawLinksSoon() {
-    // si cancellano una volta all'inizio dello scorrimento, non a ogni fotogramma
+    // they are cleared once at the start of the scroll, not on every frame
     if (!this.linkRedrawTimer) this.clearNoteLinks();
     window.clearTimeout(this.linkRedrawTimer);
     this.linkRedrawTimer = window.setTimeout(() => {
@@ -1310,11 +1310,11 @@ class BibleView extends ItemView {
     }
   }
 
-  /** atTop: il versetto in cima (riprendere a leggere), altrimenti solo se non si vede già. */
+  /** atTop: the verse at the top (resume reading), otherwise only if it is not already visible. */
   scrollToVerse(v, flash, tries = 0, atTop = false) {
     const el = this.mainEl.querySelector(`.lmp-verse[data-v="${v}"]`);
     if (!el) return;
-    // Riquadro appena creato: non ancora impaginato, si riprova al fotogramma dopo.
+    // Box just created: not laid out yet, retry on the next frame.
     if (!this.mainEl.clientHeight && tries < 20) {
       window.requestAnimationFrame(() => this.scrollToVerse(v, flash, tries + 1, atTop));
       return;
@@ -1331,7 +1331,7 @@ class BibleView extends ItemView {
     }
   }
 
-  /** Versetto v in alto nel testo visibile sopra il foglio, se non c'è già (nel primo terzo). */
+  /** Verse v at the top of the text visible above the sheet, if not there already (in the first third). */
   verseToTop(v) {
     const el = v != null && !this.pager.on && this.mainEl.querySelector(`.lmp-verse[data-v="${v}"]`);
     if (!el) return;
@@ -1340,18 +1340,18 @@ class BibleView extends ItemView {
     const r = el.getBoundingClientRect();
     if (r.top >= top + 8 && r.top <= top + (bottom - top) / 3) return;
     this.mainEl.scrollTo({ top: this.mainEl.scrollTop + r.top - top - 12, behavior: 'smooth' });
-    this.lastScrollTop = this.mainEl.scrollTop; // scorrimento nostro: le barre non si nascondono
+    this.lastScrollTop = this.mainEl.scrollTop; // our own scroll: the bars don't hide
   }
 
   scrollIntoViewIfHidden(el) {
     const mainRect = this.mainEl.getBoundingClientRect();
-    // Nei riquadri stretti il pannello di studio copre la parte bassa del testo: conta solo la parte visibile.
+    // In narrow panes the study pane covers the lower part of the text: only the visible part counts.
     let bottom = mainRect.bottom;
     if (this.bodyEl.hasClass('is-narrow') && this.bodyEl.hasClass('has-pane')) bottom = Math.min(bottom, this.paneEl.getBoundingClientRect().top);
     const r = el.getBoundingClientRect();
     if (r.top < mainRect.top + 40 || r.top > bottom - 60) {
       this.mainEl.scrollTop += r.top - mainRect.top - (bottom - mainRect.top) / 4;
-      this.lastScrollTop = this.mainEl.scrollTop; // scorrimento nostro: le barre non si nascondono
+      this.lastScrollTop = this.mainEl.scrollTop; // our own scroll: the bars don't hide
     }
   }
 
@@ -1361,7 +1361,7 @@ class BibleView extends ItemView {
     const b = d.book.num;
     const c = d.chapter;
     this.mainEl.querySelectorAll('.lmp-note-mark, .lmp-ref-mark:not(.lmp-ref-inline)').forEach((e) => e.remove());
-    // Selezione nascosta (toccando di nuovo il versetto): testo normale, ma il pannello resta su quel versetto.
+    // Selection hidden (by tapping the verse again): normal text, but the pane stays on that verse.
     const shown = this.selHidden ? new Set() : this.selected;
     this.mainEl.toggleClass('has-selection', shown.size > 0);
     window.requestAnimationFrame(() => this.showSelectedNoteLinks());
@@ -1385,7 +1385,7 @@ class BibleView extends ItemView {
 
       const vNotes = (this.chapterNotes && this.chapterNotes.get(v)) || null;
       if (vNotes || this.plugin.verseNoteFile(d.book, c, v)) {
-        // Icona della nota all'inizio del versetto, del colore dell'evidenziazione collegata.
+        // Note icon at the start of the verse, in the colour of the linked highlight.
         const n = vNotes ? vNotes.length : 0;
         const mark = createSpan({ cls: 'lmp-note-mark', attr: { 'aria-label': n ? (n === 1 ? t('1 note') : t('{n} notes', { n })) : t('Note on this verse') } });
         setIcon(mark, 'sticky-note');
@@ -1400,7 +1400,7 @@ class BibleView extends ItemView {
         if (firstNum) firstNum.after(mark);
         else if (first) first.prepend(mark);
       }
-      // "+" in fondo al versetto solo se l'esportazione non ha i segni nel punto esatto.
+      // "+" at the end of the verse only if the export has no marks at the exact spot.
       const hasInline = !!this.mainEl.querySelector(`.lmp-verse[data-v="${v}"] .lmp-ref-inline`);
       if (!hasInline && this.plugin.settings.showRefMarkers && this.bible.verseHasSection(d.book, c, v, 'Riferimenti')) {
         el.createSpan({ cls: 'lmp-ref-mark', text: '+', attr: { 'data-v': String(v), 'aria-label': t('References') } });
@@ -1409,8 +1409,8 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Prova: nomi dei luoghi delle cartine sottolineati nel testo (CSS Custom Highlight: il testo non cambia, quindi
-   * evidenziazioni e selezione restano come sono). Il tocco lo riconosce onNameClick dalla posizione.
+   * Test: names of map places underlined in the text (CSS Custom Highlight: the text doesn't change, so
+   * highlights and selection stay as they are). onNameClick recognises the tap from its position.
    */
   async markNames() {
     const d = this.chapterData;
@@ -1425,7 +1425,7 @@ class BibleView extends ItemView {
     if (!this.nameMatch || this.nameMatch.maps !== maps) this.nameMatch = Object.assign(nameMatcher(geoPlaces(maps, true)), { maps });
     const ranges = [];
     for (const el of this.mainEl.querySelectorAll('.lmp-verse[data-v]')) {
-      // testo del versetto senza numero, note in calce e segni dei riferimenti; ogni pezzo sa da quale nodo viene
+      // verse text without number, footnotes and reference marks; each piece knows which node it comes from
       const parts = [];
       let text = '';
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('.lmp-num, .lmp-fn, .lmp-ref-mark, .lmp-note-mark') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
@@ -1450,7 +1450,7 @@ class BibleView extends ItemView {
     CSS.highlights.set('lmp-names', new Highlight(...ranges.map((x) => x.range)));
   }
 
-  /** Tocco su un nome sottolineato: riquadro del luogo (e niente selezione del versetto). */
+  /** Tap on an underlined name: box for the place (and no verse selection). */
   onNameClick(evt) {
     if (!this.nameRanges || !this.nameRanges.length || evt.button) return;
     const pos = document.caretRangeFromPoint && document.caretRangeFromPoint(evt.clientX, evt.clientY);
@@ -1471,15 +1471,15 @@ class BibleView extends ItemView {
     const body = pop.createDiv('lmp-place-pop');
     if (p.approx) body.createDiv({ cls: 'lmp-small lmp-muted', text: t('Approximate position, derived from the maps') });
     const def = body.createDiv({ cls: 'lmp-place-def', text: t('Loading…') });
-    // Da dove si arriva: l'ultimo luogo (città, con le coordinate) nominato prima nel capitolo.
+    // Where one arrives from: the last place (city, with coordinates) named earlier in the chapter.
     const before = this.nameRanges.filter((x) => x.range.compareBoundaryPoints(Range.START_TO_START, range) < 0 && x.place !== p && x.place.lat != null && !x.place.region).pop();
     if (before && p.lat != null && !p.region) {
       const km = distanceKm(before.place, p);
       const sea = BY_SEA_RE.test(this.bible.verseText(d, v));
       const r = routeStats([{ km, sea }]);
-      const x = { luogo: before.place.name.replace(/\s*\([^)]*\)/g, ''), v: before.v, km: Math.round(km), giorni: Math.max(1, Math.round(r.walk)), a: Math.max(1, Math.round(r.shipFast)), b: Math.max(1, Math.round(r.shipSlow)) };
-      const ship = x.a === x.b ? t('From {luogo} (v. {v}): {km} km as the crow flies, {giorni} by ship.', { ...x, giorni: x.a === 1 ? t('1 day') : t('{n} days', { n: x.a }) }) : t('From {luogo} (v. {v}): {km} km as the crow flies, {a} to {b} days by ship.', x);
-      body.createDiv({ cls: 'lmp-place-dist', text: sea ? ship : t('From {luogo} (v. {v}): {km} km as the crow flies, about {giorni} days on foot.', x) });
+      const x = { place: before.place.name.replace(/\s*\([^)]*\)/g, ''), v: before.v, km: Math.round(km), days: Math.max(1, Math.round(r.walk)), a: Math.max(1, Math.round(r.shipFast)), b: Math.max(1, Math.round(r.shipSlow)) };
+      const ship = x.a === x.b ? t('From {place} (v. {v}): {km} km as the crow flies, {days} by ship.', { ...x, days: x.a === 1 ? t('1 day') : t('{n} days', { n: x.a }) }) : t('From {place} (v. {v}): {km} km as the crow flies, {a} to {b} days by ship.', x);
+      body.createDiv({ cls: 'lmp-place-dist', text: sea ? ship : t('From {place} (v. {v}): {km} km as the crow flies, about {days} days on foot.', x) });
     }
     renderToday(body, p);
     if (p.maps && p.maps.length) body.createDiv({ cls: 'lmp-small lmp-muted', text: p.maps.length === 1 ? t('On 1 map') : t('On {n} maps', { n: p.maps.length }) });
@@ -1506,7 +1506,7 @@ class BibleView extends ItemView {
     this.positionPopover(range, 380);
   }
 
-  /** Colora le parole evidenziate (intervalli di parole per versetto, come in JW Library). */
+  /** Colours the highlighted words (word ranges per verse, as in JW Library®). */
   applyMarks() {
     const d = this.chapterData;
     if (!d || !this.mainEl) return;
@@ -1548,7 +1548,7 @@ class BibleView extends ItemView {
     }
   }
 
-  /** Parole selezionate col mouse o col dito, raggruppate per versetto. */
+  /** Words selected with mouse or finger, grouped by verse. */
   selectionWords() {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount || !this.chapterData || this.state.mode !== 'reader') return null;
@@ -1575,10 +1575,10 @@ class BibleView extends ItemView {
   buildSelectionBar() {
     const bar = (this.selBar = this.contentEl.createDiv('lmp-selbar'));
     bar.hide();
-    // mousedown: non perdere la selezione cliccando sulla barra
+    // mousedown: don't lose the selection when clicking on the bar
     bar.addEventListener('mousedown', (e) => e.preventDefault());
     for (const h of HIGHLIGHTS) {
-      const dot = bar.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'data-color': h.id, 'aria-label': t('Highlight: {colore}', { colore: tLabel(h.label) }) } });
+      const dot = bar.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'data-color': h.id, 'aria-label': t('Highlight: {color}', { color: tLabel(h.label) }) } });
       dot.addEventListener('click', () => this.applySelection(h.id));
     }
     const erase = bar.createEl('button', { cls: 'lmp-color-dot lmp-color-erase clickable-icon', attr: { 'aria-label': t('Remove highlight') } });
@@ -1644,7 +1644,7 @@ class BibleView extends ItemView {
     window.getSelection().removeAllRanges();
     this.hideSelectionBar();
     this.applyMarks();
-    if (mark && this.hasMarkNote(mark.id)) this.notesChanged(); // il quadratino prende il colore nuovo
+    if (mark && this.hasMarkNote(mark.id)) this.notesChanged(); // the small square takes the new colour
     else this.renderPane();
   }
 
@@ -1652,12 +1652,12 @@ class BibleView extends ItemView {
     return !!mid && [...(this.chapterNotes || new Map()).values()].flat().some((n) => n.mark && n.mark.id === mid);
   }
 
-  /** Come in JW Library: evidenzia la selezione e apre una nota con il testo evidenziato come titolo. */
+  /** As in JW Library®: highlights the selection and opens a note with the highlighted text as its title. */
   noteFromSelection() {
     const info = this.selInfo;
     const d = this.chapterData;
     if (!info || !d) return;
-    // Se la selezione coincide con un'evidenziazione esistente, la nota si collega a quella.
+    // If the selection matches an existing highlight, the note is linked to that one.
     const same = info.mark && this.plugin.marks.find((m) => m.id === info.mark);
     let mark = same;
     if (!mark) {
@@ -1667,14 +1667,14 @@ class BibleView extends ItemView {
     const title = info.text.replace(/\s+/g, ' ').trim();
     window.getSelection().removeAllRanges();
     this.hideSelectionBar();
-    // L'evidenziazione ha già una nota: si apre quella
+    // The highlight already has a note: that one is opened
     if (same && this.hasMarkNote(same.id)) return this.openNotesOf(info.ranges[0].v);
     this.pendingNote = { title, mark: mark.id };
     this.paneVisible = true;
     this.selectVerses([info.ranges[0].v], info.ranges[0].v);
   }
 
-  /** Testo evidenziato di un'evidenziazione (anche su più versetti). */
+  /** Highlighted text of a highlight (also across several verses). */
   markText(m) {
     const d = this.chapterData;
     if (!d) return '';
@@ -1702,7 +1702,7 @@ class BibleView extends ItemView {
     this.hidePopover();
     const verseEl = target.closest('.lmp-verse');
     if (!verseEl && Platform.isMobile && this.state.mode === 'reader' && !target.closest('button, a, .lmp-margin-square, .lmp-print-refs')) {
-      // Tocco fuori dal testo (margini, tra i paragrafi): toglie la selezione, oppure apre/chiude lo schermo pieno come nei lettori di libri.
+      // Tap outside the text (margins, between paragraphs): clears the selection, or toggles full screen as in book readers.
       if (this.selected.size && !this.selHidden) this.hideSelection();
       else setBarsHidden(this, !this.barsHidden);
       return;
@@ -1715,7 +1715,7 @@ class BibleView extends ItemView {
     if (hl) window.setTimeout(() => selectMark(this.mainEl, hl.dataset.mid), 0);
     const peek = this.peek;
     this.peek = false;
-    // Doppio tocco sul versetto già nel pannello (telefono): lo chiude. Un tocco solo non lo chiude mai.
+    // Double tap on the verse already in the pane (phone): closes it. A single tap never closes it.
     const last = this.lastVerseTap;
     this.lastVerseTap = { v, at: Date.now(), inPane: this.selected.has(v) };
     if (Platform.isMobile && last && last.v === v && last.inPane && Date.now() - last.at < 400) {
@@ -1736,7 +1736,7 @@ class BibleView extends ItemView {
       else set.add(v);
       this.selectVerses([...set], set.has(v) ? v : [...set][0] ?? null);
     } else if (this.selected.size === 1 && this.selected.has(v) && !peek) {
-      // Stesso versetto: si nasconde o torna il colore, il pannello non si ridisegna (resta dov'eri).
+      // Same verse: the colour is hidden or comes back, the pane is not redrawn (it stays where you were).
       this.selHidden = !this.selHidden;
       this.decorateVerses();
     } else {
@@ -1756,7 +1756,7 @@ class BibleView extends ItemView {
     this.app.workspace.requestSaveLayout();
   }
 
-  /** Toglie il colore della selezione e l'opacità del resto; il pannello resta aperto (si chiude con ✕, Esc o doppio tocco). */
+  /** Removes the selection colour and the dimming of the rest; the pane stays open (close it with ✕, Esc or double tap). */
   hideSelection() {
     this.hidePopover();
     this.selHidden = true;
@@ -1766,7 +1766,7 @@ class BibleView extends ItemView {
   clearSelection() {
     this.hidePopover();
     if (!this.selected.size) {
-      // Spunti sul capitolo: il pannello è aperto senza versetti selezionati.
+      // Ideas on the chapter: the pane is open with no verses selected.
       if (this.paneStack.length) {
         this.paneStack = [];
         this.renderPane();
@@ -1786,7 +1786,7 @@ class BibleView extends ItemView {
     this.positionPopover(fnEl, 340);
   }
 
-  /** "+" dei riferimenti: elenco dei riferimenti del versetto con il loro testo. */
+  /** Reference "+": list of the verse's references with their text. */
   async showRefs(plusEl) {
     const d = this.chapterData;
     const v = +plusEl.dataset.v;
@@ -1796,7 +1796,7 @@ class BibleView extends ItemView {
     let md = sec.body;
     const start = +plusEl.dataset.r || 0;
     if (start) {
-      // Gruppo del segno: dal suo primo riferimento fino a quello prima del segno successivo nello stesso versetto.
+      // Group of the mark: from its first reference up to the one before the next mark in the same verse.
       const marks = [...new Set([...this.mainEl.querySelectorAll(`.lmp-ref-inline[data-v="${v}"]`)].map((e) => +e.dataset.r))].sort((a, b) => a - b);
       const next = marks.find((n) => n > start) || Infinity;
       const items = md.split('\n').filter((l) => /^\s*-\s/.test(l));
@@ -1833,7 +1833,7 @@ class BibleView extends ItemView {
     if (this.popoverEl) this.popoverEl.hide();
   }
 
-  /* ---------------- pannello di studio ---------------- */
+  /* ---------------- study pane ---------------- */
 
   selectionInfo() {
     const d = this.chapterData;
@@ -1857,8 +1857,8 @@ class BibleView extends ItemView {
     const show = this.paneVisible && !this.peek && this.state.mode === 'reader' && (this.primary != null || this.paneStack.length > 0) && !!this.chapterData;
     this.bodyEl.toggleClass('has-pane', show);
     if (!show) this.bodyEl.removeClass('pane-expanded');
-    // Foglio dal basso: il versetto scelto sale in alto nella parte che resta visibile (anche l'ultimo del capitolo: il
-    // testo ha sotto lo spazio del foglio). Solo quando cambia versetto, non a ogni ridisegno del pannello.
+    // Bottom sheet: the chosen verse moves up to the top of the part that stays visible (even the last one of the chapter: the
+    // text has the sheet's space below it). Only when the verse changes, not on every redraw of the pane.
     if (!show || !this.bodyEl.hasClass('is-narrow')) this.paneTopV = null;
     else if (this.primary != null && this.primary !== this.paneTopV) {
       this.paneTopV = this.primary;
@@ -1911,9 +1911,9 @@ class BibleView extends ItemView {
     return header;
   }
 
-  /* ---------------- schema (Sommario o Panoramica del libro) ---------------- */
+  /* ---------------- outline (Summary or Overview of the book) ---------------- */
 
-  /** Nel pannello: lo schema del capitolo aperto, o di tutto il libro (scope 'chapter' | 'book'). */
+  /** In the pane: the outline of the open chapter, or of the whole book (scope 'chapter' | 'book'). */
   async openOutline(scope = 'chapter') {
     if (this.state.mode !== 'reader' || !this.chapterData) return;
     const items = await this.bible.getOutline(this.chapterData.book);
@@ -1956,7 +1956,7 @@ class BibleView extends ItemView {
     if (whole) content.querySelector(`.is-current[data-ch="${chapter}"]`)?.scrollIntoView({ block: 'center' });
   }
 
-  /** Elenco dello schema: i numeri soli (Sommario) sono i titoli dei capitoli. */
+  /** Outline list: bare numbers (Summary) are the chapter titles. */
   renderOutline(el, items, { book, current, pick }) {
     const chName = (n) => (book.num === 19 ? `${book.chapterName || t('Psalm')} ${n}` : t('Chapter {n}', { n }));
     const list = el.createDiv('lmp-outline');
@@ -1989,12 +1989,12 @@ class BibleView extends ItemView {
       },
     });
 
-    // Azioni
+    // Actions
     const actions = pane.createDiv('lmp-actions');
     const colors = actions.createDiv('lmp-colors');
     const current = this.plugin.markColorAt(book.num, c, v);
     for (const h of HIGHLIGHTS) {
-      const dot = colors.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'aria-label': t('Highlight: {colore}', { colore: tLabel(h.label) }) } });
+      const dot = colors.createEl('button', { cls: `lmp-color-dot hl-${h.id}`, attr: { 'aria-label': t('Highlight: {color}', { color: tLabel(h.label) }) } });
       if (current === h.id) dot.addClass('is-active');
       dot.addEventListener('click', () => {
         if (current !== h.id) this.plugin.ui.lastColor = h.id;
@@ -2067,7 +2067,7 @@ class BibleView extends ItemView {
       else if (!this.plugin.noteIndex.ready) content.createDiv({ cls: 'lmp-empty lmp-small', text: t('Indexing notes…') });
     };
 
-    // Ordine: le tue note, lo studio (approfondimenti, note in calce, riferimenti), dove ne hai scritto, dove è citato, media.
+    // Order: your notes, study (study notes, footnotes, references), where you wrote about it, where it is cited, media.
     const sections = details && details.sections.length
       ? details.sections.slice().sort((a, b) => {
           const ia = SECTION_ORDER.indexOf(a.title);
@@ -2076,7 +2076,7 @@ class BibleView extends ItemView {
         })
       : [];
     const src = details && details.file ? details.file.path : '';
-    // Bibbia con riferimenti (1987): dopo i riferimenti della Bibbia per lo studio.
+    // Bible with references (1987): after the references of the study Bible.
     let rbiDone = false;
     const renderRbi = async () => {
       if (rbiDone) return;
@@ -2113,7 +2113,7 @@ class BibleView extends ItemView {
     this.buildPaneNav(content, wantNotes ? 'Note' : null);
   }
 
-  /** Numero di elementi nell'intestazione delle sezioni di studio (per vedere subito quanto c'è). */
+  /** Number of items in the header of the study sections (to see at once how much there is). */
   addSectionCount(body, title) {
     const sel = { Approfondimenti: '.lmp-study-card', Riferimenti: '.lmp-ref', 'Citato in': null, Media: '.lmp-figure', 'Note in calce': 'li, p' }[title];
     const summary = body.parentElement && body.parentElement.querySelector('summary');
@@ -2123,8 +2123,8 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Schede del versetto (come in JW Library): una pillola per sezione, con il numero di elementi;
-   * si accendono una o più schede e la scelta resta per i versetti successivi.
+   * Verse tabs (as in JW Library®): one pill per section, with the number of items;
+   * one or more tabs can be switched on and the choice stays for the following verses.
    */
   buildPaneNav(content, want) {
     const secs = [...content.querySelectorAll(':scope > .lmp-section')];
@@ -2139,16 +2139,16 @@ class BibleView extends ItemView {
       const chip = nav.createEl('button', { cls: 'lmp-pane-chip' });
       chip.createSpan({ text: paneLabel(title) });
       const n = chip.createSpan({ cls: 'lmp-pane-chip-n' });
-      // il numero può arrivare dopo (Bibbia con riferimenti, conteggi): lo si copia quando compare
+      // the number can arrive later (Bible with references, counts): it is copied when it appears
       const sync = () => n.setText(summary.querySelector('.lmp-badge')?.textContent || '');
       sync();
       new MutationObserver(sync).observe(summary, { childList: true, subtree: true, characterData: true });
-      // la sezione resta aperta: niente ▾ da toccare, solo i pulsanti nell'intestazione
+      // the section stays open: no ▾ to tap, only the buttons in the header
       summary.addEventListener('click', (evt) => !evt.target.closest('button') && evt.preventDefault());
       chip.addEventListener('click', () => toggle(title));
       return { det, chip, title };
     });
-    // Più schede insieme: ogni pillola si accende o si spegne (almeno una resta accesa); la scelta vale anche per i versetti dopo.
+    // Several tabs together: each pill switches on or off (at least one stays on); the choice also applies to later verses.
     const ui = this.plugin.ui;
     const saved = () => new Set(ui.paneTabs || (ui.paneTab ? [ui.paneTab] : []));
     const apply = () => {
@@ -2168,7 +2168,7 @@ class BibleView extends ItemView {
     const toggle = (title) => {
       const set = saved();
       const shown = tabs.filter((t) => t.chip.hasClass('is-active')).map((t) => t.title);
-      // si parte da ciò che si vede (anche se il versetto non ha tutte le schede salvate)
+      // start from what is visible (even if the verse doesn't have all the saved tabs)
       for (const t of shown) set.add(t);
       if (set.has(title) && shown.length > 1) set.delete(title);
       else set.add(title);
@@ -2184,7 +2184,7 @@ class BibleView extends ItemView {
     apply();
   }
 
-  /** Schede SCRABB che citano il versetto, e collegamento rapido del versetto a una scheda. */
+  /** SCRABB cards that cite the verse, and quick linking of the verse to a card. */
   renderScrabbSection(content, book, c, v) {
     const sc = this.plugin.scrabb;
     if (!sc || !sc.ready) return;
@@ -2203,9 +2203,9 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Luoghi del capitolo: i luoghi delle cartine nominati nel capitolo, nell'ordine del racconto, su una piccola cartina
-   * (se ci sono le coordinate) e uniti in un percorso misurato, da aprire sulla cartina navigabile. Un nome toccato esce
-   * dal percorso (o ci rientra): un luogo solo nominato, o una persona con lo stesso nome; la scelta resta per il capitolo.
+   * Places in the chapter: the map places named in the chapter, in narrative order, on a small map
+   * (if there are coordinates) and joined into a measured route, to open on the navigable map. A tapped name leaves
+   * the route (or rejoins it): a place only mentioned, or a person with the same name; the choice stays for the chapter.
    */
   async renderPlacesSection(content, book, c, v, token) {
     const maps = await loadMaps(this.plugin).catch(() => []);
@@ -2233,11 +2233,11 @@ class BibleView extends ItemView {
       this.placesMap = null;
       const no = off();
       const onMap = [...new Set(seq.filter(geo))];
-      // Tappe: le città, non le regioni (Macedonia, Asia) né i nomi tolti. Percorso solo se sono poche: un elenco di
-      // città (Giosuè 15, un centinaio) non è un viaggio.
+      // Stops: the cities, not the regions (Macedonia, Asia) nor the removed names. A route only if they are few: a list of
+      // cities (Joshua 15, about a hundred) is not a journey.
       const keep = seq.map((p, i) => [p, seqVerses[i]]).filter(([p]) => geo(p) && !p.region && !no.has(p.name)).filter(([p], i, a) => !a[i - 1] || p !== a[i - 1][0]);
       const stops = keep.map(([p]) => p);
-      // in nave: il versetto in cui si arriva parla di navigare (Atti 16:11 «salpammo da Troas… verso Samotracia»)
+      // by ship: the verse where one arrives talks about sailing (Acts 16:11 «salpammo da Troas… verso Samotracia»)
       const sea = keep.slice(1).map(([, at]) => BY_SEA_RE.test(this.bible.verseText(d, at)));
       const route = stops.length > 1 && new Set(stops).size <= 25;
       const chips = sec.createDiv('lmp-word-chips');
@@ -2267,13 +2267,13 @@ class BibleView extends ItemView {
       }
       if (route) {
         const r = routeStats(stops.slice(1).map((b, i) => ({ km: distanceKm(stops[i], b), sea: sea[i] })));
-        const n = { n: stops.length, km: Math.round(r.air), giorni: Math.max(1, Math.round(r.walk)) };
+        const n = { n: stops.length, km: Math.round(r.air), days: Math.max(1, Math.round(r.walk)) };
         const ship = { a: Math.max(1, Math.round(r.shipFast)), b: Math.max(1, Math.round(r.shipSlow)) };
         sec.createDiv({
           cls: 'lmp-places-sum',
-          text: !r.sea ? t('In the account: {n} stops, {km} km as the crow flies; about {giorni} days on foot.', n)
+          text: !r.sea ? t('In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.', n)
             : !r.land ? t('In the account: {n} stops, {km} km as the crow flies; {a} to {b} days by ship.', { ...n, ...ship })
-            : t('In the account: {n} stops, {km} km as the crow flies; about {giorni} days on foot, plus {a} to {b} days by ship.', { ...n, ...ship }),
+            : t('In the account: {n} stops, {km} km as the crow flies; about {days} days on foot, plus {a} to {b} days by ship.', { ...n, ...ship }),
         });
       }
       const box = sec.createDiv('lmp-places-map');
@@ -2290,7 +2290,7 @@ class BibleView extends ItemView {
         dot.bindTooltip(label(p), { permanent: named.has(p), direction: 'right', offset: [5, 0], className: 'scrabb-geo-label' });
         dot.on('click', () => openPlace(p));
       }
-      // La sezione può essere nascosta (pillola spenta): si inquadra quando ha una misura.
+      // The section may be hidden (pill off): it is framed once it has a size.
       const fit = () => {
         if (!box.clientWidth) return;
         map.invalidateSize();
@@ -2314,7 +2314,7 @@ class BibleView extends ItemView {
     renderNoteCites(this.plugin, sec, cites, (file, line, evt) => (this.wantSplit() ? this.openInSplit({ file, line }) : this.plugin.openNoteAt(file, line, evt)));
   }
 
-  /** Note del versetto come in JW Library: riquadri con titolo, testo ed etichette; aggiunta e modifica nel pannello. */
+  /** Verse notes as in JW Library®: boxes with title, text and tags; adding and editing in the pane. */
   async renderNotesSection(content, ctx, comp) {
     const { file, parsed } = ctx;
     const blocks = parsed ? parsed.blocks : [];
@@ -2323,7 +2323,7 @@ class BibleView extends ItemView {
     const list = sec.createDiv('lmp-notes');
     for (const blk of blocks) await this.renderNoteCard(list, blk, ctx, comp);
     if (!Platform.isPhone && list.querySelector('.lmp-note-card[data-mid]')) {
-      // Pulsante nell'intestazione della sezione: linee di collegamento sempre visibili sì/no
+      // Button in the section header: connecting lines always visible yes/no
       const summary = sec.parentElement.querySelector('summary');
       const tg = summary.createEl('button', { cls: 'clickable-icon lmp-links-toggle' });
       const paint = () => {
@@ -2377,7 +2377,7 @@ class BibleView extends ItemView {
       card.dataset.mid = linked.id;
       card.addEventListener('mouseenter', () => this.drawNoteConnector(linked.id, card));
       card.addEventListener('mouseleave', () => this.showSelectedNoteLinks());
-      // telefono: tocco sul riquadro (non sui pulsanti) mostra solo il suo collegamento per un momento
+      // phone: a tap on the box (not on the buttons) shows only its connection for a moment
       card.addEventListener('click', (evt) => {
         if (evt.target instanceof HTMLElement && evt.target.closest('button, a')) return;
         this.clearNoteLinks();
@@ -2407,7 +2407,7 @@ class BibleView extends ItemView {
     });
   }
 
-  /** Modulo per scrivere o modificare una nota sul versetto (vedi noteForm in ui.js). */
+  /** Form to write or edit a note on the verse (see noteForm in ui.js). */
   noteForm(container, initial, ctx, onCancel, before) {
     return noteForm(this.plugin, container, initial, {
       onCancel,
@@ -2430,7 +2430,7 @@ class BibleView extends ItemView {
     this.renderPane();
   }
 
-  /** Sezione "Bibbia con riferimenti" del versetto (vedi renderRbi8Verse). */
+  /** "Bible with references" section of the verse (see renderRbi8Verse). */
   renderRbi8(content, book, c, v, token, known) {
     const sec = this.section(content, 'Bibbia con riferimenti');
     return renderRbi8Verse(this.plugin, sec, { book: book.num, chapter: c, verse: v }, {
@@ -2442,7 +2442,7 @@ class BibleView extends ItemView {
   }
 
   section(parent, title, badge) {
-    // Al suo posto secondo l'ordine scelto (anche le sezioni che arrivano dopo); quelle fuori elenco in fondo.
+    // In its place according to the chosen order (also sections that arrive later); those not in the list at the bottom.
     const order = paneOrder(this.plugin.settings);
     const rank = (t) => (order.includes(t) ? order.indexOf(t) : 99);
     const det = createEl('details', { cls: 'lmp-section', attr: { 'data-title': title } });
@@ -2485,7 +2485,7 @@ class BibleView extends ItemView {
       docs.set(r.file.path, { file: r.file, id: embeds[i].id });
       await renderMd(this.app, r.md, card, r.file.path, comp);
     }
-    // Approfondimenti lunghi: si vedono le prime righe, il resto con "Leggi tutto".
+    // Long study notes: the first lines are shown, the rest with "Read all".
     window.requestAnimationFrame(() => {
       for (const card of cards) {
         if (!card.isConnected || card.scrollHeight < 300) continue;
@@ -2502,21 +2502,21 @@ class BibleView extends ItemView {
     });
     for (const { file, id } of docs.values()) {
       const title = fileMeta(this.app, file)?.frontmatter?.title || file.basename;
-      const a = el.createEl('button', { cls: 'lmp-small-btn', text: t('Open: {titolo}', { titolo: title }) });
+      const a = el.createEl('button', { cls: 'lmp-small-btn', text: t('Open: {title}', { title: title }) });
       a.addEventListener('click', () => this.plugin.openFileRaw(file, 'tab', `#^${id}`));
     }
   }
 
-  /** "Citato in" raggruppato per pubblicazione (Glossario, Bibbia per lo studio, Perspicacia, Torre di Guardia…). */
+  /** "Citato in" grouped by publication (Glossary, study Bible, Insight, Watchtower…). */
   /**
-   * "Citato in" diviso per tipo di pubblicazione (Torre di Guardia, Libri, Video…), come la biblioteca.
-   * Ogni gruppo si apre e si chiude (e se lo ricorda); i periodici dal numero più recente.
+   * "Citato in" split by type of publication (Watchtower, Books, Videos…), like the library.
+   * Each group opens and closes (and remembers it); periodicals from the most recent issue.
    */
   renderCitedIn(el, md, sourcePath, comp) {
     return renderCitedIn(this.plugin, el, md, sourcePath, comp);
   }
 
-  /** Segni del versetto nel capitolo aperto: rimandi `[{ start, l, w }]` (in ordine) e parole delle note; null se è un altro capitolo. */
+  /** Marks of the verse in the open chapter: cross-references `[{ start, l, w }]` (in order) and words of the notes; null if it is another chapter. */
   verseMarks(book, c, v) {
     const m = this.chapterMarks;
     if (!m || m.key !== `${book.num}:${c}`) return null;
@@ -2524,7 +2524,7 @@ class BibleView extends ItemView {
     return { refs: refs.sort((a, b) => a.start - b.start), fns: m.fns.get(v) || [] };
   }
 
-  /** Note in calce del pannello: asterisco e parola del testo a cui si riferiscono, come nella Bibbia con riferimenti. */
+  /** Footnotes in the pane: asterisk and the word of the text they refer to, as in the Bible with references. */
   markFootnotes(sec, book, c, v) {
     const words = (this.verseMarks(book, c, v) || {}).fns || [];
     sec.querySelectorAll('li').forEach((li, i) => {
@@ -2538,7 +2538,7 @@ class BibleView extends ItemView {
     const groups = (marks && marks.refs) || [];
     parseRefLinks(md).forEach((l, i) => {
       const item = el.createDiv('lmp-ref');
-      // Lettera del rimando nel testo (a, b…) sul primo riferimento del suo gruppo, con la parola
+      // Letter of the cross-reference in the text (a, b…) on the first reference of its group, with the word
       const g = groups.find((x) => x.start === i + 1);
       if (g) {
         item.addClass('is-group');
@@ -2597,7 +2597,7 @@ class BibleView extends ItemView {
     if (fallback.length) renderMd(this.app, fallback.join('\n'), el.createDiv('lmp-md'), sourcePath, comp);
   }
 
-  /** Le evidenziazioni del capitolo nella Bibbia di un'altra lingua (stessi versetti): finestra con lingua e modo. */
+  /** The chapter's highlights in the Bible of another language (same verses): window with language and mode. */
   async copyMarksToLang() {
     const d = this.chapterData;
     if (!d) return;
@@ -2615,7 +2615,7 @@ class BibleView extends ItemView {
     new CopyMarksModal(this.plugin, { marks, where: { b, c }, label: t('in this chapter'), langs: Object.keys(others), source: async () => parts(d), target: async (code) => parts(others[code]) }).open();
   }
 
-  /* ---------------- racconti paralleli ---------------- */
+  /* ---------------- parallel accounts ---------------- */
 
   isGospel() {
     return this.state.mode === 'reader' && GOSPELS.includes(this.state.book);
@@ -2628,7 +2628,7 @@ class BibleView extends ItemView {
     this.updateToolbar();
   }
 
-  /** Nei Vangeli: sopra il primo versetto di ogni avvenimento, il titolo e gli altri Vangeli che lo raccontano. */
+  /** In the Gospels: above the first verse of each event, the title and the other Gospels that tell it. */
   async decorateParallels() {
     const d = this.chapterData;
     if (!d || !this.mainEl) return;
@@ -2662,9 +2662,9 @@ class BibleView extends ItemView {
     }
   }
 
-  /* ---------------- spunti con l'AI ---------------- */
+  /* ---------------- AI ideas ---------------- */
 
-  /** Spunti su alcuni versetti (senza versetti: sul capitolo intero), nel pannello di studio. */
+  /** Ideas on some verses (without verses: on the whole chapter), in the study pane. */
   bibleAi(evt, verses, focus) {
     const d = this.chapterData;
     if (!d) return;
@@ -2675,7 +2675,7 @@ class BibleView extends ItemView {
     aiMenu(this.plugin, evt, (preset) =>
       showAiSuggestions(this.plugin, preset, () => this.bibleAiCtx(d, vs, title, focus), {
         place: (box) => {
-          this.paneStack.push({ ai: box, title: t('Ideas · {titolo}', { titolo: title }) });
+          this.paneStack.push({ ai: box, title: t('Ideas · {title}', { title: title }) });
           this.peek = false;
           this.paneVisible = true;
           this.renderPane();
@@ -2688,9 +2688,9 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Al modello vanno il capitolo intero, le tue note che citano i versetti scelti e, per ognuno, note di studio, note in
-   * calce, tutti i "Citato in" e i riferimenti a margine.
-   * ponytail: tetto di 400.000 caratteri (~100k token); oltre cadono prima i riferimenti a margine, poi i "Citato in".
+   * The model gets the whole chapter, your notes that cite the chosen verses and, for each one, study notes,
+   * footnotes, all the "Citato in" and the marginal references.
+   * ponytail: cap of 400,000 characters (~100k tokens); beyond it the marginal references drop first, then the "Citato in".
    */
   bibleAiCtx(d, vs, title, focus) {
     return verseAiCtx(this.plugin, d, vs, title, focus);
@@ -2703,7 +2703,7 @@ class BibleView extends ItemView {
     this.renderPane();
   }
 
-  /** Fonte di uno spunto: un versetto del capitolo si mostra nel testo, gli altri si aprono; una pubblicazione nel pannello. */
+  /** Source of an idea: a verse of the chapter is shown in the text, the others are opened; a publication in the pane. */
   openAiSource(t) {
     if (!t) return;
     const d = this.chapterData;
@@ -2714,7 +2714,7 @@ class BibleView extends ItemView {
     if (t.cite) this.openLink(t.par ? `${t.cite}#^p${t.par}` : t.cite, '');
   }
 
-  /* ---------------- studio di una parola ---------------- */
+  /* ---------------- word study ---------------- */
 
   studyWord() {
     const info = this.selInfo;
@@ -2732,7 +2732,7 @@ class BibleView extends ItemView {
     this.updateToolbar();
   }
 
-  /** Una parola: Glossario, note di studio che la spiegano, Perspicacia, dove ricorre nella Bibbia. */
+  /** One word: Glossary, study notes that explain it, Insight, where it occurs in the Bible. */
   async renderPaneWord(entry, comp, token) {
     this.paneHeader(`«${entry.word}»`, {
       back: () => {
@@ -2804,7 +2804,7 @@ class BibleView extends ItemView {
       if (token !== this.paneToken) return;
     }
 
-    // Un luogo: le cartine dove compare e la cartina navigabile (si aprono in SCRABB → Cartine).
+    // A place: the maps where it appears and the navigable map (they open in SCRABB → Maps).
     const maps = await loadMaps(this.plugin).catch(() => []);
     if (token !== this.paneToken) return;
     const k = placeFold(entry.word);
@@ -2826,7 +2826,7 @@ class BibleView extends ItemView {
       for (const m of onMaps) row('map', m.title, m.pub, { map: m.key });
     }
 
-    // Concordanza: tutti i versetti con la parola (o una parola con la stessa radice), libro per libro.
+    // Concordance: all the verses with the word (or a word with the same root), book by book.
     const sec = this.section(content, 'Nella Bibbia');
     const status = sec.createDiv({ cls: 'lmp-empty lmp-small', text: t('Searching the verses…') });
     const index = await this.bible.getSearchIndex((done, total) => status.setText(t('Searching the verses… {p}%', { p: Math.round((done / total) * 100) }))).catch(() => null);
@@ -2861,8 +2861,8 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Guida alle ricerche: la voce più vicina aperta qui, per argomenti; un riferimento della biblioteca toccato mostra il suo
-   * paragrafo (con «Apri»), una voce della Guida si apre, un video va su jw.org. Le altre voci in pillole.
+   * Research guide: the closest entry opened here, by topics; a tapped library reference shows its
+   * paragraph (with «Open»), a Guide entry opens, a video goes to jw.org. The other entries as pills.
    */
   async renderGuide(content, entries) {
     const [main, ...rest] = entries;
@@ -2883,7 +2883,7 @@ class BibleView extends ItemView {
       let run = null;
       if (x.file && x.file.startsWith('rsg_')) run = () => openEntry(x.file);
       else if (d) {
-        // i paragrafi citati qui sotto (tocca per aprire lì); senza paragrafi si apre il documento
+        // the paragraphs cited below (tap to open there); without paragraphs the document is opened
         let box = null;
         run = async () => {
           if (box) return box.remove(), (box = null);
@@ -2979,7 +2979,7 @@ class BibleView extends ItemView {
     await renderMd(this.app, body, content.createDiv('lmp-md'), file.path, comp);
   }
 
-  /* ---------------- link nel pannello ---------------- */
+  /* ---------------- links in the pane ---------------- */
 
   sourcePathFor(el) {
     const holder = el.closest('[data-source-path]');
@@ -3013,14 +3013,14 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Clic su una pubblicazione citata ("Citato in", ¶N): il paragrafo in un popup, con "Apri" per entrare nel documento.
-   * Sul titolo mostra tutti i ¶ della stessa riga. false = non è un documento della biblioteca, si apre come prima.
+   * Click on a cited publication ("Citato in", ¶N): the paragraph in a popup, with "Open" to enter the document.
+   * On the title it shows all the ¶ of the same line. false = not a library document, it opens as before.
    */
   async showCitePopover(a, linktext, sourcePath) {
     const file = this.bible.resolveLink(linktext, sourcePath);
     if (!file || file.extension !== 'md' || this.bible.refFromFile(file)) return false;
     const lib = this.plugin.library;
-    // Biblioteca non ancora caricata: il link si apre subito come prima, il popup sarà pronto dal clic successivo.
+    // Library not loaded yet: the link opens right away as before, the popup will be ready from the next click.
     if (!lib.byFile || !lib.byFile.size) {
       lib.ensureLoaded().catch(() => null);
       return false;
@@ -3045,8 +3045,8 @@ class BibleView extends ItemView {
   }
 
   /**
-   * Riferimento toccato nel testo di studio: il versetto in un riquadrino, senza cambiare pagina.
-   * "Apri" lo apre qui (← per tornare), "A lato" nel riquadro accanto (non sul telefono).
+   * Reference tapped in the study text: the verse in a small box, without changing page.
+   * "Open" opens it here (← to go back), "Side" in the pane next to it (not on the phone).
    */
   async showRefPopover(anchor, ref) {
     const token = (this.citePopToken = (this.citePopToken || 0) + 1);
@@ -3088,7 +3088,7 @@ class BibleView extends ItemView {
     });
   }
 
-  /** anchor: il link toccato; se è un versetto se ne mostra prima l'anteprima. */
+  /** anchor: the tapped link; if it is a verse its preview is shown first. */
   openLink(linktext, sourcePath, evt, anchor) {
     const file = this.bible.resolveLink(linktext, sourcePath);
     if (!file) {
@@ -3127,7 +3127,7 @@ class BibleView extends ItemView {
     this.renderPane();
   }
 
-  /** Colori del pannello: evidenziano (o cancellano) i versetti selezionati per intero. */
+  /** Pane colours: they highlight (or erase) the fully selected verses. */
   async setHighlight(color) {
     const d = this.chapterData;
     if (!d) return;

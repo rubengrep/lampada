@@ -1,8 +1,8 @@
-// Scrittura del giorno: un mese di «Esaminiamo le Scritture» diviso in parti nell'EPUB (-splitN) diventa un documento
-// solo, e dayTextIn trova il giorno giusto (1 non è 10, 11, 21 o 31).
+// Daily text: a month of «Esaminiamo le Scritture» split into parts in the EPUB (-splitN) becomes a single
+// document, and dayTextIn finds the right day (1 is not 10, 11, 21 or 31).
 const assert = require('assert');
-const { carica } = require('./fake-obsidian');
-const { convertPubEpub, zipFiles, dayTextIn } = carica(process.argv[2])._test;
+const { loadPlugin } = require('./fake-obsidian');
+const { convertPubEpub, zipFiles, dayTextIn } = loadPlugin(process.argv[2])._test;
 
 const page = (id, title, body) =>
   `<?xml version="1.0" encoding="utf-8" ?><html><head><title>${title}</title></head><body class="jwac docClass-39 pub-es docId-${id}">${body}</body></html>`;
@@ -40,7 +40,7 @@ const epub = {
   assert.strictEqual(dayTextIn(d.md, 11, 'dicembre').theme, 'Perdonerà');
   assert.strictEqual(dayTextIn(d.md, 2, 'dicembre'), null, 'giorno che non c’è');
   assert.strictEqual(dayTextIn(d.md, 10, 'novembre'), null, 'altro mese');
-  // Inglese: "Thursday, December 10"
+  // English: "Thursday, December 10"
   assert.strictEqual(dayTextIn('## Thursday, December 10\n\n_Theme_ ^p2\n\nText.', 10, 'december').theme, 'Theme');
   assert.strictEqual(dayTextIn('## 9 dicembre\n\n_T_ ^p2\n\nNon \\[completato\\] il giro [Matt. 10:23](x). ^p3', 9, 'dicembre').text, 'Non [completato] il giro Matt. 10:23.', 'parentesi del testo');
   console.log('OK scrittura del giorno');

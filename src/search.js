@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------ */
-/* Ricerca per parole nei paragrafi delle pubblicazioni (per la chat)  */
-/* Niente Obsidian qui: si prova in Node (test/search.test.js).       */
+/* Word search in the paragraphs of publications (for the chat)        */
+/* No Obsidian here: it is tested in Node (test/search.test.js).       */
 /* ------------------------------------------------------------------ */
 
 const STOP = new Set(
@@ -13,13 +13,13 @@ const STOP = new Set(
   pure tanto tanti tanta tante cioe pag par vedi nota`.split(/\s+/)
 );
 
-// Desinenze tolte per ritrovare la stessa parola in forme diverse (perdono, perdonare, perdonati → "perdon").
-// ponytail: elenco corto e fisso; le forme che sfuggono le prova l'AI con altre ricerche.
+// Endings removed to find the same word in different forms (perdono, perdonare, perdonati → "perdon").
+// ponytail: short fixed list; the forms that slip through are tried by the AI with other searches.
 const SUFFIXES = ['amente', 'imente', 'mente', 'azioni', 'azione', 'izioni', 'izione', 'zioni', 'zione', 'menti', 'mento', 'avano', 'evano', 'ivano',
   'iamo', 'ando', 'endo', 'are', 'ere', 'ire', 'ato', 'ata', 'ati', 'ate', 'ito', 'ita', 'iti', 'ite', 'uto', 'uta', 'uti', 'ute', 'ava', 'eva', 'iva', 'oso', 'osa', 'osi', 'ose'];
 
-// Inglese (contenuti in inglese): parole vuote e desinenze semplici.
-// ponytail: elenco corto e fisso, come per l'italiano; uno stemmer vero (Porter) se le ricerche in inglese sbagliano troppo.
+// English (content in English): stop words and simple endings.
+// ponytail: short fixed list, as for Italian; a real stemmer (Porter) if English searches fail too often.
 const STOP_EN = new Set(
   `the and for are but not you all any can had her was one our out has him his how its may new now old see two who did get let say she too
   use about above after again against also been before being below between both could does doing down during each from further have having
@@ -39,7 +39,7 @@ function stemEn(w) {
   return w;
 }
 
-// Spagnolo: come l'italiano, elenco corto e fisso (parole senza accenti).
+// Spanish: like Italian, short fixed list (words without accents).
 const STOP_ES = new Set(
   `las los una uno unos unas del que con por para como mas pero sus les nos sin sobre este esta estos estas ese esa esos esas eso esto aquel aquella aquellos
   aquellas aquello muy tambien entre cuando donde quien quienes cual cuales porque pues aunque hasta desde todo toda todos todas otro otra otros otras
@@ -50,7 +50,7 @@ const STOP_ES = new Set(
 );
 const SUFFIXES_ES = ['amientos', 'amiento', 'imientos', 'imiento', 'aciones', 'acion', 'iciones', 'icion', 'amente', 'mente', 'idades', 'idad', 'aron', 'ieron',
   'iendo', 'ando', 'aban', 'aba', 'amos', 'emos', 'imos', 'ados', 'adas', 'ado', 'ada', 'idos', 'idas', 'ido', 'ida', 'osos', 'osas', 'oso', 'osa', 'ar', 'er', 'ir', 'an'];
-const SHORT_ES = new Set(['fe']); // parole di due lettere da tenere
+const SHORT_ES = new Set(['fe']); // two-letter words to keep
 
 function stemEs(w) {
   for (const s of SUFFIXES_ES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
@@ -72,7 +72,7 @@ function stem(w, lang = 'it') {
   return w;
 }
 
-/** Markdown delle note → testo semplice (senza link, immagini, ^pN). */
+/** Note markdown → plain text (without links, images, ^pN). */
 function mdText(md) {
   return String(md || '')
     .replace(/!\[\[[^\]]*\]\]/g, ' ')
@@ -85,7 +85,7 @@ function mdText(md) {
     .replace(/\*\*|__/g, '');
 }
 
-/** Testo → parole normalizzate (minuscole, senza accenti né parole vuote, con la radice). `lang`: 'it', 'en' o 'es'. */
+/** Text → normalized words (lowercase, without accents or stop words, stemmed). `lang`: 'it', 'en' or 'es'. */
 function terms(text, lang = 'it') {
   const stop = lang === 'en' ? STOP_EN : lang === 'es' ? STOP_ES : STOP;
   const out = [];
@@ -98,7 +98,7 @@ function terms(text, lang = 'it') {
   return out;
 }
 
-/** Corpo di una nota → paragrafi { pid, md } (solo i blocchi con ^pN; una riga vuota li separa). */
+/** Body of a note → paragraphs { pid, md } (only the blocks with ^pN; a blank line separates them). */
 function paragraphsOf(body) {
   const out = [];
   for (const chunk of String(body).split(/\n[ \t]*\n/)) {
@@ -109,8 +109,8 @@ function paragraphsOf(body) {
 }
 
 /**
- * Paragrafi di una nota qualsiasi (senza ^pN): i blocchi separati da righe vuote. pid = riga dove comincia (da 0),
- * così la fonte apre la nota proprio lì. Il frontmatter resta fuori.
+ * Paragraphs of any note (without ^pN): the blocks separated by blank lines. pid = line where it starts (from 0),
+ * so the source opens the note right there. The frontmatter is left out.
  */
 function notePars(body) {
   const lines = String(body).split('\n');
@@ -133,14 +133,14 @@ function notePars(body) {
 }
 
 const shardKey = (t) => t.slice(0, 2);
-const MIN_TERMS = 3; // "La tua risposta", "* * *", didascalie di una parola: non servono
+const MIN_TERMS = 3; // "La tua risposta", "* * *", one-word captions: not needed
 
 /**
- * Costruisce l'indice un documento alla volta. Un paragrafo = posizione nella tabella `pars` (documento, ^pN, parole).
- * Ogni parola → elenco di (paragrafo × 16 + ripetizioni, massimo 15).
+ * Builds the index one document at a time. A paragraph = position in the `pars` table (document, ^pN, words).
+ * Each word → list of (paragraph × 16 + repetitions, maximum 15).
  */
 class IndexBuilder {
-  /** `lang`: lingua dei testi (parole vuote e radici); resta nei metadati e la ricerca usa la stessa. */
+  /** `lang`: language of the texts (stop words and stems); stays in the metadata and the search uses the same. */
   constructor(lang = 'it') {
     this.lang = lang;
     this.docs = [];
@@ -149,7 +149,7 @@ class IndexBuilder {
     this.totalLen = 0;
   }
 
-  /** `plain`: nota tua, divisa in paragrafi con notePars (le pubblicazioni hanno ^pN). */
+  /** `plain`: your own note, split into paragraphs with notePars (publications have ^pN). */
   addDoc(key, body, { plain = false } = {}) {
     const d = this.docs.length;
     let added = 0;
@@ -161,7 +161,7 @@ class IndexBuilder {
       this.totalLen += ts.length;
       const tf = new Map();
       for (const t of ts) tf.set(t, (tf.get(t) || 0) + 1);
-      // Elenchi in array tipizzati che raddoppiano: metà della memoria degli array normali (serve sul telefono).
+      // Lists in typed arrays that double: half the memory of normal arrays (needed on the phone).
       for (const [t, c] of tf) {
         let l = this.post.get(t);
         if (!l) this.post.set(t, (l = { a: new Uint32Array(4), n: 0 }));
@@ -178,7 +178,7 @@ class IndexBuilder {
     return added;
   }
 
-  /** → { meta, pars (ArrayBuffer), shards: Map(chiave → ArrayBuffer) } */
+  /** → { meta, pars (ArrayBuffer), shards: Map(key → ArrayBuffer) } */
   finish(extra = {}) {
     const count = this.pars.length / 3;
     const groups = new Map();
@@ -190,15 +190,15 @@ class IndexBuilder {
     const shards = new Map();
     for (const [k, list] of groups) {
       shards.set(k, encodeShard(list.sort().map((t) => [t, this.post.get(t).a.subarray(0, this.post.get(t).n)])));
-      for (const t of list) this.post.delete(t); // libera subito: il picco di memoria resta basso
+      for (const t of list) this.post.delete(t); // frees right away: the memory peak stays low
     }
-    // Senza `lang` (indici di prima) = italiano.
+    // Without `lang` (earlier indexes) = Italian.
     const meta = { v: 1, lang: this.lang, count, avgLen: count ? this.totalLen / count : 0, docs: this.docs, shards: [...shards.keys()].sort(), ...extra };
     return { meta, pars: new Uint32Array(this.pars).buffer, shards };
   }
 }
 
-/** Pezzo dell'indice: [lunghezza intestazione][intestazione JSON: [parola, quante]…][elenchi, uno dopo l'altro]. */
+/** Index piece: [header length][JSON header: [word, how many]…][lists, one after the other]. */
 function encodeShard(entries) {
   const head = new TextEncoder().encode(JSON.stringify(entries.map(([t, l]) => [t, l.length])));
   const pad = (4 - (head.length % 4)) % 4;
@@ -215,7 +215,7 @@ function encodeShard(entries) {
   return buf;
 }
 
-/** → Map(parola → Uint32Array) */
+/** → Map(word → Uint32Array) */
 function decodeShard(buf) {
   const len = new DataView(buf).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
@@ -230,8 +230,8 @@ function decodeShard(buf) {
 }
 
 /**
- * Cerca nell'indice. `loadShard(chiave)` → ArrayBuffer (o null). Le parole che finiscono con * cercano tutte le parole
- * che iniziano così. → [{ doc (chiave del documento), pid, score }], al massimo `perDoc` paragrafi per documento.
+ * Searches the index. `loadShard(key)` → ArrayBuffer (or null). Words ending with * search all the words
+ * that start that way. → [{ doc (document key), pid, score }], at most `perDoc` paragraphs per document.
  */
 class IndexReader {
   constructor(meta, parsBuf, loadShard) {
@@ -249,7 +249,7 @@ class IndexReader {
     return this.cache.get(k);
   }
 
-  /** Parole della ricerca → elenchi da sommare (una parola con * può valere più elenchi). */
+  /** Search words → lists to sum (a word with * can count for several lists). */
   async lists(query) {
     const out = [];
     for (const raw of String(query).split(/\s+/)) {

@@ -1,4 +1,4 @@
-// DOMParser finto per le prove in Node: XHTML ben formato, selettori semplici ("a b", "[x]", ".c", "tag", con virgole).
+// Fake DOMParser for tests in Node: well-formed XHTML, simple selectors ("a b", "[x]", ".c", "tag", with commas).
 const VOID = new Set(['img', 'br', 'meta', 'link', 'hr', 'input']);
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (s) => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m));
@@ -47,7 +47,7 @@ class Node {
   }
 }
 
-// Selettore semplice: tag, [attr], [attr="v"], .classe
+// Simple selector: tag, [attr], [attr="v"], .class
 function one(el, s) {
   const tag = /^[a-z]\w*/i.exec(s);
   if (tag && tag[0].toUpperCase() !== el.tagName) return false;

@@ -5,17 +5,17 @@ import { placeFold } from './maps.js';
 import { lang } from './i18n.js';
 
 /*
- * Coordinate dei luoghi delle cartine, solo quando l'utente le chiede (pulsante nella scheda «Cartine»):
- * 1. scarica i luoghi di OpenBible.info (Bible Geocoding Data, CC BY 4.0): nome inglese, coordinate, versetti;
- * 2. abbina i luoghi delle cartine a quelli di OpenBible con i versetti: un nome della Bibbia in uso che compare negli
- *    stessi versetti (F = 2·comuni / (versetti di OpenBible + versetti col nome));
- * 3. per ogni cartina con abbastanza luoghi abbinati, la trasformazione affine coordinate → punto sulla cartina (RANSAC):
- *    conferma gli abbinamenti che cadono al loro posto e dà una posizione approssimativa agli altri luoghi della cartina.
- * Risultato in `places-geo.json` nei dati ricavati: { places: { nome: [lat, lon, fonte, 'r' se regione] } }, fonte 'o' = OpenBible
- * confermato dalle cartine, 'v' = OpenBible dai soli versetti, 'c' = ricavata dalle cartine.
- * In più `extra: { nome: { oggi, tipo, zona, paese, continente, quota, wiki } }`: paese e continente dalle coordinate
- * (confini di Natural Earth, pubblico dominio), il luogo di oggi da OpenBible (modern.jsonl) e, da Wikidata, zona
- * amministrativa, altitudine e voce di Wikipedia, solo se l'elemento di Wikidata è proprio il luogo.
+ * Coordinates of the map places, only when the user asks for them (button in the «Maps» tab):
+ * 1. downloads the places from OpenBible.info (Bible Geocoding Data, CC BY 4.0): English name, coordinates, verses;
+ * 2. matches the map places to the OpenBible ones using the verses: a name of the Bible in use that appears in the
+ *    same verses (F = 2·common / (OpenBible verses + verses with the name));
+ * 3. for each map with enough matched places, the affine transformation coordinates → point on the map (RANSAC):
+ *    it confirms the matches that fall in their place and gives an approximate position to the map's other places.
+ * Result in `places-geo.json` in the derived data: { places: { nome: [lat, lon, fonte, 'r' se regione] } }, source 'o' = OpenBible
+ * confirmed by the maps, 'v' = OpenBible from the verses alone, 'c' = derived from the maps.
+ * In addition `extra: { nome: { oggi, tipo, zona, paese, continente, quota, wiki } }`: country and continent from the coordinates
+ * (Natural Earth borders, public domain), today's place from OpenBible (modern.jsonl) and, from Wikidata, administrative
+ * area, elevation and Wikipedia article, only if the Wikidata item is really the place.
  */
 
 const URL = 'https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/main/data/ancient.jsonl';
@@ -23,20 +23,20 @@ const MODERN_URL = 'https://raw.githubusercontent.com/openbibleinfo/Bible-Geocod
 const WIKIDATA_URL = 'https://query.wikidata.org/sparql';
 const COUNTRIES_URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson';
 const OSIS = 'Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev'.split(' ');
-const TOL = 5; // % della cartina: la scritta sta accanto al punto del luogo, non sopra
+const TOL = 5; // % of the map: the lettering is next to the place's point, not on it
 const VERSE_RE = /\*\*\[\d+\]\(jwlibrary:\/\/\/finder\?bible=(\d{8})[^)]*\)\*\*/;
 
 const words = (s) => placeFold(s).replace(/’/g, "'").match(/[\p{L}\p{N}]+/gu) || [];
-// Lo stesso nome in lingue diverse: «Jerusalem» e «Gerusalemme», «Philippi» e «Filippi» hanno lo stesso inizio.
+// The same name in different languages: «Jerusalem» and «Gerusalemme», «Philippi» and «Filippi» have the same beginning.
 const skeleton = (s) => words(s.replace(/\s*\([^)]*\)|\s+\d+$/g, '')).join('').replace(/ph/g, 'f').replace(/j/g, 'g').replace(/k/g, 'c').replace(/y/g, 'i').replace(/h/g, '').replace(/(.)\1/g, '$1');
-// Parole di un testo che cominciano con la maiuscola, scritte come quelle di words(): [parola, a inizio frase].
+// Words of a text that start with a capital, written like those of words(): [word, at sentence start].
 const capWords = (s) => {
   const t = String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'");
   return [...t.matchAll(/[\p{L}\p{N}]+/gu)].filter((m) => /^\p{Lu}/u.test(m[0])).map((m) => [m[0].toLowerCase(), /(^|[.!?“"«:—])\s*$/.test(t.slice(0, m.index))]);
 };
 const sameName = (names, en) => names.some((n) => skeleton(n).slice(0, 5) === skeleton(en).slice(0, 5));
 
-/** Righe di ancient.jsonl → [{ en, verses: Set(codici), lat, lon, region, modern }] (solo i luoghi con le coordinate; region = regione, non città; modern = id del luogo di oggi). */
+/** Lines of ancient.jsonl → [{ en, verses: Set(codes), lat, lon, region, modern }] (only places with coordinates; region = region, not a city; modern = id of today's place). */
 function parseOpenBible(text) {
   const out = [];
   for (const line of text.split('\n')) {
@@ -68,8 +68,8 @@ function parseOpenBible(text) {
 }
 
 /**
- * Righe di modern.jsonl → Map(id → { name, q, tipo }). tipo: 'citta' (dentro un centro abitato di oggi), 'rovine'
- * (tell o resti visibili), 'presso' (posizione vicina), '' (monte, fiume, regione…). q = elemento di Wikidata.
+ * Lines of modern.jsonl → Map(id → { name, q, tipo }). tipo: 'citta' (inside a present-day town), 'rovine'
+ * (tell or visible remains), 'presso' (nearby position), '' (mountain, river, region…). q = Wikidata item.
  */
 function parseModern(text) {
   const out = new Map();
@@ -84,7 +84,7 @@ function parseModern(text) {
   return out;
 }
 
-// Continente dal paese (codice ISO). Turchia ed Egitto stanno su due continenti: decide la posizione (Tracia, Sinai).
+// Continent from the country (ISO code). Turkey and Egypt lie on two continents: the position decides (Thrace, Sinai).
 const CONTINENTS = {
   Europa: 'GR IT MT AL MK BG RS HR SI ME BA RO HU AT CH FR ES PT DE GB IE NL BE LU UA MD SK CZ PL',
   Asia: 'IL PS JO LB SY IQ IR SA YE OM AE QA BH KW CY AF PK IN TM UZ TJ KG KZ AZ AM GE',
@@ -96,8 +96,8 @@ function continentOf(iso, lat, lon) {
   return Object.keys(CONTINENTS).find((k) => CONTINENTS[k].split(' ').includes(iso)) || '';
 }
 
-/** Domanda a Wikidata per gli elementi qs: etichette nella lingua dell'interfaccia (poi inglese). */
-// Solo i paesi di oggi (con il codice ISO): gli elementi archeologici hanno anche stati antichi («antica Roma»).
+/** Wikidata query for the qs items: labels in the interface language (then English). */
+// Only present-day countries (with the ISO code): archaeological items also have ancient states («antica Roma»).
 const wikidataQuery = (qs, l) => `SELECT ?item ?itemLabel ?countryLabel ?iso ?adminLabel ?elev ?article WHERE {
   VALUES ?item { ${qs.map((q) => `wd:${q}`).join(' ')} }
   OPTIONAL { ?item wdt:P17 ?country. ?country wdt:P297 ?iso }
@@ -108,8 +108,8 @@ const wikidataQuery = (qs, l) => `SELECT ?item ?itemLabel ?countryLabel ?iso ?ad
 }`;
 
 /**
- * Righe della risposta di Wikidata → Map(q → { nome, zona, paese, iso, quota, wiki }). Più paesi (zone contese, confini)
- * restano tutti, separati da « / »; della zona e dell'altitudine il primo valore.
+ * Rows of the Wikidata response → Map(q → { nome, zona, paese, iso, quota, wiki }). Multiple countries (disputed areas, borders)
+ * are all kept, separated by « / »; of the area and elevation the first value.
  */
 function wikidataFacts(rows) {
   const out = new Map();
@@ -131,8 +131,8 @@ function wikidataFacts(rows) {
 }
 
 /**
- * Paesi di Natural Earth (GeoJSON) → (lat, lon) → { paese, iso, continente } o null. Il nome nella lingua l
- * (NAME_IT…). Fuori da tutti i confini (un punto sulla costa, in mare): il paese più vicino entro circa 30 km.
+ * Natural Earth countries (GeoJSON) → (lat, lon) → { paese, iso, continente } or null. The name in language l
+ * (NAME_IT…). Outside all borders (a point on the coast, at sea): the nearest country within about 30 km.
  */
 function countryFinder(geojson, l = 'en') {
   const CONT = { Europe: 'Europa', Asia: 'Asia', Africa: 'Africa' };
@@ -159,7 +159,7 @@ function countryFinder(geojson, l = 'en') {
     const f = feats.find((x) => inside(x, lon, lat));
     if (f) return out(f, lat, lon);
     let best = null;
-    let dist = 0.3; // gradi
+    let dist = 0.3; // degrees
     for (const x of feats) {
       if (lon < x.box[0] - dist || lon > x.box[2] + dist || lat < x.box[1] - dist || lat > x.box[3] + dist) continue;
       for (const rings of x.polys)
@@ -173,9 +173,9 @@ function countryFinder(geojson, l = 'en') {
 }
 
 /**
- * Il luogo oggi, per ogni luogo con le coordinate: { nome: { oggi, tipo, zona, paese, continente, quota, wiki } }.
- * country(lat, lon) dà paese e continente. I dati di Wikidata valgono solo se l'elemento ha il nome del luogo: spesso è
- * solo la fonte delle coordinate (per Efeso il «Monumento dei Parti», che oggi è a Vienna).
+ * The place today, for each place with coordinates: { nome: { oggi, tipo, zona, paese, continente, quota, wiki } }.
+ * country(lat, lon) gives country and continent. Wikidata data counts only if the item has the place's name: often it is
+ * just the source of the coordinates (for Ephesus the «Parthian Monument», which today is in Vienna).
  */
 function modernExtra(coords, match, modern, facts, country = () => null) {
   const out = {};
@@ -202,7 +202,7 @@ function modernExtra(coords, match, modern, facts, country = () => null) {
   return out;
 }
 
-/** Testo di un capitolo → [[codice, testo]] dei versetti. */
+/** Text of a chapter → [[code, text]] of the verses. */
 function chapterVerses(md) {
   const parts = md.split(VERSE_RE);
   const out = [];
@@ -212,16 +212,16 @@ function chapterVerses(md) {
 }
 
 /**
- * Abbinamento con i versetti: luoghi [{ name, aliases }], versetti Map(codice → testo), luoghi di OpenBible →
- * Map(nome → { f, o, same }) col luogo di OpenBible che ha più versetti in comune (same: anche il nome è simile).
- * Omonimi: «Antiochia (Pisidia)» sceglie tra i luoghi i cui versetti (se nessuno, i 3 vicini) nominano Pisidia («giunsero ad
- * Antiochia di Pisidia», Atti 13:14), tra quelli con lo stesso nome; se nessuno la nomina, come gli altri.
- * hint: il nome tra parentesi è nello stesso versetto (vale quanto un abbinamento sicuro).
+ * Matching with the verses: places [{ name, aliases }], verses Map(code → text), OpenBible places →
+ * Map(nome → { f, o, same }) with the OpenBible place that has the most verses in common (same: the name is also similar).
+ * Homonyms: «Antiochia (Pisidia)» chooses among the places whose verses (if none, the 3 neighbors) name Pisidia («giunsero ad
+ * Antiochia di Pisidia», Acts 13:14), among those with the same name; if none names it, like the others.
+ * hint: the name in parentheses is in the same verse (counts as much as a certain match).
  */
 function matchByVerses(places, verses, anc) {
   const inv = new Map();
-  const caps = new Map(); // parola → versetti dove è scritta con la maiuscola
-  const mid = new Map(); // … non a inizio frase
+  const caps = new Map(); // word → verses where it is written with a capital
+  const mid = new Map(); // … not at sentence start
   const toks = new Map();
   for (const [c, text] of verses) {
     const w = words(text);
@@ -229,8 +229,8 @@ function matchByVerses(places, verses, anc) {
     for (const x of new Set(w)) (inv.get(x) || inv.set(x, new Set()).get(x)).add(c);
     for (const [x, start] of capWords(text)) for (const m of start ? [caps] : [caps, mid]) (m.get(x) || m.set(x, new Set()).get(x)).add(c);
   }
-  // Solo dove il nome ha la maiuscola: «Malta» l'isola, non la malta dei mattoni. Un nome di 3 lettere o meno non conta
-  // a inizio frase: «No» (Tebe), non «No, signore».
+  // Only where the name is capitalized: «Malta» the island, not the «malta» (mortar) of bricks. A name of 3 letters or fewer doesn't count
+  // at sentence start: «No» (Thebes), not «No, signore».
   const occ = (name) => {
     const w = words(name.replace(/\s*\([^)]*\)/g, ''));
     if (!w.length) return [];
@@ -250,18 +250,18 @@ function matchByVerses(places, verses, anc) {
     const q = words(((/\(([^)]*)\)/.exec(p.name) || [])[1] || '')).filter((x) => x.length > 3);
     const near = (r) => (c) => q.some((x) => [...Array(2 * r + 1)].some((_, d) => (toks.get(c + d - r) || '').includes(` ${x} `)));
     const hint = (r) => (q.length ? [...count.keys()].filter((j) => sameName(names, anc[j].en) && [...anc[j].verses].some(near(r))) : []);
-    let hinted = hint(0); // prima nello stesso versetto, poi nei vicini
+    let hinted = hint(0); // first in the same verse, then in the neighboring ones
     const strong = hinted.length > 0;
     if (!strong) hinted = hint(3);
-    // Più omonimi col nome tra parentesi vicino: conta anche quanto spesso ce l'hanno accanto. «Rimmon (Beniamino)»: la rupe
-    // dei Giudici 20–21, non il Rimmon di Simeone che Zaccaria 14:10 nomina accanto alla «Porta di Beniamino».
+    // Several homonyms with the parenthesized name nearby: how often they have it next to them also counts. «Rimmon (Beniamino)»: the crag
+    // of Judges 20–21, not the Rimmon of Simeon that Zechariah 14:10 names next to the «Porta di Beniamino».
     const share = (j) => (hinted.length > 1 ? [...anc[j].verses].filter(near(3)).length / anc[j].verses.size : 1);
     for (const [j, k] of count) {
       if (hinted.length && !hinted.includes(j)) continue;
       const f = (2 * k) / (anc[j].verses.size + o.size);
       const same = sameName(names, anc[j].en);
       const h = f * share(j);
-      // A parità di versetti («Anfipoli» e «Apollonia» sono solo in Atti 17:1) vince il nome uguale.
+      // With equal verses («Anfipoli» and «Apollonia» are only in Acts 17:1) the identical name wins.
       const better = !best || h > best.h + 1e-9 || (Math.abs(h - best.h) < 1e-9 && (f > best.f + 1e-9 || (Math.abs(f - best.f) < 1e-9 && same && !best.same)));
       if (better) best = { f, o: anc[j], same, h, ...(strong ? { hint: true } : {}) };
     }
@@ -270,7 +270,7 @@ function matchByVerses(places, verses, anc) {
   return out;
 }
 
-/** Trasformazione affine dai minimi quadrati: coppie [[lon, lat], [x, y]] → [[a, b, c], [d, e, f]] o null. */
+/** Least-squares affine transformation: pairs [[lon, lat], [x, y]] → [[a, b, c], [d, e, f]] or null. */
 function fitAffine(pairs) {
   const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
   const bx = [0, 0, 0];
@@ -309,8 +309,8 @@ function unproject(m, x, y) {
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 /**
- * Coordinate dei luoghi: cartine [{ places: [{ name, x?, y? }] }], abbinamenti di matchByVerses →
- * { nome: [lat, lon, fonte] }. Il caso dei campioni è fisso: a parità di dati, stesso risultato.
+ * Coordinates of the places: maps [{ places: [{ name, x?, y? }] }], matches from matchByVerses →
+ * { nome: [lat, lon, fonte] }. The randomness of the samples is fixed: same data, same result.
  */
 function georeference(maps, match) {
   let seed = 7;
@@ -340,8 +340,8 @@ function georeference(maps, match) {
       }
       return best;
     };
-    // La cartina grande e, dentro, i riquadri ingranditi («Gerusalemme» in «Regni di Davide e di Salomone»): un riquadro
-    // ha la sua trasformazione, con una scala diversa, e occupa un rettangolo dove la cartina grande non ha luoghi.
+    // The large map and, inside it, the enlarged insets («Gerusalemme» in «Regni di Davide e di Salomone»): an inset
+    // has its own transformation, with a different scale, and occupies a rectangle where the large map has no places.
     const main = ransac(cand);
     if (main.length < Math.max(5, 0.35 * cand.length)) continue;
     const mm = fitAffine(main.map(pair));
@@ -378,8 +378,8 @@ function georeference(maps, match) {
   for (const n of names) {
     const a = match.get(n);
     const ok = a && a.f >= 0.3;
-    // Versetti e nome d'accordo valgono anche contro una cartina (la scritta letta può essere di un omonimo).
-    // quarto valore 'r': una regione (Macedonia, Asia), che non è una tappa di un viaggio
+    // Verses and name in agreement hold even against a map (the lettering read may belong to a homonym).
+    // fourth value 'r': a region (Macedonia, Asia), which is not a stop on a journey
     const ob = (k) => [r4(a.o.lat), r4(a.o.lon), k, ...(a.o.region ? ['r'] : [])];
     const sure = a && a.same && (a.f >= 0.6 || a.hint);
     if (ok && ((yes.get(n) || 0) > (no.get(n) || 0) || sure)) out[n] = ob(yes.get(n) ? 'o' : 'v');
@@ -389,7 +389,7 @@ function georeference(maps, match) {
   return out;
 }
 
-/** Tutto il lavoro: scarica, abbina, scrive `places-geo.json`. progress(testo) dice a che punto è. → numero di luoghi. */
+/** The whole job: downloads, matches, writes `places-geo.json`. progress(text) says how far it is. → number of places. */
 async function enrichWithOpenBible(plugin, maps, progress = () => {}) {
   progress('download');
   const text = (await requestUrl({ url: URL })).text;
@@ -408,15 +408,15 @@ async function enrichWithOpenBible(plugin, maps, progress = () => {}) {
   for (const m of maps) for (const p of m.places) if (!places.has(p.name)) places.set(p.name, p);
   const match = matchByVerses([...places.values()], verses, anc);
   const coords = georeference(maps, match);
-  // Il luogo di oggi: confini dei paesi, OpenBible, Wikidata (200 elementi per domanda). Se la rete manca restano le coordinate.
+  // Today's place: country borders, OpenBible, Wikidata (200 items per query). If the network is missing the coordinates remain.
   progress('modern');
   let extra = {};
   try {
     const l = lang().slice(0, 2) || 'en';
     const country = countryFinder((await requestUrl({ url: COUNTRIES_URL })).json, l);
-    // Un luogo ricavato dalle cartine che cade in mare aperto è sbagliato (scritta lontana dal punto, cartina deformata),
-    // a meno che sia proprio un mare.
-    // ponytail: i nomi dei mari solo in italiano, inglese e spagnolo.
+    // A place derived from the maps that falls in the open sea is wrong (lettering far from the point, distorted map),
+    // unless it is indeed a sea.
+    // ponytail: sea names only in Italian, English and Spanish.
     for (const [n, [lat, lon, src]] of Object.entries(coords))
       if (src === 'c' && !/^(mar|mare|oceano|golfo|lago|stretto|estrecho|sea|ocean|gulf|lake)\b/.test(placeFold(n)) && !country(lat, lon)) delete coords[n];
     const modern = parseModern((await requestUrl({ url: MODERN_URL })).text);
@@ -433,26 +433,26 @@ async function enrichWithOpenBible(plugin, maps, progress = () => {}) {
   await plugin.ensureDataDir();
   const data = { v: 1, source: 'OpenBible.info Bible Geocoding Data (CC BY 4.0); Wikidata (CC0); Natural Earth', at: new Date().toISOString().slice(0, 10), places: coords, extra };
   await plugin.app.vault.adapter.write(`${dataDir(plugin.settings)}/places-geo.json`, JSON.stringify(data));
-  plugin.library.maps = null; // loadMaps rilegge le coordinate
+  plugin.library.maps = null; // loadMaps rereads the coordinates
   return Object.keys(coords).length;
 }
 
 /*
- * Viaggi dell'epoca, per lo strumento «Misura un percorso». Il cammino è più lungo della linea d'aria (strade, rilievi,
- * coste): un quarto in più per terra, un decimo per mare. Km al giorno: a piedi 30 (ORBIS, Stanford), carovane e
- * famiglie 20, asini e animali da soma 25 (24–30 con 80–100 kg), cammelli 40 (38–48; Cotterell e Kamminga);
- * navi a vela, giorno e notte, 4–6 nodi col vento a favore (~200 km), 2–2,5 contro (~100 km).
+ * Journeys of the period, for the «Measure a route» tool. The path is longer than the straight line (roads, terrain,
+ * coasts): a quarter more by land, a tenth by sea. Km per day: on foot 30 (ORBIS, Stanford), caravans and
+ * families 20, donkeys and pack animals 25 (24–30 with 80–100 kg), camels 40 (38–48; Cotterell and Kamminga);
+ * sailing ships, day and night, 4–6 knots with a favorable wind (~200 km), 2–2.5 against (~100 km).
  */
 const TRAVEL = { land: 1.25, sea: 1.1, walk: 30, caravan: 20, donkey: 25, camel: 40, shipFast: 200, shipSlow: 100 };
 
-/** Distanza in linea d'aria tra due luoghi { lat, lon }, in km. */
+/** Straight-line distance between two places { lat, lon }, in km. */
 function distanceKm(a, b) {
   const r = (x) => (x * Math.PI) / 180;
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** Tappe [{ km, sea }] → km in linea d'aria, km di cammino per terra e per mare, giorni a piedi, in carovana, con asini, con cammelli, in nave. */
+/** Stops [{ km, sea }] → straight-line km, travel km by land and by sea, days on foot, by caravan, with donkeys, with camels, by ship. */
 function routeStats(legs) {
   let air = 0;
   let land = 0;
@@ -466,13 +466,13 @@ function routeStats(legs) {
 }
 
 /*
- * Dislivello: punti ogni pochi km lungo le linee del percorso (al massimo ~200), altitudini da Open-Meteo
- * (modello del terreno Copernicus, 90 m; 100 punti per richiesta); per mare 0. Su percorsi lunghi i punti sono
- * radi: salite e discese brevi sfuggono, quindi i metri sono per difetto.
+ * Elevation change: points every few km along the route's lines (at most ~200), altitudes from Open-Meteo
+ * (Copernicus terrain model, 90 m; 100 points per request); 0 at sea. On long routes the points are
+ * sparse: short climbs and descents are missed, so the meters are underestimated.
  */
 const ELEVATION_URL = 'https://api.open-meteo.com/v1/elevation';
 
-/** Tappe [{ lat, lon }] e tratti per mare (sea[i]) → punti [{ lat, lon, km (dall'inizio), sea }]. */
+/** Stops [{ lat, lon }] and sea legs (sea[i]) → points [{ lat, lon, km (from the start), sea }]. */
 function routePoints(stops, sea, max = 200) {
   const legs = stops.slice(1).map((b, i) => ({ a: stops[i], b, km: distanceKm(stops[i], b), sea: !!sea[i] }));
   const step = Math.max(0.5, legs.reduce((n, l) => n + l.km, 0) / max);
@@ -489,7 +489,7 @@ function routePoints(stops, sea, max = 200) {
   return pts;
 }
 
-/** Altitudine (m) di ogni punto, in p.m. */
+/** Altitude (m) of each point, above sea level. */
 async function fetchElevations(points) {
   const land = points.filter((p) => !p.sea);
   for (let i = 0; i < land.length; i += 100) {
@@ -502,7 +502,7 @@ async function fetchElevations(points) {
   return points;
 }
 
-/** Punti con l'altitudine → metri di salita e di discesa, altitudine più bassa e più alta, all'inizio e alla fine. */
+/** Points with altitude → meters of ascent and descent, lowest and highest altitude, at the start and at the end. */
 function climb(points) {
   let up = 0;
   let down = 0;
@@ -516,12 +516,12 @@ function climb(points) {
 }
 
 /*
- * Percorso salvato in una scheda (campo `percorso`, si rilegge: resta in italiano): un luogo per riga, «(in nave)»
- * dopo quelli a cui si arriva per mare. ["Troas", "Neapoli (in nave)", "Filippi"].
+ * Route saved in a card (`percorso` field, it is read back: stays in Italian): one place per line, «(in nave)»
+ * after those reached by sea. ["Troas", "Neapoli (in nave)", "Filippi"].
  */
 const BY_SEA = ' (in nave)';
 const routeToList = (names, sea) => names.map((n, i) => (i && sea[i - 1] ? `${n}${BY_SEA}` : n));
-/** Tappa che non è un luogo: un punto qualsiasi della cartina, salvato come «31.7683, 35.2137». */
+/** A stop that is not a place: any point on the map, saved as «31.7683, 35.2137». */
 const pointName = (lat, lon) => `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
 function parsePoint(s) {
   const m = /^(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(String(s).trim());
@@ -540,16 +540,16 @@ function routeFromList(list) {
 }
 
 /*
- * Luoghi nominati in un capitolo, nell'ordine del racconto. verses = [[versetto, testo]…], places = luoghi delle cartine.
- * Del nome conta la parte prima di «(» e di «,» («Afec (Aser)» → Afec, «Carmelo, M.» → Carmelo); stesso nome per più
- * luoghi: quello su più cartine. Nel testo: parola con la maiuscola (i nomi lunghi prima); un nome di 3 lettere o meno
- * a inizio frase non conta («Ai» città / «Ai suoi…»). Restituisce { places: [{ place, verses }], seq, seqVerses } (seq = le
- * tappe, senza ripetere lo stesso luogo di seguito; seqVerses = il versetto di ogni tappa).
+ * Places named in a chapter, in the order of the narrative. verses = [[verse, text]…], places = map places.
+ * Of the name the part before «(» and «,» counts («Afec (Aser)» → Afec, «Carmelo, M.» → Carmelo); same name for several
+ * places: the one on more maps. In the text: capitalized word (long names first); a name of 3 letters or fewer
+ * at sentence start doesn't count («Ai» city / «Ai suoi…»). Returns { places: [{ place, verses }], seq, seqVerses } (seq = the
+ * stops, without repeating the same place consecutively; seqVerses = the verse of each stop).
  */
 const baseName = (n) => words(String(n).replace(/\s*\([^)]*\)/g, '').replace(/,.*$/, ''));
-/** Riconoscitore dei nomi dei luoghi: text → [{ index, end, place }] (posizioni nel testo), con le regole qui sopra. */
+/** Place name recognizer: text → [{ index, end, place }] (positions in the text), with the rules above. */
 function nameMatcher(places) {
-  const heads = new Map(); // prima parola → [[parole], luogo], i nomi più lunghi prima
+  const heads = new Map(); // first word → [[words], place], longest names first
   for (const p of places)
     for (const n of [p.name, ...(p.aliases || [])]) {
       const w = baseName(n);
@@ -595,7 +595,7 @@ function placesInText(verses, places) {
     }
   return { places: [...found].map(([place, vs]) => ({ place, verses: vs })), seq, seqVerses };
 }
-/** Il versetto dice che si va per mare (salpare, navigare, nave, imbarcarsi): il tratto verso il luogo è in nave. */
+/** The verse says they travel by sea (set sail, sail, ship, embark): the leg to the place is by ship. */
 const BY_SEA_RE = /\b(salp|navig|nav[ei]\b|imbarc|approd|sailed|sailing|ship|boat|embark)/i;
 
 export { parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, BY_SEA_RE, nameMatcher, placesInText, distanceKm, routeStats, routePoints, fetchElevations, climb, routeToList, routeFromList, pointName, parsePoint, parseOpenBible, chapterVerses, matchByVerses, fitAffine, georeference, enrichWithOpenBible };
