@@ -105,7 +105,12 @@ Die Seite **Heute** vereint den Tagestext, das Bibellesen, die Zusammenkunft unt
 
 ## Zwei Sprachen, ein Studium
 
-Für alle, die im fremdsprachigen Gebiet dienen. Lies denselben Artikel oder dasselbe Kapitel in Spalten oder Satz für Satz. Notizen und Antworten gelten für alle Sprachen, und Markierungen lassen sich von einer Sprache in die andere kopieren.
+Für alle, die im fremdsprachigen Gebiet dienen. Lies denselben Artikel oder dasselbe Kapitel in Spalten oder Satz für Satz. Notizen und Antworten gelten für alle Sprachen.
+
+**Auch deine Markierungen wandern in die andere Sprache.** Du markierst ein Kapitel oder einen Artikel in deiner Sprache, und Lampada findet dieselben Wörter in der anderen, mit denselben Farben. Die Methode wählst du:
+
+- **Schnell, offline**: Die beiden Texte werden Satz für Satz zugeordnet, nach Länge, Namen, Zahlen und Zitaten. Ganze Sätze stimmen; kurze Stellen in einem langen Satz sind ungefähr.
+- **Genau, mit KI**: Die Wörter werden nach ihrer Bedeutung zugeordnet, auch wenn die Übersetzung die Reihenfolge ändert, und jedes Ergebnis wird am Text geprüft. Dafür brauchst du einen OpenRouter-Schlüssel.
 
 Die Publikationen können in jeder der **218 Sprachen** sein, für die es auf jw.org eine Bibel als EPUB gibt. Die Oberfläche gibt es auf Deutsch, Englisch, Italienisch, Spanisch, Französisch und Portugiesisch.
 

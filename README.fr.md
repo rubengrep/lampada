@@ -105,7 +105,12 @@ La page **Aujourd’hui** rassemble le texte du jour, la lecture de la Bible, la
 
 ## Deux langues, une seule étude
 
-Pour ceux qui servent dans un territoire de langue étrangère. Lis le même article ou le même chapitre en colonnes ou phrase par phrase. Les notes et les réponses valent pour toutes les langues, et les surlignages peuvent être copiés de l’une à l’autre.
+Pour ceux qui servent dans un territoire de langue étrangère. Lis le même article ou le même chapitre en colonnes ou phrase par phrase. Les notes et les réponses valent pour toutes les langues.
+
+**Tes surlignages passent aussi dans l’autre langue.** Tu surlignes un chapitre ou un article dans ta langue, et Lampada retrouve les mêmes mots dans l’autre, avec les mêmes couleurs. Tu choisis la méthode :
+
+- **Rapide, hors ligne** : elle associe les deux textes phrase par phrase, d’après la longueur, les noms, les nombres et les citations. Les phrases entières tombent juste ; les passages courts dans une longue phrase sont approximatifs.
+- **Précise, avec l’IA** : elle associe les mots selon leur sens, même quand la traduction en change l’ordre, et vérifie chaque résultat dans le texte. Il faut une clé OpenRouter.
 
 Les publications peuvent être dans n’importe laquelle des **218 langues** dont la Bible existe en EPUB sur jw.org. L’interface est en français, anglais, italien, espagnol, portugais et allemand.
 

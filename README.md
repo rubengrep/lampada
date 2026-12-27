@@ -105,7 +105,12 @@ The **Today** page brings together the daily text, the Bible reading, the midwee
 
 ## Two languages, one study
 
-For those who serve in a foreign-language field. Read the same article or chapter in columns or sentence by sentence. Notes and answers belong to every language, and highlights can be copied from one to another.
+For those who serve in a foreign-language field. Read the same article or chapter in columns or sentence by sentence. Notes and answers belong to every language.
+
+**Your highlights move to the other language too.** Highlight a chapter or an article in your language, and Lampada finds the same words in the other one, keeping the colors. You choose how:
+
+- **Fast, offline**: it matches the two texts sentence by sentence, using length, names, numbers, and citations. Whole sentences come out right; short pieces inside a long sentence are approximate.
+- **Precise, with AI**: it matches the words by meaning, even when the translation changes their order, and checks every result against the text. It needs an OpenRouter key.
 
 The publications can be in any of the **218 languages** with an EPUB Bible on jw.org. The interface is in English, Italian, Spanish, French, Portuguese, and German.
 

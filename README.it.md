@@ -105,7 +105,12 @@ La pagina **Oggi** riunisce la scrittura del giorno, la lettura biblica, l'aduna
 
 ## Due lingue, uno studio solo
 
-Per chi serve in un campo di un'altra lingua. Leggi lo stesso articolo o lo stesso capitolo in colonne, oppure frase per frase. Note e risposte valgono in tutte le lingue, e le evidenziazioni si possono copiare dall'una all'altra.
+Per chi serve in un campo di un'altra lingua. Leggi lo stesso articolo o lo stesso capitolo in colonne, oppure frase per frase. Note e risposte valgono in tutte le lingue.
+
+**Anche le evidenziazioni passano nell'altra lingua.** Evidenzi un capitolo o un articolo nella tua lingua, e Lampada ritrova le stesse parole nell'altra, con gli stessi colori. Il metodo lo scegli tu:
+
+- **Veloce, senza rete**: abbina i due testi frase per frase, in base a lunghezza, nomi, numeri e citazioni. Le frasi intere vengono giuste; i pezzi corti dentro una frase lunga sono approssimati.
+- **Preciso, con l'AI**: abbina le parole per significato, anche quando la traduzione ne cambia l'ordine, e verifica ogni risultato sul testo. Serve una chiave di OpenRouter.
 
 Le pubblicazioni possono essere in una qualsiasi delle **218 lingue** che hanno la Bibbia in EPUB su jw.org. L'interfaccia è in italiano, inglese, spagnolo, francese, portoghese e tedesco.
 
