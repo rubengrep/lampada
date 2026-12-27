@@ -306,6 +306,10 @@ class BibleSettingTab extends PluginSettingTab {
       cls: 'setting-item-description lmp-legal',
       text: t('JW Library® is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.'),
     });
+    // Attribution required by NOTICE.md (GPL, section 7b): modified versions keep it here.
+    const about = containerEl.createEl('p', { cls: 'setting-item-description' });
+    about.appendText(`${t('Lampada, © 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.')} `);
+    about.createEl('a', { text: t('Source code and license'), href: 'https://github.com/rubengrep/lampada' });
   }
 
   /** Quick prompts of the light bulb: an editable list, with the defaults already in it. */

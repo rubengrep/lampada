@@ -335,7 +335,7 @@ npm run build   # erstellt main.js mit esbuild und führt die Tests aus
 npm test        # nur die Tests (test/*.test.js)
 ```
 
-esbuild kommt beim ersten Build von `npx`, daher braucht der Vault kein `node_modules`. Alle können mitmachen: Hinweise und Ideen in den [Issues](https://github.com/rubengrep/lampada/issues), Änderungen am Code mit einem [Pull Request](https://github.com/rubengrep/lampada/pulls). Bevor du eine Änderung vorschlägst, muss `npm run build` mit allen Tests ✓ enden. Beiträge werden unter derselben MIT-Lizenz angenommen.
+esbuild kommt beim ersten Build von `npx`, daher braucht der Vault kein `node_modules`. Alle können mitmachen: Hinweise und Ideen in den [Issues](https://github.com/rubengrep/lampada/issues), Änderungen am Code mit einem [Pull Request](https://github.com/rubengrep/lampada/pulls). Bevor du eine Änderung vorschlägst, muss `npm run build` mit allen Tests ✓ enden. Beiträge werden unter derselben GPL-3.0-Lizenz angenommen: [so kannst du mitmachen](CONTRIBUTING.md) (auf Englisch).
 
 ## Credits
 
@@ -351,4 +351,6 @@ JW Library® ist eine eingetragene Marke und ausschließliches Eigentum der Watc
 
 ## Lizenz
 
-[MIT](LICENSE). Die Lizenz gilt nur für den Code von Lampada, nicht für die Publikationen, die du importierst.
+[GPL-3.0](LICENSE). Du darfst Lampada nutzen, untersuchen, ändern und weitergeben. Wenn du eine geänderte Version verbreitest, veröffentliche ihren Code unter derselben Lizenz und behalte den Hinweis „Based on Lampada by rubengrep“ mit dem Link zu diesem Projekt bei ([Einzelheiten](NOTICE.md), auf Englisch). Versionen bis 0.32.0 bleiben unter der MIT-Lizenz. Die Lizenz gilt nur für den Code von Lampada, nicht für die Publikationen, die du importierst.
+
+**Hast du etwas verbessert?** [Schlag es hier vor](CONTRIBUTING.md): So kommt es allen zugute.

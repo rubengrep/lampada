@@ -335,7 +335,7 @@ npm run build   # crea main.js con esbuild y ejecuta las pruebas
 npm test        # solo las pruebas (test/*.test.js)
 ```
 
-esbuild llega de `npx` en la primera compilación, así que el vault no necesita `node_modules`. Cualquiera puede contribuir: avisos e ideas en las [incidencias](https://github.com/rubengrep/lampada/issues), cambios en el código con una [pull request](https://github.com/rubengrep/lampada/pulls). Antes de proponer un cambio, `npm run build` debe terminar con todas las pruebas ✓. Las contribuciones se aceptan con la misma licencia MIT.
+esbuild llega de `npx` en la primera compilación, así que el vault no necesita `node_modules`. Cualquiera puede contribuir: avisos e ideas en las [incidencias](https://github.com/rubengrep/lampada/issues), cambios en el código con una [pull request](https://github.com/rubengrep/lampada/pulls). Antes de proponer un cambio, `npm run build` debe terminar con todas las pruebas ✓. Las contribuciones se aceptan con la misma licencia GPL-3.0: [cómo contribuir](CONTRIBUTING.md) (en inglés).
 
 ## Créditos
 
@@ -351,4 +351,6 @@ JW Library® es una marca registrada, propiedad exclusiva de Watch Tower Bible a
 
 ## Licencia
 
-[MIT](LICENSE). La licencia cubre solo el código de Lampada, no las publicaciones que importes.
+[GPL-3.0](LICENSE). Puedes usar Lampada, estudiarla, modificarla y compartirla. Si distribuyes una versión modificada, publica su código con la misma licencia y conserva la mención «Based on Lampada by rubengrep» con el enlace a este proyecto ([detalles](NOTICE.md), en inglés). Las versiones hasta la 0.32.0 siguen con licencia MIT. La licencia cubre solo el código de Lampada, no las publicaciones que importes.
+
+**¿Has mejorado algo?** [Proponlo aquí](CONTRIBUTING.md): así llega a todos.

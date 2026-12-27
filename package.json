@@ -1,6 +1,7 @@
 {
   "name": "lampada",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "description": "Plugin Obsidian Lampada. Il codice è in src/, main.js è generato.",
   "scripts": {
     "build": "node scripts/build.js",

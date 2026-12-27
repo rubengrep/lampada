@@ -1,4 +1,6 @@
-/* File generato da src/ con "npm run build": non modificarlo a mano. */
+/* File generato da src/ con "npm run build": non modificarlo a mano.
+   Lampada, Copyright (c) 2026 rubengrep, GPL-3.0-or-later. Source, license and notices of the included components:
+   https://github.com/rubengrep/lampada (LICENSE, NOTICE.md) */
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -3674,6 +3676,8 @@ var de_default = {
   "PRINTED QUESTION, CONTEXT ONLY: {q}": "GEDRUCKTE FRAGE, NUR ALS ZUSAMMENHANG: {q}",
   "Dig deeper": "Vertiefen",
   "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE ist eine eingetragene Marke im alleinigen Eigentum der Watch Tower Bible and Tract Society of Pennsylvania. Lampada ist ein unabh\xE4ngiges Projekt: Es geh\xF6rt nicht Watch Tower und wird von Watch Tower weder betrieben noch unterst\xFCtzt. Alle Rechte am Inhalt der Publikationen verbleiben bei den jeweiligen Inhabern.",
+  "Lampada, \xA9 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.": "Lampada, \xA9 2026 rubengrep. Freie Software unter der GPL-3.0-Lizenz: Du darfst sie nutzen, untersuchen, \xE4ndern und weitergeben. Ohne Gew\xE4hrleistung.",
+  "Source code and license": "Quellcode und Lizenz",
   "Maps": "Karten",
   "Move the pin": "Pin verschieben",
   "Pin on the map": "Pin auf der Karte setzen",
@@ -4774,6 +4778,8 @@ var es_default = {
   "PRINTED QUESTION, CONTEXT ONLY: {q}": "PREGUNTA IMPRESA, SOLO COMO CONTEXTO: {q}",
   "Dig deeper": "Profundizar",
   "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE es una marca registrada propiedad exclusiva de Watch Tower Bible and Tract Society of Pennsylvania. Lampada es un proyecto independiente: no pertenece a Watch Tower, que ni lo gestiona ni lo aprueba. El contenido de las publicaciones sigue siendo propiedad de sus respectivos titulares.",
+  "Lampada, \xA9 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.": "Lampada, \xA9 2026 rubengrep. Software libre con licencia GPL-3.0: puedes usarlo, estudiarlo, modificarlo y compartirlo. Se ofrece sin garant\xEDas.",
+  "Source code and license": "C\xF3digo fuente y licencia",
   "Maps": "Mapas",
   "Move the pin": "Mover el punto",
   "Pin on the map": "Se\xF1alar en el mapa",
@@ -5874,6 +5880,8 @@ var fr_default = {
   "PRINTED QUESTION, CONTEXT ONLY: {q}": "QUESTION IMPRIM\xC9E, UNIQUEMENT POUR LE CONTEXTE\xA0: {q}",
   "Dig deeper": "Approfondir",
   "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE est une marque d\xE9pos\xE9e appartenant exclusivement \xE0 Watch Tower Bible and Tract Society of Pennsylvania. Lampada est un projet ind\xE9pendant\xA0: il n\u2019est ni d\xE9tenu, ni g\xE9r\xE9, ni approuv\xE9 par Watch Tower. Tous les droits sur le contenu des publications restent \xE0 leurs propri\xE9taires respectifs.",
+  "Lampada, \xA9 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.": "Lampada, \xA9 2026 rubengrep. Logiciel libre sous licence GPL-3.0 : tu peux l\u2019utiliser, l\u2019\xE9tudier, le modifier et le partager. Il est fourni sans garantie.",
+  "Source code and license": "Code source et licence",
   "Maps": "Cartes",
   "Move the pin": "D\xE9placer le rep\xE8re",
   "Pin on the map": "Placer sur la carte",
@@ -6989,6 +6997,8 @@ Rispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":[
   "PRINTED QUESTION, CONTEXT ONLY: {q}": "DOMANDA STAMPATA, SOLO PER CONTESTO: {q}",
   "Dig deeper": "Approfondisci",
   "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE \xE8 un marchio registrato di propriet\xE0 esclusiva di Watch Tower Bible and Tract Society of Pennsylvania. Lampada \xE8 un progetto indipendente: non appartiene a Watch Tower, che non lo gestisce n\xE9 lo approva. I contenuti delle pubblicazioni restano di propriet\xE0 dei rispettivi titolari.",
+  "Lampada, \xA9 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.": "Lampada, \xA9 2026 rubengrep. Software libero con licenza GPL-3.0: puoi usarlo, studiarlo, modificarlo e condividerlo. \xC8 fornito senza garanzie.",
+  "Source code and license": "Codice sorgente e licenza",
   "Maps": "Cartine",
   "Move the pin": "Sposta il punto",
   "Pin on the map": "Segna sulla cartina",
@@ -8089,6 +8099,8 @@ var pt_default = {
   "PRINTED QUESTION, CONTEXT ONLY: {q}": "PERGUNTA IMPRESSA, S\xD3 PARA CONTEXTO: {q}",
   "Dig deeper": "Aprofundar",
   "JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library\xAE \xE9 uma marca registrada de propriedade exclusiva da Watch Tower Bible and Tract Society of Pennsylvania. O Lampada \xE9 um projeto independente: n\xE3o pertence \xE0 Watch Tower nem \xE9 operado ou endossado por ela. Todos os direitos sobre o conte\xFAdo das publica\xE7\xF5es pertencem aos seus respectivos titulares.",
+  "Lampada, \xA9 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.": "Lampada, \xA9 2026 rubengrep. Software livre sob a licen\xE7a GPL-3.0: voc\xEA pode usar, estudar, modificar e compartilhar. \xC9 fornecido sem garantias.",
+  "Source code and license": "C\xF3digo-fonte e licen\xE7a",
   "Maps": "Mapas",
   "Move the pin": "Mover o ponto",
   "Pin on the map": "Marcar no mapa",
@@ -27163,6 +27175,9 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       cls: "setting-item-description lmp-legal",
       text: t("JW Library\xAE is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.")
     });
+    const about = containerEl.createEl("p", { cls: "setting-item-description" });
+    about.appendText(`${t("Lampada, \xA9 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.")} `);
+    about.createEl("a", { text: t("Source code and license"), href: "https://github.com/rubengrep/lampada" });
   }
   /** Quick prompts of the light bulb: an editable list, with the defaults already in it. */
   renderPresets(el) {

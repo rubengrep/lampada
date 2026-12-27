@@ -921,6 +921,8 @@ export default {
   "PRINTED QUESTION, CONTEXT ONLY: {q}": "GEDRUCKTE FRAGE, NUR ALS ZUSAMMENHANG: {q}",
   "Dig deeper": "Vertiefen",
   "JW Library® is a registered trademark owned exclusively by Watch Tower Bible and Tract Society of Pennsylvania. Lampada is an independent project: it is not owned, operated or endorsed by Watch Tower. All rights to the content of the publications remain with their respective owners.": "JW Library® ist eine eingetragene Marke im alleinigen Eigentum der Watch Tower Bible and Tract Society of Pennsylvania. Lampada ist ein unabhängiges Projekt: Es gehört nicht Watch Tower und wird von Watch Tower weder betrieben noch unterstützt. Alle Rechte am Inhalt der Publikationen verbleiben bei den jeweiligen Inhabern.",
+  "Lampada, © 2026 rubengrep. Free software under the GPL-3.0 license: you can use it, study it, change it, and share it. It comes with no warranty.": "Lampada, © 2026 rubengrep. Freie Software unter der GPL-3.0-Lizenz: Du darfst sie nutzen, untersuchen, ändern und weitergeben. Ohne Gewährleistung.",
+  "Source code and license": "Quellcode und Lizenz",
   "Maps": "Karten",
   "Move the pin": "Pin verschieben",
   "Pin on the map": "Pin auf der Karte setzen",
