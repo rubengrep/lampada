@@ -33,4 +33,4 @@ Articoli di approfondimento:
 
 ---
 
-[← Torna a Lampada](../README.md)
+[← Torna a Lampada](../README.it.md)

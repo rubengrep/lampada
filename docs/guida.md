@@ -1,6 +1,6 @@
 # Guida di Lampada
 
-[← Torna a Lampada](../README.md)
+[← Torna a Lampada](../README.it.md)
 
 - [Come si installa](#come-si-installa)
 - [Se qualcosa non va](#se-qualcosa-non-va)

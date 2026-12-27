@@ -12421,7 +12421,7 @@ var import_obsidian7 = require("obsidian");
 
 // src/jw-download.js
 var import_obsidian6 = require("obsidian");
-var TERMS = { it: "it/condizioni-uso", es: "es/condiciones-de-uso" };
+var TERMS = { it: "it/condizioni-uso", es: "es/condiciones-de-uso", fr: "fr/conditions-d-utilisation", pt: "pt/termos-de-uso", de: "de/nutzungsbedingungen" };
 var termsUrl = () => `https://www.jw.org/${TERMS[lang()] || "en/terms-of-use"}/`;
 var CHUNK = 1e6;
 var mb = (n) => `${(n / 1e6).toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;

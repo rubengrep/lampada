@@ -1,188 +1,175 @@
 <p align="center">
-  <img src="docs/it/hero.webp" alt="Lampada: Matteo 6 con evidenziazioni e note collegate, e la pagina Oggi sul telefono" width="100%">
+  <img src="docs/en/hero.webp" alt="Lampada: Matthew 6 with highlights and linked notes, and the Today page on a phone" width="100%">
 </p>
 
-<h1 align="center">Lo studio della Bibbia, dentro Obsidian</h1>
+<h1 align="center">Bible study, inside Obsidian</h1>
 
 <p align="center">
-  Il plugin di <a href="https://obsidian.md">Obsidian</a> per i <b>Testimoni di Geova</b>.<br>
-  Leggi, evidenzia, prepari le adunanze e ritrovi tutto quello che hai scritto, sul computer e sul telefono.
-</p>
-
-<p align="center">
-  <a href="#installa"><b>Installa</b></a> &nbsp;·&nbsp;
-  <a href="docs/guida.md">Guida</a> &nbsp;·&nbsp;
-  <a href="CHANGELOG.md">Novità</a> &nbsp;·&nbsp;
-  <a href="README.en.md">English</a>
+  The <a href="https://obsidian.md">Obsidian</a> plugin for <b>Jehovah’s Witnesses</b>.<br>
+  Read, highlight, prepare for the meetings, and find everything you ever wrote, on your computer and your phone.
 </p>
 
 <p align="center">
-  <sub>Gratuito, a codice aperto, senza account. Un progetto indipendente: non è un prodotto ufficiale e non è affiliato a Watch Tower né a jw.org.</sub>
+  <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="docs/guida.md">Guide (in Italian)</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">What’s new (in Italian)</a>
+</p>
+
+<p align="center">
+  <b>English</b> &nbsp;·&nbsp;
+  <a href="README.it.md">Italiano</a> &nbsp;·&nbsp;
+  <a href="README.es.md">Español</a> &nbsp;·&nbsp;
+  <a href="README.fr.md">Français</a> &nbsp;·&nbsp;
+  <a href="README.pt.md">Português</a> &nbsp;·&nbsp;
+  <a href="README.de.md">Deutsch</a>
+</p>
+
+<p align="center">
+  <sub>Free, open source, no account. An independent project: it is not an official product and is not affiliated with Watch Tower or jw.org.</sub>
 </p>
 
 <br>
 
-## La nota resta attaccata alle parole
+## Your note stays attached to the words
 
-Evidenzi «Continuate dunque a cercare prima il Regno» e scrivi un pensiero. Una linea unisce la nota proprio a quelle parole, così quando rileggi ricordi subito a cosa pensavi.
+Highlight “seeking first the Kingdom” and write down a thought. A line joins the note to those very words, so when you read them again, you remember at once what you had in mind.
 
-Accanto al versetto trovi anche le note in calce, i punti dei tuoi appunti in cui lo hai citato e le schede di studio collegate.
+Next to the verse you also find the footnotes, the places in your own notes where you quoted it, and the study cards linked to it.
 
-![Matteo 6:33 con due note unite da una linea alle parole evidenziate](docs/it/bible.webp)
+![Matthew 6:33 with two notes joined by a line to the highlighted words](docs/en/bible.webp)
 
-## Scrivi `Mt 6:33` ed è già un collegamento
+## Type `Mt 6:33` and it is already a link
 
-Prendi appunti come hai sempre fatto in Obsidian. I riferimenti biblici diventano cliccabili da soli, con l'anteprima del testo, e dal versetto ritrovi la nota anche dopo anni. Per inserire il versetto intero scrivi `@mt 6:33`.
+Take notes the way you always have in Obsidian. Bible references become clickable on their own, with a preview of the text, and from the verse you find the note again even years later. To insert the whole verse, type `@mt 6:33`.
 
-![La Bibbia aperta accanto a una nota di Obsidian](docs/it/notes.webp)
+![The Bible open next to an Obsidian note](docs/en/notes.webp)
 
-## La settimana di adunanze è già pronta
+## This week’s meetings are ready for you
 
-La pagina **Oggi** riunisce la scrittura del giorno, la lettura biblica, l'adunanza infrasettimanale e lo studio della *Torre di Guardia*. Scrivi i commenti nei campi «La tua risposta», sotto ogni domanda, e in sala li hai sul telefono.
+The **Today** page brings together the daily text, the Bible reading, the midweek meeting, and the *Watchtower* study. Write your comments in the “Your answer” fields under each question, and have them on your phone at the Kingdom Hall.
 
-![Il programma della settimana e un articolo di studio con le risposte](docs/it/meetings.webp)
+![The schedule of the week and a study article with answers](docs/en/meetings.webp)
 
-## Due lingue, uno studio solo
+## Two languages, one study
 
-Per chi serve in un campo di un'altra lingua. Leggi lo stesso articolo o lo stesso capitolo in colonne, oppure frase per frase. Note e risposte valgono in tutte le lingue, e le evidenziazioni si possono copiare dall'una all'altra.
+For those who serve in a foreign-language field. Read the same article or chapter in columns or sentence by sentence. Notes and answers belong to every language, and highlights can be copied from one to another.
 
-Le pubblicazioni possono essere in una qualsiasi delle **218 lingue** che hanno la Bibbia in EPUB su jw.org. L'interfaccia è in italiano, inglese, spagnolo, francese, portoghese e tedesco.
+The publications can be in any of the **218 languages** with an EPUB Bible on jw.org. The interface is in English, Italian, Spanish, French, Portuguese, and German.
 
-![Un articolo di studio in italiano e in inglese, affiancati](docs/it/languages.webp)
+![A study article in English and Spanish, side by side](docs/en/languages.webp)
 
-## Cerchi un argomento, trovi i paragrafi
+## Look for a topic, find the paragraphs
 
-Una sola ricerca per versetti, titoli, paragrafi delle pubblicazioni e le tue cartelle di appunti. Funziona sul dispositivo, anche senza internet: basta creare l'indice una volta, dalla pagina **Chiedi**.
+One search for verses, titles, paragraphs of the publications, and your own note folders. It runs on your device, even without internet: just create the index once, from the **Ask** page.
 
-Se vuoi, con una tua chiave [OpenRouter](https://openrouter.ai) puoi fare domande a un assistente AI: cerca nella tua biblioteca e indica i paragrafi da cui ha preso la risposta. È spento finché non lo attivi tu.
+If you like, with your own [OpenRouter](https://openrouter.ai) key you can put questions to an AI assistant: it searches your library and shows the paragraphs its answer comes from. It stays off until you turn it on.
 
-![La ricerca «ansia preghiera pace» con i paragrafi trovati](docs/it/search.webp)
+![The search “anxiety prayer peace” with the paragraphs found](docs/en/search.webp)
 
-## Quello che impari resta, e si collega
+## What you learn stays, and connects
 
-**SCRABB** è lo spazio delle tue schede di studio: principi, qualità, personaggi, eventi, luoghi, illustrazioni, esperienze. Ogni scheda è una normale nota, legata ai versetti e alle altre schede. Quando prepari un discorso, il materiale è già lì.
+**SCRABB** is the place for your study cards: principles, qualities, people, events, places, illustrations, experiences. Each card is a normal note, linked to verses and to other cards. When you prepare a talk, the material is already there.
 
-![La rete dei collegamenti e la scheda «Perdonare di cuore»](docs/it/scrabb.webp)
+![The network of links and the card “Forgive from the heart”](docs/en/scrabb.webp)
 
-Le stesse schede diventano una **cronologia** e una **cartina** da esplorare, con i percorsi, le distanze e i giorni di cammino.
+The same cards become a **timeline** and a **map** to explore, with routes, distances, and days of travel.
 
-![La cronologia biblica e il secondo viaggio di Paolo sulla cartina](docs/it/places.webp)
+![The Bible timeline and Paul’s second journey on the map](docs/en/places.webp)
 
-## In tasca, sul tavolo, a libro
+## In your pocket, on the desk, open like a book
 
-Sul telefono le linguette stanno in basso e il pannello di studio sale con il dito. Su tablet e pieghevoli leggi su due pagine, come in un libro. Scegli carattere, margini e tema: Carta, Seppia o Notte.
+On a phone the tabs are at the bottom and the study panel slides up with your finger. On tablets and foldables you read on two pages, as in a book. Choose the font, the margins, and the theme: Paper, Sepia, or Night.
 
-![Lampada sul telefono in tema scuro e a due pagine su un pieghevole](docs/it/devices.webp)
+![Lampada on a phone in the dark theme and on two pages on a foldable](docs/en/devices.webp)
 
-## Funziona insieme a JW Library®
+## Works together with JW Library®
 
-- **Porti qui quello che hai già.** Da un backup `.jwlibrary` importi note, evidenziazioni, segnalibri, tag e risposte.
-- **Lo riporti indietro.** Esporti un backup con le modifiche fatte in Obsidian e lo riapri in JW Library®.
-- **Un tocco e sei nell'app.** «Apri in JW Library®» porta al versetto o al paragrafo.
+- **Bring what you already have.** Import notes, highlights, bookmarks, tags, and answers from a `.jwlibrary` backup.
+- **Take it back.** Export a backup with the changes you made in Obsidian and open it in JW Library®.
+- **One tap to the app.** “Open in JW Library®” takes you to the verse or paragraph.
 
-Lampada non vuole sostituire JW Library® né jw.org, che restano le fonti ufficiali. È il quaderno di studio che sta accanto. È utile anche dove l'app non c'è, per esempio su Linux o su un dispositivo non più supportato.
+Lampada is not meant to replace JW Library® or jw.org, which remain the official sources. It is the study notebook that sits beside them. It also helps where the app is not available, such as on Linux or on a device that is no longer supported.
 
-## I tuoi appunti restano tuoi
+## Your notes remain yours
 
-- **File aperti.** Note e schede sono Markdown nel tuo vault: li leggi anche senza Lampada.
-- **Offline.** Dopo aver scaricato le pubblicazioni, lettura, note e ricerca funzionano senza rete.
-- **Nessun server.** Niente account, statistiche o tracciamento.
+- **Open files.** Notes and cards are Markdown in your vault: you can read them even without Lampada.
+- **Offline.** Once the publications are downloaded, reading, notes, and search work without a connection.
+- **No server.** No account, statistics, or tracking.
 
 <br>
 
-## Installa
+## Install
 
-Serve [Obsidian](https://obsidian.md/download), gratuito per Windows, Mac, Linux, Android, iPhone e iPad.
+You need [Obsidian](https://obsidian.md/download), free for Windows, Mac, Linux, Android, iPhone, and iPad.
 
-1. In Obsidian apri **Impostazioni → Plugin della community**, attivali, poi cerca e installa **BRAT**.
-2. Nelle impostazioni di BRAT tocca **Add beta plugin** e incolla:
+1. In Obsidian open **Settings → Community plugins**, turn them on, then search for **BRAT**, install it, and enable it.
+2. In the BRAT settings tap **Add beta plugin** and paste:
    ```
    https://github.com/rubengrep/lampada
    ```
-3. Apri Lampada dall'icona della lampada nella barra di sinistra e scarica la Bibbia nella tua lingua.
-4. Nella Biblioteca apri **Scarica pubblicazioni…** e scrivi il simbolo, per esempio `w26.01`, `mwb26.01` o `lff`.
+3. Open Lampada from the lamp icon in the left bar and download the Bible in your language.
+4. In the Library open **Download publications…** and type the symbol, for example `w26.01`, `mwb26.01`, or `lff`.
 
-Per i passaggi in dettaglio, l'installazione a mano, la sincronizzazione tra dispositivi e l'uso su un computer senza Obsidian c'è la **[guida completa](docs/guida.md)**.
+Lampada follows the language of Obsidian; you can change it in *Settings → Lampada*.
 
-## Domande frequenti
+## Questions
 
 <details>
-<summary><b>È un prodotto ufficiale?</b></summary>
+<summary><b>Is it an official product?</b></summary>
 <br>
 
-No. È un progetto personale di fratelli Testimoni di Geova, gratuito e non commerciale. Non appartiene a Watch Tower Bible and Tract Society of Pennsylvania, che non lo gestisce né lo approva.
+No. It is a personal project of brothers who are Jehovah’s Witnesses, free and non-commercial. It does not belong to Watch Tower Bible and Tract Society of Pennsylvania, which neither runs nor endorses it.
 </details>
 
 <details>
-<summary><b>Rispetta le condizioni d'uso di jw.org?</b></summary>
+<summary><b>Does it respect the terms of use of jw.org?</b></summary>
 <br>
 
-È progettato per farlo. Lampada non distribuisce pubblicazioni e non legge le pagine del sito: scarica solo i file EPUB pubblici, dagli stessi indirizzi del pulsante «Scarica», e solo dopo la tua conferma. I principi seguiti e i riferimenti sono in **[Conformità alle condizioni d'uso](docs/condizioni-uso.md)**.
+It is designed to. Lampada does not distribute publications and does not read the pages of the site: it only downloads the public EPUB files, from the same addresses as the “Download” button, and only after you confirm. The [full explanation](docs/condizioni-uso.md) is in Italian.
 
-I titolari dei diritti possono aprire una [segnalazione](https://github.com/rubengrep/lampada/issues): ogni richiesta sarà valutata e, se necessario, la funzione sarà corretta o rimossa.
+Rights holders can open an [issue](https://github.com/rubengrep/lampada/issues): every request will be considered and, if necessary, the feature will be corrected or removed.
 </details>
 
 <details>
-<summary><b>Devo già saper usare Obsidian?</b></summary>
+<summary><b>Do I need to know Obsidian?</b></summary>
 <br>
 
-No. Con la **modalità app** Lampada nasconde il resto di Obsidian e si usa come un'app a sé, con cinque linguette: Oggi, Bibbia, Biblioteca, SCRABB e Chiedi.
+No. With **App mode** Lampada hides the rest of Obsidian and works like an app of its own, with five tabs: Today, Bible, Library, SCRABB, and Ask.
 </details>
 
 <details>
-<summary><b>Tocca le note che ho già?</b></summary>
+<summary><b>Does it change the notes I already have?</b></summary>
 <br>
 
-No. Nelle tue note i riferimenti diventano cliccabili solo a video. Il testo cambia solo se usi tu un comando, per esempio per trasformare i riferimenti in link.
+No. In your notes, references become clickable on screen only. The text changes only if you run a command yourself, for example to turn references into links.
 </details>
 
 <details>
-<summary><b>Come passo dal computer al telefono?</b></summary>
+<summary><b>How do I use it on both computer and phone?</b></summary>
 <br>
 
-Lampada salva tutto nel vault, quindi va bene qualsiasi sincronizzazione: Obsidian Sync, iCloud Drive o Syncthing. Vedi [Sincronizzare telefono e computer](docs/guida.md#sincronizzare-telefono-e-computer).
+Lampada saves everything in the vault, so any sync works: Obsidian Sync, iCloud Drive, or Syncthing.
 </details>
 
-## Servizi esterni
+## External services
 
-Lampada si collega a internet solo in questi casi:
+Lampada connects to the internet only in these cases:
 
-| Servizio | Quando | Cosa invia |
+| Service | When | What it sends |
 |---|---|---|
-| jw.org (`b.jw-cdn.org`, `cfp2.jw-cdn.org`) | quando scarichi un EPUB, e una volta al giorno per sapere se sono usciti nuovi numeri dei periodici che hai | il simbolo e il numero della pubblicazione, come il pulsante "Scarica" del sito |
-| GitHub (`github.com/rubengrep/lampada-web`) | solo se accendi *Lampada web*, una volta per versione | niente: scarica `Lampada.html` |
-| [OpenRouter](https://openrouter.ai) | solo se attivi l'assistente AI con una tua chiave | la domanda e i paragrafi necessari per rispondere |
-| Fondi della cartina navigabile: [Esri](https://www.esri.com) (rilievo), [DARE](https://imperium.ahlfeldt.se) (mondo romano), [OpenStreetMap](https://www.openstreetmap.org) | solo quando apri la cartina navigabile | la zona e lo zoom che stai guardando, come ogni sito con una cartina |
-| GitHub (dati di [OpenBible.info](https://www.openbible.info/geo/) e [Natural Earth](https://www.naturalearthdata.com)), [Wikidata](https://www.wikidata.org) | solo quando premi *Ricalcola le coordinate* | niente di tuo: scarica i luoghi e i confini; a Wikidata chiede i dati dei luoghi trovati |
-| [Open-Meteo](https://open-meteo.com) | solo quando premi *Mostra il dislivello* su un percorso | le coordinate dei punti del percorso |
+| jw.org (`b.jw-cdn.org`, `cfp2.jw-cdn.org`) | when you download an EPUB, and once a day to see if there are new issues of the periodicals you have | the symbol and issue of the publication, like the “Download” button of the site |
+| GitHub (`github.com/rubengrep/lampada-web`) | only if you turn on *Lampada web*, once per version | nothing: it downloads `Lampada.html` |
+| [OpenRouter](https://openrouter.ai) | only if you turn on the AI assistant with your own key | the question and the paragraphs needed to answer |
+| Map backgrounds: [Esri](https://www.esri.com), [DARE](https://imperium.ahlfeldt.se), [OpenStreetMap](https://www.openstreetmap.org) | only when you open the interactive map | the area and zoom you are looking at |
+| GitHub (data from [OpenBible.info](https://www.openbible.info/geo/) and [Natural Earth](https://www.naturalearthdata.com)), [Wikidata](https://www.wikidata.org) | only when you recalculate the coordinates of the places | nothing of yours; it asks Wikidata about the places found |
+| [Open-Meteo](https://open-meteo.com) | only when you ask for the elevation of a route | the coordinates of the points of the route |
 
-Prima di ogni download da jw.org una finestra mostra il nome e l'indirizzo esatto di ogni file, il peso e il rimando alle [condizioni d'uso di jw.org](https://www.jw.org/it/condizioni-uso/): il download parte solo con la conferma, con una barra di avanzamento.
+Before every download from jw.org a window shows the name, address, and size of each file and a link to the [terms of use](https://www.jw.org/en/terms-of-use/). The download starts only after you confirm.
 
-Niente statistiche, niente tracciamento, nessun account.
+## Credits, trademarks, license
 
-## Sviluppo
+Fonts, libraries, and map data are listed in the [Italian README](README.it.md#crediti). To work on the code, see [CLAUDE.md](CLAUDE.md).
 
-Il codice è in `src/`, un file per parte: Bibbia, Biblioteca, SCRABB, backup, impostazioni… `main.js` è **generato**: non va modificato a mano.
+JW Library® is a registered trademark, the exclusive property of Watch Tower Bible and Tract Society of Pennsylvania. It is mentioned only to indicate compatibility. All rights to the content of the publications remain with their owners.
 
-```
-npm run build   # genera main.js con esbuild ed esegue le prove
-npm test        # solo le prove (test/*.test.js)
-```
-
-esbuild arriva da `npx` alla prima build, quindi nel vault non serve `node_modules`. Chiunque può contribuire: segnalazioni e idee nelle [issue](https://github.com/rubengrep/lampada/issues), modifiche al codice con una [pull request](https://github.com/rubengrep/lampada/pulls). Prima di proporre una modifica, `npm run build` deve finire con tutte le prove ✓. I contributi sono accettati con la stessa licenza MIT.
-
-## Crediti
-
-- Caratteri inclusi: [Atkinson Hyperlegible](https://brailleinstitute.org/freefont), [Literata](https://github.com/googlefonts/literata) e [Merriweather](https://github.com/SorkinType/Merriweather), con licenza SIL Open Font License ([testo](LICENSE-fonts.txt)).
-- [sql.js](https://github.com/sql-js/sql.js) (licenza MIT), incluso nel plugin per leggere e scrivere i backup.
-- [Leaflet](https://leafletjs.com) (licenza BSD 2-Clause, [testo](src/vendor/leaflet-LICENSE.txt)), incluso nel plugin per la cartina navigabile.
-- Luoghi e coordinate: [OpenBible.info Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) (CC BY 4.0). Luogo di oggi, zona e Wikipedia: [Wikidata](https://www.wikidata.org) (CC0). Paesi e continenti: [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio). Altitudini: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), dal modello del terreno Copernicus.
-- Fondi della cartina: rilievo © [Esri](https://www.esri.com); mondo romano: [Digital Atlas of the Roman Empire](https://imperium.ahlfeldt.se) (DARE, CC BY 4.0); © [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Ogni fonte è citata anche nell'angolo della cartina e, per ogni luogo, sotto «Fonti» nella sua scheda.
-
-## Marchi
-
-JW Library® è un marchio registrato di proprietà esclusiva di Watch Tower Bible and Tract Society of Pennsylvania («Watch Tower»). È citato solo per indicare la compatibilità (backup `.jwlibrary`, «Apri in JW Library®»). Lampada non appartiene a Watch Tower, che non lo gestisce né lo approva. Tutti i diritti sui contenuti delle pubblicazioni restano ai rispettivi titolari.
-
-## Licenza
-
-[MIT](LICENSE). La licenza riguarda solo il codice di Lampada, non le pubblicazioni che importi.
+[MIT](LICENSE) license. It covers only the code of Lampada, not the publications you import.

@@ -4,7 +4,7 @@ import { Modal, Platform, requestUrl } from 'obsidian';
 import { lang, t } from './i18n.js';
 
 // Terms of use in the interface language.
-const TERMS = { it: 'it/condizioni-uso', es: 'es/condiciones-de-uso' };
+const TERMS = { it: 'it/condizioni-uso', es: 'es/condiciones-de-uso', fr: 'fr/conditions-d-utilisation', pt: 'pt/termos-de-uso', de: 'de/nutzungsbedingungen' };
 const termsUrl = () => `https://www.jw.org/${TERMS[lang()] || 'en/terms-of-use'}/`;
 const CHUNK = 1e6;
 const mb = (n) => `${(n / 1e6).toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
