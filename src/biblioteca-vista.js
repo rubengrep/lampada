@@ -6,7 +6,8 @@ import { EpubImportModal } from './biblioteca-epub.js';
 import { CopyMarksModal } from './evidenziazioni-lingue.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './costanti.js';
 import { mdText, paragraphsOf } from './ricerca.js';
-import { JW_LANGS, compare, lang, t } from './lingua.js';
+import { JW_LANGS, compare, contentLang, lang, t } from './lingua.js';
+import { ANSWER_RE, sheet } from './lingue-contenuti.js';
 import { fileAt, fileMeta, fileSrc, linkDest, readFile, renderMd } from './file.js';
 import { SCRABB_TYPES } from './scrabb-dati.js';
 import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-vista.js';
@@ -25,7 +26,7 @@ const ownBlock = (b) => {
 const blockText = (b) => (ownBlock(b).innerText || ownBlock(b).textContent).replace(/\s+/g, ' ').trim();
 /** Domanda stampata: "4. …", "5, 6. …". */
 const isQuestionBlock = (b) => /^\d+(\s*[-–,]\s*\d+)*\.\s/.test(blockText(b));
-const isLabelBlock = (b) => /^(la tua risposta|le tue risposte|your answers?)$/i.test(blockText(b));
+const isLabelBlock = (b) => ANSWER_RE.test(blockText(b));
 
 /**
  * Guida alle ricerche: nel file le sezioni a fisarmonica della Guida originale («Informazioni generali», «Lezioni»…) sono righe in
@@ -177,7 +178,7 @@ class LibraryView extends ItemView {
 
   getDisplayText() {
     const s = this.state;
-    const pub = s.sym && this.lib.bySym.get(s.sym);
+    const pub = s.sym && this.lib.pubOf(s.sym, s.issue);
     if (s.mode === 'doc' && s.doc) return this.lib.byDocId.get(s.doc)?.title || t('Biblioteca');
     if (s.mode === 'week') return t('Adunanze della settimana');
     if (s.mode === 'ext') return s.title || t('Biblioteca');
@@ -304,7 +305,7 @@ class LibraryView extends ItemView {
   updatePubRef() {
     const d = this.state.mode === 'doc' && this.lib.byDocId.get(this.state.doc);
     if (!d) return this.pubRefEl.setText('');
-    const base = pubRef(d.pub.symbol, d.issue, pubLang(this.plugin.settings) === 'E');
+    const base = pubRef(d.pub.symbol, d.issue, sheet(contentLang(this.plugin.settings)).dates);
     const el = d.pages && this.docWrap && this.pager.anchorEl();
     const page = el ? pageAt(d.pages, +el.dataset.pid, [...this.docWrap.querySelectorAll('[data-pid]')].map((b) => +b.dataset.pid)) : null;
     this.pubRefEl.setText(base && page != null ? `${base} ${t('pag.')} ${page}` : base);
@@ -694,13 +695,44 @@ class LibraryView extends ItemView {
     for (const g of others) fold(g.title, g.title, [], [g]);
   }
 
-  /** Quello che non c'è ancora nella biblioteca: scaricarlo, o solo aprirlo sul sito. */
-  offerRemote(el, x, download) {
+  /** Quello che non c'è ancora nella biblioteca: scaricarlo, leggerlo senza salvarlo (hook readPub) o aprirlo sul sito. */
+  offerRemote(el, x, download, category = '') {
     const menu = new Menu();
+    // Una Bibbia no: il lettore legge i capitoli dal vault
+    if (category !== 'bibbie' && this.plugin.has('readPub')) menu.addItem((i) => i.setTitle(t('Leggi senza scaricare')).setIcon('book-open').onClick(() => this.getRemote(el, x, true)));
     menu.addItem((i) => i.setTitle(t('Scarica')).setIcon('download').onClick(download));
     menu.addItem((i) => i.setTitle(t('Apri su jw.org')).setIcon('external-link').onClick(() => window.open(jwPubUrl(this.plugin.settings, x.symbol, x.issue))));
     const r = el.getBoundingClientRect();
     menu.showAtPosition({ x: r.left, y: r.bottom });
+  }
+
+  /** Scarica (o, con read, apre senza salvare) una pubblicazione o un numero del catalogo e va alla sua pagina. */
+  async getRemote(el, x, read = false) {
+    if (el.hasClass('is-busy')) return;
+    el.addClass('is-busy');
+    const n = new Notice(t('Cerco…'), 0);
+    const from = this.renderToken;
+    try {
+      const say = (m) => n.setMessage(m);
+      let to = null;
+      if (read) to = await this.plugin.readPub(x.symbol, x.issue || '', say);
+      else if (await this.plugin.downloadPub(x.symbol, x.issue || '', say)) {
+        this.lib.closeTemp(); // ora c'è davvero
+        await this.lib.ensureLoaded();
+        const p = this.lib.pubs.find((q) => q.symbol.toLowerCase() === x.symbol.toLowerCase());
+        const iss = p && x.issue && (p.issues || []).find((i) => String(i.key).startsWith(x.issue) || x.issue.startsWith(String(i.key)));
+        to = p ? (iss ? { mode: 'issue', sym: p.symbol, issue: iss.key } : { mode: 'pub', sym: p.symbol }) : { mode: 'home' };
+      }
+      if (!to) throw new Error(t('«{sym}» non c’è: controlla il simbolo, o il numero non è ancora uscito.', { sym: x.title }));
+      // Intanto si è andati altrove: non si cambia pagina sotto le mani
+      if (!read || from === this.renderToken) this.navigate(to);
+      else new Notice(t('«{sym}» è pronta da leggere.', { sym: x.title }));
+    } catch (e) {
+      if (!(e && e.cancelled)) new Notice(e.message || String(e));
+    } finally {
+      n.hide();
+      el.removeClass('is-busy');
+    }
   }
 
   askRemove(p, issue) {
@@ -719,24 +751,7 @@ class LibraryView extends ItemView {
     setIcon(art.createDiv('lmp-lib-latest-get'), 'download');
     tile.createDiv({ cls: 'lmp-lib-tile-title', text: x.title });
     tile.createDiv({ cls: 'lmp-lib-tile-meta', text: x.meta ? `${t('Da scaricare')} · ${x.meta}` : t('Da scaricare') });
-    const go = async () => {
-      if (tile.hasClass('is-busy')) return;
-      tile.addClass('is-busy');
-      const n = new Notice(t('Cerco…'), 0);
-      try {
-        const r = await this.plugin.downloadPub(x.symbol, x.issue || '', (m) => n.setMessage(m));
-        if (!r) throw new Error(t('«{sym}» non c’è: controlla il simbolo, o il numero non è ancora uscito.', { sym: x.title }));
-        const p = this.lib.pubs.find((q) => q.symbol.toLowerCase() === x.symbol.toLowerCase());
-        const iss = p && x.issue && (p.issues || []).find((i) => String(i.key).startsWith(x.issue) || x.issue.startsWith(String(i.key)));
-        if (p) this.navigate(iss ? { mode: 'issue', sym: p.symbol, issue: iss.key } : { mode: 'pub', sym: p.symbol });
-      } catch (e) {
-        if (!(e && e.cancelled)) new Notice(e.message || String(e));
-      } finally {
-        n.hide();
-        tile.removeClass('is-busy');
-      }
-    };
-    const choose = () => this.offerRemote(tile, x, go);
+    const choose = () => this.offerRemote(tile, x, () => this.getRemote(tile, x), category);
     tile.addEventListener('click', choose);
     tile.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), choose()));
   }
@@ -1035,18 +1050,26 @@ class LibraryView extends ItemView {
 
   pubHeader(wrap, p, docs, subtitle, issue = '') {
     const head = wrap.createDiv({ cls: `lmp-lib-head cat-lib-${p.category}` });
-    const cover = this.lib.coverOf(docs) || this.lib.symCovers.get(p.symbol);
+    const cover = p.cover || this.lib.coverOf(docs) || this.lib.symCovers.get(p.symbol);
     const art = head.createDiv('lmp-lib-cover lmp-lib-cover-big');
     if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), alt: '' } });
     else this.fakeCover(art, p);
     const txt = head.createDiv();
     txt.createEl('h2', { text: p.title });
     txt.createDiv({ cls: 'lmp-lib-head-meta', text: subtitle });
+    if (p.temp) return this.tempSource(txt.createDiv('lmp-lib-head-src'), p, issue);
     if (!(p.issues && !issue) && this.plugin.has('pubSource')) this.pubSource(txt.createDiv('lmp-lib-head-src'), p, issue, docs);
     pubLangButton(this.plugin, head, (evt) => this.pubLangMenu(evt, p, issue));
     const del = head.createEl('button', { cls: 'clickable-icon lmp-lib-del', attr: { 'aria-label': issue ? t('Togli questo numero') : t('Togli la pubblicazione') } });
     setIcon(del, 'trash-2');
     del.addEventListener('click', () => this.askRemove(p, issue));
+  }
+
+  /** Pubblicazione aperta senza salvarla: lo dice, e si può scaricare davvero. */
+  tempSource(el, p, issue) {
+    el.createSpan({ text: t('Solo lettura: non è salvata, chiudendo Obsidian sparisce.') });
+    const b = el.createEl('button', { cls: 'mod-cta', text: t('Scarica') });
+    b.addEventListener('click', () => this.getRemote(b, { symbol: p.symbol, issue, title: p.title }));
   }
 
   /** Lingue (codici) in cui c'è questa pubblicazione, oltre a quella attuale. */
@@ -1083,7 +1106,7 @@ class LibraryView extends ItemView {
   async langItems(menu) {
     const st = this.state;
     const d = st.mode === 'doc' ? this.lib.byDocId.get(st.doc) : null;
-    const p = d ? d.pub : st.sym ? this.lib.bySym.get(st.sym) : null;
+    const p = d ? d.pub : st.sym ? this.lib.pubOf(st.sym, st.issue) : null;
     if (!p) return pubLangItems(this.plugin, menu);
     await this.pubLangItemsOf(menu, p, d ? (d.issue !== 'altro' ? d.issue : '') : st.issue || '', d);
     const have = d ? await this.pubLangsOf(p) : [];
@@ -1210,10 +1233,10 @@ class LibraryView extends ItemView {
   }
 
   renderPub() {
-    const p = this.lib.bySym.get(this.state.sym);
+    const p = this.lib.pubOf(this.state.sym, this.state.issue);
     if (!p) return this.renderHome();
     // Un periodico ha una pagina sola, quella della sua categoria per anni
-    const cat = p.issues && this.lib.categories().find((c) => c.pubs.includes(p));
+    const cat = p.issues && !p.temp && this.lib.categories().find((c) => c.pubs.includes(p));
     if (cat && cat.pubs.every((x) => x.issues)) {
       this.state = { mode: 'cat', cat: cat.id };
       return this.renderCat();
@@ -1281,7 +1304,7 @@ class LibraryView extends ItemView {
   }
 
   renderIssue() {
-    const p = this.lib.bySym.get(this.state.sym);
+    const p = this.lib.pubOf(this.state.sym, this.state.issue);
     const iss = p && p.issues && p.issues.find((i) => i.key === this.state.issue);
     if (!iss) return this.renderPub();
     const wrap = this.mainEl.createDiv('lmp-lib-page');
@@ -1596,7 +1619,7 @@ class LibraryView extends ItemView {
 
   /** Campi "La tua risposta" come in JW Library: la risposta del backup o quella scritta qui, modificabile. */
   async renderAnswerFields(d, wrap, token) {
-    const labels = [...wrap.querySelectorAll('[data-pid]')].filter((b) => /^(la tua risposta|le tue risposte|your answers?)$/i.test(b.textContent.trim()));
+    const labels = [...wrap.querySelectorAll('[data-pid]')].filter((b) => ANSWER_RE.test(b.textContent.trim()));
     if (!labels.length) return;
     const [fields, base] = await Promise.all([this.plugin.docAnswerFields(d), this.plugin.baseAnswers()]);
     if (token !== this.renderToken || !fields) return;

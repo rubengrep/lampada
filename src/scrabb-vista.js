@@ -1724,7 +1724,7 @@ class ScrabbView extends ItemView {
     }
     // «Ermon» sull'atlante, «Monte Ermon» in Perspicacia: la scheda c'è già.
     // ponytail: parole italiane; nelle altre lingue conta solo il nome uguale.
-    const missing = geoPlaces(maps, true).filter((p) => !this.placeCard(p) && !['Monte', 'Monti', 'Fiume', 'Mar', 'Lago'].some((g) => this.placeCard({ name: `${g} ${p.name}`, aliases: [] })));
+    const missing = geoPlaces(maps, true).filter((p) => !this.placeCard(p) && !['Monte', 'Monti', 'Montes', 'Fiume', 'Río', 'Mar', 'Lago'].some((g) => this.placeCard({ name: `${g} ${p.name}`, aliases: [] })));
     if (missing.length)
       row('file-plus', t('Crea le schede dei luoghi'), missing.length === 1 ? t('1 luogo delle cartine non ha ancora una scheda.') : t('{n} luoghi delle cartine non hanno ancora una scheda.', { n: missing.length }), () => new PlaceCardsModal(this, missing).open());
   }

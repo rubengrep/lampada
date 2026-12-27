@@ -16,11 +16,21 @@ assert.strictEqual(lang(), 'en');
 assert.strictEqual(contentLang({ bibleLang: 'E' }), 'en');
 assert.strictEqual(contentLang({}), 'it');
 
-// Ogni testo tradotto deve avere gli stessi {valori} dell'italiano.
-const en = require('fs').readFileSync(require('path').join(__dirname, '../src/lingue/en.js'), 'utf8');
-const dict = new Function(en.replace('export default', 'return'))();
-for (const [k, v] of Object.entries(dict)) {
-  const vars = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
-  assert.strictEqual(vars(v), vars(k), `valori diversi in: ${k}`);
+// Spagnolo; un testo che manca ricade sull'inglese.
+assert.strictEqual(setLang('es'), 'es');
+assert.strictEqual(t('Lingua'), 'Idioma');
+assert.strictEqual(t('Prova {x}', { x: 1 }), 'Test 1');
+assert.strictEqual(contentLang({ bibleLang: 'S' }), 'es');
+setLang('it');
+
+// Ogni testo tradotto deve avere gli stessi {valori} dell'italiano, e ogni lingua gli stessi testi.
+const leggi = (l) => new Function(require('fs').readFileSync(require('path').join(__dirname, `../src/lingue/${l}.js`), 'utf8').replace(/^[\s\S]*?export default/, 'return'))();
+const dict = leggi('en');
+for (const d of [dict, leggi('es')]) {
+  for (const [k, v] of Object.entries(d)) {
+    const vars = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+    assert.strictEqual(vars(v), vars(k), `valori diversi in: ${k}`);
+  }
+  assert.deepStrictEqual(Object.keys(dict).filter((k) => !(k in d)), [], 'testi senza traduzione');
 }
 console.log('ok');

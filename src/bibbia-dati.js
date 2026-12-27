@@ -1,28 +1,14 @@
 import { Notice, normalizePath } from 'obsidian';
 import { CITE_PERIODICALS, issueLabel } from './biblioteca-dati.js';
 import { BOOK_ABBR, EXTRA_ALIASES, INDEX_MIRROR, baseLang, langRoot, pubLang } from './costanti.js';
-import { compare, t } from './lingua.js';
+import { JW_LANGS, compare, t } from './lingua.js';
+import { BOOK_INFO, sheet } from './lingue-contenuti.js';
 import { fileAt, fileMeta, linkDest, readFile, scanHidden } from './file.js';
 import { JWLIB_LINK_RE, codesFromJwUrl, extractBlock, jwLibraryUrl, nameKey, norm, parseChapterMarkdown, parseCode, parseOutline, parseVerseList, refFromCodes, stripFrontmatter, verseCode } from './testo.js';
 
 /* ------------------------------------------------------------------ */
 /* Dati della Bibbia                                                   */
 /* ------------------------------------------------------------------ */
-
-// Abbreviazioni inglesi comuni (per "Vai a…" e i riferimenti scritti a mano), con una Bibbia inglese: come EXTRA_ALIASES.
-const ENGLISH_ALIASES = {
-  gen: 1, ge: 1, ex: 2, exod: 2, lev: 3, le: 3, num: 4, nu: 4, deut: 5, de: 5, dt: 5, josh: 6, jos: 6, judg: 7, jg: 7, ru: 8,
-  '1sam': 9, '2sam': 10, '1sa': 9, '2sa': 10, '1ki': 11, '2ki': 12, '1kgs': 11, '2kgs': 12,
-  '1chron': 13, '2chron': 14, '1ch': 13, '2ch': 14, ezr: 15, neh: 16, ne: 16, esth: 17, es: 17,
-  ps: 19, psa: 19, psalm: 19, prov: 20, pr: 20, eccl: 21, eccles: 21, ec: 21, song: 22, songofsol: 22, sos: 22, ca: 22,
-  isa: 23, jer: 24, lam: 25, la: 25, ezek: 26, eze: 26, dan: 27, da: 27, hos: 28, ho: 28, joe: 29, am: 30, ob: 31, obad: 31,
-  jon: 32, mic: 33, nah: 34, na: 34, hab: 35, zeph: 36, zep: 36, hag: 37, zech: 38, zec: 38, mal: 39,
-  matt: 40, mt: 40, mr: 41, mk: 41, lu: 42, lk: 42, joh: 43, jn: 43, ac: 44, rom: 45, ro: 45,
-  '1cor': 46, '2cor': 47, '1co': 46, '2co': 47, gal: 48, ga: 48, eph: 49, phil: 50, php: 50, col: 51,
-  '1thess': 52, '2thess': 53, '1th': 52, '2th': 53, '1tim': 54, '2tim': 55, '1ti': 54, '2ti': 55, tit: 56, philem: 57, phm: 57,
-  heb: 58, jas: 59, '1pet': 60, '2pet': 61, '1pe': 60, '2pe': 61, '1jo': 62, '2jo': 63, '3jo': 64, '1jn': 62, '2jn': 63, '3jn': 64,
-  jude: 65, rev: 66, re: 66,
-};
 
 class BibleData {
   constructor(plugin) {
@@ -186,9 +172,10 @@ class BibleData {
     this.title = idx.title || this.symbol;
     // Bibbie complete nel vault (per il selettore): quella in uso e le altre con i libri
     this.bibles = [{ symbol: this.symbol, title: this.title }, ...(this.others || [])].sort((a, b) => compare(a.title, b.title));
-    // Bibbia in un'altra lingua (dall'EPUB): abbreviazioni dell'EPUB e niente alias italiani (in inglese quelli inglesi).
+    // Bibbia in un'altra lingua (dall'EPUB): abbreviazioni dell'EPUB e gli alias della sua lingua, non quelli italiani.
     this.italian = !idx.lang || idx.lang === 'I';
-    this.aliases = this.italian ? EXTRA_ALIASES : idx.lang === 'E' ? ENGLISH_ALIASES : {};
+    this.words = sheet(JW_LANGS[idx.lang || 'I']);
+    this.aliases = this.italian ? EXTRA_ALIASES : this.words.aliases || {};
     this.books = Object.entries(idx.books)
       .map(([num, b]) => ({
         num: +num,
@@ -243,11 +230,9 @@ class BibleData {
     const info = {};
     const file = this.getFile(this.bookPath(book));
     if (file) {
-      const keys = { Scrittore: 'writer', Scrittori: 'writer', 'Pronunciati da': 'writer', 'Luogo in cui fu scritto': 'place', Completato: 'completed', 'Tempo a cui si riferisce': 'period',
-        Writer: 'writer', Writers: 'writer', 'Place Written': 'place', 'Writing Completed': 'completed', 'Time Covered': 'period' };
       for (const line of stripFrontmatter(await readFile(this.app, file)).split('\n')) {
         const m = /^([^:#\-\[][^:]*):\s*\*\*(.+)\*\*\s*$/.exec(line);
-        if (m && keys[m[1].trim()]) info[keys[m[1].trim()]] = m[2].replace(/\u00a0/g, ' ').trim();
+        if (m && BOOK_INFO[m[1].trim()]) info[BOOK_INFO[m[1].trim()]] = m[2].replace(/\u00a0/g, ' ').trim();
       }
     }
     this.bookInfo.set(book.num, info);
@@ -320,7 +305,7 @@ class BibleData {
   async indexFiles() {
     if (!this.indexDir) return [];
     const files = await this.app.vault.adapter.list(this.indexDir).then((l) => l.files, () => []);
-    return files.filter((f) => f.endsWith('.json') && !f.split('/').pop().startsWith('_'));
+    return files.filter((f) => f.endsWith('.json') && !f.split('/').pop().startsWith('_') && !f.includes('.sync-conflict-')); // non le copie in conflitto di Syncthing
   }
 
   /** Nome file del documento → nome della pubblicazione, dagli indici di tutte le pubblicazioni. */
@@ -501,7 +486,7 @@ class BibleData {
   bookName(book, withChapter) {
     if (!this.plugin.settings.expandBookName) return book.abbr;
     // Come in JW Library: "Salmo 23", ma il libro è "Salmi".
-    return withChapter && book.num === 19 ? book.chapterName || (this.italian ? 'Salmo' : book.title) : book.title;
+    return withChapter && book.num === 19 ? book.chapterName || this.words.psalm || book.title : book.title;
   }
 
   refLabel(ref, versesText) {

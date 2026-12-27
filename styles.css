@@ -1836,6 +1836,8 @@ body.is-mobile.lmp-immersive .mobile-navbar { display: none; }
 .lmp-settings .setting-item-heading:first-child { padding-top: 0.4em; }
 .lmp-settings .setting-item-description { overflow-wrap: anywhere; }
 .lmp-settings .setting-item-control { min-width: 0; }
+/* Con una descrizione lunga i pulsanti non si stringono (finivano sopra il testo). */
+@media (min-width: 601px) { .lmp-settings .setting-item-control { flex-shrink: 0; max-width: 60%; } }
 .is-mobile .lmp-settings :is(input[type='text'], select, textarea) { font-size: 16px; }
 .is-mobile .lmp-settings :is(input[type='text'], select, button) { min-height: 44px; }
 

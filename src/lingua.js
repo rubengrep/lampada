@@ -2,14 +2,15 @@
 /* Lingua dell'interfaccia e dei contenuti                             */
 /* ------------------------------------------------------------------ */
 // I testi si scrivono in italiano nel codice, dentro t(): t('Apri') → 'Open' in inglese. La chiave è il testo
-// italiano; se manca la traduzione resta l'italiano. Per un'altra lingua: un file in lingue/ come en.js, poi in DICTS.
+// italiano; se manca la traduzione vale quella inglese, poi l'italiano. Per un'altra lingua: un file in lingue/ come en.js, poi in DICTS.
 // Le estensioni aggiungono i loro testi con addStrings(lingua, { italiano: traduzione }).
 import * as obsidian from 'obsidian';
 import en from './lingue/en.js';
+import es from './lingue/es.js';
 
-const DICTS = { it: {}, en };
+const DICTS = { it: {}, en, es };
 // Lingue dell'interfaccia: codice → nome (impostazioni).
-const UI_LANGS = { it: 'Italiano', en: 'English' };
+const UI_LANGS = { it: 'Italiano', en: 'English', es: 'Español' };
 let cur = 'it';
 
 /** Lingua di Obsidian ("it", "en"…): getLanguage() dalla 1.8.7, prima localStorage (vuoto = inglese). */
@@ -37,7 +38,7 @@ const addStrings = (l, d) => Object.assign((DICTS[l] ??= {}), d);
 
 /** Testo nella lingua scelta; {nome} si sostituisce con vars.nome. */
 function t(s, vars) {
-  const r = DICTS[cur][s] ?? s;
+  const r = DICTS[cur][s] ?? (cur === 'it' ? s : DICTS.en[s] ?? s);
   return vars ? r.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : r;
 }
 

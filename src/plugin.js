@@ -789,6 +789,7 @@ class LampadaPlugin extends Plugin {
   async docAnswerFields(d) {
     const known = await this.readJson(this.answerFieldsPath);
     if (known && known.docs && known.docs[d.id]) return known.docs[d.id];
+    if (d.pub?.temp) return null; // aperta senza salvarla: i fornitori scriverebbero nel vault
     return this.ask('answerFields', d);
   }
 
@@ -796,7 +797,7 @@ class LampadaPlugin extends Plugin {
   async imageAlts(d, files, url) {
     const data = await this.readJson(this.imageAltsPath);
     const alts = (data && data.alts) || {};
-    if (!files || files.every((f) => alts[f])) return alts;
+    if (!files || d.pub?.temp || files.every((f) => alts[f])) return alts;
     try {
       return (await this.ask('imageAlts', d, files, url)) || alts;
     } catch (e) {
@@ -1323,6 +1324,16 @@ class LampadaPlugin extends Plugin {
       return r;
     }
     return null;
+  }
+
+  /** Apre una pubblicazione o un numero senza salvarlo nel vault (hook readPub): stato della Biblioteca da aprire, null = non c'è. */
+  async readPub(symbol, issue = '', progress = () => {}) {
+    const open = this.library.temp; // già aperta: niente da scaricare
+    const same = open && open.symbol.toLowerCase() === symbol.toLowerCase() && (open.issues ? issue && open.issues[0].key.startsWith(issue) : !issue);
+    const r = !same && (await this.ask('readPub', { symbol, issue }, progress));
+    if (!same && !r) return null;
+    const p = same ? open : await this.library.openTemp(r);
+    return p.issues ? { mode: 'issue', sym: p.symbol, issue: p.issues[0].key } : { mode: 'pub', sym: p.symbol };
   }
 
   /**

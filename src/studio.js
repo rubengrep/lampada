@@ -3,6 +3,7 @@ import { fillVerses } from './citazioni.js';
 import { fileMeta, mdFiles, readFile } from './file.js';
 import { t } from './lingua.js';
 import { BIBLE_LANGS } from './bibbia-epub.js';
+import { PAR_ABBR } from './lingue-contenuti.js';
 import { codesFromJwUrl, norm, parseRefLinks, refFromCodes, stripFrontmatter } from './testo.js';
 
 /* ------------------------------------------------------------------ */
@@ -177,7 +178,7 @@ function parseGuide(md) {
  */
 function guidePars(md, cite, anchor) {
   const want = new Set();
-  const m = /\bparr?\.\s*([\d,\s-]+)/.exec(cite || '');
+  const m = new RegExp(`${PAR_ABBR}\\s*([\\d,\\s-]+)`).exec(cite || '');
   for (const part of m ? m[1].split(',') : []) {
     const [a, b] = part.split('-').map((x) => parseInt(x, 10));
     for (let n = a; n <= (b || a) && want.size < 8; n++) want.add(n);

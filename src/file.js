@@ -36,6 +36,24 @@ function addHidden(path) {
   return f;
 }
 
+// Pubblicazione aperta senza salvarla (LibraryData.openTemp): i suoi file stanno solo qui, in memoria, e vengono prima di
+// quelli del vault (dove dello stesso documento ci può essere solo un estratto).
+const temp = new Map(); // percorso → DiskFile con data (Uint8Array)
+const tempByName = new Map();
+
+/** files: [[percorso, Uint8Array]]. Sostituisce quelli di prima; senza argomenti li toglie. */
+function setTemp(files = []) {
+  for (const f of temp.values()) if (f.url) URL.revokeObjectURL(f.url);
+  temp.clear();
+  tempByName.clear();
+  for (const [path, data] of files) {
+    const f = new DiskFile(path);
+    f.data = data;
+    temp.set(path, f);
+    tempByName.set(f.name, f);
+  }
+}
+
 const scanned = new Set();
 
 /**
@@ -63,6 +81,7 @@ async function scanHidden(app, root, force = true) {
 
 /** File in path: TFile del vault, DiskFile in una cartella nascosta, oppure null. */
 function fileAt(app, path) {
+  if (temp.has(path)) return temp.get(path);
   const f = app.vault.getAbstractFileByPath(path);
   if (f instanceof TFile) return f;
   return byPath.get(path) || null;
@@ -104,7 +123,7 @@ function parseMeta(text) {
 
 async function readFile(app, f) {
   if (!f.disk) return app.vault.cachedRead(f);
-  const text = await app.vault.adapter.read(f.path);
+  const text = f.data ? new TextDecoder().decode(f.data) : await app.vault.adapter.read(f.path);
   if (!f.meta) f.meta = parseMeta(text);
   return text;
 }
@@ -116,6 +135,8 @@ function fileMeta(app, f) {
 
 /** Destinazione di un link [[nome]] o ![[immagine]]. Nelle cartelle nascoste si cerca per nome del file. */
 function linkDest(app, link, sourcePath = '') {
+  const own = temp.size && (tempByName.get(link.split('/').pop()) || tempByName.get(`${link.split('/').pop()}.md`));
+  if (own) return own;
   const dest = app.metadataCache.getFirstLinkpathDest(link, sourcePath);
   if (dest) return dest;
   if (!byPath.size) return null;
@@ -127,6 +148,7 @@ function linkDest(app, link, sourcePath = '') {
 
 /** Indirizzo da mettere in <img src>. */
 function fileSrc(app, f) {
+  if (f.data) return (f.url = f.url || URL.createObjectURL(new Blob([f.data], f.extension === 'svg' ? { type: 'image/svg+xml' } : {})));
   return f.disk ? app.vault.adapter.getResourcePath(f.path) : app.vault.getResourcePath(f);
 }
 
@@ -138,7 +160,7 @@ const IMAGE = /^(png|jpe?g|gif|webp|svg|avif)$/;
  */
 async function renderMd(app, md, el, sourcePath, comp) {
   await MarkdownRenderer.render(app, md, el, sourcePath, comp);
-  if (!byPath.size) return;
+  if (!byPath.size && !temp.size) return;
   for (const span of el.querySelectorAll('.internal-embed[src]')) {
     if (span.querySelector('img')) continue;
     const f = linkDest(app, span.getAttribute('src').split('#')[0], sourcePath);
@@ -158,4 +180,4 @@ async function writeBinary(app, path, data) {
   if (isHidden(path)) addHidden(path);
 }
 
-export { isHidden, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, renderMd, writeBinary, addHidden };
+export { setTemp, isHidden, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, renderMd, writeBinary, addHidden };

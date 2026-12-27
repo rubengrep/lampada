@@ -39,9 +39,30 @@ function stemEn(w) {
   return w;
 }
 
+// Spagnolo: come l'italiano, elenco corto e fisso (parole senza accenti).
+const STOP_ES = new Set(
+  `las los una uno unos unas del que con por para como mas pero sus les nos sin sobre este esta estos estas ese esa esos esas eso esto aquel aquella aquellos
+  aquellas aquello muy tambien entre cuando donde quien quienes cual cuales porque pues aunque hasta desde todo toda todos todas otro otra otros otras
+  ser son fue fueron era eran sea sean sido siendo esta estan estaba estaban estar hay han has haya hayan habia habian haber hemos tiene tienen tenia
+  tener puede pueden poder debe deben hace hacen hacer asi aun solo cada tan tanto nada algo alguien algun alguna algunos algunas nadie ningun ninguna
+  mismo misma mismos mismas nuestro nuestra nuestros nuestras usted ustedes ellos ellas ella nosotros mis tus suyo suya entonces luego mientras durante
+  segun ante bajo hacia tras etc pag pags parr parrs vea vease nota`.split(/\s+/)
+);
+const SUFFIXES_ES = ['amientos', 'amiento', 'imientos', 'imiento', 'aciones', 'acion', 'iciones', 'icion', 'amente', 'mente', 'idades', 'idad', 'aron', 'ieron',
+  'iendo', 'ando', 'aban', 'aba', 'amos', 'emos', 'imos', 'ados', 'adas', 'ado', 'ada', 'idos', 'idas', 'ido', 'ida', 'osos', 'osas', 'oso', 'osa', 'ar', 'er', 'ir', 'an'];
+const SHORT_ES = new Set(['fe']); // parole di due lettere da tenere
+
+function stemEs(w) {
+  for (const s of SUFFIXES_ES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
+  if (w.length >= 5) w = w.replace(/s$/, '');
+  if (w.length >= 4) w = w.replace(/[aeo]$/, '');
+  return w.replace(/z$/, 'c'); // voz, voces → "voc"
+}
+
 function stem(w, lang = 'it') {
   if (/^\d/.test(w)) return w;
   if (lang === 'en') return stemEn(w);
+  if (lang === 'es') return stemEs(w);
   for (const s of SUFFIXES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
   if (w.length >= 4 && /[aeiou]$/.test(w)) {
     w = w.slice(0, -1);
@@ -64,14 +85,14 @@ function mdText(md) {
     .replace(/\*\*|__/g, '');
 }
 
-/** Testo → parole normalizzate (minuscole, senza accenti né parole vuote, con la radice). `lang`: 'it' o 'en'. */
+/** Testo → parole normalizzate (minuscole, senza accenti né parole vuote, con la radice). `lang`: 'it', 'en' o 'es'. */
 function terms(text, lang = 'it') {
-  const stop = lang === 'en' ? STOP_EN : STOP;
+  const stop = lang === 'en' ? STOP_EN : lang === 'es' ? STOP_ES : STOP;
   const out = [];
   const s = String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   for (const m of s.matchAll(/[a-z0-9]+/g)) {
     const w = m[0];
-    if (w.length < 3 || stop.has(w)) continue;
+    if ((w.length < 3 && !(lang === 'es' && SHORT_ES.has(w))) || stop.has(w)) continue;
     out.push(stem(w, lang));
   }
   return out;

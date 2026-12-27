@@ -74,11 +74,11 @@ async function unzipEntries(src, only) {
   return out;
 }
 
-// Lingue nel backup (Location.MepsLanguage): 4 = italiano, 0 = inglese (visti nei backup veri). La lingua della cartella
+// Lingue nel backup (Location.MepsLanguage): 4 = italiano, 0 = inglese (visti nei backup veri), 1 = spagnolo (da un file vero). La lingua della cartella
 // principale (base, costanti.js baseLang: di solito l'italiano) non ha `lang`, come i dati di prima; una lingua senza codice
 // qui diventa "meps<n>": resta nei dati e torna nel backup uguale.
-// ponytail: solo I ed E; per un'altra lingua aggiungi qui il suo numero MEPS.
-const MEPS = { I: 4, E: 0 };
+// ponytail: solo I, E e S; per un'altra lingua aggiungi qui il suo numero MEPS.
+const MEPS = { I: 4, E: 0, S: 1 };
 /** Numero MEPS → `lang` dei dati di Lampada (undefined = lingua base o senza lingua). */
 function langOfMeps(n, base = 'I') {
   const l = n == null ? base : Object.keys(MEPS).find((k) => MEPS[k] === n) || `meps${n}`;

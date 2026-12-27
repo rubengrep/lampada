@@ -416,9 +416,9 @@ async function enrichWithOpenBible(plugin, maps, progress = () => {}) {
     const country = countryFinder((await requestUrl({ url: COUNTRIES_URL })).json, l);
     // Un luogo ricavato dalle cartine che cade in mare aperto è sbagliato (scritta lontana dal punto, cartina deformata),
     // a meno che sia proprio un mare.
-    // ponytail: i nomi dei mari solo in italiano e in inglese.
+    // ponytail: i nomi dei mari solo in italiano, inglese e spagnolo.
     for (const [n, [lat, lon, src]] of Object.entries(coords))
-      if (src === 'c' && !/^(mar|mare|oceano|golfo|lago|stretto|sea|ocean|gulf|lake)\b/.test(placeFold(n)) && !country(lat, lon)) delete coords[n];
+      if (src === 'c' && !/^(mar|mare|oceano|golfo|lago|stretto|estrecho|sea|ocean|gulf|lake)\b/.test(placeFold(n)) && !country(lat, lon)) delete coords[n];
     const modern = parseModern((await requestUrl({ url: MODERN_URL })).text);
     const qs = [...new Set(Object.keys(coords).map((n) => match.get(n) && match.get(n).o.modern && (modern.get(match.get(n).o.modern) || {}).q).filter(Boolean))];
     const rows = [];

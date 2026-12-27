@@ -1,7 +1,8 @@
 import { Modal, Notice, Platform, setIcon } from 'obsidian';
 import { decode, epubInfo, jwLink, mb, q, slugify } from './bibbia-epub.js';
 import { jwDownload, rangeSource } from './scarica-jw.js';
-import { MONTHS, issueLabel, LIB_CATEGORIES } from './biblioteca-dati.js';
+import { issueLabel, LIB_CATEGORIES } from './biblioteca-dati.js';
+import { MONTH_NAMES, monthIndex } from './lingue-contenuti.js';
 import { t } from './lingua.js';
 import { epubExtras } from './epub-extra.js';
 import { fileSrc, writeBinary } from './file.js';
@@ -181,13 +182,10 @@ function docMd(html, ctx) {
   return { body: out, anchors, cites: st.cites, refs: [...st.refs] };
 }
 
-// Mesi inglesi, per i titoli delle pubblicazioni inglesi ("The Watchtower, January 2026").
-const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-
 /** "La Torre di Guardia, gennaio 2026" o "The Watchtower, January 2026" → "202601" (titolo dell'EPUB, quando il nome del file non ha il numero). */
 function issueFromTitle(title) {
-  const m = new RegExp(`\\b(${[...MONTHS, ...MONTHS_EN].join('|')})\\b[^\\d]*(\\d{4})`).exec(norm(title));
-  return m ? `${m[2]}${String((MONTHS.indexOf(m[1]) + 1 || MONTHS_EN.indexOf(m[1]) + 1)).padStart(2, '0')}` : '';
+  const m = new RegExp(`\\b(${MONTH_NAMES.join('|')})\\b[^\\d]*(\\d{4})`).exec(norm(title));
+  return m ? `${m[2]}${String(monthIndex(m[1]) + 1).padStart(2, '0')}` : '';
 }
 
 /**

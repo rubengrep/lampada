@@ -428,13 +428,13 @@ function categoryOf(num) {
 
 /* ---------------- frasi e allineamento tra due lingue (interlineare per frase) ---------------- */
 
-// Abbreviazioni dopo cui il punto non chiude la frase (italiano e inglese).
-const SENT_ABBR_RE = /(?:^|[\s(])(?:a\.E\.V|E\.V|a\.C|d\.C|B\.C\.E|C\.E|ecc|cfr|vol|nn?|pp?|vv?|cap|ca|par|e\.g|i\.e|etc|vs|Mr|Mrs|Dr|St|ft)$/i;
+// Abbreviazioni dopo cui il punto non chiude la frase (italiano, inglese e spagnolo).
+const SENT_ABBR_RE = /(?:^|[\s(])(?:a\.E\.V|E\.V|a\.C|d\.C|B\.C\.E|C\.E|ecc|cfr|vol|nn?|pp?|vv?|cap|ca|par|e\.g|i\.e|etc|vs|Mr|Mrs|Dr|St|ft|a\. ?e\. ?c|e\. ?c|págs?|párrs?|núm|Sra?|Uds?)$/i;
 
 /** Posizioni in cui finisce una frase: dopo . ! ? … (e virgolette o parentesi chiuse), prima di spazio e maiuscola. */
 function sentenceEnds(text) {
   const out = [];
-  const re = /[.!?…]+["”»’)\]]*(?=\s+["“«(‘]?\p{Lu})/gu;
+  const re = /[.!?…]+["”»’)\]]*(?=\s+["“«(‘]?[¿¡]?\p{Lu})/gu;
   let m;
   while ((m = re.exec(text))) {
     const before = text.slice(Math.max(0, m.index - 12), m.index);

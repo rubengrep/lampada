@@ -3,9 +3,9 @@
 import { Modal, Platform, requestUrl } from 'obsidian';
 import { lang, t } from './lingua.js';
 
-const TERMS_URL = 'https://www.jw.org/it/condizioni-uso/';
 // Condizioni d'uso nella lingua dell'interfaccia.
-const termsUrl = () => (lang() === 'it' ? TERMS_URL : 'https://www.jw.org/en/terms-of-use/');
+const TERMS = { it: 'it/condizioni-uso', es: 'es/condiciones-de-uso' };
+const termsUrl = () => `https://www.jw.org/${TERMS[lang()] || 'en/terms-of-use'}/`;
 const CHUNK = 1e6;
 const mb = (n) => `${(n / 1e6).toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 
@@ -141,4 +141,4 @@ function jwDownload(app, infos, each, { auto = false, full = false } = {}) {
   return new Promise((resolve, reject) => new JwDownloadModal(app, infos, each, { resolve, reject }, auto).open());
 }
 
-export { TERMS_URL, jwDownload, partial, rangeSource };
+export { jwDownload, partial, rangeSource };

@@ -2,6 +2,7 @@ import { ItemView, Notice, Platform, TFile, normalizePath, setIcon } from 'obsid
 import { dataDir } from './costanti.js';
 import { fileAt, readFile } from './file.js';
 import { contentLang, lang, t } from './lingua.js';
+import { CONTENTS_TITLES } from './lingue-contenuti.js';
 import { IndexBuilder, IndexReader, notePars } from './ricerca.js';
 import { SourceList, addScriptureSources, openRouter, plain, renderAskBox, withUserStyle } from './studio.js';
 import { extractBlock, sleep, stripFrontmatter } from './testo.js';
@@ -30,7 +31,7 @@ class LibrarySearch {
   async docs() {
     const lib = this.plugin.library;
     await lib.ensureLoaded();
-    return lib.pubs.filter((p) => !/^dx/.test(p.symbol)).flatMap((p) => p.docs.filter((d) => d.file && d.title !== 'Indice'));
+    return lib.pubs.filter((p) => !/^dx/.test(p.symbol)).flatMap((p) => p.docs.filter((d) => d.file && !CONTENTS_TITLES.has(d.title)));
   }
 
   /** Cartelle di note in cui cercare anche (Impostazioni → Intelligenza artificiale), una per riga. */

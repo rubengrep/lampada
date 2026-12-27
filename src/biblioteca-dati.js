@@ -1,6 +1,7 @@
 import { INDEX_MIRROR, dataDir } from './costanti.js';
 import { compare, formatDate, intl, lang, t } from './lingua.js';
-import { fileAt, folderFiles, readFile, scanHidden, subfolders } from './file.js';
+import { ANSWER_RE, CONTENTS_TITLES, LABEL_KIND, LABEL_WORDS, PAR_ABBR, SHEETS, STUDY_RE, monthIndex } from './lingue-contenuti.js';
+import { fileAt, folderFiles, readFile, scanHidden, setTemp, subfolders } from './file.js';
 import { cleanSnippet, stripFrontmatter, verseCode } from './testo.js';
 
 /* ------------------------------------------------------------------ */
@@ -52,10 +53,8 @@ const CITE_CATEGORIES = [
 ];
 const CITE_PERIODICALS = new Set(['torre-di-guardia', 'svegliatevi', 'guida-per-ladunanza', 'ministero-del-regno', 'annuari']);
 
-// "**CAPITOLO 23**", "**CANTICO 4**", "**LEZIONE 05**"… nelle prime righe del documento (anche in inglese: "**CHAPTER 23**")
-const DOC_LABEL_RE = /^\s*(?:\*\*|#+\s*)?(capitolo|cantico|lezione|parte|studio|domanda|sezione|appendice|chapter|song|lesson|part|study|question|section|appendix)[\s\u00a0]+(\d{1,3}|[A-Z])(?:\*\*)?\s*(?:\^[\w-]+)?\s*$/i;
-// Parole inglesi → parola italiana: kind resta in italiano (chiave), si traduce dove si mostra.
-const DOC_LABEL_IT = { chapter: 'capitolo', song: 'cantico', lesson: 'lezione', part: 'parte', study: 'studio', question: 'domanda', section: 'sezione', appendix: 'appendice' };
+// "**CAPITOLO 23**", "**CANTICO 4**", "**LEZIONE 05**"… nelle prime righe del documento (parole di ogni lingua: lingue-contenuti.js)
+const DOC_LABEL_RE = new RegExp(`^\\s*(?:\\*\\*|#+\\s*)?(${LABEL_WORDS})[\\s\\u00a0]+(\\d{1,3}|[A-Z])(?:\\*\\*)?\\s*(?:\\^[\\w-]+)?\\s*$`, 'i');
 
 function findDocLabel(body) {
   const lines = body.split('\n');
@@ -64,9 +63,9 @@ function findDocLabel(body) {
     if (!lines[i].trim()) continue;
     seen++;
     const m = DOC_LABEL_RE.exec(lines[i]);
-    if (m && !/^\d+$/.test(m[2]) && !/^append/i.test(m[1])) continue; // lettere solo per le appendici
+    const k = m && LABEL_KIND[m[1].toLowerCase()]; // in italiano (chiave), si traduce dove si mostra
+    if (m && !/^\d+$/.test(m[2]) && k !== 'appendice') continue; // lettere solo per le appendici
     if (m) {
-      const k = DOC_LABEL_IT[m[1].toLowerCase()] || m[1].toLowerCase();
       return { kind: k.charAt(0).toUpperCase() + k.slice(1), num: /^\d+$/.test(m[2]) ? +m[2] : m[2].toUpperCase(), line: i }; // «Appendice A»
     }
   }
@@ -77,13 +76,13 @@ function findDocLabel(body) {
  * Sigla della pubblicazione come nei rimandi tra le pubblicazioni: "w23.01" (mensile), "w12 1/3" (quindicinale; in inglese "w12 3/1"),
  * per i libri solo la sigla ("lfb"). Vuota per i video.
  */
-function pubRef(symbol, issue, en) {
+function pubRef(symbol, issue, dates) {
   if (!symbol || symbol === 'video') return '';
   const m = /^(\d{2})(\d{2})(\d{2})(\d{2})?$/.exec(issue || '');
   if (!m) return symbol;
   if (!m[4] || m[4] === '00') return `${symbol}${m[2]}.${m[3]}`;
   const [mm, dd] = [+m[3], +m[4]];
-  return `${symbol}${m[2]} ${en ? `${mm}/${dd}` : `${dd}/${mm}`}`;
+  return `${symbol}${m[2]} ${dates === 'md' ? `${mm}/${dd}` : `${dd}/${mm}`}`;
 }
 
 /**
@@ -102,16 +101,7 @@ function pageAt(pages, pid, order) {
   return null;
 }
 
-const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-// Mesi inglesi: per leggere le date nel testo delle pubblicazioni inglesi.
-const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-/** Nome di un mese (italiano o inglese, maiuscole o no) → 0-11, -1 se non lo è. */
-const monthIndex = (s) => {
-  s = String(s).toLowerCase();
-  const i = MONTHS.indexOf(s);
-  return i >= 0 ? i : MONTHS_EN.indexOf(s);
-};
-
+const MONTHS = SHEETS.it.months;
 /** "19540801" → "1° agosto 1954", "201808" → "agosto 2018" (in inglese "August 1, 1954", "August 2018") */
 function issueLabel(key) {
   const m = /^(\d{4})(\d{2})(\d{2})?$/.exec(key || '');
@@ -155,6 +145,11 @@ function dayTextIn(md, day, month) {
 /** C'è la pubblicazione (o il numero) vera, non solo paragrafi citati da altre (extract: true). */
 const hasOwnDocs = (docs) => docs.some((d) => !d.extract);
 
+const issueOf = (d) => {
+  const parts = d.rel.split('/');
+  return parts.length >= 4 && /^\d{6,8}$/.test(parts[parts.length - 2]) ? parts[parts.length - 2] : '';
+};
+
 class LibraryData {
   /**
    * Scrittura del giorno dalla pubblicazione dell'anno (es26…). undefined = l'opuscolo dell'anno non c'è;
@@ -186,12 +181,12 @@ class LibraryData {
     // Dall'indice di ogni numero: "### Articolo di studio 2-8 novembre 2026" (in inglese "### Study article for
     // November 2-8, 2026", nel documento "Table of Contents") e il link subito sotto.
     for (const d of this.bySym.get('w')?.docs || []) {
-      if (d.title !== 'Indice' && d.title !== 'Table of Contents') continue;
+      if (!CONTENTS_TITLES.has(d.title)) continue;
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
       if (!f) continue;
       const lines = (await readFile(this.app, f)).split('\n');
       lines.forEach((l, i) => {
-        const h = /^#+\s*(?:Articolo di studio|Study article for)\s+(.+)$/i.exec(l);
+        const h = STUDY_RE.exec(l);
         const k = h && weekStartFromLabel(h[1], d.issue);
         const link = k && /\[\[([^\]|#]+)/.exec(lines.slice(i + 1, i + 4).join('\n'));
         const art = link && this.byFile.get(link[1].trim());
@@ -275,10 +270,6 @@ class LibraryData {
       pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ''), category: /^yb\d*$/.test(symbol) && (idx.category || 'altre') === 'altre' ? 'annuari' : idx.category || 'altre', folder: idx.folder || symbol, year: idx.year, toc: idx.toc, docs, prefix });
     }
     // Periodici: documenti raggruppati per numero (cartella …/AAAAMMGG/)
-    const issueOf = (d) => {
-      const parts = d.rel.split('/');
-      return parts.length >= 4 && /^\d{6,8}$/.test(parts[parts.length - 2]) ? parts[parts.length - 2] : '';
-    };
     const byDocId = new Map();
     const byFile = new Map();
     for (const pub of pubs) {
@@ -314,6 +305,7 @@ class LibraryData {
     this.pubs = pubs;
     this.weeks = null;
     this.bySym = new Map(pubs.map((p) => [p.symbol, p]));
+    if (this.temp && this.temp.prefix !== prefix) this.closeTemp(); // un'altra lingua
 
     // Copertine delle pubblicazioni: .lampada/data/covers/<simbolo>.jpg
     this.symCovers = new Map();
@@ -327,6 +319,71 @@ class LibraryData {
         if (m) this.covers.set(m[1], file);
       }
     }
+    this.linkTemp();
+  }
+
+  /**
+   * Apre una pubblicazione senza salvarla (hook readPub): { symbol, title, category, toc, docs, others, files, cover }.
+   * docs come in un indice ({ id: { file, rel, title, pages } }); others: documenti di altre pubblicazioni che cita
+   * ({ simbolo: { title, category, docs } }); files: [[percorso relativo, Uint8Array]]; cover: Uint8Array.
+   * Non entra in this.pubs: niente ricerca, elenchi, numeri nuovi. Si trova con pubOf e dagli id dei documenti.
+   * ponytail: una alla volta, la prossima prende il suo posto; se ne servono di più, una Map con un limite di memoria.
+   */
+  async openTemp(r) {
+    await this.ensureLoaded();
+    this.closeTemp();
+    const prefix = this.bible.prefix;
+    const own = (docs, pub) => Object.entries(docs || {}).map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, pub, ...(Array.isArray(d.pages) && d.pages.length && { pages: d.pages }) }));
+    const pub = { symbol: r.symbol, title: r.title || r.symbol, category: r.category || 'altre', folder: r.symbol, toc: r.toc, prefix, temp: true };
+    pub.docs = own(r.docs, pub);
+    const key = pub.docs.length ? issueOf(pub.docs[0]) : '';
+    if (key) {
+      pub.title = pub.title.replace(/\s*\(?\d{4}\)?$/, ''); // l'anno del titolo è quello di un altro numero
+      for (const d of pub.docs) d.issue = key;
+      pub.issues = [{ key, docs: pub.docs }];
+    }
+    const extracts = [];
+    for (const [symbol, o] of Object.entries(r.others || {})) {
+      const p = this.bySym.get(symbol) || { symbol, title: o.title || symbol, category: o.category || 'altre', folder: symbol, docs: [], prefix };
+      for (const d of own(o.docs, p)) extracts.push({ ...d, extract: true, ...(issueOf(d) && { issue: issueOf(d) }) });
+    }
+    setTemp([...r.files.map(([rel, data]) => [prefix + rel, data]), ...(r.cover ? [[`${prefix}_media/${r.symbol}/lampada-cover.jpg`, r.cover]] : [])]);
+    pub.cover = r.cover ? fileAt(this.app, `${prefix}_media/${r.symbol}/lampada-cover.jpg`) : null;
+    this.temp = pub;
+    this.tempExtracts = extracts;
+    this.linkTemp();
+    return pub;
+  }
+
+  /** Mette i documenti della pubblicazione temporanea nelle mappe (di nuovo dopo ogni load). */
+  linkTemp() {
+    this.tempOver = [];
+    if (!this.temp) return;
+    const put = (d) => {
+      this.tempOver.push([d, this.byDocId.get(d.id), this.byFile.get(d.file)]);
+      this.byDocId.set(d.id, d);
+      if (d.file) this.byFile.set(d.file, d);
+    };
+    for (const d of this.tempExtracts) if (!this.byDocId.has(d.id)) put(d);
+    for (const d of this.temp.docs) put(d);
+  }
+
+  closeTemp() {
+    if (!this.temp) return;
+    // Al contrario: torna quello che c'era prima (es. l'estratto del vault)
+    for (const [d, byId, byFile] of (this.tempOver || []).reverse()) {
+      if (this.byDocId.get(d.id) === d) byId ? this.byDocId.set(d.id, byId) : this.byDocId.delete(d.id);
+      if (this.byFile.get(d.file) === d) byFile ? this.byFile.set(d.file, byFile) : this.byFile.delete(d.file);
+    }
+    this.temp = null;
+    this.tempExtracts = this.tempOver = [];
+    setTemp();
+  }
+
+  /** Pubblicazione col simbolo (e numero, se c'è): quella aperta senza salvarla, o quella della biblioteca. */
+  pubOf(symbol, issue = '') {
+    const p = this.temp;
+    return p && p.symbol === symbol && (!p.issues || p.issues[0].key === issue) ? p : this.bySym.get(symbol);
   }
 
   get coversFolder() {
@@ -432,7 +489,7 @@ class LibraryData {
 }
 
 const docParList = (md) =>
-  [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !/^\s*(la tua risposta|le tue risposte|your answers?)\s*$/i.test(m[1])).map((m) => +m[2]);
+  [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !ANSWER_RE.test(m[1].trim())).map((m) => +m[2]);
 
 const LIST_MARK_RE = /^\s*(?:#+|[-*]|\d+\.)\s+/;
 /**
@@ -458,6 +515,8 @@ function docParagraphText(md, par, exact = false) {
   return (exact ? text : text.replace(LIST_MARK_RE, '')).trim();
 }
 
+const CITED_PARS_RE = new RegExp(`${PAR_ABBR}\\s*(\\d+)(?:\\s*[-–]\\s*(\\d+)(?!\\d)(?!\\s*${PAR_ABBR}))?`);
+
 /**
  * Molti documenti della biblioteca sono estratti: solo la parte che un'altra pubblicazione cita. Un rimando può quindi
  * portare a un paragrafo che nel file non c'è. pars: paragrafi del link (^pN); senza, i numeri stampati dell'etichetta
@@ -470,7 +529,7 @@ function citedParsIn(md, pars, label) {
     const ok = pars.filter((p) => have.includes(p));
     return { pars: ok, missing: !ok.length };
   }
-  const m = /\bparr?\.\s*(\d+)(?:\s*[-–]\s*(\d+)(?!\d)(?!\s*parr?\.))?/.exec(label || '');
+  const m = CITED_PARS_RE.exec(label || '');
   const byNum = new Map([...md.matchAll(/^\s*(?:\*\*)?<sup>(\d+)<\/sup>.*\^p(\d+)[ \t]*$/gm)].map((x) => [+x[1], +x[2]]));
   if (!m || !byNum.size) return { pars: [], missing: false };
   const out = [];
@@ -541,11 +600,11 @@ function mondayOf(date) {
 /**
  * "2-8 novembre", "26 gennaio–1° febbraio", "30 novembre 2026 – 6 dicembre 2026", "28 (5-11 settembre 2022)"
  * → lunedì di quella settimana. Anche in inglese, col mese prima: "NOVEMBER 3-9", "JANUARY 26–FEBRUARY 1",
- * "DECEMBER 29, 2025–JANUARY 4, 2026". Senza anno vale quello del numero (AAAAMM), +1 se il mese è già dell'anno dopo.
+ * "DECEMBER 29, 2025–JANUARY 4, 2026", e in spagnolo: "26 DE ENERO A 1 DE FEBRERO", "del 2 al 8 de marzo de 2026". Senza anno vale quello del numero (AAAAMM), +1 se il mese è già dell'anno dopo.
  */
 function weekStartFromLabel(text, issue) {
-  const clean = String(text || '').replace(/<sup>o<\/sup>|[°º\\]/g, '');
-  let m = /^\s*(?:\d+\s*\(\s*)?(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\s+([a-z]+)(?:\s+(\d{4}))?/i.exec(clean);
+  const clean = String(text || '').replace(/<sup>o<\/sup>|\.?[°º]|\\/g, '');
+  let m = /^\s*(?:\d+\s*\(\s*)?(?:para la semana\s+)?(?:del\s+)?(\d{1,2})(?:\s*(?:[-–]|al?\s)\s*\d{1,2})?\s+(?:de\s+)?([a-z]+)(?:\s+(?:del?\s+)?(\d{4}))?/i.exec(clean);
   let day = m && m[1];
   let mon = m && m[2];
   let yr = m && m[3];

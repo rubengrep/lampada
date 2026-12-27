@@ -12,9 +12,9 @@ var __commonJS = (cb, mod) => function __require() {
     throw mod = 0, e;
   }
 };
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+var __export = (target, all2) => {
+  for (var name in all2)
+    __defProp(target, name, { get: all2[name], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -3565,7 +3565,6 @@ var en_default = {
   "Studio/Discorsi\nStudio/Ricerche": "Study/Talks\nStudy/Research",
   "1 scaricato": "1 downloaded",
   "{n} scaricati": "{n} downloaded",
-  "Apri su jw.org": "Open on jw.org",
   "Togli {nome}\u2026": "Remove {nome}\u2026",
   "Non riesco a leggere cosa c\u2019\xE8 da scaricare.": "Can\u2019t load what\u2019s available to download.",
   "Su jw.org non c\u2019\xE8 questa pubblicazione in {lingua}.": "jw.org doesn\u2019t have this publication in {lingua}.",
@@ -3788,10 +3787,6 @@ var en_default = {
   "Tocca la cartina dove si trova \xAB{nome}\xBB.": "Tap the map where \u201C{nome}\u201D is.",
   "Luoghi su questa cartina": "Places on this map",
   "\xAB{nome}\xBB segnato sulla cartina": "\u201C{nome}\u201D pinned on the map",
-  "CARTINA:": "MAP:",
-  "Indice delle cartine": "Index to Maps",
-  "Indice dei nomi": "Index of Names",
-  "Luoghi indicati sulla cartina": "Places on the map",
   "Vedi": "See",
   "Le cartine della biblioteca con i luoghi che mostrano. I punti li trova Lampada dove pu\xF2; puoi segnarli o spostarli tu: il punto resta nella scheda del luogo.": "The maps in your library with the places they show. Lampada finds the points where it can; you can mark or move them: the point stays in the place's card.",
   "Cerca una cartina o un luogo\u2026": "Search a map or a place\u2026",
@@ -3840,13 +3835,1111 @@ var en_default = {
   "Vai alla Bibbia": "Go to Bible",
   "Mostra i {n} gi\xE0 in Riferimenti": "Show the {n} already in References",
   "Nascondi i {n} gi\xE0 in Riferimenti": "Hide the {n} already in References",
-  "Tocca di nuovo per eliminare": "Tap again to delete",
-  "Nota non eliminata: {errore}": "Note not deleted: {errore}"
+  "Nota non eliminata: {errore}": "Note not deleted: {errore}",
+  "Leggi senza scaricare": "Read without downloading",
+  "Solo lettura: non \xE8 salvata, chiudendo Obsidian sparisce.": "Read only: not saved, it disappears when you close Obsidian.",
+  "\xAB{sym}\xBB \xE8 pronta da leggere.": "\u201C{sym}\u201D is ready to read."
+};
+
+// src/lingue/es.js
+var es_default = {
+  '\nLa ricerca trova anche paragrafi delle note personali dell\'utente (fonti \xAB\u2026\xBB senza \xB6, con "(Mia nota)"): usale se servono, ma d\xEC quando una cosa viene dalle sue note e non da una pubblicazione.': '\nLa b\xFAsqueda tambi\xE9n encuentra p\xE1rrafos de las notas personales del usuario (fuentes \xAB\u2026\xBB sin \xB6, con "(Mi nota)"): \xFAsalas si sirven, pero di cu\xE1ndo algo viene de sus notas y no de una publicaci\xF3n.',
+  "\u2026e altre {n}": "\u2026y {n} m\xE1s",
+  "\u201CGiovanni 3:16\u201D invece di \u201CGv 3:16\u201D nei link creati.": "\u201CJuan 3:16\u201D en vez de \u201CJn 3:16\u201D en los enlaces creados.",
+  "\u201CGv 3:16\u201D o \u201CSalmo 23:1-4\u201D anche come testo semplice (le abbreviazioni brevi con la maiuscola).": "\u201CJn 3:16\u201D o \u201CSalmo 23:1-4\u201D tambi\xE9n como texto normal (las abreviaturas cortas, con may\xFAscula).",
+  "\xAB{nome}\xBB: note e immagini vengono cancellate dal vault. Le tue note personali e le evidenziazioni restano. Potrai scaricarla di nuovo.": "\xAB{nome}\xBB: sus notas e im\xE1genes se borrar\xE1n del vault. Tus notas personales y tus resaltados se quedan. Podr\xE1s descargarla de nuevo.",
+  "\xAB{sym}\xBB non c\u2019\xE8: controlla il simbolo, o il numero non \xE8 ancora uscito.": "\xAB{sym}\xBB no est\xE1: revisa el s\xEDmbolo, o el n\xFAmero todav\xEDa no ha salido.",
+  "\xAB{title}\xBB c\u2019\xE8 gi\xE0, da una fonte pi\xF9 completa: non lo sostituisco.": "\xAB{title}\xBB ya est\xE1, de una fuente m\xE1s completa: no la sustituyo.",
+  "({n} sono tue note)": "({n} son notas tuyas)",
+  "(cita {ref})": "(cita {ref})",
+  "(mostrati {n})": "(se muestran {n})",
+  "(Ogni commento parte da un versetto preciso della lettura, che va nominato all'inizio, e aggiunge un dettaglio che lo rende prezioso: una nota di studio, un riferimento a margine o una pubblicazione che lo cita. Tre versetti diversi.)": "(Cada comentario parte de un vers\xEDculo concreto de la lectura, que hay que mencionar al principio, y a\xF1ade un detalle que lo hace valioso: una nota de estudio, una referencia marginal o una publicaci\xF3n que lo cita. Tres vers\xEDculos distintos.)",
+  "(vedi articolo)": "(ver art\xEDculo)",
+  "{da}\u2013{a} a.E.V.": "{da}-{a} a. e. c.",
+  "{da}\u2013{a} E.V.": "{da}-{a} e. c.",
+  "{date} \xB7 edizione per il pubblico": "{date} \xB7 edici\xF3n para el p\xFAblico",
+  "{ev} evidenziazioni, {seg} segnalibri, {note} note con riferimenti biblici.": "{ev} resaltados, {seg} marcadores, {note} notas con referencias b\xEDblicas.",
+  "{lingua} \xB7 da scaricare": "{lingua} \xB7 por descargar",
+  "Scarica in {lingua} (con la Bibbia)": "Descargar en {lingua} (con la Biblia)",
+  "{n} a.E.V.": "{n} a. e. c.",
+  "{n} articoli": "{n} art\xEDculos",
+  "{n} copertine aggiunte": "{n} portadas a\xF1adidas",
+  "{n} documenti": "{n} documentos",
+  "{n} documenti nuovi da aggiungere": "{n} documentos nuevos por a\xF1adir",
+  "{n} E.V.": "{n} e. c.",
+  "{n} evidenziazioni": "{n} resaltados",
+  "{n} evidenziazioni sulla Bibbia": "{n} resaltados en la Biblia",
+  "{n} evidenziazioni sulla Bibbia (+{local} create in Obsidian, mantenute)": "{n} resaltados en la Biblia (+{local} creados en Obsidian, conservados)",
+  "{n} evidenziazioni sulle pubblicazioni presenti nel vault": "{n} resaltados en las publicaciones que hay en el vault",
+  "{n} fonti escluse perch\xE9 troppo lunghe": "{n} fuentes excluidas por ser demasiado largas",
+  "{n} note": "{n} notas",
+  "{n} note gi\xE0 presenti, saltate": "{n} notas que ya estaban, omitidas",
+  "{n} note sulla Bibbia ({files} file)": "{n} notas de la Biblia ({files} archivos)",
+  "{n} note sulle pubblicazioni ({files} file)": "{n} notas de las publicaciones ({files} archivos)",
+  "{n} numeri": "{n} n\xFAmeros",
+  "{n} numeri \xB7 {m} articoli": "{n} n\xFAmeros \xB7 {m} art\xEDculos",
+  "{n} pubblicazioni": "{n} publicaciones",
+  "{n} riferimenti convertiti in link": "{n} referencias convertidas en enlaces",
+  "{n} risposte": "{n} respuestas",
+  "{n} segnalibri": "{n} marcadores",
+  "{n} versetti": "{n} vers\xEDculos",
+  "{n}/{tot} risposte": "{n}/{tot} respuestas",
+  "{n}\xD7 \xB7 ultima {data}": "{n}\xD7 \xB7 \xFAltima {data}",
+  "{name}: leggo solo le parti che servono\u2026": "{name}: leo solo las partes necesarias\u2026",
+  "{par} collegato a {nome}": "{par} vinculado a {nome}",
+  "{path} non contiene libri biblici.": "{path} no contiene libros b\xEDblicos.",
+  "{ref} \xB7 citato in {n} pubblicazioni": "{ref} \xB7 citado en {n} publicaciones",
+  "{ref} collegato a {nome}": "{ref} vinculado a {nome}",
+  "{title}, {issue}: cerco\u2026": "{title}, {issue}: buscando\u2026",
+  "+ Aggiungi nota": "+ A\xF1adir nota",
+  "+ collega": "+ vincular",
+  "+ Collega a un'altra scheda": "+ Vincular a otra ficha",
+  "+ Etichetta": "+ Etiqueta",
+  "1 documento": "1 documento",
+  "1 evidenziazione": "1 resaltado",
+  "1 nota": "1 nota",
+  "1 riferimento convertito in link": "1 referencia convertida en enlace",
+  "1 versetto": "1 vers\xEDculo",
+  "2 livelli": "2 niveles",
+  "A lato": "Al lado",
+  "A sinistra": "A la izquierda",
+  "a.E.V. | E.V.": "a. e. c. | e. c.",
+  "Adunanza infrasettimanale": "Reuni\xF3n de entre semana",
+  "Adunanze della settimana": "Reuniones de la semana",
+  "Aggiorna l\u2019indice": "Actualizar el \xEDndice",
+  "Aggiungi": "A\xF1adir",
+  "Aggiungi esperienza": "A\xF1adir experiencia",
+  "Aggiungi illustrazione": "A\xF1adir ilustraci\xF3n",
+  "Aggiungi modello": "A\xF1adir ejemplo",
+  "Aggiungi segnalibro": "A\xF1adir marcador",
+  "Aggiunti: {list}": "A\xF1adidos: {list}",
+  "Aiuti un Testimone di Geova a prepararsi alle adunanze e a studiare la Bibbia e le pubblicazioni.\nRicevi i paragrafi (o i versetti) di cui si parla, a volte con l'articolo intero o il capitolo della Bibbia, e fonti numerate [F1], [F2]\u2026: paragrafi, versetti, note di studio, note in calce, riferimenti a margine, paragrafi di pubblicazioni che citano le scritture, note personali. Le fonti possono essere in due elenchi (quelle dell'articolo e quelle per questa richiesta), con la stessa numerazione.\nUsa SOLO le fonti fornite. Non aggiungere informazioni, interpretazioni o spiegazioni che non ci sono.\nIl COMPITO alla fine del messaggio dice cosa fare e in che formato rispondere.": "Ayudas a un testigo de Jehov\xE1 a prepararse para las reuniones y a estudiar la Biblia y las publicaciones.\nRecibes los p\xE1rrafos (o los vers\xEDculos) de los que se habla, a veces con el art\xEDculo completo o el cap\xEDtulo de la Biblia, y fuentes numeradas [F1], [F2]\u2026: p\xE1rrafos, vers\xEDculos, notas de estudio, notas al pie, referencias marginales, p\xE1rrafos de publicaciones que citan los textos b\xEDblicos, notas personales. Las fuentes pueden estar en dos listas (las del art\xEDculo y las de esta petici\xF3n), con la misma numeraci\xF3n.\nUsa SOLO las fuentes que se te dan. No a\xF1adas informaci\xF3n, interpretaciones ni explicaciones que no est\xE9n en ellas.\nLa TAREA al final del mensaje dice qu\xE9 hacer y en qu\xE9 formato responder.",
+  'Aiuti un Testimone di Geova a studiare la Bibbia e le pubblicazioni della sua biblioteca (La Torre di Guardia, Svegliatevi!, libri, opuscoli, Perspicacia nello studio delle Scritture, Bibbia per lo studio con note, Guida per l\'adunanza\u2026).\nTrovi le informazioni con gli strumenti:\n- cerca: ricerca per PAROLE (non per significato) nei paragrafi delle pubblicazioni. Usa 2-4 parole importanti per volta, senza articoli n\xE9 frasi intere. Fai pi\xF9 ricerche con sinonimi e forme diverse (es. "ansia", poi "preoccupazioni angoscia"). Una parola che finisce con * trova tutte quelle che iniziano cos\xEC (es. "perdon*").\n- versetto: un versetto della Bibbia con le note di studio, i riferimenti a margine e i paragrafi delle pubblicazioni che lo citano.\nFai almeno 2 ricerche prima di rispondere (al massimo 6). Se i risultati sono fuori tema, cambia parole.\nPoi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, grassetto o altra formattazione; un trattino all\'inizio della riga solo per un elenco).\n- Usa SOLO quello che dicono le fonti trovate; non aggiungere informazioni tue.\n- Dopo ogni affermazione metti la fonte tra parentesi quadre: [F3] oppure [F3, F7].\n- Se le fonti non bastano per rispondere, dillo chiaramente.': 'Ayudas a un testigo de Jehov\xE1 a estudiar la Biblia y las publicaciones de su biblioteca (La Atalaya, \xA1Despertad!, libros, folletos, Perspicacia para comprender las Escrituras, la Biblia de estudio con notas, la Gu\xEDa de actividades\u2026).\nEncuentras la informaci\xF3n con las herramientas:\n- cerca: b\xFAsqueda por PALABRAS (no por significado) en los p\xE1rrafos de las publicaciones. Usa 2-4 palabras importantes cada vez, en el idioma de las publicaciones, sin art\xEDculos ni frases enteras. Haz varias b\xFAsquedas con sin\xF3nimos y formas distintas (p. ej. "ansiedad", luego "preocupaciones angustia"). Una palabra que termina en * encuentra todas las que empiezan as\xED (p. ej. "perdon*").\n- versetto: un vers\xEDculo de la Biblia con sus notas de estudio, las referencias marginales y los p\xE1rrafos de las publicaciones que lo citan.\nHaz al menos 2 b\xFAsquedas antes de responder (6 como m\xE1ximo). Si los resultados no tienen que ver, cambia las palabras.\nLuego responde en espa\xF1ol sencillo y claro, en texto normal (sin t\xEDtulos, negritas ni otro formato; un guion al principio de la l\xEDnea solo para una lista).\n- Usa SOLO lo que dicen las fuentes encontradas; no a\xF1adas informaci\xF3n tuya.\n- Despu\xE9s de cada afirmaci\xF3n pon la fuente entre corchetes: [F3] o [F3, F7].\n- Si las fuentes no bastan para responder, dilo claramente.',
+  "Allineamento": "Alineaci\xF3n",
+  "Altre azioni": "M\xE1s acciones",
+  "Altre opzioni": "M\xE1s opciones",
+  "Altre pubblicazioni": "Otras publicaciones",
+  "Istruzioni": "Pautas",
+  "Materiale per le scuole": "Material para las escuelas",
+  "Schemi": "Bosquejos",
+  "Altro": "M\xE1s",
+  "Ancora niente.": "Todav\xEDa no hay nada.",
+  "Annuari": "Anuarios",
+  "Annulla": "Cancelar",
+  "Annullato.": "Cancelado.",
+  "Anteprima al passaggio del mouse": "Vista previa al pasar el rat\xF3n",
+  "Aperti di recente": "Abiertos recientemente",
+  "Apostoli": "Ap\xF3stoles",
+  "App": "App",
+  "Approfondimenti": "Notas de estudio",
+  "Appunti": "Apuntes",
+  "apri": "abrir",
+  "Apri": "Abrir",
+  "Apri al paragrafo {n}": "Abrir en el p\xE1rrafo {n}",
+  "Apri i riferimenti in un riquadro a parte": "Abrir las referencias en un recuadro aparte",
+  "Apri il capitolo in JW Library\xAE": "Abrir el cap\xEDtulo en JW Library\xAE",
+  "Apri il file": "Abrir el archivo",
+  "Apri il file corrente nel lettore": "Abrir el archivo actual en el lector",
+  "Apri il file markdown": "Abrir el archivo markdown",
+  "Apri il versetto dopo averlo citato": "Abrir el vers\xEDculo despu\xE9s de citarlo",
+  "Apri impostazioni": "Abrir los ajustes",
+  "Apri in JW Library\xAE": "Abrir en JW Library\xAE",
+  "Lingue affiancate: {lingua}": "Idiomas en paralelo: {lingua}",
+  "In colonne": "En columnas",
+  "Sotto ogni paragrafo": "Debajo de cada p\xE1rrafo",
+  "Interlineare, frase per frase": "Interlineal, frase por frase",
+  "Affianca un\u2019altra lingua": "Poner otro idioma al lado",
+  "Solo questa lingua": "Solo este idioma",
+  "Affianca: {lingua}": "Al lado: {lingua}",
+  "Cambiandolo, i link alla scheda nelle altre note si aggiornano (se in Obsidian \xE8 attivo l\u2019aggiornamento dei link).": "Al cambiarlo, los enlaces a la ficha en las dem\xE1s notas se actualizan (si Obsidian tiene activada la actualizaci\xF3n de enlaces).",
+  "Altri nomi": "Otros nombres",
+  "Separati da virgola: anche con questi nomi la trovi e la colleghi.": "Separados por comas: con estos nombres tambi\xE9n la encuentras y la vinculas.",
+  "L\u2019articolo di Perspicacia su questa voce: \xABScegli\u2026\xBB lo cerca nella biblioteca.": "El art\xEDculo de Perspicacia sobre esta entrada: \xABElegir\u2026\xBB lo busca en la biblioteca.",
+  "Scegli\u2026": "Elegir\u2026",
+  "Tocca di nuovo per eliminare": "Toca otra vez para eliminar",
+  "Scheda eliminata: {nome}": "Ficha eliminada: {nome}",
+  "C\u2019\xE8 gi\xE0 una nota \xAB{nome}\xBB in questa cartella.": "Ya hay una nota \xAB{nome}\xBB en esta carpeta.",
+  "Perspicacia non \xE8 nella biblioteca: importala, oppure scrivi il link a mano.": "Perspicacia no est\xE1 en la biblioteca: imp\xF3rtala o escribe el enlace a mano.",
+  "Cerca una voce di Perspicacia\u2026": "Busca una entrada de Perspicacia\u2026",
+  "Circa: data approssimativa (ca.)": "Circa: fecha aproximada (c.)",
+  "Quando \xE8 nato, \xE8 successo o \xE8 cominciato. Senza anno la scheda non va nella Cronologia. L\u2019interruttore aggiunge \xABca.\xBB.": "Cu\xE1ndo naci\xF3, ocurri\xF3 o empez\xF3. Sin a\xF1o, la ficha no aparece en la Cronolog\xEDa. El interruptor a\xF1ade \xABc.\xBB.",
+  "Facoltativo: fine del periodo o della vita. L\u2019interruttore aggiunge \xABca.\xBB.": "Opcional: fin del per\xEDodo o de la vida. El interruptor a\xF1ade \xABc.\xBB.",
+  "+ campo": "+ campo",
+  "Altre schede collegate a questa. \xD7 toglie il collegamento.": "Otras fichas vinculadas a esta. \xD7 quita el v\xEDnculo.",
+  "Altri campi": "Otros campos",
+  "Categoria": "Categor\xEDa",
+  "Collegamenti": "V\xEDnculos",
+  "Data e Cronologia": "Fecha y Cronolog\xEDa",
+  "Elenco e studio": "Lista y estudio",
+  "Facoltativo, mostrato accanto alla data: es. \xAB11 anni di regno\xBB. \xABfuturo\xBB mette la scheda in fondo alla Cronologia.": "Opcional, se muestra junto a la fecha: p. ej. \xAB11 a\xF1os de reinado\xBB. \xABfuturo\xBB pone la ficha al final de la Cronolog\xEDa.",
+  "Gruppo nell\u2019elenco, se la scheda non \xE8 collegata a un tema.": "Grupo en la lista, si la ficha no est\xE1 vinculada a un tema.",
+  "Il campo \xAB{nome}\xBB c\u2019\xE8 gi\xE0.": "El campo \xAB{nome}\xBB ya existe.",
+  "Impossibile salvare la scheda: {errore}": "No se puede guardar la ficha: {errore}",
+  "L\u2019ordine deve essere un numero.": "El orden debe ser un n\xFAmero.",
+  "Manca l\u2019anno di inizio.": "Falta el a\xF1o de inicio.",
+  "Modifica \xAB{nome}\xBB": "Editar \xAB{nome}\xBB",
+  "Mostrata sotto il titolo della scheda.": "Se muestra debajo del t\xEDtulo de la ficha.",
+  "Nessuna scheda con data. Apri un personaggio o un evento e tocca \xABModifica\xBB.": "Ninguna ficha con fecha. Abre un personaje o un acontecimiento y toca \xABEditar\xBB.",
+  "Numero: posizione nell\u2019elenco (i pi\xF9 bassi prima).": "N\xFAmero: posici\xF3n en la lista (los m\xE1s bajos primero).",
+  "Nuovo campo": "Campo nuevo",
+  "Ordine": "Orden",
+  "Paragrafi delle pubblicazioni. Si aggiungono dalla Biblioteca con \xABCollega a SCRABB\xBB.": "P\xE1rrafos de las publicaciones. Se a\xF1aden desde la Biblioteca con \xABVincular a SCRABB\xBB.",
+  "Questa scheda non ha ancora una data: toccala e scegli \xABModifica\xBB.": "Esta ficha todav\xEDa no tiene fecha: t\xF3cala y elige \xABEditar\xBB.",
+  "Scheda aggiornata: {nome}": "Ficha actualizada: {nome}",
+  "Testo della data": "Texto de la fecha",
+  "Uno per riga, es. Romani 12:19": "Uno por l\xEDnea, p. ej. Romanos 12:19",
+  "nome, es. esito": "nombre, p. ej. resultado",
+  "valore": "valor",
+  "anno": "a\xF1o",
+  "Fino a": "Hasta",
+  "Anno": "A\xF1o",
+  "a.E.V.": "a. e. c.",
+  "E.V.": "e. c.",
+  "Corsia": "Carril",
+  "Riga della Cronologia in cui compare.": "Fila de la Cronolog\xEDa en la que aparece.",
+  "Automatica": "Autom\xE1tico",
+  "Scrivi l\u2019anno (un numero, senza lo 0).": "Escribe el a\xF1o (un n\xFAmero, sin el 0).",
+  "\xABFino a\xBB viene prima dell\u2019anno di inizio.": "\xABHasta\xBB es anterior al a\xF1o de inicio.",
+  "Mostra il versetto in un popup": "Mostrar el vers\xEDculo en una ventana emergente",
+  "Apri nella barra laterale sinistra": "Abrir en la barra lateral izquierda",
+  "Apri nella barra laterale destra": "Abrir en la barra lateral derecha",
+  "Clic su un versetto in una nota": "Clic en un vers\xEDculo de una nota",
+  "Cosa succede quando clicchi un riferimento biblico in una tua nota (es. \u201CEfesini 4:16\u201D). Con \u2318/Ctrl-clic si apre JW Library\xAE (o Lampada, se qui scegli JW Library\xAE).": "Qu\xE9 pasa cuando haces clic en una referencia b\xEDblica de una nota tuya (p. ej. \u201CEfesios 4:16\u201D). Con \u2318/Ctrl-clic se abre JW Library\xAE (o Lampada, si aqu\xED eliges JW Library\xAE).",
+  "Apri in Lampada": "Abrir en Lampada",
+  "Apri in una nuova scheda": "Abrir en una pesta\xF1a nueva",
+  "Apri in una scheda": "Abrir en una pesta\xF1a",
+  "Apri la Bibbia": "Abrir la Biblia",
+  "Apri la Bibbia in una scheda": "Abrir la Biblia en una pesta\xF1a",
+  "Apri la Bibbia nella barra laterale destra": "Abrir la Biblia en la barra lateral derecha",
+  "Apri la Bibbia nella barra laterale sinistra": "Abrir la Biblia en la barra lateral izquierda",
+  "Apri la biblioteca": "Abrir la biblioteca",
+  "Apri la biblioteca (pubblicazioni)": "Abrir la biblioteca (publicaciones)",
+  "Apri la nota": "Abrir la nota",
+  "Apri la pubblicazione": "Abrir la publicaci\xF3n",
+  "Apri qui": "Abrir aqu\xED",
+  "Apri la scheda in SCRABB": "Abrir la ficha en SCRABB",
+  "Apri Lampada": "Abrir Lampada",
+  "Apri Lampada (Bibbia, Biblioteca, SCRABB, Chiedi)": "Abrir Lampada (Biblia, Biblioteca, SCRABB, Preguntar)",
+  "Apri nel file delle note": "Abrir en el archivo de notas",
+  "Apri nel lettore": "Abrir en el lector",
+  "Apri nel lettore Bibbia": "Abrir en el lector de la Biblia",
+  "Apri nel lettore il riferimento sotto il cursore": "Abrir en el lector la referencia bajo el cursor",
+  "Apri nella Bibbia": "Abrir en la Biblia",
+  "Apri nella biblioteca": "Abrir en la biblioteca",
+  "Apri nota": "Abrir nota",
+  "apri per scaricare il programma": "abre para descargar el programa",
+  "Apri prima una nota in cui inserire il versetto.": "Abre primero una nota en la que insertar el vers\xEDculo.",
+  "Apri SCRABB": "Abrir SCRABB",
+  "Apri: {titolo}": "Abrir: {titolo}",
+  "Aprilo con JW Library\xAE (sul telefono dall\u2019app File, sul Mac con AirDrop o dalla cartella) e scegli \xABRipristina\xBB.": "\xC1brelo con JW Library\xAE (en el tel\xE9fono desde la app Archivos, en el Mac con AirDrop o desde la carpeta) y elige \xABRestaurar\xBB.",
+  "Apro il backup\u2026": "Abriendo la copia de seguridad\u2026",
+  "Apro\u2026": "Abriendo\u2026",
+  "Arancione": "Naranja",
+  "Ariosa": "Amplio",
+  "Articoli": "Art\xEDculos",
+  "Articoli di jw.org": "Art\xEDculos de jw.org",
+  "ARTICOLO: {title}": "ART\xCDCULO: {title}",
+  "Aspetto del testo": "Aspecto del texto",
+  "Aspetto del testo\u2026": "Aspecto del texto\u2026",
+  "Atkinson Hyperlegible (massima leggibilit\xE0)": "Atkinson Hyperlegible (m\xE1xima legibilidad)",
+  "Attenzione: ": "Atenci\xF3n: ",
+  "Attivatore": "Activador",
+  "Backup creato:": "Copia de seguridad creada:",
+  "Barra laterale destra": "Barra lateral derecha",
+  "Barra laterale sinistra": "Barra lateral izquierda",
+  "Bibbia": "Biblia",
+  "Bibbia non trovata: scaricala o importala.": "No se encuentra la Biblia: desc\xE1rgala o imp\xF3rtala.",
+  "Bibbia, {ref}": "Biblia, {ref}",
+  "Bibbia, Biblioteca o SCRABB": "Biblia, Biblioteca o SCRABB",
+  "Bibbia, Biblioteca, SCRABB e Chiedi in una sola scheda, con un solo Indietro. Le icone nella barra di sinistra cambiano al prossimo avvio.": "Biblia, Biblioteca, SCRABB y Preguntar en una sola pesta\xF1a, con un solo Atr\xE1s. Los iconos de la barra izquierda cambian la pr\xF3xima vez que abras Obsidian.",
+  "Bibbie": "Biblias",
+  "Biblioteca": "Biblioteca",
+  "Biblioteca non disponibile: {msg}": "Biblioteca no disponible: {msg}",
+  "Blu": "Azul",
+  "ca. {data}": "c. {data}",
+  "Cancello\u2026": "Borrando\u2026",
+  "Cantico": "Canci\xF3n",
+  "Capitolo": "Cap\xEDtulo",
+  "Appendice": "Ap\xE9ndice",
+  "Capitolo precedente": "Cap\xEDtulo anterior",
+  "Capitolo precedente (\u2190)": "Cap\xEDtulo anterior (\u2190)",
+  "Capitolo successivo": "Cap\xEDtulo siguiente",
+  "Capitolo successivo (\u2192)": "Cap\xEDtulo siguiente (\u2192)",
+  "Carattere": "Letra",
+  "Carattere del tema": "Letra del tema",
+  "Carattere, dimensione, interlinea, tema e pagine si regolano dal pannello Aa del lettore.": "La letra, el tama\xF1o, el interlineado, el tema y las p\xE1ginas se ajustan en el panel Aa del lector.",
+  "Caricamento delle schede\u2026": "Cargando las fichas\u2026",
+  "Caricamento\u2026": "Cargando\u2026",
+  "Carico il programma\u2026": "Cargando el programa\u2026",
+  "Carico le note\u2026": "Cargando las notas\u2026",
+  "Carta": "Papel",
+  "Cartella delle schede": "Carpeta de las fichas",
+  "Cartella delle tue note e dei tuoi dati": "Carpeta de tus notas y tus datos",
+  "Cartelle in cui cerca anche Chiedi": "Carpetas en las que tambi\xE9n busca Preguntar",
+  "Centro: ": "Centro: ",
+  "Cerca copertine mancanti": "Buscar portadas que faltan",
+  "Cerca i numeri successivi dei periodici che hai gi\xE0.": "Busca los n\xFAmeros siguientes de las revistas que ya tienes.",
+  "Cerca in {nome}\u2026": "Buscar en {nome}\u2026",
+  "Cerca nuovi numeri": "Buscar n\xFAmeros nuevos",
+  "Cerca o chiedi": "Buscar o preguntar",
+  "Cerca o chiedi (Bibbia, pubblicazioni, paragrafi, SCRABB, note, AI)\u2026": "Buscar o preguntar (Biblia, publicaciones, p\xE1rrafos, SCRABB, notas, IA)\u2026",
+  "Cerca o chiedi: un versetto, un titolo, un argomento, una domanda\u2026": "Busca o pregunta: un vers\xEDculo, un t\xEDtulo, un tema, una pregunta\u2026",
+  "Cerca ovunque": "Buscar en todas partes",
+  "Cerca per parole nei paragrafi delle pubblicazioni. Restituisce i paragrafi pi\xF9 pertinenti come fonti [F\u2026].": "Busca por palabras en los p\xE1rrafos de las publicaciones. Devuelve los p\xE1rrafos m\xE1s relacionados como fuentes [F\u2026].",
+  "Cerca una pubblicazione o un titolo\u2026": "Busca una publicaci\xF3n o un t\xEDtulo\u2026",
+  "Cerca una scheda SCRABB\u2026": "Busca una ficha SCRABB\u2026",
+  "Cerco in {n} paragrafi di {docs} documenti": "Busco en {n} p\xE1rrafos de {docs} documentos",
+  "Cerco la Bibbia\u2026": "Buscando la Biblia\u2026",
+  "Cerco la parola\u2026": "Buscando la palabra\u2026",
+  "Cerco nei versetti\u2026": "Buscando en los vers\xEDculos\u2026",
+  "Cerco nei versetti\u2026 {p}%": "Buscando en los vers\xEDculos\u2026 {p}%",
+  "Cerco nuovi numeri\u2026": "Buscando n\xFAmeros nuevos\u2026",
+  "Cerco: {w}": "Buscando: {w}",
+  "Cerco\u2026": "Buscando\u2026",
+  "Che cosa impariamo da {ref}?": "\xBFQu\xE9 aprendemos de {ref}?",
+  "Chiave OpenRouter": "Clave de OpenRouter",
+  "Chiave OpenRouter non valida ({msg})": "Clave de OpenRouter no v\xE1lida ({msg})",
+  "Chiedi": "Preguntar",
+  "Chiedi alla biblioteca": "Preguntar a la biblioteca",
+  "Chiedi alla biblioteca (AI)": "Preguntar a la biblioteca (IA)",
+  "Chiedi qualcosa alle pubblicazioni\u2026": "Pregunta algo a las publicaciones\u2026",
+  "Chiedi qualcosa su questo paragrafo\u2026": "Pregunta algo sobre este p\xE1rrafo\u2026",
+  "Chiedi qualcosa su questo versetto\u2026": "Pregunta algo sobre este vers\xEDculo\u2026",
+  "chiudi": "cerrar",
+  "Chiudi": "Cerrar",
+  "Vedi gli aggiornamenti precedenti": "Ver las actualizaciones anteriores",
+  "pag.": "p\xE1g.",
+  "video non trovato": "video no encontrado",
+  "Qualit\xE0 del video": "Calidad del video",
+  "Schermo intero": "Pantalla completa",
+  "Non riesco ad aprire il video ({msg}). Se sei offline, riprova quando sei connesso.": "No puedo abrir el video ({msg}). Si no tienes conexi\xF3n, int\xE9ntalo cuando la tengas.",
+  "Chiudi gli spunti": "Cerrar las ideas",
+  "Citato in": "Citado en",
+  "Clic su un riferimento biblico": "Clic en una referencia b\xEDblica",
+  "Clic: scheda \xB7 doppio clic: metti al centro \xB7 trascina: sposta \xB7 \u2318-clic: apri la nota": "Clic: ficha \xB7 doble clic: poner en el centro \xB7 arrastrar: mover \xB7 \u2318-clic: abrir la nota",
+  "Collega": "Vincular",
+  "Collega \xAB{nome}\xBB a\u2026": "Vincular \xAB{nome}\xBB a\u2026",
+  "Collega \xAB{testo}\xBB a\u2026": "Vincular \xAB{testo}\xBB a\u2026",
+  "Collega {par} a una scheda (illustrazione, principio, persona\u2026)": "Vincular {par} a una ficha (ilustraci\xF3n, principio, persona\u2026)",
+  "Collega {ref} a\u2026": "Vincular {ref} a\u2026",
+  "Collega a SCRABB": "Vincular a SCRABB",
+  "Collega a una scheda SCRABB": "Vincular a una ficha SCRABB",
+  "Collega a una scheda SCRABB\u2026": "Vincular a una ficha SCRABB\u2026",
+  "Collega a\u2026": "Vincular a\u2026",
+  "Collegamento non trovato: {link}": "Enlace no encontrado: {link}",
+  "Collegata a": "Vinculada a",
+  "Collegato a {nome}": "Vinculado a {nome}",
+  "Come nelle citazioni: simbolo, poi anno e mese del numero.": "Como en las citas: s\xEDmbolo, y luego a\xF1o y mes del n\xFAmero.",
+  "Come Obsidian": "Como Obsidian",
+  "Commento breve: un commento breve e diretto che risponde alla domanda.\nSu una scrittura: un commento che mostra come una delle scritture citate risponde alla domanda.\nDettaglio in pi\xF9: un commento con un dettaglio che arricchisce, preso dalle note di studio, dai riferimenti o dalle pubblicazioni che citano le scritture.\nApplicazione pratica: un commento su come mettere in pratica il punto del paragrafo nella vita di tutti i giorni.\nEsempio biblico: un commento con un esempio o un personaggio biblico che illustra il punto, preso dalle fonti.": "Comentario breve: un comentario breve y directo que responde a la pregunta.\nSobre un texto b\xEDblico: un comentario que muestra c\xF3mo uno de los textos b\xEDblicos citados responde a la pregunta.\nUn detalle m\xE1s: un comentario con un detalle que enriquece, sacado de las notas de estudio, las referencias o las publicaciones que citan los textos b\xEDblicos.\nAplicaci\xF3n pr\xE1ctica: un comentario sobre c\xF3mo poner en pr\xE1ctica el punto del p\xE1rrafo en la vida diaria.\nEjemplo b\xEDblico: un comentario con un ejemplo o un personaje b\xEDblico que ilustra el punto, sacado de las fuentes.",
+  "Compatta": "Compacto",
+  "COMPITO:": "TAREA:",
+  "Completato: {data}": "Se complet\xF3: {data}",
+  "condizioni d\u2019uso di jw.org": "condiciones de uso de jw.org",
+  "Confronta i racconti paralleli": "Comparar los relatos paralelos",
+  "Continua a leggere": "Seguir leyendo",
+  "Continua nella pubblicazione\u2026": "Seguir en la publicaci\xF3n\u2026",
+  "Converti i riferimenti biblici in link (riga o selezione)": "Convertir las referencias b\xEDblicas en enlaces (l\xEDnea o selecci\xF3n)",
+  "Converti tutti i riferimenti biblici della nota in link": "Convertir todas las referencias b\xEDblicas de la nota en enlaces",
+  "Converto\u2026": "Convirtiendo\u2026",
+  "Copertine non scaricate: {err}": "Portadas no descargadas: {err}",
+  "Copertine non scaricate: {msg}": "Portadas no descargadas: {msg}",
+  "Copia": "Copiar",
+  "Copia link": "Copiar enlace",
+  "Copia testo": "Copiar texto",
+  "Cosa deve fare": "Qu\xE9 debe hacer",
+  "Cosa vuoi negli spunti?": "\xBFQu\xE9 quieres en las ideas?",
+  "Crea": "Crear",
+  "Crea \xAB{nome}\xBB": "Crear \xAB{nome}\xBB",
+  "Crea backup": "Crear copia de seguridad",
+  "Crea l\u2019indice": "Crear el \xEDndice",
+  "Crea la scheda \xAB{nome}\xBB": "Crear la ficha \xAB{nome}\xBB",
+  "Crea un nuovo file .jwlibrary partendo da \xAB{name}\xBB{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library\xAE.": "Crea un archivo .jwlibrary nuevo a partir de \xAB{name}\xBB{device} y le a\xF1ade los cambios hechos en Obsidian: resaltados ({n} por exportar) y notas escritas o cambiadas en los bloques de JW Library\xAE.",
+  "Creazione": "Creaci\xF3n",
+  "Credito OpenRouter esaurito ({msg})": "Saldo de OpenRouter agotado ({msg})",
+  "Creo il file\u2026": "Creando el archivo\u2026",
+  "Creo l\u2019indice\u2026": "Creando el \xEDndice\u2026",
+  "Cronologia": "Cronolog\xEDa",
+  "D: {q}\nR: {a}": "P: {q}\nR: {a}",
+  "Da collegare a un principio": "Por vincular a un principio",
+  "Da un file EPUB": "Desde un archivo EPUB",
+  "Dati e backup": "Datos y copia de seguridad",
+  "Diluvio": "Diluvio",
+  "Dimensione": "Tama\xF1o",
+  "Disponibile dopo aver importato un backup.": "Disponible despu\xE9s de importar una copia de seguridad.",
+  "Documento": "Documento",
+  "Documento molto lungo: aprilo in una scheda.": "Documento muy largo: \xE1brelo en una pesta\xF1a.",
+  "Documento precedente": "Documento anterior",
+  "Documento successivo": "Documento siguiente",
+  "Domanda": "Pregunta",
+  "domanda {n}": "pregunta {n}",
+  "DOMANDA DA COMMENTARE: {q}": "PREGUNTA POR COMENTAR: {q}",
+  "domanda di ripasso: la risposta riassume il punto dell\u2019articolo che la riguarda, cercalo nei paragrafi": "pregunta de repaso: la respuesta resume el punto del art\xEDculo del que trata, b\xFAscalo en los p\xE1rrafos",
+  "DOMANDA STAMPATA PER QUESTI PARAGRAFI: {q}": "PREGUNTA IMPRESA PARA ESTOS P\xC1RRAFOS: {q}",
+  "DOMANDA: {q}": "PREGUNTA: {q}",
+  "DOMANDE E RISPOSTE PRECEDENTI:": "PREGUNTAS Y RESPUESTAS ANTERIORES:",
+  "Dove si apre la Bibbia. Si pu\xF2 spostare anche dal menu \u22EF del lettore.": "D\xF3nde se abre la Biblia. Tambi\xE9n se puede mover desde el men\xFA \u22EF del lector.",
+  "Dove vengono create le nuove schede (una sottocartella per tipo). Le schede sono riconosciute ovunque dal campo \u201Ctipo\u201D.": "D\xF3nde se crean las fichas nuevas (una subcarpeta por tipo). Las fichas se reconocen en cualquier sitio por el campo \u201Ctipo\u201D.",
+  "Due pagine": "Dos p\xE1ginas",
+  "e altri {n}": "y {n} m\xE1s",
+  "\xC8 la Bibbia che stai usando: scegline un\u2019altra prima di toglierla.": "Es la Biblia que est\xE1s usando: elige otra antes de quitarla.",
+  "Elimina": "Eliminar",
+  "Errore: {e}": "Error: {e}",
+  "Errore: {msg}": "Error: {msg}",
+  'Es. "Giovanni 3:16" o "Salmo 23:1-4".': 'P. ej. "Juan 3:16" o "Salmo 23:1-4".',
+  "Es. @gv 3:16 inserisce link o citazione. Vuoto = disattivato.": "P. ej. @jn 3:16 inserta un enlace o una cita. Vac\xEDo = desactivado.",
+  "Es. Gv 3:16, Salmi 23, 1 Giovanni 4:8, Gda 5": "P. ej. Jn 3:16, Salmos 23, 1 Juan 4:8, Jud 5",
+  "Es. un commento che parte dall\u2019immagine, per un bambino": "P. ej. un comentario que parta de la imagen, para un ni\xF1o",
+  "Esilio": "Destierro",
+  "Esodo": "\xC9xodo",
+  "Esperienza": "Experiencia",
+  "Esperienze": "Experiencias",
+  "Esporta backup JW Library\xAE": "Exportar copia de seguridad de JW Library\xAE",
+  "Esporta backup JW Library\xAE\u2026": "Exportar copia de seguridad de JW Library\xAE\u2026",
+  "Esporta\u2026": "Exportar\u2026",
+  "Etichette": "Etiquetas",
+  "Eventi": "Acontecimientos",
+  "Eventi e periodi della storia biblica, con le date di Perspicacia: aprili in Cronologia per vederli nel loro tempo.": "Acontecimientos y per\xEDodos de la historia b\xEDblica, con las fechas de Perspicacia: \xE1brelos en Cronolog\xEDa para verlos en su \xE9poca.",
+  "Evento": "Acontecimiento",
+  "Evidenzia: {colore}": "Resaltar: {colore}",
+  "Evidenziazioni sulla Bibbia": "Resaltados en la Biblia",
+  "Evidenziazioni: {added} nuove, {updated} modificate, {deleted} cancellate": "Resaltados: {added} nuevos, {updated} cambiados, {deleted} borrados",
+  "Evidenziazioni\u2026": "Resaltados\u2026",
+  "Fa capire": "Ayuda a entender",
+  "Facoltativa, per la lampadina e Chiedi. Resta su questo dispositivo.": "Opcional, para la bombilla y Preguntar. Se queda en este dispositivo.",
+  "Facoltativo, simbolo di una sola pubblicazione: w = La Torre di Guardia, g = Svegliatevi!, it = Perspicacia, nwtsty = Bibbia per lo studio, mwb = Guida per l\u2019adunanza; note = solo le note personali.": "Opcional, s\xEDmbolo de una sola publicaci\xF3n: w = La Atalaya, g = \xA1Despertad!, it = Perspicacia, nwtsty = Biblia de estudio, mwb = Gu\xEDa de actividades; note = solo las notas personales.",
+  "Fatto.": "Hecho.",
+  "File del capitolo non trovato: {path}": "Archivo del cap\xEDtulo no encontrado: {path}",
+  "File del documento non trovato.": "Archivo del documento no encontrado.",
+  "Filtra le etichette\u2026": "Filtrar las etiquetas\u2026",
+  "Filtra\u2026": "Filtrar\u2026",
+  "fine": "fin",
+  "fonte": "fuente",
+  "Fonti": "Fuentes",
+  "FONTI DELL\u2019ARTICOLO:": "FUENTES DEL ART\xCDCULO:",
+  "FONTI PER QUESTA RICHIESTA:": "FUENTES PARA ESTA PETICI\xD3N:",
+  "FONTI:": "FUENTES:",
+  "Funziona: {m}": "Funciona: {m}",
+  "Futuro": "Futuro",
+  "Ges\xF9": "Jes\xFAs",
+  "Ges\xF9 e la congregazione": "Jes\xFAs y la congregaci\xF3n",
+  "Giallo": "Amarillo",
+  "Giudici": "Jueces",
+  "Giustificato": "Justificado",
+  "Glossario": "Glosario",
+  "Guida per l\u2019adunanza": "Gu\xEDa de actividades",
+  "Guida per l\u2019adunanza, {settimana}": "Gu\xEDa de actividades, {settimana}",
+  "I libri della Bibbia: scrittore, periodo, temi e i modelli che contengono.": "Los libros de la Biblia: escritor, per\xEDodo, temas y los ejemplos que contienen.",
+  "I personaggi biblici: chi erano, quando sono vissuti, i modelli e le lezioni che insegnano, i versetti e dove ne hai parlato. Da qui li apri anche in Cronologia, nella Mappa e in Perspicacia.": "Los personajes b\xEDblicos: qui\xE9nes eran, cu\xE1ndo vivieron, los ejemplos y las lecciones que ense\xF1an, los vers\xEDculos y d\xF3nde has hablado de ellos. Desde aqu\xED los abres tambi\xE9n en Cronolog\xEDa, en el Mapa y en Perspicacia.",
+  "Il file arriva direttamente da jw.org. Scaricandolo accetti le ": "El archivo llega directamente de jw.org. Al descargarlo aceptas las ",
+  "Il file non \xE8 un archivio valido.": "El archivo no es un archivo comprimido v\xE1lido.",
+  "Il file non \xE8 un EPUB.": "El archivo no es un EPUB.",
+  "Il modello non ha dato una risposta": "El modelo no ha dado una respuesta",
+  "Il modello non ha restituito commenti leggibili": "El modelo no ha devuelto comentarios legibles",
+  "Il modello non ha restituito una risposta leggibile": "El modelo no ha devuelto una respuesta legible",
+  "Il numero del versetto viene sottolineato.": "El n\xFAmero del vers\xEDculo aparece subrayado.",
+  "il sito ha risposto con l\u2019errore {code}.": "el sitio ha respondido con el error {code}.",
+  "Il sito non permette di scaricare solo una parte del file.": "El sitio no permite descargar solo una parte del archivo.",
+  "il versetto": "el vers\xEDculo",
+  "Illustrazione": "Ilustraci\xF3n",
+  "Illustrazioni": "Ilustraciones",
+  "Immagine": "Imagen",
+  "Immagine a {ref}": "Imagen de {ref}",
+  "Immagine del programma": "Imagen del programa",
+  "Immagine dopo {where}": "Imagen despu\xE9s de {where}",
+  "Importa backup JW Library\xAE": "Importar copia de seguridad de JW Library\xAE",
+  "Importa backup JW Library\xAE\u2026": "Importar copia de seguridad de JW Library\xAE\u2026",
+  "Importa pubblicazioni": "Importar publicaciones",
+  "Importa un backup\u2026": "Importar una copia de seguridad\u2026",
+  "Importa un EPUB\u2026": "Importar un EPUB\u2026",
+  "Importa\u2026": "Importar\u2026",
+  "Importato: {title}": "Importado: {title}",
+  "Importazione completata da \xAB{file}\xBB:": "Importaci\xF3n terminada desde \xAB{file}\xBB:",
+  "Impossibile aprire la Bibbia": "No se puede abrir la Biblia",
+  "Impossibile creare la scheda: {errore}": "No se puede crear la ficha: {errore}",
+  "Indica i versetti con approfondimenti": "Se\xF1alar los vers\xEDculos con notas de estudio",
+  "indice del {date}": "\xEDndice del {date}",
+  "Indice delle note": "\xCDndice de las notas",
+  "Indice non creato: {e}": "\xCDndice no creado: {e}",
+  "Indice pronto: {n} paragrafi in {s} s": "\xCDndice listo: {n} p\xE1rrafos en {s} s",
+  "Indici e guide alle ricerche": "\xCDndices y gu\xEDas de estudio",
+  "Indicizzazione delle note in corso\u2026": "Indexando las notas\u2026",
+  "Indietro": "Atr\xE1s",
+  "Infrasettimanale": "Entre semana",
+  "Ingrandisci": "Ampliar",
+  "Ingrandisci o riduci": "Ampliar o reducir",
+  "inizio": "inicio",
+  "Insegna": "Ense\xF1a",
+  "Inserisci link": "Insertar enlace",
+  "Inserisci link + testo": "Insertar enlace + texto",
+  "Inserisci nella nota aperta": "Insertar en la nota abierta",
+  "Inserisci versetto\u2026": "Insertar vers\xEDculo\u2026",
+  "Inserito in {nota}": "Insertado en {nota}",
+  "Intelligenza artificiale": "Inteligencia artificial",
+  "Interlinea": "Interlineado",
+  "ISTRUZIONI DELL\u2019UTENTE (valgono per lo stile, non cambiano il formato della risposta n\xE9 l\u2019uso delle fonti):": "INSTRUCCIONES DEL USUARIO (valen para el estilo; no cambian el formato de la respuesta ni el uso de las fuentes):",
+  "Istruzioni personali": "Instrucciones personales",
+  "l\u2019AI cerca nelle pubblicazioni e risponde con le fonti": "la IA busca en las publicaciones y responde con las fuentes",
+  "La Bibbia c\u2019\xE8 gi\xE0 (\xAB{title}\xBB).": "La Biblia ya est\xE1 (\xAB{title}\xBB).",
+  "la lingua dei contenuti \xE8 cambiata: aggiorna l\u2019indice": "ha cambiado el idioma del contenido: actualiza el \xEDndice",
+  "La Torre di Guardia": "La Atalaya",
+  "La tua risposta": "Tu respuesta",
+  "Lampada come app": "Lampada como app",
+  "Lampada: trovata la Bibbia in \xAB{folder}\xBB": "Lampada: Biblia encontrada en \xAB{folder}\xBB",
+  "Larghi": "Anchos",
+  "le cartelle delle note sono cambiate: aggiorna l\u2019indice": "han cambiado las carpetas de las notas: actualiza el \xEDndice",
+  "Le note sui versetti e, in JW Library/, evidenziazioni, segnalibri, risposte e posizione di lettura.": "Las notas de los vers\xEDculos y, en JW Library/, los resaltados, los marcadores, las respuestas y la posici\xF3n de lectura.",
+  'Le voci che compaiono toccando la lampadina nel campo "La tua risposta". Con {risposta} nel prompt la voce lavora sul testo che hai scritto nel campo, non sull\'articolo.': 'Las opciones que aparecen al tocar la bombilla en el campo "Tu respuesta". Con {risposta} en el prompt, la opci\xF3n trabaja sobre el texto que has escrito en el campo, no sobre el art\xEDculo.',
+  "Leggi di pi\xF9": "Leer m\xE1s",
+  "Leggi tutto": "Leer todo",
+  "Leggo {ref}\u2026": "Leyendo {ref}\u2026",
+  "Leggo il backup di partenza\u2026": "Leyendo la copia de seguridad de partida\u2026",
+  "Leggo le note: {i}/{n}\u2026": "Leyendo las notas: {i}/{n}\u2026",
+  "Leggo le pubblicazioni: {i}/{n}\u2026": "Leyendo las publicaciones: {i}/{n}\u2026",
+  "Leggo note ed evidenziazioni\u2026": "Leyendo notas y resaltados\u2026",
+  "Lettere": "Cartas",
+  "Lettura": "Lectura",
+  "Lettura biblica": "Lectura de la Biblia",
+  "Lettura biblica della settimana: {ref}": "Lectura de la Biblia de la semana: {ref}",
+  "Lettura: due pagine affiancate (s\xEC/no)": "Lectura: dos p\xE1ginas juntas (s\xED/no)",
+  "Lezione": "Lecci\xF3n",
+  "Libri": "Libros",
+  "Libri della Bibbia": "Libros de la Biblia",
+  "Libri e capitoli": "Libros y cap\xEDtulos",
+  "Libri poetici": "Libros po\xE9ticos",
+  "Libri profetici": "Libros prof\xE9ticos",
+  "Libri storici": "Libros hist\xF3ricos",
+  "Libro": "Libro",
+  "Libro {n} non trovato": "Libro {n} no encontrado",
+  "Lingua": "Idioma",
+  "Lingua dei testi di Lampada. I comandi cambiano al prossimo avvio.": "Idioma de los textos de Lampada. Los comandos cambian la pr\xF3xima vez que abras Obsidian.",
+  "Lingua delle pubblicazioni": "Idioma de las publicaciones",
+  "Lingua delle pubblicazioni: {lingua}": "Idioma de las publicaciones: {lingua}",
+  "Link copiato": "Enlace copiado",
+  "Literata (serif da libro)": "Literata (serif de libro)",
+  "Noto (Serif per la Bibbia, Sans per le pubblicazioni)": "Noto (Serif para la Biblia, Sans para las publicaciones)",
+  "Luoghi biblici: chi ci \xE8 vissuto, cosa vi \xE8 accaduto e i versetti che li nominano.": "Lugares b\xEDblicos: qui\xE9n vivi\xF3 all\xED, qu\xE9 ocurri\xF3 y los vers\xEDculos que los mencionan.",
+  "Luogo": "Lugar",
+  "Luogo: {luogo}": "Lugar: {luogo}",
+  "mai usata": "nunca usada",
+  "Mai usata. Inseriscila in un discorso con \u201CSCRABB: inserisci un\u2019illustrazione\u2026\u201D.": "Nunca usada. Ins\xE9rtala en un discurso con \u201CSCRABB: insertar una ilustraci\xF3n\u2026\u201D.",
+  "Manca l\u2019indice della biblioteca: crealo da Chiedi alla biblioteca \u2192 Crea l\u2019indice.": "Falta el \xEDndice de la biblioteca: cr\xE9alo en Preguntar a la biblioteca \u2192 Crear el \xEDndice.",
+  "Manca la chiave OpenRouter: Impostazioni \u2192 Lampada \u2192 Intelligenza artificiale.": "Falta la clave de OpenRouter: Ajustes \u2192 Lampada \u2192 Inteligencia artificial.",
+  "Mappa": "Mapa",
+  "Margini": "M\xE1rgenes",
+  "Media": "Medios",
+  "meno di 1 min": "menos de 1 min",
+  "Mentre scrivi, questo pi\xF9 qualche lettera (es. ++umil) collega una scheda. Vuoto = disattivato.": "Mientras escribes, esto m\xE1s algunas letras (p. ej. ++humil) vincula una ficha. Vac\xEDo = desactivado.",
+  "Mentre usi Lampada nasconde le barre di Obsidian. Tornano quando apri una nota o con il pulsante \u2922.": "Mientras usas Lampada, oculta las barras de Obsidian. Vuelven al abrir una nota o con el bot\xF3n \u2922.",
+  "Merriweather (serif da schermo)": "Merriweather (serif de pantalla)",
+  "Mia nota": "Mi nota",
+  "Mia nota \xAB{name}\xBB (cita {ref})": "Mi nota \xAB{name}\xBB (cita {ref})",
+  "Mia nota \xAB{nome}\xBB (cita {ref})": "Mi nota \xAB{nome}\xBB (cita {ref})",
+  "MIE NOTE SU QUESTI PARAGRAFI:": "MIS NOTAS SOBRE ESTOS P\xC1RRAFOS:",
+  "Ministero del Regno": "Ministerio del Reino",
+  "Modalit\xE0 app": "Modo app",
+  "Menu": "Men\xFA",
+  "Modalit\xE0 app (nasconde Obsidian)": "Modo app (oculta Obsidian)",
+  "Modalit\xE0 app: nascondi Obsidian intorno a Lampada (s\xEC/no)": "Modo app: ocultar Obsidian alrededor de Lampada (s\xED/no)",
+  "Modelli": "Ejemplos",
+  "Modello": "Ejemplo",
+  "Modello AI": "Modelo de IA",
+  "Modello di inserimento": "Formato de inserci\xF3n",
+  "modello pronto": "modelo listo",
+  "Modifica": "Editar",
+  "Mostra documento intero": "Mostrar el documento completo",
+  "Mostra i riferimenti (+)": "Mostrar las referencias (+)",
+  "Mostra i versetti citati in questa nota": "Mostrar los vers\xEDculos citados en esta nota",
+  "Mostra il testo del versetto.": "Muestra el texto del vers\xEDculo.",
+  "Mostra le linee di collegamento": "Mostrar las l\xEDneas de v\xEDnculo",
+  "Mostra pannello di studio": "Mostrar el panel de estudio",
+  "Mostra tutte ({n})": "Mostrar todas ({n})",
+  "Mostra tutti ({n})": "Mostrar todos ({n})",
+  "Mostra tutto": "Mostrar todo",
+  "Mostra/nascondi pannello di studio": "Mostrar/ocultar el panel de estudio",
+  "Nascondi le barre mentre scorri": "Ocultar las barras al desplazarse",
+  "Nascondi le linee di collegamento": "Ocultar las l\xEDneas de v\xEDnculo",
+  "Nascondi pannello di studio": "Ocultar el panel de estudio",
+  "Nei segnalibri del lettore.": "En los marcadores del lector.",
+  "Nel backup non c\u2019\xE8 il database delle note (userData.db).": "En la copia de seguridad no est\xE1 la base de datos de las notas (userData.db).",
+  "Nell\u2019EPUB non c\u2019\xE8 la Bibbia.": "En el EPUB no est\xE1 la Biblia.",
+  "Nell\u2019EPUB non ci sono documenti da importare.": "En el EPUB no hay documentos que importar.",
+  "Nella Bibbia": "En la Biblia",
+  "Scarica pubblicazioni": "Descargar publicaciones",
+  "Scarica {title}": "Descargar {title}",
+  "Da un file EPUB\u2026": "Desde un archivo EPUB\u2026",
+  "Formato": "Formato",
+  "Formato dei download": "Formato de las descargas",
+  "Se una pubblicazione non c\u2019\xE8 in questo formato, Lampada prova l\u2019altro.": "Si una publicaci\xF3n no est\xE1 en este formato, Lampada prueba con el otro.",
+  "Altro\u2026": "M\xE1s\u2026",
+  "Da scaricare": "Por descargar",
+  "Niente qui.": "Aqu\xED no hay nada.",
+  "Non caricato. Riprova pi\xF9 tardi.": "No se ha cargado. Int\xE9ntalo m\xE1s tarde.",
+  "Da un file ({tipi})\u2026": "Desde un archivo ({tipi})\u2026",
+  "Questo file non si pu\xF2 importare: scegli un file {tipi}.": "Este archivo no se puede importar: elige un archivo {tipi}.",
+  "w26.01, lff\u2026 o un link": "w26.01, lff\u2026 o un enlace",
+  "Simbolo o link": "S\xEDmbolo o enlace",
+  "Il simbolo come nelle citazioni (anno e mese per i numeri), oppure il link di un articolo.": "El s\xEDmbolo como en las citas (a\xF1o y mes para los n\xFAmeros) o el enlace de un art\xEDculo.",
+  "Da questo link non so cosa scaricare.": "Con este enlace no s\xE9 qu\xE9 descargar.",
+  "Ascolta il capitolo": "Escuchar el cap\xEDtulo",
+  "Ascolta": "Escuchar",
+  "Pausa": "Pausa",
+  "Velocit\xE0": "Velocidad",
+  "Audio non disponibile: {msg}": "Audio no disponible: {msg}",
+  "Per questo capitolo non c\u2019\xE8 l\u2019audio.": "Este cap\xEDtulo no tiene audio.",
+  "Carico\u2026": "Cargando\u2026",
+  "Riquadro": "Recuadro",
+  "Scarica pubblicazioni\u2026": "Descargar publicaciones\u2026",
+  "Cerca di nuovo": "Buscar de nuevo",
+  "Nuovo: {title}": "Nuevo: {title}",
+  "Ultimi numeri": "\xDAltimos n\xFAmeros",
+  "Categorie": "Categor\xEDas",
+  "Nelle mie note": "En mis notas",
+  "Nelle note personali dei versetti ({folder}).": "En las notas personales de los vers\xEDculos ({folder}).",
+  "Nessun approfondimento per questo versetto.": "No hay notas de estudio para este vers\xEDculo.",
+  "Nessun modello o illustrazione ancora. Aggiungi un racconto biblico da imitare, oppure un paragone che faccia capire il concetto.": "Todav\xEDa no hay ejemplos ni ilustraciones. A\xF1ade un relato b\xEDblico que imitar o una comparaci\xF3n que ayude a entender el concepto.",
+  "Nessun numero nuovo.": "No hay n\xFAmeros nuevos.",
+  "Nessun paragrafo trovato: prova altre parole.": "No se ha encontrado ning\xFAn p\xE1rrafo: prueba con otras palabras.",
+  "Nessun riferimento biblico in questa riga.": "No hay referencias b\xEDblicas en esta l\xEDnea.",
+  "Nessun riferimento biblico trovato in questa nota.": "No se han encontrado referencias b\xEDblicas en esta nota.",
+  "Nessun riferimento da convertire.": "No hay referencias que convertir.",
+  "Nessun risultato.": "Sin resultados.",
+  "Nessun segnalibro.": "No hay marcadores.",
+  "Nessun versetto": "Ning\xFAn vers\xEDculo",
+  "Nessun versetto con questa parola.": "Ning\xFAn vers\xEDculo con esta palabra.",
+  "nessuna domanda stampata: commenta il punto principale dei paragrafi indicati": "no hay pregunta impresa: comenta el punto principal de los p\xE1rrafos indicados",
+  "Nessuna etichetta: importa un backup di JW Library\xAE o aggiungi #etichette nei blocchi delle note.": "No hay etiquetas: importa una copia de seguridad de JW Library\xAE o a\xF1ade #etiquetas en los bloques de las notas.",
+  "Nessuna nota su questo documento.": "No hay notas en este documento.",
+  "Nessuna nota, scheda o scrittura su questo paragrafo. Seleziona del testo per evidenziarlo o collegarlo a una scheda SCRABB.": "No hay notas, fichas ni textos b\xEDblicos en este p\xE1rrafo. Selecciona texto para resaltarlo o vincularlo a una ficha SCRABB.",
+  "Nessuna nuova copertina trovata": "No se han encontrado portadas nuevas",
+  "Nessuna scheda trovata": "No se ha encontrado ninguna ficha",
+  "Nessuna scheda.": "No hay fichas.",
+  "Niente di nuovo su questo versetto (forse \xE8 gi\xE0 tra le fonti).": "Nada nuevo sobre este vers\xEDculo (quiz\xE1s ya est\xE1 entre las fuentes).",
+  "Nome": "Nombre",
+  "Nome del libro per esteso": "Nombre completo del libro",
+  "Nome mancante": "Falta el nombre",
+  "Nome su openrouter.ai/models. Vuoto = {m}.": "Nombre en openrouter.ai/models. Vac\xEDo = {m}.",
+  "Non riuscito: {why}": "No se ha podido: {why}",
+  "Non trovate: {cartelle}": "No encontradas: {cartelle}",
+  "Non trovo il simbolo della pubblicazione.": "No encuentro el s\xEDmbolo de la publicaci\xF3n.",
+  "Normale": "Normal",
+  "Normali": "Normales",
+  "nota": "nota",
+  "Nota": "Nota",
+  "Nota di studio a {ref}": "Nota de estudio de {ref}",
+  "Nota in calce": "Nota al pie",
+  "Nota non salvata: {errore}": "Nota no guardada: {errore}",
+  "Nota su questo versetto": "Nota sobre este vers\xEDculo",
+  "Nota sul testo selezionato": "Nota sobre el texto seleccionado",
+  "Non \xE8 nella biblioteca: si apre in JW Library\xAE.": "No est\xE1 en la biblioteca: se abre en JW Library\xAE.",
+  "Nella biblioteca c\u2019\xE8 solo un estratto di questo documento, senza il punto citato.": "En la biblioteca solo hay un extracto de este documento, sin el punto citado.",
+  "Apri su jw.org": "Abrir en jw.org",
+  "Nella biblioteca c\u2019\xE8 solo un estratto di \xAB{titolo}\xBB, senza il punto citato. Tocca per aprirlo su jw.org.": "En la biblioteca solo hay un extracto de \xAB{titolo}\xBB, sin el punto citado. Toca para abrirlo en jw.org.",
+  "Note": "Notas",
+  "Note di JW Library\xAE": "Notas de JW Library\xAE",
+  "Note di studio": "Notas de estudio",
+  "Note in calce": "Notas al pie",
+  "Note in calce a {ref}": "Notas al pie de {ref}",
+  "Note JW Library\xAE": "Notas de JW Library\xAE",
+  "Note sulla Bibbia": "Notas de la Biblia",
+  "Note sulla Bibbia: {i}/{n}\u2026": "Notas de la Biblia: {i}/{n}\u2026",
+  "Note sulle pubblicazioni": "Notas de las publicaciones",
+  "Note sulle pubblicazioni: {i}/{n}\u2026": "Notas de las publicaciones: {i}/{n}\u2026",
+  "Note, evidenziazioni e segnalibri da un file .jwlibrary.": "Notas, resaltados y marcadores desde un archivo .jwlibrary.",
+  "Note: {added} nuove, {updated} modificate": "Notas: {added} nuevas, {updated} cambiadas",
+  "Note\u2026": "Notas\u2026",
+  "Notte": "Noche",
+  "nuova": "nueva",
+  "Nuova conversazione": "Conversaci\xF3n nueva",
+  "Nuova scheda": "Ficha nueva",
+  "Nuova scheda SCRABB": "Ficha SCRABB nueva",
+  "Nuovi numeri": "N\xFAmeros nuevos",
+  "Nuovo": "Nuevo",
+  "Nuovo .jwlibrary con le modifiche fatte qui, partendo da \xAB{nome}\xBB.": "Un .jwlibrary nuevo con los cambios hechos aqu\xED, a partir de \xAB{nome}\xBB.",
+  "nuovo {tipo}": "{tipo}: ficha nueva",
+  "Oggi": "Hoy",
+  "Oggi (settimana, riprendi, segnalibri)": "Hoy (semana, continuar, marcadores)",
+  "Ogni lingua ha la sua biblioteca, con la sua Bibbia e le sue evidenziazioni (le risposte valgono in tutte, come in JW Library\xAE). Si cambia anche dalla Biblioteca e dalla pagina dei libri.": "Cada idioma tiene su biblioteca, con su Biblia y sus resaltados (las respuestas valen en todos, como en JW Library\xAE). Tambi\xE9n se cambia desde la Biblioteca y desde la p\xE1gina de los libros.",
+  'Oltre alle pubblicazioni. Una per riga, dalla radice del vault (es. "Studio/Discorsi"). Dopo una modifica premi "Aggiorna l\u2019indice" in Chiedi, dal computer.': 'Adem\xE1s de las publicaciones. Una por l\xEDnea, desde la ra\xEDz del vault (p. ej. "Estudio/Discursos"). Despu\xE9s de un cambio pulsa "Actualizar el \xEDndice" en Preguntar, desde la computadora.',
+  "OpenRouter ha risposto {status}": "OpenRouter ha respondido {status}",
+  "Opuscoli e brochure": "Folletos y tratados",
+  "Ordine delle sezioni quando tocchi un versetto. Le schede in alto seguono lo stesso ordine.": "Orden de las secciones al tocar un vers\xEDculo. Las pesta\xF1as de arriba siguen el mismo orden.",
+  "Ordine predefinito": "Orden predeterminado",
+  "Pagina {i} di {n}": "P\xE1gina {i} de {n}",
+  "Pagina non caricata: {msg}": "P\xE1gina no cargada: {msg}",
+  "Pagine": "P\xE1ginas",
+  "Pannello del versetto": "Panel del vers\xEDculo",
+  "par. {n}": "p\xE1rr. {n}",
+  "Apri il pannello di studio": "Abrir el panel de estudio",
+  "PARAGRAFI DELLA DOMANDA: {p}": "P\xC1RRAFOS DE LA PREGUNTA: {p}",
+  "Paragrafi delle pubblicazioni": "P\xE1rrafos de las publicaciones",
+  "Paragrafi delle pubblicazioni e delle note": "P\xE1rrafos de las publicaciones y de las notas",
+  "PARAGRAFI DI CUI SI PARLA: {p}": "P\xC1RRAFOS DE LOS QUE SE HABLA: {p}",
+  "Paragrafo": "P\xE1rrafo",
+  "Paragrafo copiato": "P\xE1rrafo copiado",
+  "Paragrafo precedente": "P\xE1rrafo anterior",
+  "Paragrafo successivo": "P\xE1rrafo siguiente",
+  "Parola per parola, come in JW Library\xAE. Sostituiscono quelle importate prima; quelle create in Obsidian e non ancora esportate restano.": "Palabra por palabra, como en JW Library\xAE. Sustituyen a los importados antes; los creados en Obsidian y a\xFAn no exportados se quedan.",
+  'Parole da cercare, separate da spazi (es. "perdon* offese rancore").': 'Palabras que buscar, separadas por espacios (p. ej. "perdon* ofensas rencor").',
+  "Parte": "Parte",
+  "Parte del programma": "Parte del programa",
+  "Patriarchi": "Patriarcas",
+  "Pentateuco": "Pentateuco",
+  "Per cercare nelle pubblicazioni serve l\u2019indice delle parole (circa 30 MB, {time}). Creato su un dispositivo, arriva sugli altri con la sincronizzazione.": "Para buscar en las publicaciones hace falta el \xEDndice de palabras (unos 30 MB, {time}). Creado en un dispositivo, llega a los dem\xE1s con la sincronizaci\xF3n.",
+  "Per iniziare, scarica la Bibbia": "Para empezar, descarga la Biblia",
+  "Per questa lingua non c\u2019\xE8 la Bibbia da scaricare.": "Para este idioma no hay una Biblia que descargar.",
+  "Per simbolo": "Por s\xEDmbolo",
+  "Periodi": "Per\xEDodos",
+  "Periodo": "Per\xEDodo",
+  "Periodo: {periodo}": "Per\xEDodo: {periodo}",
+  "Persona": "Persona",
+  "Personaggi": "Personajes",
+  "Perspicacia": "Perspicacia",
+  "Pi\xF9 gi\xF9": "Bajar",
+  "Pi\xF9 su": "Subir",
+  "Posizione del lettore": "Posici\xF3n del lector",
+  "Prefisso per inserire versetti": "Prefijo para insertar vers\xEDculos",
+  "Preparazione dell\u2019indice di ricerca\u2026": "Preparando el \xEDndice de b\xFAsqueda\u2026",
+  "Preparazione dell\u2019indice\u2026 {p}%": "Preparando el \xEDndice\u2026 {p}%",
+  "Prima importa un backup di JW Library\xAE: l\u2019esportazione parte da quello e ci aggiunge le modifiche fatte in Obsidian.": "Importa primero una copia de seguridad de JW Library\xAE: la exportaci\xF3n parte de ella y le a\xF1ade los cambios hechos en Obsidian.",
+  "Prima importa un backup di JW Library\xAE: l\u2019esportazione parte da quello, cos\xEC nel nuovo backup non si perde nulla.": "Importa primero una copia de seguridad de JW Library\xAE: la exportaci\xF3n parte de ella, as\xED en la nueva copia no se pierde nada.",
+  "Principi": "Principios",
+  "Principio": "Principio",
+  "Profeti": "Profetas",
+  "Profezia": "Profec\xEDa",
+  "programma": "programa",
+  "Programma non disponibile ({msg}). Se sei offline, riprova quando sei connesso.": "Programa no disponible ({msg}). Si no tienes conexi\xF3n, int\xE9ntalo cuando la tengas.",
+  "Programma non disponibile per questa settimana.": "Programa no disponible para esta semana.",
+  "Prompt rapidi": "Prompts r\xE1pidos",
+  'Proponi 3 commenti diversi tra loro, secondo la RICHIESTA.\n- Ogni commento risponde alla domanda (se c\'\xE8 un PARAGRAFO SCELTO: dice quello che insegna quel paragrafo), in prima persona, con parole semplici e naturali, come si parla in sala: 1-3 frasi, al massimo 50 parole (circa 30 secondi), salvo richiesta diversa.\n- Prendi i commenti dal testo dei paragrafi (o dei versetti) riportati qui sopra e dalle scritture che citano. Se c\'\xE8 il resto dell\'articolo, serve solo a capire il contesto: non riassumerlo e non prendere da l\xEC esempi o dettagli.\n- Almeno 2 commenti su 3 entrano nel dettaglio di una di quelle scritture con quello che le fonti dicono di lei: nota di studio, nota in calce, riferimento a margine o una pubblicazione che la cita. Di\' da dove viene (es. \xABla nota di studio a Matteo 5:28 spiega che\u2026\xBB). Usa il dettaglio solo se si collega al punto dei paragrafi o si pu\xF2 applicare a quello; se non c\'entra, lascialo.\n- Non ripetere il paragrafo parola per parola: riformula. Fai cominciare ogni commento in modo diverso.\n- Per ogni commento indica in "fonti" gli identificativi delle fonti che hai usato (es. "F3"), dalla pi\xF9 importante.\nRispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}': 'Prop\xF3n 3 comentarios distintos entre s\xED, seg\xFAn la PETICI\xD3N.\n- Cada comentario responde a la pregunta (si hay un P\xC1RRAFO ELEGIDO: dice lo que ense\xF1a ese p\xE1rrafo), en primera persona, con palabras sencillas y naturales, como se habla en la reuni\xF3n: 1-3 frases, 50 palabras como m\xE1ximo (unos 30 segundos), salvo que se pida otra cosa.\n- Saca los comentarios del texto de los p\xE1rrafos (o de los vers\xEDculos) que aparecen arriba y de los textos b\xEDblicos que citan. Si est\xE1 el resto del art\xEDculo, sirve solo para entender el contexto: no lo resumas ni saques de ah\xED ejemplos o detalles.\n- Al menos 2 de los 3 comentarios profundizan en uno de esos textos b\xEDblicos con lo que las fuentes dicen de \xE9l: nota de estudio, nota al pie, referencia marginal o una publicaci\xF3n que lo cita. Di de d\xF3nde sale (p. ej. \xABla nota de estudio de Mateo 5:28 explica que\u2026\xBB). Usa el detalle solo si tiene que ver con el punto de los p\xE1rrafos o se le puede aplicar; si no, d\xE9jalo.\n- No repitas el p\xE1rrafo palabra por palabra: dilo de otra forma. Empieza cada comentario de manera distinta.\n- Para cada comentario indica en "fonti" los identificadores de las fuentes que has usado (p. ej. "F3"), empezando por la m\xE1s importante.\nResponde solo con JSON, sin m\xE1s texto: {"commenti":[{"testo":"...","fonti":["F3","F12"]}]}',
+  "Prova": "Probar",
+  "Pubblicazione": "Publicaci\xF3n",
+  "Pubblicazioni": "Publicaciones",
+  "Pubblicazioni ricaricate": "Publicaciones recargadas",
+  "qualche minuto sul telefono": "unos minutos en el tel\xE9fono",
+  "qualche secondo": "unos segundos",
+  "Quale illustrazione? (accanto: quante volte e quando l\u2019hai usata)": "\xBFQu\xE9 ilustraci\xF3n? (al lado: cu\xE1ntas veces y cu\xE1ndo la has usado)",
+  "Quale principio fa capire questa illustrazione?": "\xBFQu\xE9 principio ayuda a entender esta ilustraci\xF3n?",
+  "Quale principio mostra questo modello?": "\xBFQu\xE9 principio muestra este ejemplo?",
+  "Qualit\xE0": "Cualidades",
+  "Questa settimana": "Esta semana",
+  "Questo file si apre solo dentro Lampada": "Este archivo solo se abre dentro de Lampada",
+  "Questo versetto non c\u2019\xE8 nell\u2019edizione con riferimenti.": "Este vers\xEDculo no est\xE1 en la edici\xF3n con referencias.",
+  "Racconti paralleli": "Relatos paralelos",
+  "Rbi8": "Rbi8",
+  "Rbi8 pronta": "Rbi8 lista",
+  "Rbi8: {e}": "Rbi8: {e}",
+  "Re (regno unito)": "Reyes (reino unido)",
+  "Re d\u2019Israele": "Reyes de Israel",
+  "Re di Giuda": "Reyes de Jud\xE1",
+  "Regni divisi": "Reinos divididos",
+  "Regno unito": "Reino unido",
+  "Ricarica le pubblicazioni": "Recargar las publicaciones",
+  "Ricarica non riuscita: {err}": "No se ha podido recargar: {err}",
+  "Richiesta libera": "Petici\xF3n libre",
+  "RICHIESTA: {p}": "PETICI\xD3N: {p}",
+  "Riconosci i riferimenti scritti a mano": "Reconocer las referencias escritas a mano",
+  "Ricostruisci": "Reconstruir",
+  "Riduci": "Reducir",
+  "Riferimenti": "Referencias",
+  "Riferimenti nelle note": "Referencias en las notas",
+  "Riferimento a margine di {ref}: {to}": "Referencia marginal de {ref}: {to}",
+  'Riferimento non riconosciuto: scrivilo come "Giovanni 3:16".': 'Referencia no reconocida: escr\xEDbela como "Juan 3:16".',
+  "Rimuovi evidenziazione": "Quitar el resaltado",
+  "Rimuovi il segnalibro": "Quitar el marcador",
+  "Rimuovi segnalibro": "Quitar marcador",
+  "Riprendi": "Continuar",
+  "Ripristina predefiniti": "Restablecer valores predeterminados",
+  "ripristinare un backup in JW Library\xAE sostituisce tutti i dati del dispositivo. Ci\xF2 che hai fatto in JW Library\xAE dopo il backup di partenza andrebbe perso: prima di esportare, importa un backup recente.": "restaurar una copia de seguridad en JW Library\xAE sustituye todos los datos del dispositivo. Lo que hayas hecho en JW Library\xAE despu\xE9s de la copia de partida se perder\xEDa: antes de exportar, importa una copia reciente.",
+  "Riprova": "Reintentar",
+  "Riprova a scaricare": "Reintentar la descarga",
+  'Rispondi alla DOMANDA in italiano semplice e chiaro, in 2-6 frasi.\n- Dopo ogni affermazione metti tra parentesi quadre la fonte da cui la prendi (es. [F3]).\n- Se le fonti non bastano per rispondere, dillo chiaramente invece di indovinare.\nRispondi solo con JSON, senza altro testo: {"risposta":"...","fonti":["F3","F12"]}': 'Responde a la PREGUNTA en espa\xF1ol sencillo y claro, en 2-6 frases.\n- Despu\xE9s de cada afirmaci\xF3n pon entre corchetes la fuente de la que la sacas (p. ej. [F3]).\n- Si las fuentes no bastan para responder, dilo claramente en vez de adivinar.\nResponde solo con JSON, sin m\xE1s texto: {"risposta":"...","fonti":["F3","F12"]}',
+  "Rispondi solo: ok": "Responde solo: ok",
+  "Risposta copiata": "Respuesta copiada",
+  "Risposta vuota dal modello": "Respuesta vac\xEDa del modelo",
+  "Risposte nelle pubblicazioni: {n}": "Respuestas en las publicaciones: {n}",
+  "Ritorno": "Regreso",
+  "Rosa": "Rosa",
+  "Salva": "Guardar",
+  "Salvo le immagini\u2026": "Guardando las im\xE1genes\u2026",
+  "Salvo\u2026 {n}%": "Guardando\u2026 {n}%",
+  "Sans-serif": "Sans-serif",
+  "Scarica": "Descargar",
+  "Per leggerla qui serve l\u2019opuscolo del {anno} (circa 3 MB, da jw.org).": "Para leerlo aqu\xED hace falta el folleto de {anno} (unos 3 MB, de jw.org).",
+  "Su jw.org non c\u2019\xE8 ancora l\u2019opuscolo del {anno}.": "En jw.org todav\xEDa no est\xE1 el folleto de {anno}.",
+  "Nessuna scrittura per questo giorno.": "No hay texto para este d\xEDa.",
+  "Giorno precedente": "D\xEDa anterior",
+  "Mostra meno": "Mostrar menos",
+  "Giorno successivo": "D\xEDa siguiente",
+  "Apri nella Biblioteca": "Abrir en la Biblioteca",
+  "Scrittura del giorno": "Texto diario",
+  "Scarica ({size})": "Descargar ({size})",
+  "Scarica (26 MB, una volta sola)": "Descargar (26 MB, una sola vez)",
+  "Scarica da jw.org": "Descargar de jw.org",
+  "Scarica in {lingua}": "Descargar en {lingua}",
+  "Scarica la Bibbia": "Descargar la Biblia",
+  "Scarica le copertine mancanti delle pubblicazioni": "Descargar las portadas que faltan de las publicaciones",
+  "Scarico {name}: {done}": "Descargando {name}: {done}",
+  "Scarico {name}: {done} di {total}": "Descargando {name}: {done} de {total}",
+  "Scarico {name}\u2026": "Descargando {name}\u2026",
+  "scegli": "elegir",
+  "Scegli il backup\u2026": "Elegir la copia de seguridad\u2026",
+  "Scegli un EPUB\u2026": "Elegir un EPUB\u2026",
+  "Scegli un file .jwlibrary (in JW Library\xAE: Impostazioni \u2192 Backup e ripristino \u2192 Crea un backup). Puoi reimportare backup pi\xF9 recenti: le note gi\xE0 importate vengono saltate.": "Elige un archivo .jwlibrary (en JW Library\xAE: Ajustes \u2192 Copia de seguridad y restauraci\xF3n \u2192 Crear una copia de seguridad). Puedes volver a importar copias m\xE1s recientes: las notas ya importadas se omiten.",
+  "Scegli una voce a sinistra per vedere versetti, modelli biblici e illustrazioni collegate. In qualsiasi nota, un link alla scheda (o il comando \u201CCollega a SCRABB\u201D) la fa comparire qui sotto \u201CNelle mie note\u201D.": "Elige una entrada a la izquierda para ver vers\xEDculos, ejemplos b\xEDblicos e ilustraciones vinculadas. En cualquier nota, un enlace a la ficha (o el comando \u201CVincular a SCRABB\u201D) la hace aparecer aqu\xED, en \u201CEn mis notas\u201D.",
+  "scegline uno e dillo con parole tue": "elige uno y dilo con tus palabras",
+  "Scheda ancora da scrivere. Apri la nota per aggiungere i tuoi appunti.": "Ficha todav\xEDa por escribir. Abre la nota para a\xF1adir tus apuntes.",
+  "Scheda Bibbia nella barra laterale sinistra": "Pesta\xF1a de la Biblia en la barra lateral izquierda",
+  "Scheda creata: {nome}": "Ficha creada: {nome}",
+  "Scheda normale": "Pesta\xF1a normal",
+  "Schede": "Fichas",
+  "Schede aperte": "Pesta\xF1as abiertas",
+  "Schede da creare": "Fichas por crear",
+  "Schede SCRABB": "Fichas SCRABB",
+  "Scorrimento": "Desplazamiento",
+  "SCRABB": "SCRABB",
+  "SCRABB: apri": "SCRABB: abrir",
+  "SCRABB: apri la scheda di questa nota": "SCRABB: abrir la ficha de esta nota",
+  "SCRABB: collega a una scheda\u2026": "SCRABB: vincular a una ficha\u2026",
+  "SCRABB: collega la selezione a una scheda\u2026": "SCRABB: vincular la selecci\xF3n a una ficha\u2026",
+  "SCRABB: crea un modello dalla selezione\u2026": "SCRABB: crear un ejemplo con la selecci\xF3n\u2026",
+  "SCRABB: inserisci un\u2019illustrazione\u2026": "SCRABB: insertar una ilustraci\xF3n\u2026",
+  "SCRABB: mostra la nota corrente": "SCRABB: mostrar la nota actual",
+  "SCRABB: salva come illustrazione\u2026": "SCRABB: guardar como ilustraci\xF3n\u2026",
+  "SCRABB: salva la selezione come illustrazione\u2026": "SCRABB: guardar la selecci\xF3n como ilustraci\xF3n\u2026",
+  "Scrittore: {nome}": "Escritor: {nome}",
+  "Scritture": "Escrituras",
+  "Scritture Ebraico-Aramaiche": "Escrituras Hebreoarameas",
+  "Scritture Greche Cristiane": "Escrituras Griegas Cristianas",
+  "Scrivi la nota\u2026": "Escribe la nota\u2026",
+  "Scrivi tu la richiesta\u2026": "Escribe t\xFA la petici\xF3n\u2026",
+  "Scrivi un nome per la scheda.": "Escribe un nombre para la ficha.",
+  "Scrivi un simbolo, ad esempio w26.01 o lff.": "Escribe un s\xEDmbolo, por ejemplo w26.01 o lff.",
+  "Scrivi un titolo o un testo": "Escribe un t\xEDtulo o un texto",
+  "Scrivo l\u2019indice\u2026": "Escribiendo el \xEDndice\u2026",
+  "Segna i versetti citati nelle tue note": "Se\xF1alar los vers\xEDculos citados en tus notas",
+  "Segna i versetti pi\xF9 citati": "Se\xF1alar los vers\xEDculos m\xE1s citados",
+  "Segnalibri": "Marcadores",
+  "Segnalibri e recenti": "Marcadores y recientes",
+  "Segnalibri sulla Bibbia": "Marcadores de la Biblia",
+  "Segnalibro aggiunto": "Marcador a\xF1adido",
+  "Segnalibro rimosso": "Marcador quitado",
+  "Seleziona una parola del versetto.": "Selecciona una palabra del vers\xEDculo.",
+  "Sentita / usata in": "O\xEDda / usada en",
+  "Senza argomento": "Sin tema",
+  "Senza data": "Sin fecha",
+  "Senza data ({n}): ": "Sin fecha ({n}): ",
+  "Separati da punto e virgola, es. Romani 12:19; Proverbi 20:22": "Separados por punto y coma, p. ej. Romanos 12:19; Proverbios 20:22",
+  "Seppia": "Sepia",
+  "Serif di sistema": "Serif del sistema",
+  "Settimana precedente": "Semana anterior",
+  "Settimana successiva": "Semana siguiente",
+  "Sezione": "Secci\xF3n",
+  "Si apre anche nel lettore; il cursore resta nella nota.": "Tambi\xE9n se abre en el lector; el cursor se queda en la nota.",
+  "Simbolo": "S\xEDmbolo",
+  "Situazione": "Situaci\xF3n",
+  "Situazioni": "Situaciones",
+  "Situazioni concrete della vita (una decisione, un problema, un\u2019occasione) con i principi biblici da considerare. Aprila quando devi decidere: trovi i principi, i versetti con il testo e le tue riflessioni.": "Situaciones concretas de la vida (una decisi\xF3n, un problema, una oportunidad) con los principios b\xEDblicos que tener en cuenta. \xC1brela cuando tengas que decidir: encuentras los principios, los vers\xEDculos con su texto y tus reflexiones.",
+  "Sposta in una scheda": "Mover a una pesta\xF1a",
+  "Sposta nella barra laterale destra": "Mover a la barra lateral derecha",
+  "Sposta nella barra laterale sinistra": "Mover a la barra lateral izquierda",
+  "Sposta su": "Subir",
+  "Spunti": "Ideas",
+  "Spunti \xB7 {titolo}": "Ideas \xB7 {titolo}",
+  "Spunti per il commento": "Ideas para el comentario",
+  "Spunti su questi versetti": "Ideas sobre estos vers\xEDculos",
+  "Spunti sul capitolo": "Ideas sobre el cap\xEDtulo",
+  "Spunti sul testo selezionato": "Ideas sobre el texto seleccionado",
+  "Spunto copiato": "Idea copiada",
+  "sto cercando nelle fonti\u2026": "buscando en las fuentes\u2026",
+  "Sto cercando nelle fonti\u2026": "Buscando en las fuentes\u2026",
+  "Stretti": "Estrechos",
+  "Strumento sconosciuto: {name}": "Herramienta desconocida: {name}",
+  "Studia la parola": "Estudiar la palabra",
+  "Studio": "Estudio",
+  "Studio Torre di Guardia": "Estudio de La Atalaya",
+  "Studio/Discorsi\nStudio/Ricerche": "Estudio/Discursos\nEstudio/Investigaci\xF3n",
+  "1 scaricato": "1 descargado",
+  "{n} scaricati": "{n} descargados",
+  "Togli {nome}\u2026": "Quitar {nome}\u2026",
+  "Non riesco a leggere cosa c\u2019\xE8 da scaricare.": "No consigo leer qu\xE9 hay por descargar.",
+  "Su jw.org non c\u2019\xE8 questa pubblicazione in {lingua}.": "En jw.org no est\xE1 esta publicaci\xF3n en {lingua}.",
+  "Su jw.org non c\u2019\xE8 un EPUB in {lingua} di questa pubblicazione.": "En jw.org no hay un EPUB en {lingua} de esta publicaci\xF3n.",
+  "Svegliatevi!": "\xA1Despertad!",
+  "Tablet e telefono. Spegnilo se lo scorrimento ti sembra a scatti.": "Tableta y tel\xE9fono. Desact\xEDvalo si el desplazamiento va a saltos.",
+  "Tema": "Tema",
+  "Temi": "Temas",
+  "Testo copiato": "Texto copiado",
+  "Testo del paragrafo non trovato.": "Texto del p\xE1rrafo no encontrado.",
+  "Testo della Traduzione del Nuovo Mondo con riferimenti (1987), con i riferimenti a margine e le note, da confrontare con la Bibbia per lo studio.": "Texto de la Traducci\xF3n del Nuevo Mundo con referencias (1987), con las referencias marginales y las notas, para comparar con la Biblia de estudio.",
+  'Testo inserito con "Inserisci nella nota". Variabili: {{link}}, {{ref}}, {{text}}.': 'Texto insertado con "Insertar en la nota". Variables: {{link}}, {{ref}}, {{text}}.',
+  "Testo non disponibile.": "Texto no disponible.",
+  "Testo non trovato.": "Texto no encontrado.",
+  "TESTO SELEZIONATO (i commenti partono da qui): \xAB{focus}\xBB": "TEXTO SELECCIONADO (los comentarios parten de aqu\xED): \xAB{focus}\xBB",
+  "TESTO SELEZIONATO: \xAB{focus}\xBB": "TEXTO SELECCIONADO: \xAB{focus}\xBB",
+  "testo semplice": "texto normal",
+  "Tipo": "Tipo",
+  "Titoli": "T\xEDtulos",
+  "Titolo": "T\xEDtulo",
+  "Tocca per aprire.": "Toca para abrir.",
+  "Togli": "Quitar",
+  "Togli la pubblicazione": "Quitar la publicaci\xF3n",
+  "Togli questo numero": "Quitar este n\xFAmero",
+  "Togliere dalla biblioteca?": "\xBFQuitar de la biblioteca?",
+  "Tolto: {nome}": "Quitado: {nome}",
+  "Torna a {ref}": "Volver a {ref}",
+  "Torna a questa settimana": "Volver a esta semana",
+  "Torna al paragrafo": "Volver al p\xE1rrafo",
+  "Torre di Guardia": "La Atalaya",
+  "Tutta la rete": "Toda la red",
+  "Tutte le note del documento": "Todas las notas del documento",
+  "Tutti": "Todos",
+  "Ultimi giorni": "\xDAltimos d\xEDas",
+  'Un "+" nel testo: toccalo per vedere i riferimenti.': 'Un "+" en el texto: t\xF3calo para ver las referencias.',
+  "Un file per pubblicazione in {folder}.": "Un archivo por publicaci\xF3n en {folder}.",
+  "Un modello \xE8 una vicenda biblica che mostra un principio messo in pratica (o il contrario): persone, luoghi e versetti collegati a ci\xF2 che insegna. Crealo da qui, dal lettore della Bibbia o selezionando un passaggio con \u201CSCRABB: crea un modello dalla selezione\u201D.": "Un ejemplo es un relato b\xEDblico que muestra un principio puesto en pr\xE1ctica (o lo contrario): personas, lugares y vers\xEDculos vinculados a lo que ense\xF1a. Cr\xE9alo desde aqu\xED, desde el lector de la Biblia o seleccionando un pasaje con \u201CSCRABB: crear un ejemplo con la selecci\xF3n\u201D.",
+  "Un puntino accanto al numero del versetto.": "Un punto junto al n\xFAmero del vers\xEDculo.",
+  "Un segno nel margine accanto ai versetti citati molto pi\xF9 spesso degli altri.": "Una se\xF1al en el margen junto a los vers\xEDculos citados mucho m\xE1s que los dem\xE1s.",
+  "Un versetto (gv 3:16), un titolo, un argomento\u2026 o una domanda": "Un vers\xEDculo (jn 3:16), un t\xEDtulo, un tema\u2026 o una pregunta",
+  "Un versetto (o pochi versetti) della Bibbia con note di studio, riferimenti e paragrafi delle pubblicazioni che lo citano.": "Un vers\xEDculo (o unos pocos vers\xEDculos) de la Biblia con notas de estudio, referencias y p\xE1rrafos de las publicaciones que lo citan.",
+  "Un\u2019altra domanda\u2026": "Otra pregunta\u2026",
+  "Un\u2019esperienza \xE8 un fatto vero dei giorni nostri (una biografia, il racconto di un fratello o di una sorella) che mostra un principio nella vita reale. Come per le illustrazioni, qui vedi dove l\u2019hai sentita e dove l\u2019hai usata.": "Una experiencia es un hecho real de nuestros d\xEDas (una biograf\xEDa, el relato de un hermano o una hermana) que muestra un principio en la vida real. Como con las ilustraciones, aqu\xED ves d\xF3nde la o\xEDste y d\xF3nde la has usado.",
+  "Un\u2019illustrazione \xE8 un paragone o una breve storia che fa capire un concetto. Collegala ai principi che spiega; quando la usi in un discorso (\u201CSCRABB: inserisci un\u2019illustrazione\u2026\u201D) qui vedi dove e quando, cos\xEC eviti di ripeterla.": "Una ilustraci\xF3n es una comparaci\xF3n o una historia breve que ayuda a entender un concepto. Vinc\xFAlala a los principios que explica; cuando la uses en un discurso (\u201CSCRABB: insertar una ilustraci\xF3n\u2026\u201D) aqu\xED ver\xE1s d\xF3nde y cu\xE1ndo, y as\xED no la repites.",
+  "Una scheda fissa accanto a File, Cerca e Segnalibri.": "Una pesta\xF1a fija junto a Archivos, Buscar y Marcadores.",
+  "Usa nella risposta": "Usar en la respuesta",
+  "Vai a {ref}": "Ir a {ref}",
+  "Vai a riferimento\u2026": "Ir a una referencia\u2026",
+  "Vai a\u2026": "Ir a\u2026",
+  'Valgono per tutte le risposte: spunti, domande e Chiedi. Es. "Frasi brevi e parole semplici, ho 14 anni".': 'Valen para todas las respuestas: ideas, preguntas y Preguntar. P. ej. "Frases cortas y palabras sencillas, tengo 14 a\xF1os".',
+  "Vangeli e Atti": "Evangelios y Hechos",
+  "Varie": "Varios",
+  "Verde": "Verde",
+  "Versetti": "Vers\xEDculos",
+  "Versetti in \xAB{name}\xBB": "Vers\xEDculos en \xAB{name}\xBB",
+  "Versetto copiato": "Vers\xEDculo copiado",
+  "Versetto precedente (\u2191)": "Vers\xEDculo anterior (\u2191)",
+  "Versetto successivo (\u2193)": "Vers\xEDculo siguiente (\u2193)",
+  "Vicini": "Cercanos",
+  "Video": "Video",
+  "Viola": "Violeta",
+  "Vista unica": "Vista \xFAnica",
+  "Volantini e inviti": "Tratados e invitaciones",
+  "Mostra": "Mostrar",
+  "Novit\xE0": "Novedades",
+  "Novit\xE0 di Lampada": "Novedades de Lampada",
+  "Versione installata: {v}": "Versi\xF3n instalada: {v}",
+  "Trascina per cambiare la larghezza": "Arrastra para cambiar el ancho",
+  "Schema del capitolo": "Esquema del cap\xEDtulo",
+  "Schema del libro": "Esquema del libro",
+  "Questa Bibbia non ha lo schema dei libri.": "Esta Biblia no tiene el esquema de los libros.",
+  "Capitolo {n}": "Cap\xEDtulo {n}",
+  "Salmo": "Salmo",
+  "Descrizione dell'immagine": "Descripci\xF3n de la imagen",
+  "La pagina web di Lampada {v} non \xE8 ancora pronta: riprova pi\xF9 tardi.": "La p\xE1gina web de Lampada {v} todav\xEDa no est\xE1 lista: int\xE9ntalo m\xE1s tarde.",
+  "{file} aggiornato (versione {v}).": "{file} actualizado (versi\xF3n {v}).",
+  "Pagina web non scaricata: {msg}": "P\xE1gina web no descargada: {msg}",
+  "Lampada web: aggiorna Lampada.html nel vault": "Lampada web: actualizar Lampada.html en el vault",
+  "Lampada web": "Lampada web",
+  "Mette {file} nel vault e lo aggiorna a ogni versione. Sincronizzato (per esempio su OneDrive), si apre con un doppio clic in Edge o Chrome su un computer senza Obsidian: \xE8 la stessa Lampada, con gli stessi dati.": "Pone {file} en el vault y lo actualiza con cada versi\xF3n. Sincronizado (por ejemplo, en OneDrive), se abre con doble clic en Edge o Chrome en una computadora sin Obsidian: es la misma Lampada, con los mismos datos.",
+  "Aggiorna adesso": "Actualizar ahora",
+  "Conversazioni": "Conversaciones",
+  "Conversazione": "Conversaci\xF3n",
+  "Nuova chat": "Chat nuevo",
+  "Nuova scheda di Lampada": "Pesta\xF1a nueva de Lampada",
+  "Ieri": "Ayer",
+  "Ultimi 7 giorni": "\xDAltimos 7 d\xEDas",
+  "Ultimi 30 giorni": "\xDAltimos 30 d\xEDas",
+  "Prima": "Antes",
+  "Elimina la conversazione": "Eliminar la conversaci\xF3n",
+  "Conversazione eliminata.": "Conversaci\xF3n eliminada.",
+  "Conversazione non salvata: {e}": "Conversaci\xF3n no guardada: {e}",
+  "Qui restano le conversazioni che fai, anche sugli altri dispositivi.": "Aqu\xED se quedan las conversaciones que tienes, tambi\xE9n en los dem\xE1s dispositivos.",
+  "Cosa insegna la Bibbia sulla risurrezione?": "\xBFQu\xE9 ense\xF1a la Biblia sobre la resurrecci\xF3n?",
+  "Come posso vincere l\u2019ansia?": "\xBFC\xF3mo puedo vencer la ansiedad?",
+  "Chi era Melchisedec?": "\xBFQui\xE9n era Melquisedec?",
+  "PARAGRAFO SCELTO (i commenti parlano di questo, non degli altri paragrafi della domanda):": "P\xC1RRAFO ELEGIDO (los comentarios hablan de este, no de los dem\xE1s p\xE1rrafos de la pregunta):",
+  "DOMANDA STAMPATA, SOLO PER CONTESTO: {q}": "PREGUNTA IMPRESA, SOLO COMO CONTEXTO: {q}",
+  "Approfondisci": "Profundizar",
+  "JW Library\xAE \xE8 un marchio registrato di propriet\xE0 esclusiva di Watch Tower Bible and Tract Society of Pennsylvania. Lampada \xE8 un progetto indipendente: non appartiene a Watch Tower, che non lo gestisce n\xE9 lo approva. I contenuti delle pubblicazioni restano di propriet\xE0 dei rispettivi titolari.": "JW Library\xAE es una marca registrada propiedad exclusiva de Watch Tower Bible and Tract Society of Pennsylvania. Lampada es un proyecto independiente: no pertenece a Watch Tower, que ni lo gestiona ni lo aprueba. El contenido de las publicaciones sigue siendo propiedad de sus respectivos titulares.",
+  "Cartine": "Mapas",
+  "Sposta il punto": "Mover el punto",
+  "Segna sulla cartina": "Se\xF1alar en el mapa",
+  "Togli il punto": "Quitar el punto",
+  "Caricamento delle cartine\u2026": "Cargando los mapas\u2026",
+  "{n} luoghi": "{n} lugares",
+  "1 luogo": "1 lugar",
+  "Cartina navigabile": "Mapa interactivo",
+  "Posizione approssimativa, ricavata dalle cartine": "Posici\xF3n aproximada, sacada de los mapas",
+  "Rilievo": "Relieve",
+  "Mondo romano": "Mundo romano",
+  "Cerca un luogo\u2026": "Busca un lugar\u2026",
+  "Nessun luogo con \xAB{testo}\xBB.": "Ning\xFAn lugar con \xAB{testo}\xBB.",
+  "Crea la scheda": "Crear la ficha",
+  "Cartina navigabile: aggiungi le coordinate": "Mapa interactivo: a\xF1adir las coordenadas",
+  "Dai dati aperti di OpenBible.info (circa 12 MB da scaricare), confrontati con la Bibbia e con queste cartine.": "De los datos abiertos de OpenBible.info (unos 12 MB por descargar), comparados con la Biblia y con estos mapas.",
+  "Scarico i luoghi da OpenBible.info\u2026": "Descargando los lugares de OpenBible.info\u2026",
+  "Leggo la Bibbia\u2026": "Leyendo la Biblia\u2026",
+  "Confronto i luoghi con le cartine\u2026": "Comparando los lugares con los mapas\u2026",
+  "Coordinate per {n} luoghi.": "Coordenadas para {n} lugares.",
+  "Coordinate non aggiunte: {errore}": "Coordenadas no a\xF1adidas: {errore}",
+  "Ricalcola le coordinate da OpenBible.info": "Recalcular las coordenadas con OpenBible.info",
+  "Misura un percorso": "Medir un recorrido",
+  "Immagine non letta: {file}": "Imagen no le\xEDda: {file}",
+  "Leggi i nomi sulle cartine": "Leer los nombres de los mapas",
+  "1 cartina da leggere, con il riconoscimento del testo del Mac: serve a trovare dove sono i luoghi.": "1 mapa por leer, con el reconocimiento de texto del Mac: sirve para saber d\xF3nde est\xE1n los lugares.",
+  "{n} cartine da leggere, con il riconoscimento del testo del Mac: serve a trovare dove sono i luoghi.": "{n} mapas por leer, con el reconocimiento de texto del Mac: sirve para saber d\xF3nde est\xE1n los lugares.",
+  "Leggo le cartine\u2026 {n} di {tot}": "Leyendo los mapas\u2026 {n} de {tot}",
+  "Letta 1 cartina.": "1 mapa le\xEDdo.",
+  "Ricalcola le coordinate per usarle anche sulla cartina navigabile.": "Recalcula las coordenadas para usarlas tambi\xE9n en el mapa interactivo.",
+  "Lette {n} cartine.": "{n} mapas le\xEDdos.",
+  "Cartine non lette: {errore}": "Mapas no le\xEDdos: {errore}",
+  "Crea le schede dei luoghi": "Crear las fichas de los lugares",
+  "1 luogo delle cartine non ha ancora una scheda.": "1 lugar de los mapas todav\xEDa no tiene ficha.",
+  "{n} luoghi delle cartine non hanno ancora una scheda.": "{n} lugares de los mapas todav\xEDa no tienen ficha.",
+  "Creo {n} schede \xABLuogo\xBB nella cartella \xAB{cartella}\xBB, con gli altri nomi e, se c\u2019\xE8, la voce di Perspicacia ({m}). Le schede che hai gi\xE0 non cambiano.": "Creo {n} fichas \xABLugar\xBB en la carpeta \xAB{cartella}\xBB, con los otros nombres y, si existe, la entrada de Perspicacia ({m}). Las fichas que ya tienes no cambian.",
+  "Crea {n} schede": "Crear {n} fichas",
+  "Creo\u2026 {n} di {tot}": "Creando\u2026 {n} de {tot}",
+  "Schede create: {n}.": "Fichas creadas: {n}.",
+  "meno di un giorno": "menos de un d\xEDa",
+  "1 giorno": "1 d\xEDa",
+  "{n} giorni": "{n} d\xEDas",
+  "Punto {n}": "Punto {n}",
+  "Cartine e luoghi: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (pubblico dominio); Open-Meteo (CC BY 4.0); fondi Esri, DARE (CC BY 4.0) e OpenStreetMap (ODbL).": "Mapas y lugares: Leaflet (BSD); OpenBible.info (CC BY 4.0); Wikidata (CC0); Natural Earth (dominio p\xFAblico); Open-Meteo (CC BY 4.0); fondos de Esri, DARE (CC BY 4.0) y OpenStreetMap (ODbL).",
+  "Fondo della cartina": "Fondo del mapa",
+  "Misura": "Medir",
+  "Misura un percorso: tocca i luoghi o un punto qualsiasi": "Medir un recorrido: toca los lugares o un punto cualquiera",
+  "Luoghi": "Lugares",
+  "Mostra i luoghi": "Mostrar los lugares",
+  "Nascondi i luoghi": "Ocultar los lugares",
+  "Tocca un luogo o un punto qualsiasi.": "Toca un lugar o un punto cualquiera.",
+  "Tocca i luoghi del percorso, o un punto qualsiasi della cartina, uno dopo l\u2019altro.": "Toca los lugares del recorrido, o un punto cualquiera del mapa, uno tras otro.",
+  "Percorso": "Recorrido",
+  "Togli l\u2019ultima tappa": "Quitar la \xFAltima etapa",
+  "Cancella": "Borrar",
+  "in nave": "en barco",
+  "a piedi": "a pie",
+  "Cambia: a piedi o in nave": "Cambiar: a pie o en barco",
+  "{km} km in linea d\u2019aria": "{km} km en l\xEDnea recta",
+  "A piedi: {giorni} (circa {km} km di cammino, 30 al giorno)": "A pie: {giorni} (unos {km} km de camino, 30 al d\xEDa)",
+  "Con una carovana o con la famiglia: {giorni} (20 km al giorno)": "Con una caravana o con la familia: {giorni} (20 km al d\xEDa)",
+  "In nave: {giorni}": "En barco: {giorni}",
+  "In nave: da {a} a {b} giorni, secondo il vento": "En barco: de {a} a {b} d\xEDas, seg\xFAn el viento",
+  "Con asini o altri animali da soma: {giorni} (25 km al giorno)": "Con asnos u otros animales de carga: {giorni} (25 km al d\xEDa)",
+  "Con i cammelli: {giorni} (40 km al giorno)": "Con camellos: {giorni} (40 km al d\xEDa)",
+  "Stime con le velocit\xE0 medie dell\u2019epoca: a piedi circa 30 km al giorno; asini carichi 24\u201330; cammelli 38\u201348; navi a vela 4\u20136 nodi col vento a favore, 2\u20132,5 contro. Il cammino \xE8 pi\xF9 lungo della linea d\u2019aria (un quarto in pi\xF9 per terra). Di solito da met\xE0 novembre a met\xE0 marzo non si navigava.": "C\xE1lculos con las velocidades medias de la \xE9poca: a pie, unos 30 km al d\xEDa; asnos cargados, 24-30; camellos, 38-48; barcos de vela, 4-6 nudos con viento a favor y 2-2,5 en contra. El camino es m\xE1s largo que la l\xEDnea recta (una cuarta parte m\xE1s por tierra). Normalmente no se navegaba de mediados de noviembre a mediados de marzo.",
+  "Misura da qui": "Medir desde aqu\xED",
+  "Senza coordinate: {nomi}": "Sin coordenadas: {nomi}",
+  "Salva nella scheda\u2026": "Guardar en la ficha\u2026",
+  "Salita {su} m, discesa {giu} m: da {da} m a {a} m (punto pi\xF9 alto {max} m, pi\xF9 basso {min} m).": "Subida {su} m, bajada {giu} m: de {da} m a {a} m (punto m\xE1s alto {max} m, m\xE1s bajo {min} m).",
+  "Altitudini: Open-Meteo (modello del terreno Copernicus). Sui percorsi lunghi le salite brevi non si vedono.": "Altitudes: Open-Meteo (modelo del terreno Copernicus). En los recorridos largos no se ven las subidas cortas.",
+  "Mostra il dislivello": "Mostrar el desnivel",
+  "Cerco le altitudini\u2026": "Buscando las altitudes\u2026",
+  "Altitudini non disponibili: {errore}": "Altitudes no disponibles: {errore}",
+  "Percorso salvato in \xAB{nome}\xBB.": "Recorrido guardado en \xAB{nome}\xBB.",
+  "Salva il percorso nella scheda di un evento\u2026": "Guardar el recorrido en la ficha de un acontecimiento\u2026",
+  "Apri sulla cartina navigabile": "Abrir en el mapa interactivo",
+  "Luoghi del capitolo": "Lugares del cap\xEDtulo",
+  "Versetti: {v}": "Vers\xEDculos: {v}",
+  "Nomi dei luoghi toccabili (prova)": "Nombres de lugares que se pueden tocar (prueba)",
+  "Da {luogo} (v. {v}): {km} km in linea d\u2019aria, circa {giorni} giorni a piedi.": "Desde {luogo} (v. {v}): {km} km en l\xEDnea recta, unos {giorni} d\xEDas a pie.",
+  "Su 1 cartina": "En 1 mapa",
+  "Citt\xE0 moderna": "Ciudad moderna",
+  "Rovine": "Ruinas",
+  "Nei pressi di": "Cerca de",
+  "Zona": "Zona",
+  "Paese": "Pa\xEDs",
+  "Continente": "Continente",
+  "Posizione": "Posici\xF3n",
+  "(confermata dalle cartine)": "(confirmada por los mapas)",
+  "(dai versetti in cui compare il nome)": "(por los vers\xEDculos en los que aparece el nombre)",
+  "Posizione: ricavata dalle cartine delle pubblicazioni (approssimativa)": "Posici\xF3n: sacada de los mapas de las publicaciones (aproximada)",
+  "Luogo di oggi": "Lugar actual",
+  "Paese e continente": "Pa\xEDs y continente",
+  "(confini attuali di fatto)": "(fronteras actuales de hecho)",
+  "zona": "zona",
+  "altitudine": "altitud",
+  "Altitudine": "Altitud",
+  "Europa": "Europa",
+  "Asia": "Asia",
+  "Africa": "\xC1frica",
+  "Cerco i luoghi di oggi (OpenBible.info, Wikidata)\u2026": "Buscando los lugares actuales (OpenBible.info, Wikidata)\u2026",
+  "Da {luogo} (v. {v}): {km} km in linea d\u2019aria, {giorni} in nave.": "Desde {luogo} (v. {v}): {km} km en l\xEDnea recta, {giorni} en barco.",
+  "Da {luogo} (v. {v}): {km} km in linea d\u2019aria, da {a} a {b} giorni in nave.": "Desde {luogo} (v. {v}): {km} km en l\xEDnea recta, de {a} a {b} d\xEDas en barco.",
+  "Su {n} cartine": "En {n} mapas",
+  "Percorsi salvati": "Recorridos guardados",
+  "Percorsi salvati\u2026": "Recorridos guardados\u2026",
+  "Tutti, per data": "Todos, por fecha",
+  "Colori dal pi\xF9 antico (viola) al pi\xF9 recente (arancione). Tocca un percorso per misurarlo.": "Colores del m\xE1s antiguo (violeta) al m\xE1s reciente (naranja). Toca un recorrido para medirlo.",
+  "Apri la voce": "Abrir la entrada",
+  "Questa voce non ha riferimenti.": "Esta entrada no tiene referencias.",
+  "Nel racconto: {n} tappe, {km} km in linea d\u2019aria; in nave da {a} a {b} giorni.": "En el relato: {n} etapas, {km} km en l\xEDnea recta; en barco, de {a} a {b} d\xEDas.",
+  "Nel racconto: {n} tappe, {km} km in linea d\u2019aria; a piedi circa {giorni} giorni, pi\xF9 da {a} a {b} giorni in nave.": "En el relato: {n} etapas, {km} km en l\xEDnea recta; a pie, unos {giorni} d\xEDas, m\xE1s de {a} a {b} d\xEDas en barco.",
+  "Tocca per toglierlo dal percorso": "Toca para quitarlo del recorrido",
+  "Tocca per rimetterlo nel percorso": "Toca para volver a ponerlo en el recorrido",
+  "Nel racconto: {n} tappe, {km} km in linea d\u2019aria; a piedi circa {giorni} giorni.": "En el relato: {n} etapas, {km} km en l\xEDnea recta; a pie, unos {giorni} d\xEDas.",
+  "Guida per le ricerche": "Gu\xEDa de estudio",
+  "Tutte le cartine": "Todos los mapas",
+  "Apri l\u2019articolo": "Abrir el art\xEDculo",
+  "Tocca la cartina dove si trova \xAB{nome}\xBB.": "Toca el mapa donde est\xE1 \xAB{nome}\xBB.",
+  "Luoghi su questa cartina": "Lugares en este mapa",
+  "\xAB{nome}\xBB segnato sulla cartina": "\xAB{nome}\xBB se\xF1alado en el mapa",
+  "Vedi": "Ver",
+  "Le cartine della biblioteca con i luoghi che mostrano. I punti li trova Lampada dove pu\xF2; puoi segnarli o spostarli tu: il punto resta nella scheda del luogo.": "Los mapas de la biblioteca con los lugares que muestran. Lampada encuentra los puntos donde puede; t\xFA puedes se\xF1alarlos o moverlos: el punto se queda en la ficha del lugar.",
+  "Cerca una cartina o un luogo\u2026": "Busca un mapa o un lugar\u2026",
+  "Nessuna cartina con \xAB{testo}\xBB.": "Ning\xFAn mapa con \xAB{testo}\xBB.",
+  "Nessuna cartina. Le cartine vengono da \xABPerspicacia nello studio delle Scritture\xBB (con il suo \xABIndice delle cartine\xBB), da \xABVedete il buon paese\xBB e dalle appendici della Bibbia per lo studio: quando ci sono nella Biblioteca, compaiono qui.": "No hay mapas. Los mapas vienen de \xABPerspicacia para comprender las Escrituras\xBB (con su \xAB\xCDndice de mapas\xBB), de \xABVeamos la buena tierra\xBB y de los ap\xE9ndices de la Biblia de estudio: cuando est\xE1n en la Biblioteca, aparecen aqu\xED.",
+  "Segnalo sulla cartina navigabile": "Se\xF1alarlo en el mapa interactivo",
+  "segnato da te": "se\xF1alado por ti",
+  "Luogo senza scheda": "Lugar sin ficha",
+  "Luogo con la tua scheda": "Lugar con tu ficha",
+  "Punto segnato da te": "Punto se\xF1alado por ti",
+  "Pi\xF9 grande: su 6 cartine o pi\xF9": "M\xE1s grande: en 6 mapas o m\xE1s",
+  "Legenda": "Leyenda",
+  "\xAB{nome}\xBB non ha ancora un punto sulla cartina.": "\xAB{nome}\xBB todav\xEDa no tiene un punto en el mapa.",
+  "Segnalo sulla cartina": "Se\xF1alarlo en el mapa",
+  "Crea il luogo e segnalo": "Crear el lugar y se\xF1alarlo",
+  "Copia le evidenziazioni in un\u2019altra lingua": "Copiar los resaltados a otro idioma",
+  "Copia le evidenziazioni in un\u2019altra lingua\u2026": "Copiar los resaltados a otro idioma\u2026",
+  "Allineamento statistico frase per frase (metodo di Gale e Church) con ancore lessicali comuni alle due lingue (nomi, numeri, citazioni) e interpolazione delle parole tra un\u2019ancora e l\u2019altra. Sul dispositivo, istantaneo, senza rete.": "Alineaci\xF3n estad\xEDstica frase por frase (m\xE9todo de Gale y Church) con anclas l\xE9xicas comunes a los dos idiomas (nombres, n\xFAmeros, citas) e interpolaci\xF3n de las palabras entre un ancla y otra. En el dispositivo, instant\xE1nea, sin red.",
+  "Copiate {n} evidenziazioni in {lingua}.": "{n} resaltados copiados a {lingua}.",
+  "Copio\u2026": "Copiando\u2026",
+  "L\u2019AI sta abbinando le parole\u2026": "La IA est\xE1 emparejando las palabras\u2026",
+  "Allineamento semantico con un modello linguistico: abbina le parole per significato anche quando la traduzione cambia ordine e struttura. Ogni risultato \xE8 verificato sul testo di arrivo; se non combacia, si usa l\u2019allineamento statistico. Una sola richiesta per tutto il testo, col modello scelto nelle impostazioni.": "Alineaci\xF3n sem\xE1ntica con un modelo de lenguaje: empareja las palabras por significado, incluso cuando la traducci\xF3n cambia el orden y la estructura. Cada resultado se comprueba en el texto de destino; si no coincide, se usa la alineaci\xF3n estad\xEDstica. Una sola petici\xF3n para todo el texto, con el modelo elegido en los ajustes.",
+  "Precisa, con l\u2019AI": "Precisa, con la IA",
+  "Questo testo non c\u2019\xE8 in {lingua}.": "Este texto no est\xE1 en {lingua}.",
+  "Serve la chiave di OpenRouter: Impostazioni \u2192 Lampada \u2192 Intelligenza artificiale.": "Hace falta la clave de OpenRouter: Ajustes \u2192 Lampada \u2192 Inteligencia artificial.",
+  "Veloce": "R\xE1pida",
+  "{n} approssimate (l\u2019AI non ha trovato le parole).": "{n} aproximados (la IA no ha encontrado las palabras).",
+  "{n} c\u2019erano gi\xE0.": "{n} ya estaban.",
+  "{n} evidenziazioni {dove}. Nell\u2019altra lingua le trovi con lo stesso colore, anche nel backup per JW Library\xAE.": "{n} resaltados {dove}. En el otro idioma los encuentras con el mismo color, tambi\xE9n en la copia de seguridad para JW Library\xAE.",
+  "In questo capitolo non ci sono evidenziazioni.": "En este cap\xEDtulo no hay resaltados.",
+  "Non c\u2019\xE8 la Bibbia in un\u2019altra lingua: scaricala con \xABScarica la Bibbia\xBB.": "No hay una Biblia en otro idioma: desc\xE1rgala con \xABDescargar la Biblia\xBB.",
+  "in questo capitolo": "en este cap\xEDtulo",
+  "In questo documento non ci sono evidenziazioni.": "En este documento no hay resaltados.",
+  "in questo documento": "en este documento",
+  "In {lingua} qui c\u2019\xE8 solo una parte del testo, senza i punti che hai evidenziato.": "En {lingua} aqu\xED solo hay una parte del texto, sin los puntos que has resaltado.",
+  "Sulla tua risposta": "Sobre tu respuesta",
+  "Traduci in {lingua}": "Traducir a {lingua}",
+  "Traduzione in {lingua}": "Traducci\xF3n a {lingua}",
+  "Scrivi prima la tua risposta nel campo.": "Escribe primero tu respuesta en el campo.",
+  "sto scrivendo\u2026": "escribiendo\u2026",
+  "Sostituisci": "Sustituir",
+  "Aggiungi sotto": "A\xF1adir debajo",
+  "Copiato": "Copiado",
+  "Avanti": "Adelante",
+  "Vai alla Biblioteca": "Ir a la Biblioteca",
+  "Vai alla Bibbia": "Ir a la Biblia",
+  "Mostra i {n} gi\xE0 in Riferimenti": "Mostrar los {n} que ya est\xE1n en Referencias",
+  "Nascondi i {n} gi\xE0 in Riferimenti": "Ocultar los {n} que ya est\xE1n en Referencias",
+  "Nota non eliminata: {errore}": "Nota no eliminada: {errore}",
+  "Leggi senza scaricare": "Leer sin descargar",
+  "Solo lettura: non \xE8 salvata, chiudendo Obsidian sparisce.": "Solo lectura: no se guarda, al cerrar Obsidian desaparece.",
+  "\xAB{sym}\xBB \xE8 pronta da leggere.": "\xAB{sym}\xBB est\xE1 lista para leer."
 };
 
 // src/lingua.js
-var DICTS = { it: {}, en: en_default };
-var UI_LANGS = { it: "Italiano", en: "English" };
+var DICTS = { it: {}, en: en_default, es: es_default };
+var UI_LANGS = { it: "Italiano", en: "English", es: "Espa\xF1ol" };
 var cur = "it";
 function obsidianLang() {
   try {
@@ -3868,7 +4961,7 @@ function setLang(choice) {
 var lang = () => cur;
 var addStrings = (l, d) => Object.assign(DICTS[l] ?? (DICTS[l] = {}), d);
 function t(s, vars) {
-  const r = DICTS[cur][s] ?? s;
+  const r = DICTS[cur][s] ?? (cur === "it" ? s : DICTS.en[s] ?? s);
   return vars ? r.replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m) : r;
 }
 var intlCache = /* @__PURE__ */ new Map();
@@ -4110,9 +5203,9 @@ var PANE_SECTIONS = [
 var PANE_LABELS = new Map(PANE_SECTIONS);
 var paneLabel = (title) => t(PANE_LABELS.get(title) || title);
 function paneOrder(settings) {
-  const all = PANE_SECTIONS.map(([t2]) => t2);
-  const saved = (settings && settings.paneOrder || []).filter((t2) => all.includes(t2));
-  return [...saved, ...all.filter((t2) => !saved.includes(t2))];
+  const all2 = PANE_SECTIONS.map(([t2]) => t2);
+  const saved = (settings && settings.paneOrder || []).filter((t2) => all2.includes(t2));
+  return [...saved, ...all2.filter((t2) => !saved.includes(t2))];
 }
 
 // src/testo.js
@@ -4439,10 +5532,10 @@ function categoryOf(num) {
   const c = CATEGORIES.find((c2) => num >= c2.from && num <= c2.to);
   return c ? c.id : "pent";
 }
-var SENT_ABBR_RE = /(?:^|[\s(])(?:a\.E\.V|E\.V|a\.C|d\.C|B\.C\.E|C\.E|ecc|cfr|vol|nn?|pp?|vv?|cap|ca|par|e\.g|i\.e|etc|vs|Mr|Mrs|Dr|St|ft)$/i;
+var SENT_ABBR_RE = /(?:^|[\s(])(?:a\.E\.V|E\.V|a\.C|d\.C|B\.C\.E|C\.E|ecc|cfr|vol|nn?|pp?|vv?|cap|ca|par|e\.g|i\.e|etc|vs|Mr|Mrs|Dr|St|ft|a\. ?e\. ?c|e\. ?c|págs?|párrs?|núm|Sra?|Uds?)$/i;
 function sentenceEnds(text) {
   const out = [];
-  const re = /[.!?…]+["”»’)\]]*(?=\s+["“«(‘]?\p{Lu})/gu;
+  const re = /[.!?…]+["”»’)\]]*(?=\s+["“«(‘]?[¿¡]?\p{Lu})/gu;
   let m;
   while (m = re.exec(text)) {
     const before = text.slice(Math.max(0, m.index - 12), m.index);
@@ -4539,6 +5632,19 @@ function addHidden(path) {
   byFolder.get(dir).push(f);
   return f;
 }
+var temp = /* @__PURE__ */ new Map();
+var tempByName = /* @__PURE__ */ new Map();
+function setTemp(files = []) {
+  for (const f of temp.values()) if (f.url) URL.revokeObjectURL(f.url);
+  temp.clear();
+  tempByName.clear();
+  for (const [path, data] of files) {
+    const f = new DiskFile(path);
+    f.data = data;
+    temp.set(path, f);
+    tempByName.set(f.name, f);
+  }
+}
 var scanned = /* @__PURE__ */ new Set();
 async function scanHidden(app, root, force = true) {
   root = root.replace(/\/$/, "");
@@ -4559,6 +5665,7 @@ async function scanHidden(app, root, force = true) {
   }
 }
 function fileAt(app, path) {
+  if (temp.has(path)) return temp.get(path);
   const f = app.vault.getAbstractFileByPath(path);
   if (f instanceof import_obsidian.TFile) return f;
   return byPath.get(path) || null;
@@ -4591,7 +5698,7 @@ function parseMeta(text) {
 }
 async function readFile(app, f) {
   if (!f.disk) return app.vault.cachedRead(f);
-  const text = await app.vault.adapter.read(f.path);
+  const text = f.data ? new TextDecoder().decode(f.data) : await app.vault.adapter.read(f.path);
   if (!f.meta) f.meta = parseMeta(text);
   return text;
 }
@@ -4599,6 +5706,8 @@ function fileMeta(app, f) {
   return f.disk ? f.meta : app.metadataCache.getFileCache(f);
 }
 function linkDest(app, link, sourcePath = "") {
+  const own = temp.size && (tempByName.get(link.split("/").pop()) || tempByName.get(`${link.split("/").pop()}.md`));
+  if (own) return own;
   const dest = app.metadataCache.getFirstLinkpathDest(link, sourcePath);
   if (dest) return dest;
   if (!byPath.size) return null;
@@ -4607,12 +5716,13 @@ function linkDest(app, link, sourcePath = "") {
   return byName.get(name) || byName.get(`${name}.md`) || null;
 }
 function fileSrc(app, f) {
+  if (f.data) return f.url = f.url || URL.createObjectURL(new Blob([f.data], f.extension === "svg" ? { type: "image/svg+xml" } : {}));
   return f.disk ? app.vault.adapter.getResourcePath(f.path) : app.vault.getResourcePath(f);
 }
 var IMAGE = /^(png|jpe?g|gif|webp|svg|avif)$/;
 async function renderMd(app, md, el, sourcePath, comp) {
   await import_obsidian.MarkdownRenderer.render(app, md, el, sourcePath, comp);
-  if (!byPath.size) return;
+  if (!byPath.size && !temp.size) return;
   for (const span of el.querySelectorAll(".internal-embed[src]")) {
     if (span.querySelector("img")) continue;
     const f = linkDest(app, span.getAttribute("src").split("#")[0], sourcePath);
@@ -4630,6 +5740,304 @@ async function writeBinary(app, path, data) {
   if (isHidden(path)) addHidden(path);
 }
 
+// src/lingue-contenuti.js
+var SHEETS = {
+  it: {
+    months: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    dates: "dm",
+    contents: "Indice",
+    study: "Articolo di studio",
+    answer: ["la tua risposta", "le tue risposte"],
+    labels: { capitolo: "capitolo", cantico: "cantico", lezione: "lezione", parte: "parte", studio: "studio", domanda: "domanda", sezione: "sezione", appendice: "appendice" },
+    bookInfo: { Scrittore: "writer", Scrittori: "writer", "Pronunciati da": "writer", "Luogo in cui fu scritto": "place", Completato: "completed", "Tempo a cui si riferisce": "period" },
+    psalm: "Salmo",
+    maps: { index: "Indice delle cartine", names: "Indice dei nomi", places: "Luoghi indicati sulla cartina", caption: "CARTINA:" }
+  },
+  en: {
+    months: ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"],
+    dates: "md",
+    contents: "Table of Contents",
+    study: "Study article for",
+    answer: ["your answer", "your answers"],
+    labels: { chapter: "capitolo", song: "cantico", lesson: "lezione", part: "parte", study: "studio", question: "domanda", section: "sezione", appendix: "appendice" },
+    bookInfo: { Writer: "writer", Writers: "writer", "Place Written": "place", "Writing Completed": "completed", "Time Covered": "period" },
+    maps: { index: "Index to Maps", names: "Index of Names", places: "Places on the map", caption: "MAP:" },
+    aliases: {
+      gen: 1,
+      ge: 1,
+      ex: 2,
+      exod: 2,
+      lev: 3,
+      le: 3,
+      num: 4,
+      nu: 4,
+      deut: 5,
+      de: 5,
+      dt: 5,
+      josh: 6,
+      jos: 6,
+      judg: 7,
+      jg: 7,
+      ru: 8,
+      "1sam": 9,
+      "2sam": 10,
+      "1sa": 9,
+      "2sa": 10,
+      "1ki": 11,
+      "2ki": 12,
+      "1kgs": 11,
+      "2kgs": 12,
+      "1chron": 13,
+      "2chron": 14,
+      "1ch": 13,
+      "2ch": 14,
+      ezr: 15,
+      neh: 16,
+      ne: 16,
+      esth: 17,
+      es: 17,
+      ps: 19,
+      psa: 19,
+      psalm: 19,
+      prov: 20,
+      pr: 20,
+      eccl: 21,
+      eccles: 21,
+      ec: 21,
+      song: 22,
+      songofsol: 22,
+      sos: 22,
+      ca: 22,
+      isa: 23,
+      jer: 24,
+      lam: 25,
+      la: 25,
+      ezek: 26,
+      eze: 26,
+      dan: 27,
+      da: 27,
+      hos: 28,
+      ho: 28,
+      joe: 29,
+      am: 30,
+      ob: 31,
+      obad: 31,
+      jon: 32,
+      mic: 33,
+      nah: 34,
+      na: 34,
+      hab: 35,
+      zeph: 36,
+      zep: 36,
+      hag: 37,
+      zech: 38,
+      zec: 38,
+      mal: 39,
+      matt: 40,
+      mt: 40,
+      mr: 41,
+      mk: 41,
+      lu: 42,
+      lk: 42,
+      joh: 43,
+      jn: 43,
+      ac: 44,
+      rom: 45,
+      ro: 45,
+      "1cor": 46,
+      "2cor": 47,
+      "1co": 46,
+      "2co": 47,
+      gal: 48,
+      ga: 48,
+      eph: 49,
+      phil: 50,
+      php: 50,
+      col: 51,
+      "1thess": 52,
+      "2thess": 53,
+      "1th": 52,
+      "2th": 53,
+      "1tim": 54,
+      "2tim": 55,
+      "1ti": 54,
+      "2ti": 55,
+      tit: 56,
+      philem: 57,
+      phm: 57,
+      heb: 58,
+      jas: 59,
+      "1pet": 60,
+      "2pet": 61,
+      "1pe": 60,
+      "2pe": 61,
+      "1jo": 62,
+      "2jo": 63,
+      "3jo": 64,
+      "1jn": 62,
+      "2jn": 63,
+      "3jn": 64,
+      jude: 65,
+      rev: 66,
+      re: 66
+    }
+  },
+  es: {
+    months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    dates: "dm",
+    contents: "\xCDndice",
+    study: "Art\xEDculo de estudio",
+    answer: ["respuesta", "respuestas", "su respuesta", "sus respuestas"],
+    labels: { "cap\xEDtulo": "capitolo", "canci\xF3n": "cantico", "lecci\xF3n": "lezione", parte: "parte", estudio: "studio", pregunta: "domanda", "secci\xF3n": "sezione", "ap\xE9ndice": "appendice" },
+    bookInfo: { Escritor: "writer", Escritores: "writer", "D\xF3nde se escribi\xF3": "place", "Cu\xE1ndo se complet\xF3": "completed", "Tiempo que abarca": "period" },
+    maps: { index: "\xCDndice de mapas", names: "\xCDndice para los mapas", places: "Lugares del mapa", caption: "MAPA:" },
+    psalm: "Salmo",
+    // Sigle della navigazione di WOL ("Gé", "Snt") e quelle comuni fuori dalle pubblicazioni ("Gn", "Stg").
+    aliases: {
+      ge: 1,
+      gen: 1,
+      gn: 1,
+      ex: 2,
+      exo: 2,
+      le: 3,
+      lev: 3,
+      lv: 3,
+      nu: 4,
+      num: 4,
+      nm: 4,
+      deut: 5,
+      dt: 5,
+      jos: 6,
+      jue: 7,
+      juec: 7,
+      jc: 7,
+      "1sam": 9,
+      "2sam": 10,
+      "1sa": 9,
+      "2sa": 10,
+      "1rey": 11,
+      "2rey": 12,
+      "1re": 11,
+      "2re": 12,
+      "1cron": 13,
+      "2cron": 14,
+      "1cr": 13,
+      "2cr": 14,
+      esd: 15,
+      neh: 16,
+      ne: 16,
+      est: 17,
+      sal: 19,
+      sl: 19,
+      salmo: 19,
+      prov: 20,
+      pr: 20,
+      ecl: 21,
+      ec: 21,
+      cant: 22,
+      can: 22,
+      cantar: 22,
+      "cantar de los cantares": 22,
+      is: 23,
+      isa: 23,
+      jer: 24,
+      jr: 24,
+      lam: 25,
+      eze: 26,
+      ezeq: 26,
+      ez: 26,
+      dan: 27,
+      da: 27,
+      dn: 27,
+      os: 28,
+      joe: 29,
+      jl: 29,
+      am: 30,
+      abd: 31,
+      jon: 32,
+      miq: 33,
+      nah: 34,
+      na: 34,
+      hab: 35,
+      sof: 36,
+      ag: 37,
+      zac: 38,
+      mal: 39,
+      mat: 40,
+      mt: 40,
+      mar: 41,
+      mr: 41,
+      mc: 41,
+      luc: 42,
+      lu: 42,
+      lc: 42,
+      jn: 43,
+      hech: 44,
+      hch: 44,
+      rom: 45,
+      ro: 45,
+      rm: 45,
+      "1cor": 46,
+      "2cor": 47,
+      "1co": 46,
+      "2co": 47,
+      gal: 48,
+      ga: 48,
+      efes: 49,
+      ef: 49,
+      filip: 50,
+      flp: 50,
+      col: 51,
+      "1tes": 52,
+      "2tes": 53,
+      "1te": 52,
+      "2te": 53,
+      "1ts": 52,
+      "2ts": 53,
+      "1tim": 54,
+      "2tim": 55,
+      "1ti": 54,
+      "2ti": 55,
+      "1tm": 54,
+      "2tm": 55,
+      tit: 56,
+      filem: 57,
+      flm: 57,
+      heb: 58,
+      sant: 59,
+      snt: 59,
+      stg: 59,
+      "1ped": 60,
+      "2ped": 61,
+      "1pe": 60,
+      "2pe": 61,
+      "1jn": 62,
+      "2jn": 63,
+      "3jn": 64,
+      jud: 65,
+      apoc: 66,
+      ap: 66,
+      rev: 66
+    }
+  }
+};
+var all = Object.values(SHEETS);
+var alt = (words2) => words2.sort((a, b) => b.length - a.length).join("|");
+var sheet = (lang2) => SHEETS[lang2] || {};
+var MONTH_NAMES = all.flatMap((s) => s.months);
+var monthIndex = (s) => {
+  const i = MONTH_NAMES.indexOf(String(s).toLowerCase());
+  return i < 0 ? -1 : i % 12;
+};
+var LABEL_KIND = Object.assign({}, ...all.map((s) => s.labels));
+var LABEL_WORDS = alt(Object.keys(LABEL_KIND));
+var CONTENTS_TITLES = new Set(all.map((s) => s.contents));
+var STUDY_RE = new RegExp(`^#+\\s*(?:${alt(all.map((s) => s.study))})\\s+(.+)$`, "i");
+var ANSWER_RE = new RegExp(`^(?:${alt(all.flatMap((s) => s.answer))})$`, "i");
+var BOOK_INFO = Object.assign({}, ...all.map((s) => s.bookInfo));
+var PAR_ABBR = "\\bp(?:arr?|ars|\xE1rrs?)\\.";
+var mapWords = (k) => all.map((s) => s.maps[k]);
+
 // src/cartine.js
 var fold = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 var EXPAND = {
@@ -4642,9 +6050,15 @@ var EXPAND = {
   "V. del t.": "Valle del torrente",
   "V. del t. di": "Valle del torrente di",
   "V. del t. d\u2019": "Valle del torrente d\u2019",
-  fiume: "Fiume"
+  fiume: "Fiume",
+  "Mte.": "Monte",
+  "Mte. de los": "Monte de los",
+  "Mtes.": "Montes",
+  "Mts.": "Montes",
+  "Mts. de": "Montes de",
+  "Mts. del": "Montes del"
 };
-var GENERIC = /^(Monte|Monti|Monti della|Lago|Lago di|Mar|Mare di|Mar di|Golfo|Golfo di|Pianura di|Pianure di|Bassopiano di|Deserto|Deserto di|Deserto della|Deserto del|Regno di|Piscina di|Valle di|Valle del|Isola di|Giardino di|Pozzo di|Caverna di|Città di|Città del|Mercato)$/;
+var GENERIC = /^(Monte|Monti|Monti della|Lago|Lago di|Mar|Mare di|Mar di|Golfo|Golfo di|Pianura di|Pianure di|Bassopiano di|Deserto|Deserto di|Deserto della|Deserto del|Regno di|Piscina di|Valle di|Valle del|Isola di|Giardino di|Pozzo di|Caverna di|Città di|Città del|Mercato|Golfo de|Isla|Isla de|Llanuras? de|Llanura baja de|Desierto de|Reino de|Estanque de|Valle de|Pozo de|Cueva de|Ciudad de|Fuente de|Casa de|Mar de)$/;
 function parseMapIndex(md) {
   const out = [];
   for (const line of String(md).split("\n")) {
@@ -4694,7 +6108,7 @@ function placeEntries(rows) {
 }
 function mapImages(md) {
   const lines = String(md).split("\n");
-  const head = fold(t("CARTINA:"));
+  const heads = mapWords("caption").map(fold);
   const out = [];
   lines.forEach((l, i) => {
     const img = /^!\[\[([^\]|]+\.(?:jpe?g|png|webp|gif))/i.exec(l.trim());
@@ -4702,7 +6116,8 @@ function mapImages(md) {
     for (const c of lines.slice(i + 1, i + 4)) {
       const plain2 = c.replace(/\*\*/g, "").replace(/\s*\^p\d+\s*$/, "").trim();
       if (!plain2) continue;
-      if (fold(plain2).startsWith(head)) out.push({ img: img[1].trim(), title: plain2.slice(head.length).trim() });
+      const head = heads.find((h) => fold(plain2).startsWith(h));
+      if (head) out.push({ img: img[1].trim(), title: plain2.slice(head.length).trim() });
       break;
     }
   });
@@ -4721,8 +6136,8 @@ function listNames(raw) {
 }
 function placeList(md) {
   const lines = String(md).split("\n");
-  const head = fold(t("Luoghi indicati sulla cartina"));
-  const at = lines.findIndex((l) => fold(l.replace(/[-*#_\s]+/g, " ")).replace(/\s*\^p\d+$/, "").trim() === head);
+  const heads = mapWords("places").map(fold);
+  const at = lines.findIndex((l) => heads.includes(fold(l.replace(/[-*#_\s]+/g, " ")).replace(/\s*\^p\d+$/, "").trim()));
   if (at < 0) return [];
   const out = [];
   for (const l of lines.slice(at + 1)) {
@@ -4922,10 +6337,10 @@ async function loadMaps(plugin) {
     if (!maps.has(key)) maps.set(key, { key, places: [], ...props });
     return maps.get(key);
   };
-  const want = fold(t("Indice delle cartine"));
+  const want = mapWords("index").map(fold);
   for (const pub of lib.pubs)
     for (const d of pub.docs) {
-      if (fold(d.title) !== want) continue;
+      if (!want.includes(fold(d.title))) continue;
       const places = placeEntries(parseMapIndex(await read(d)));
       const seen = /* @__PURE__ */ new Map();
       for (const file of new Set(places.flatMap((p) => p.files))) {
@@ -4945,10 +6360,10 @@ async function loadMaps(plugin) {
         rows.push({ names, at: p.files.flatMap((f) => seen.get(f) || []).map((key) => ({ key, ...auto(key, names) })) });
       }
     }
-  const wantNames = fold(t("Indice dei nomi"));
+  const wantNames = mapWords("names").map(fold);
   for (const pub of lib.pubs)
     for (const d of pub.docs) {
-      if (fold(d.title) !== wantNames) continue;
+      if (!wantNames.includes(fold(d.title))) continue;
       const entries = parseNameIndex(await read(d));
       const pageDocs = /* @__PURE__ */ new Map();
       for (const doc of pub.docs.slice(1)) for (const [, page] of doc.pages || []) (pageDocs.get(page) || pageDocs.set(page, []).get(page)).push(doc);
@@ -5048,11 +6463,11 @@ async function loadMaps(plugin) {
   lib.maps = { pubs: lib.pubs, list, images: [...paths].map(([key, path]) => ({ key, path })) };
   return list;
 }
-function geoPlaces(maps, all = false) {
+function geoPlaces(maps, all2 = false) {
   const out = /* @__PURE__ */ new Map();
   for (const m of maps)
     for (const p of m.places) {
-      if (p.lat == null && !all) continue;
+      if (p.lat == null && !all2) continue;
       if (!out.has(p.name)) out.set(p.name, { name: p.name, aliases: p.aliases, lat: p.lat, lon: p.lon, approx: !!p.approx, src: p.src || "", region: !!p.region, today: p.today || null, maps: [] });
       out.get(p.name).maps.push(m);
     }
@@ -5152,7 +6567,7 @@ async function readMapLabels(plugin, progress = () => {
   plugin.library.maps = null;
   return todo.length;
 }
-var GEN_HEAD = /^(Monte|Monti|Mar|Mare|Lago|Fiume|Valle|Golfo|Giardino|Pianura|Pianure|Bassopiano|Deserto|Regno|Piscina|Isola|Pozzo|Caverna|Città|Mercato)\b/;
+var GEN_HEAD = /^(Monte|Monti|Mar|Mare|Lago|Fiume|Valle|Golfo|Giardino|Pianura|Pianure|Bassopiano|Deserto|Regno|Piscina|Isola|Pozzo|Caverna|Città|Mercato|Montes|Río|Isla|Llanuras?|Desierto|Reino|Estanque|Pozo|Cueva|Ciudad|Fuente)\b/;
 function perspicaciaFinder(docs, places) {
   const exact = /* @__PURE__ */ new Map();
   const head = /* @__PURE__ */ new Map();
@@ -5927,8 +7342,7 @@ var CITE_CATEGORIES = [
   ["altre", "Altre pubblicazioni"]
 ];
 var CITE_PERIODICALS = /* @__PURE__ */ new Set(["torre-di-guardia", "svegliatevi", "guida-per-ladunanza", "ministero-del-regno", "annuari"]);
-var DOC_LABEL_RE = /^\s*(?:\*\*|#+\s*)?(capitolo|cantico|lezione|parte|studio|domanda|sezione|appendice|chapter|song|lesson|part|study|question|section|appendix)[\s\u00a0]+(\d{1,3}|[A-Z])(?:\*\*)?\s*(?:\^[\w-]+)?\s*$/i;
-var DOC_LABEL_IT = { chapter: "capitolo", song: "cantico", lesson: "lezione", part: "parte", study: "studio", question: "domanda", section: "sezione", appendix: "appendice" };
+var DOC_LABEL_RE = new RegExp(`^\\s*(?:\\*\\*|#+\\s*)?(${LABEL_WORDS})[\\s\\u00a0]+(\\d{1,3}|[A-Z])(?:\\*\\*)?\\s*(?:\\^[\\w-]+)?\\s*$`, "i");
 function findDocLabel(body) {
   const lines = body.split("\n");
   let seen = 0;
@@ -5936,21 +7350,21 @@ function findDocLabel(body) {
     if (!lines[i].trim()) continue;
     seen++;
     const m = DOC_LABEL_RE.exec(lines[i]);
-    if (m && !/^\d+$/.test(m[2]) && !/^append/i.test(m[1])) continue;
+    const k = m && LABEL_KIND[m[1].toLowerCase()];
+    if (m && !/^\d+$/.test(m[2]) && k !== "appendice") continue;
     if (m) {
-      const k = DOC_LABEL_IT[m[1].toLowerCase()] || m[1].toLowerCase();
       return { kind: k.charAt(0).toUpperCase() + k.slice(1), num: /^\d+$/.test(m[2]) ? +m[2] : m[2].toUpperCase(), line: i };
     }
   }
   return null;
 }
-function pubRef(symbol, issue, en) {
+function pubRef(symbol, issue, dates) {
   if (!symbol || symbol === "video") return "";
   const m = /^(\d{2})(\d{2})(\d{2})(\d{2})?$/.exec(issue || "");
   if (!m) return symbol;
   if (!m[4] || m[4] === "00") return `${symbol}${m[2]}.${m[3]}`;
   const [mm, dd] = [+m[3], +m[4]];
-  return `${symbol}${m[2]} ${en ? `${mm}/${dd}` : `${dd}/${mm}`}`;
+  return `${symbol}${m[2]} ${dates === "md" ? `${mm}/${dd}` : `${dd}/${mm}`}`;
 }
 function pageAt(pages, pid, order) {
   if (!pages || !pages.length) return null;
@@ -5962,13 +7376,7 @@ function pageAt(pages, pid, order) {
   }
   return null;
 }
-var MONTHS = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
-var MONTHS_EN = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-var monthIndex = (s) => {
-  s = String(s).toLowerCase();
-  const i = MONTHS.indexOf(s);
-  return i >= 0 ? i : MONTHS_EN.indexOf(s);
-};
+var MONTHS = SHEETS.it.months;
 function issueLabel(key) {
   const m = /^(\d{4})(\d{2})(\d{2})?$/.exec(key || "");
   if (!m) return key;
@@ -6001,6 +7409,10 @@ function dayTextIn(md, day, month) {
   };
 }
 var hasOwnDocs = (docs) => docs.some((d) => !d.extract);
+var issueOf = (d) => {
+  const parts = d.rel.split("/");
+  return parts.length >= 4 && /^\d{6,8}$/.test(parts[parts.length - 2]) ? parts[parts.length - 2] : "";
+};
 var LibraryData = class {
   /**
    * Scrittura del giorno dalla pubblicazione dell'anno (es26…). undefined = l'opuscolo dell'anno non c'è;
@@ -6027,12 +7439,12 @@ var LibraryData = class {
     if (this.weeks) return this.weeks;
     const weeks = /* @__PURE__ */ new Map();
     for (const d of this.bySym.get("w")?.docs || []) {
-      if (d.title !== "Indice" && d.title !== "Table of Contents") continue;
+      if (!CONTENTS_TITLES.has(d.title)) continue;
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
       if (!f) continue;
       const lines = (await readFile(this.app, f)).split("\n");
       lines.forEach((l, i) => {
-        const h = /^#+\s*(?:Articolo di studio|Study article for)\s+(.+)$/i.exec(l);
+        const h = STUDY_RE.exec(l);
         const k = h && weekStartFromLabel(h[1], d.issue);
         const link = k && /\[\[([^\]|#]+)/.exec(lines.slice(i + 1, i + 4).join("\n"));
         const art = link && this.byFile.get(link[1].trim());
@@ -6104,10 +7516,6 @@ var LibraryData = class {
       }
       pubs.push({ symbol, title: (idx.title || symbol).replace(/\s*\(\d{4}\)\s*$/, ""), category: /^yb\d*$/.test(symbol) && (idx.category || "altre") === "altre" ? "annuari" : idx.category || "altre", folder: idx.folder || symbol, year: idx.year, toc: idx.toc, docs, prefix });
     }
-    const issueOf = (d) => {
-      const parts = d.rel.split("/");
-      return parts.length >= 4 && /^\d{6,8}$/.test(parts[parts.length - 2]) ? parts[parts.length - 2] : "";
-    };
     const byDocId = /* @__PURE__ */ new Map();
     const byFile = /* @__PURE__ */ new Map();
     for (const pub of pubs) {
@@ -6141,6 +7549,7 @@ var LibraryData = class {
     this.pubs = pubs;
     this.weeks = null;
     this.bySym = new Map(pubs.map((p) => [p.symbol, p]));
+    if (this.temp && this.temp.prefix !== prefix) this.closeTemp();
     this.symCovers = /* @__PURE__ */ new Map();
     await scanHidden(this.app, this.coversFolder);
     for (const file of folderFiles(this.app, this.coversFolder)) if (/\.(jpe?g|png|webp)$/i.test(file.name || "")) this.symCovers.set(file.name.replace(/\.[^.]+$/, ""), file);
@@ -6151,6 +7560,66 @@ var LibraryData = class {
         if (m) this.covers.set(m[1], file);
       }
     }
+    this.linkTemp();
+  }
+  /**
+   * Apre una pubblicazione senza salvarla (hook readPub): { symbol, title, category, toc, docs, others, files, cover }.
+   * docs come in un indice ({ id: { file, rel, title, pages } }); others: documenti di altre pubblicazioni che cita
+   * ({ simbolo: { title, category, docs } }); files: [[percorso relativo, Uint8Array]]; cover: Uint8Array.
+   * Non entra in this.pubs: niente ricerca, elenchi, numeri nuovi. Si trova con pubOf e dagli id dei documenti.
+   * ponytail: una alla volta, la prossima prende il suo posto; se ne servono di più, una Map con un limite di memoria.
+   */
+  async openTemp(r) {
+    await this.ensureLoaded();
+    this.closeTemp();
+    const prefix = this.bible.prefix;
+    const own = (docs, pub2) => Object.entries(docs || {}).map(([id, d]) => ({ id: String(id), file: d.file, rel: d.rel, title: d.title, pub: pub2, ...Array.isArray(d.pages) && d.pages.length && { pages: d.pages } }));
+    const pub = { symbol: r.symbol, title: r.title || r.symbol, category: r.category || "altre", folder: r.symbol, toc: r.toc, prefix, temp: true };
+    pub.docs = own(r.docs, pub);
+    const key = pub.docs.length ? issueOf(pub.docs[0]) : "";
+    if (key) {
+      pub.title = pub.title.replace(/\s*\(?\d{4}\)?$/, "");
+      for (const d of pub.docs) d.issue = key;
+      pub.issues = [{ key, docs: pub.docs }];
+    }
+    const extracts = [];
+    for (const [symbol, o] of Object.entries(r.others || {})) {
+      const p = this.bySym.get(symbol) || { symbol, title: o.title || symbol, category: o.category || "altre", folder: symbol, docs: [], prefix };
+      for (const d of own(o.docs, p)) extracts.push({ ...d, extract: true, ...issueOf(d) && { issue: issueOf(d) } });
+    }
+    setTemp([...r.files.map(([rel, data]) => [prefix + rel, data]), ...r.cover ? [[`${prefix}_media/${r.symbol}/lampada-cover.jpg`, r.cover]] : []]);
+    pub.cover = r.cover ? fileAt(this.app, `${prefix}_media/${r.symbol}/lampada-cover.jpg`) : null;
+    this.temp = pub;
+    this.tempExtracts = extracts;
+    this.linkTemp();
+    return pub;
+  }
+  /** Mette i documenti della pubblicazione temporanea nelle mappe (di nuovo dopo ogni load). */
+  linkTemp() {
+    this.tempOver = [];
+    if (!this.temp) return;
+    const put = (d) => {
+      this.tempOver.push([d, this.byDocId.get(d.id), this.byFile.get(d.file)]);
+      this.byDocId.set(d.id, d);
+      if (d.file) this.byFile.set(d.file, d);
+    };
+    for (const d of this.tempExtracts) if (!this.byDocId.has(d.id)) put(d);
+    for (const d of this.temp.docs) put(d);
+  }
+  closeTemp() {
+    if (!this.temp) return;
+    for (const [d, byId, byFile] of (this.tempOver || []).reverse()) {
+      if (this.byDocId.get(d.id) === d) byId ? this.byDocId.set(d.id, byId) : this.byDocId.delete(d.id);
+      if (this.byFile.get(d.file) === d) byFile ? this.byFile.set(d.file, byFile) : this.byFile.delete(d.file);
+    }
+    this.temp = null;
+    this.tempExtracts = this.tempOver = [];
+    setTemp();
+  }
+  /** Pubblicazione col simbolo (e numero, se c'è): quella aperta senza salvarla, o quella della biblioteca. */
+  pubOf(symbol, issue = "") {
+    const p = this.temp;
+    return p && p.symbol === symbol && (!p.issues || p.issues[0].key === issue) ? p : this.bySym.get(symbol);
   }
   get coversFolder() {
     return `${dataDir(this.plugin.settings)}/covers`;
@@ -6232,33 +7701,34 @@ var LibraryData = class {
     return null;
   }
   /** Categorie con le loro pubblicazioni; all = anche quelle vuote (c'è un catalogo da cui scaricare). */
-  categories(all = false) {
+  categories(all2 = false) {
     const known = new Map(LIB_CATEGORIES);
     const out = [];
     for (const [id, label, local] of LIB_CATEGORIES) {
       const list = this.pubs.filter((p) => p.category === id);
-      if (list.length || all && !local) out.push({ id, label, pubs: list });
+      if (list.length || all2 && !local) out.push({ id, label, pubs: list });
     }
     const others = this.pubs.filter((p) => !known.has(p.category));
     if (others.length) out.push({ id: "varie", label: "Varie", pubs: others });
     return out;
   }
 };
-var docParList = (md) => [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !/^\s*(la tua risposta|le tue risposte|your answers?)\s*$/i.test(m[1])).map((m) => +m[2]);
+var docParList = (md) => [...md.matchAll(/^(.*?)[ \t]+\^p(\d+)[ \t]*$/gm)].filter((m) => !ANSWER_RE.test(m[1].trim())).map((m) => +m[2]);
 var LIST_MARK_RE = /^\s*(?:#+|[-*]|\d+\.)\s+/;
 function docParagraphText(md, par, exact = false) {
   const m = new RegExp(`^(.*?)[ \\t]+\\^p${par}[ \\t]*$`, "m").exec(md);
   if (!m) return "";
-  const text = m[1].replace(/<sup>\d+<\/sup>/g, "").replace(LIST_MARK_RE, "").replace(/!\[\[[^\]]*\]\]/g, "").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[\^[^\]\s]+\]/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\*\*|__/g, "").replace(/(^|[^\\*])\*([^*\s](?:[^*]*[^*\s\\])?)\*/g, "$1$2").replace(/_+/g, (u, at, all) => u.length > 1 || all[at - 1] === "\\" || /[\p{L}\p{N}]/u.test(all[at - 1] || "") && /[\p{L}\p{N}]/u.test(all[at + 1] || "") ? u : "").replace(/\\([\\`*_\[\]().!-])/g, "$1");
+  const text = m[1].replace(/<sup>\d+<\/sup>/g, "").replace(LIST_MARK_RE, "").replace(/!\[\[[^\]]*\]\]/g, "").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[\^[^\]\s]+\]/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\*\*|__/g, "").replace(/(^|[^\\*])\*([^*\s](?:[^*]*[^*\s\\])?)\*/g, "$1$2").replace(/_+/g, (u, at, all2) => u.length > 1 || all2[at - 1] === "\\" || /[\p{L}\p{N}]/u.test(all2[at - 1] || "") && /[\p{L}\p{N}]/u.test(all2[at + 1] || "") ? u : "").replace(/\\([\\`*_\[\]().!-])/g, "$1");
   return (exact ? text : text.replace(LIST_MARK_RE, "")).trim();
 }
+var CITED_PARS_RE = new RegExp(`${PAR_ABBR}\\s*(\\d+)(?:\\s*[-\u2013]\\s*(\\d+)(?!\\d)(?!\\s*${PAR_ABBR}))?`);
 function citedParsIn(md, pars, label) {
   const have = [...md.matchAll(/\^p(\d+)[ \t]*$/gm)].map((m2) => +m2[1]);
   if (pars && pars.length) {
     const ok = pars.filter((p) => have.includes(p));
     return { pars: ok, missing: !ok.length };
   }
-  const m = /\bparr?\.\s*(\d+)(?:\s*[-–]\s*(\d+)(?!\d)(?!\s*parr?\.))?/.exec(label || "");
+  const m = CITED_PARS_RE.exec(label || "");
   const byNum = new Map([...md.matchAll(/^\s*(?:\*\*)?<sup>(\d+)<\/sup>.*\^p(\d+)[ \t]*$/gm)].map((x) => [+x[1], +x[2]]));
   if (!m || !byNum.size) return { pars: [], missing: false };
   const out = [];
@@ -6307,8 +7777,8 @@ function mondayOf(date) {
   return isoDate(d);
 }
 function weekStartFromLabel(text, issue) {
-  const clean = String(text || "").replace(/<sup>o<\/sup>|[°º\\]/g, "");
-  let m = /^\s*(?:\d+\s*\(\s*)?(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\s+([a-z]+)(?:\s+(\d{4}))?/i.exec(clean);
+  const clean = String(text || "").replace(/<sup>o<\/sup>|\.?[°º]|\\/g, "");
+  let m = /^\s*(?:\d+\s*\(\s*)?(?:para la semana\s+)?(?:del\s+)?(\d{1,2})(?:\s*(?:[-–]|al?\s)\s*\d{1,2})?\s+(?:de\s+)?([a-z]+)(?:\s+(?:del?\s+)?(\d{4}))?/i.exec(clean);
   let day = m && m[1];
   let mon = m && m[2];
   let yr = m && m[3];
@@ -6406,125 +7876,6 @@ function epubLink(epub, doc, link) {
 }
 
 // src/bibbia-dati.js
-var ENGLISH_ALIASES = {
-  gen: 1,
-  ge: 1,
-  ex: 2,
-  exod: 2,
-  lev: 3,
-  le: 3,
-  num: 4,
-  nu: 4,
-  deut: 5,
-  de: 5,
-  dt: 5,
-  josh: 6,
-  jos: 6,
-  judg: 7,
-  jg: 7,
-  ru: 8,
-  "1sam": 9,
-  "2sam": 10,
-  "1sa": 9,
-  "2sa": 10,
-  "1ki": 11,
-  "2ki": 12,
-  "1kgs": 11,
-  "2kgs": 12,
-  "1chron": 13,
-  "2chron": 14,
-  "1ch": 13,
-  "2ch": 14,
-  ezr: 15,
-  neh: 16,
-  ne: 16,
-  esth: 17,
-  es: 17,
-  ps: 19,
-  psa: 19,
-  psalm: 19,
-  prov: 20,
-  pr: 20,
-  eccl: 21,
-  eccles: 21,
-  ec: 21,
-  song: 22,
-  songofsol: 22,
-  sos: 22,
-  ca: 22,
-  isa: 23,
-  jer: 24,
-  lam: 25,
-  la: 25,
-  ezek: 26,
-  eze: 26,
-  dan: 27,
-  da: 27,
-  hos: 28,
-  ho: 28,
-  joe: 29,
-  am: 30,
-  ob: 31,
-  obad: 31,
-  jon: 32,
-  mic: 33,
-  nah: 34,
-  na: 34,
-  hab: 35,
-  zeph: 36,
-  zep: 36,
-  hag: 37,
-  zech: 38,
-  zec: 38,
-  mal: 39,
-  matt: 40,
-  mt: 40,
-  mr: 41,
-  mk: 41,
-  lu: 42,
-  lk: 42,
-  joh: 43,
-  jn: 43,
-  ac: 44,
-  rom: 45,
-  ro: 45,
-  "1cor": 46,
-  "2cor": 47,
-  "1co": 46,
-  "2co": 47,
-  gal: 48,
-  ga: 48,
-  eph: 49,
-  phil: 50,
-  php: 50,
-  col: 51,
-  "1thess": 52,
-  "2thess": 53,
-  "1th": 52,
-  "2th": 53,
-  "1tim": 54,
-  "2tim": 55,
-  "1ti": 54,
-  "2ti": 55,
-  tit: 56,
-  philem: 57,
-  phm: 57,
-  heb: 58,
-  jas: 59,
-  "1pet": 60,
-  "2pet": 61,
-  "1pe": 60,
-  "2pe": 61,
-  "1jo": 62,
-  "2jo": 63,
-  "3jo": 64,
-  "1jn": 62,
-  "2jn": 63,
-  "3jn": 64,
-  jude: 65,
-  rev: 66,
-  re: 66
-};
 var BibleData = class {
   constructor(plugin) {
     this.plugin = plugin;
@@ -6664,7 +8015,8 @@ var BibleData = class {
     this.title = idx.title || this.symbol;
     this.bibles = [{ symbol: this.symbol, title: this.title }, ...this.others || []].sort((a, b) => compare(a.title, b.title));
     this.italian = !idx.lang || idx.lang === "I";
-    this.aliases = this.italian ? EXTRA_ALIASES : idx.lang === "E" ? ENGLISH_ALIASES : {};
+    this.words = sheet(JW_LANGS[idx.lang || "I"]);
+    this.aliases = this.italian ? EXTRA_ALIASES : this.words.aliases || {};
     this.books = Object.entries(idx.books).map(([num, b]) => ({
       num: +num,
       slug: b.slug || b.file,
@@ -6711,22 +8063,9 @@ var BibleData = class {
     const info = {};
     const file = this.getFile(this.bookPath(book));
     if (file) {
-      const keys = {
-        Scrittore: "writer",
-        Scrittori: "writer",
-        "Pronunciati da": "writer",
-        "Luogo in cui fu scritto": "place",
-        Completato: "completed",
-        "Tempo a cui si riferisce": "period",
-        Writer: "writer",
-        Writers: "writer",
-        "Place Written": "place",
-        "Writing Completed": "completed",
-        "Time Covered": "period"
-      };
       for (const line of stripFrontmatter(await readFile(this.app, file)).split("\n")) {
         const m = /^([^:#\-\[][^:]*):\s*\*\*(.+)\*\*\s*$/.exec(line);
-        if (m && keys[m[1].trim()]) info[keys[m[1].trim()]] = m[2].replace(/\u00a0/g, " ").trim();
+        if (m && BOOK_INFO[m[1].trim()]) info[BOOK_INFO[m[1].trim()]] = m[2].replace(/\u00a0/g, " ").trim();
       }
     }
     this.bookInfo.set(book.num, info);
@@ -6794,7 +8133,7 @@ var BibleData = class {
   async indexFiles() {
     if (!this.indexDir) return [];
     const files = await this.app.vault.adapter.list(this.indexDir).then((l) => l.files, () => []);
-    return files.filter((f) => f.endsWith(".json") && !f.split("/").pop().startsWith("_"));
+    return files.filter((f) => f.endsWith(".json") && !f.split("/").pop().startsWith("_") && !f.includes(".sync-conflict-"));
   }
   /** Nome file del documento → nome della pubblicazione, dagli indici di tutte le pubblicazioni. */
   async docPublications() {
@@ -6953,7 +8292,7 @@ var BibleData = class {
   }
   bookName(book, withChapter) {
     if (!this.plugin.settings.expandBookName) return book.abbr;
-    return withChapter && book.num === 19 ? book.chapterName || (this.italian ? "Salmo" : book.title) : book.title;
+    return withChapter && book.num === 19 ? book.chapterName || this.words.psalm || book.title : book.title;
   }
   refLabel(ref, versesText) {
     const book = this.byNum.get(ref.book);
@@ -7095,8 +8434,8 @@ var import_obsidian7 = require("obsidian");
 
 // src/scarica-jw.js
 var import_obsidian6 = require("obsidian");
-var TERMS_URL = "https://www.jw.org/it/condizioni-uso/";
-var termsUrl = () => lang() === "it" ? TERMS_URL : "https://www.jw.org/en/terms-of-use/";
+var TERMS = { it: "it/condizioni-uso", es: "es/condiciones-de-uso" };
+var termsUrl = () => `https://www.jw.org/${TERMS[lang()] || "en/terms-of-use"}/`;
 var CHUNK = 1e6;
 var mb = (n) => `${(n / 1e6).toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 var partial = (info) => !info.full && import_obsidian6.Platform.isMobile && info.size > 4e7;
@@ -7268,7 +8607,7 @@ async function unzipEntries(src, only) {
   }
   return out;
 }
-var MEPS = { I: 4, E: 0 };
+var MEPS = { I: 4, E: 0, S: 1 };
 function langOfMeps(n, base = "I") {
   const l = n == null ? base : Object.keys(MEPS).find((k) => MEPS[k] === n) || `meps${n}`;
   return l === base ? void 0 : l;
@@ -7381,7 +8720,8 @@ function jwlNoteBlock(n, extraLines) {
 // src/bibbia-epub.js
 var BIBLE_LANGS = [
   ["I", "Italiano"],
-  ["E", "English"]
+  ["E", "English"],
+  ["S", "Espa\xF1ol"]
 ];
 var EPUB_SYMBOL = "nwt";
 var ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\xA0" };
@@ -7694,8 +9034,8 @@ async function epubExtras(plugin, { symbol, issue, files }) {
   for (const [, , doc] of docs)
     for (const img of doc.querySelectorAll("img")) {
       const file = (img.getAttribute("src") || "").split("/").pop();
-      const alt = (img.getAttribute("alt") || "").trim();
-      if (file && alt && !ia.alts[file]) ia.alts[file] = alt, changed = true;
+      const alt2 = (img.getAttribute("alt") || "").trim();
+      if (file && alt2 && !ia.alts[file]) ia.alts[file] = alt2, changed = true;
     }
   if (changed) await saveJson(plugin, plugin.imageAltsPath, ia);
   if (symbol !== "mwb" || !issue) return;
@@ -7868,10 +9208,9 @@ function docMd(html, ctx) {
 ${notes.join("\n")}`;
   return { body: out, anchors: anchors2, cites: st.cites, refs: [...st.refs] };
 }
-var MONTHS_EN2 = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 function issueFromTitle(title) {
-  const m = new RegExp(`\\b(${[...MONTHS, ...MONTHS_EN2].join("|")})\\b[^\\d]*(\\d{4})`).exec(norm(title));
-  return m ? `${m[2]}${String(MONTHS.indexOf(m[1]) + 1 || MONTHS_EN2.indexOf(m[1]) + 1).padStart(2, "0")}` : "";
+  const m = new RegExp(`\\b(${MONTH_NAMES.join("|")})\\b[^\\d]*(\\d{4})`).exec(norm(title));
+  return m ? `${m[2]}${String(monthIndex(m[1]) + 1).padStart(2, "0")}` : "";
 }
 async function convertPubEpub(src, opts = {}) {
   const td = new TextDecoder();
@@ -8818,8 +10157,8 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = "", close = 
     return;
   }
   if (cited.pars.length) pars = cited.pars;
-  const all = await plugin.library.docPars(d);
-  const queue = [...pars, ...all.slice(all.indexOf(pars[pars.length - 1]) + 1).filter((p) => !pars.includes(p))];
+  const all2 = await plugin.library.docPars(d);
+  const queue = [...pars, ...all2.slice(all2.indexOf(pars[pars.length - 1]) + 1).filter((p) => !pars.includes(p))];
   const list = el.createDiv("lmp-cite-pop-list");
   const row = async (p) => {
     const b = list.createDiv({ cls: "lmp-cite-pop-par", attr: { role: "button", tabindex: "0", "aria-label": t("Apri al paragrafo {n}", { n: p }) } });
@@ -8910,29 +10249,29 @@ function zoomableImage(target) {
   return img.closest('.lmp-shell, .workspace-leaf-content[data-type^="lampada"], .lmp-hover-card, .modal') ? img : null;
 }
 function imageTexts(img) {
-  let caption = "", alt = "";
+  let caption = "", alt2 = "";
   const fig = img.closest("figure");
   if (fig) {
     caption = fig.querySelector("figcaption")?.textContent.trim() || "";
-    alt = fig.querySelector(".lmp-img-alt")?.textContent.trim() || "";
+    alt2 = fig.querySelector(".lmp-img-alt")?.textContent.trim() || "";
   } else {
     let el = (img.closest("p") || img.closest(".internal-embed") || img).nextElementSibling;
     for (let i = 0; el && i < 2; i++, el = el.nextElementSibling) {
       if (!caption && el.matches(".lmp-img-caption")) caption = el.textContent.trim();
-      else if (!alt && el.matches(".lmp-img-alt")) alt = el.textContent.trim();
+      else if (!alt2 && el.matches(".lmp-img-alt")) alt2 = el.textContent.trim();
     }
   }
   const own = (img.getAttribute("alt") || "").trim();
-  if (!alt && own && own !== caption && !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(own)) alt = own;
-  return { caption, alt };
+  if (!alt2 && own && own !== caption && !/\.(png|jpe?g|gif|webp|avif|svg)$/i.test(own)) alt2 = own;
+  return { caption, alt: alt2 };
 }
-function openImageViewer(app, src, { caption = "", alt = "" } = {}) {
+function openImageViewer(app, src, { caption = "", alt: alt2 = "" } = {}) {
   const bg = document.body.createDiv("lmp-imgview");
-  const img = bg.createEl("img", { attr: { src, alt: alt || caption, draggable: "false" } });
-  if (caption || alt) {
+  const img = bg.createEl("img", { attr: { src, alt: alt2 || caption, draggable: "false" } });
+  if (caption || alt2) {
     const texts = bg.createDiv("lmp-imgview-cap");
     if (caption) texts.createDiv({ cls: "lmp-imgview-caption", text: caption });
-    if (alt) texts.createDiv({ cls: "lmp-imgview-alt", text: alt, attr: { "data-label": t("Descrizione dell'immagine") } });
+    if (alt2) texts.createDiv({ cls: "lmp-imgview-alt", text: alt2, attr: { "data-label": t("Descrizione dell'immagine") } });
   }
   const closeBtn = bg.createEl("button", { cls: "lmp-imgview-close clickable-icon", attr: { "aria-label": t("Chiudi") } });
   (0, import_obsidian10.setIcon)(closeBtn, "x");
@@ -9266,7 +10605,7 @@ function parseGuide(md) {
 }
 function guidePars(md, cite, anchor) {
   const want = /* @__PURE__ */ new Set();
-  const m = /\bparr?\.\s*([\d,\s-]+)/.exec(cite || "");
+  const m = new RegExp(`${PAR_ABBR}\\s*([\\d,\\s-]+)`).exec(cite || "");
   for (const part of m ? m[1].split(",") : []) {
     const [a, b] = part.split("-").map((x) => parseInt(x, 10));
     for (let n = a; n <= (b || a) && want.size < 8; n++) want.add(n);
@@ -9958,10 +11297,10 @@ ${c.testo}` : c.testo;
 async function verseAiCtx(plugin, d, vs, title, focus) {
   const bible = plugin.bible;
   const at = (v) => ({ book: d.book.num, chapter: d.chapter, verse: v });
-  const all = [...d.verseLines.keys()].sort((a, b) => a - b);
-  const chosen = vs || all;
+  const all2 = [...d.verseLines.keys()].sort((a, b) => a - b);
+  const chosen = vs || all2;
   const sources = new SourceList(4e5);
-  const ids = new Map(all.map((v) => [v, sources.add(bible.refLabel(at(v)), bible.verseText(d, v), { verse: at(v) })]));
+  const ids = new Map(all2.map((v) => [v, sources.add(bible.refLabel(at(v)), bible.verseText(d, v), { verse: at(v) })]));
   const shared = sources.items.length;
   const seen = /* @__PURE__ */ new Set();
   for (const v of chosen)
@@ -10030,8 +11369,8 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known 
         draw();
       });
     }
-    for (const [letter, word, all] of e.r || []) {
-      const refs = hide ? all.filter((x) => !isDup(x)) : all;
+    for (const [letter, word, all2] of e.r || []) {
+      const refs = hide ? all2.filter((x) => !isDup(x)) : all2;
       if (!refs.length) continue;
       const r = row(letter, word);
       refs.forEach(([a, b], i) => {
@@ -10323,9 +11662,64 @@ function stemEn(w) {
   if (/([bdgmnpt])\1$/.test(w)) w = w.slice(0, -1);
   return w;
 }
+var STOP_ES = new Set(
+  `las los una uno unos unas del que con por para como mas pero sus les nos sin sobre este esta estos estas ese esa esos esas eso esto aquel aquella aquellos
+  aquellas aquello muy tambien entre cuando donde quien quienes cual cuales porque pues aunque hasta desde todo toda todos todas otro otra otros otras
+  ser son fue fueron era eran sea sean sido siendo esta estan estaba estaban estar hay han has haya hayan habia habian haber hemos tiene tienen tenia
+  tener puede pueden poder debe deben hace hacen hacer asi aun solo cada tan tanto nada algo alguien algun alguna algunos algunas nadie ningun ninguna
+  mismo misma mismos mismas nuestro nuestra nuestros nuestras usted ustedes ellos ellas ella nosotros mis tus suyo suya entonces luego mientras durante
+  segun ante bajo hacia tras etc pag pags parr parrs vea vease nota`.split(/\s+/)
+);
+var SUFFIXES_ES = [
+  "amientos",
+  "amiento",
+  "imientos",
+  "imiento",
+  "aciones",
+  "acion",
+  "iciones",
+  "icion",
+  "amente",
+  "mente",
+  "idades",
+  "idad",
+  "aron",
+  "ieron",
+  "iendo",
+  "ando",
+  "aban",
+  "aba",
+  "amos",
+  "emos",
+  "imos",
+  "ados",
+  "adas",
+  "ado",
+  "ada",
+  "idos",
+  "idas",
+  "ido",
+  "ida",
+  "osos",
+  "osas",
+  "oso",
+  "osa",
+  "ar",
+  "er",
+  "ir",
+  "an"
+];
+var SHORT_ES = /* @__PURE__ */ new Set(["fe"]);
+function stemEs(w) {
+  for (const s of SUFFIXES_ES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
+  if (w.length >= 5) w = w.replace(/s$/, "");
+  if (w.length >= 4) w = w.replace(/[aeo]$/, "");
+  return w.replace(/z$/, "c");
+}
 function stem(w, lang2 = "it") {
   if (/^\d/.test(w)) return w;
   if (lang2 === "en") return stemEn(w);
+  if (lang2 === "es") return stemEs(w);
   for (const s of SUFFIXES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
   if (w.length >= 4 && /[aeiou]$/.test(w)) {
     w = w.slice(0, -1);
@@ -10338,12 +11732,12 @@ function mdText(md) {
   return String(md || "").replace(/!\[\[[^\]]*\]\]/g, " ").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\s*\^p\d+[ \t]*$/gm, "").replace(/\\([\\`*_\[\]().!-])/g, "$1").replace(/\*\*|__/g, "");
 }
 function terms(text, lang2 = "it") {
-  const stop = lang2 === "en" ? STOP_EN : STOP;
+  const stop = lang2 === "en" ? STOP_EN : lang2 === "es" ? STOP_ES : STOP;
   const out = [];
   const s = String(text).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   for (const m of s.matchAll(/[a-z0-9]+/g)) {
     const w = m[0];
-    if (w.length < 3 || stop.has(w)) continue;
+    if (w.length < 3 && !(lang2 === "es" && SHORT_ES.has(w)) || stop.has(w)) continue;
     out.push(stem(w, lang2));
   }
   return out;
@@ -10866,7 +12260,7 @@ async function enrichWithOpenBible(plugin, maps, progress = () => {
     const l = lang().slice(0, 2) || "en";
     const country = countryFinder((await (0, import_obsidian13.requestUrl)({ url: COUNTRIES_URL })).json, l);
     for (const [n, [lat, lon, src]] of Object.entries(coords))
-      if (src === "c" && !/^(mar|mare|oceano|golfo|lago|stretto|sea|ocean|gulf|lake)\b/.test(fold(n)) && !country(lat, lon)) delete coords[n];
+      if (src === "c" && !/^(mar|mare|oceano|golfo|lago|stretto|estrecho|sea|ocean|gulf|lake)\b/.test(fold(n)) && !country(lat, lon)) delete coords[n];
     const modern = parseModern((await (0, import_obsidian13.requestUrl)({ url: MODERN_URL })).text);
     const qs = [...new Set(Object.keys(coords).map((n) => match.get(n) && match.get(n).o.modern && (modern.get(match.get(n).o.modern) || {}).q).filter(Boolean))];
     const rows = [];
@@ -12119,9 +13513,9 @@ var ScrabbView = class extends import_obsidian14.ItemView {
     return "Altro";
   }
   renderTimeline(el) {
-    const all = this.index.all();
-    const dated = all.filter((e) => e.anno != null);
-    const future = all.filter((e) => e.anno == null && /futur/i.test(String(e.data || "")));
+    const all2 = this.index.all();
+    const dated = all2.filter((e) => e.anno != null);
+    const future = all2.filter((e) => e.anno == null && /futur/i.test(String(e.data || "")));
     const hidden = new Set(this.state.hidden);
     const bar = el.createDiv("scrabb-tl-bar");
     const zoom = (f) => this.zoomTimeline(f);
@@ -12253,7 +13647,7 @@ var ScrabbView = class extends import_obsidian14.ItemView {
       }
       area.style.height = `${Math.max(1, rowsEnd.length) * ROW + 6}px`;
     }
-    const undated = all.filter((e) => e.anno == null && !future.includes(e) && ["persona", "evento", "periodo"].includes(e.tipo));
+    const undated = all2.filter((e) => e.anno == null && !future.includes(e) && ["persona", "evento", "periodo"].includes(e.tipo));
     if (undated.length) {
       const u = el.createDiv("scrabb-tl-undated");
       u.createSpan({ cls: "scrabb-muted", text: t("Senza data ({n}): ", { n: undated.length }) });
@@ -12575,7 +13969,7 @@ var ScrabbView = class extends import_obsidian14.ItemView {
       if (todo.length)
         row("scan-text", t("Leggi i nomi sulle cartine"), todo.length === 1 ? t("1 cartina da leggere, con il riconoscimento del testo del Mac: serve a trovare dove sono i luoghi.") : t("{n} cartine da leggere, con il riconoscimento del testo del Mac: serve a trovare dove sono i luoghi.", { n: todo.length }), (text) => this.readLabels(text, geoPlaces(maps).length > 0));
     }
-    const missing = geoPlaces(maps, true).filter((p) => !this.placeCard(p) && !["Monte", "Monti", "Fiume", "Mar", "Lago"].some((g) => this.placeCard({ name: `${g} ${p.name}`, aliases: [] })));
+    const missing = geoPlaces(maps, true).filter((p) => !this.placeCard(p) && !["Monte", "Monti", "Montes", "Fiume", "R\xEDo", "Mar", "Lago"].some((g) => this.placeCard({ name: `${g} ${p.name}`, aliases: [] })));
     if (missing.length)
       row("file-plus", t("Crea le schede dei luoghi"), missing.length === 1 ? t("1 luogo delle cartine non ha ancora una scheda.") : t("{n} luoghi delle cartine non hanno ancora una scheda.", { n: missing.length }), () => new PlaceCardsModal(this, missing).open());
   }
@@ -13696,7 +15090,7 @@ var ownBlock = (b) => {
 };
 var blockText = (b) => (ownBlock(b).innerText || ownBlock(b).textContent).replace(/\s+/g, " ").trim();
 var isQuestionBlock = (b) => /^\d+(\s*[-–,]\s*\d+)*\.\s/.test(blockText(b));
-var isLabelBlock = (b) => /^(la tua risposta|le tue risposte|your answers?)$/i.test(blockText(b));
+var isLabelBlock = (b) => ANSWER_RE.test(blockText(b));
 function foldSections(content, onToggle) {
   content.addClass("lmp-rsg");
   let see = false;
@@ -13728,8 +15122,8 @@ function foldSections(content, onToggle) {
       box.appendChild(el);
     } else box = null;
   }
-  const all = content.querySelectorAll(":scope > .lmp-fold");
-  if (all.length === 1) all[0].open = true;
+  const all2 = content.querySelectorAll(":scope > .lmp-fold");
+  if (all2.length === 1) all2[0].open = true;
 }
 function markBoxes(content, label) {
   const kids = [...content.children];
@@ -13816,7 +15210,7 @@ var LibraryView = class extends import_obsidian16.ItemView {
   }
   getDisplayText() {
     const s = this.state;
-    const pub = s.sym && this.lib.bySym.get(s.sym);
+    const pub = s.sym && this.lib.pubOf(s.sym, s.issue);
     if (s.mode === "doc" && s.doc) return this.lib.byDocId.get(s.doc)?.title || t("Biblioteca");
     if (s.mode === "week") return t("Adunanze della settimana");
     if (s.mode === "ext") return s.title || t("Biblioteca");
@@ -13932,7 +15326,7 @@ var LibraryView = class extends import_obsidian16.ItemView {
   updatePubRef() {
     const d = this.state.mode === "doc" && this.lib.byDocId.get(this.state.doc);
     if (!d) return this.pubRefEl.setText("");
-    const base = pubRef(d.pub.symbol, d.issue, pubLang(this.plugin.settings) === "E");
+    const base = pubRef(d.pub.symbol, d.issue, sheet(contentLang(this.plugin.settings)).dates);
     const el = d.pages && this.docWrap && this.pager.anchorEl();
     const page = el ? pageAt(d.pages, +el.dataset.pid, [...this.docWrap.querySelectorAll("[data-pid]")].map((b) => +b.dataset.pid)) : null;
     this.pubRefEl.setText(base && page != null ? `${base} ${t("pag.")} ${page}` : base);
@@ -14290,13 +15684,41 @@ var LibraryView = class extends import_obsidian16.ItemView {
     for (const y of list) fold4(y.year, y.year || t("Altro"), y.have, y.groups);
     for (const g of others) fold4(g.title, g.title, [], [g]);
   }
-  /** Quello che non c'è ancora nella biblioteca: scaricarlo, o solo aprirlo sul sito. */
-  offerRemote(el, x, download) {
+  /** Quello che non c'è ancora nella biblioteca: scaricarlo, leggerlo senza salvarlo (hook readPub) o aprirlo sul sito. */
+  offerRemote(el, x, download, category = "") {
     const menu = new import_obsidian16.Menu();
+    if (category !== "bibbie" && this.plugin.has("readPub")) menu.addItem((i) => i.setTitle(t("Leggi senza scaricare")).setIcon("book-open").onClick(() => this.getRemote(el, x, true)));
     menu.addItem((i) => i.setTitle(t("Scarica")).setIcon("download").onClick(download));
     menu.addItem((i) => i.setTitle(t("Apri su jw.org")).setIcon("external-link").onClick(() => window.open(jwPubUrl(this.plugin.settings, x.symbol, x.issue))));
     const r = el.getBoundingClientRect();
     menu.showAtPosition({ x: r.left, y: r.bottom });
+  }
+  /** Scarica (o, con read, apre senza salvare) una pubblicazione o un numero del catalogo e va alla sua pagina. */
+  async getRemote(el, x, read = false) {
+    if (el.hasClass("is-busy")) return;
+    el.addClass("is-busy");
+    const n = new import_obsidian16.Notice(t("Cerco\u2026"), 0);
+    const from = this.renderToken;
+    try {
+      const say = (m) => n.setMessage(m);
+      let to = null;
+      if (read) to = await this.plugin.readPub(x.symbol, x.issue || "", say);
+      else if (await this.plugin.downloadPub(x.symbol, x.issue || "", say)) {
+        this.lib.closeTemp();
+        await this.lib.ensureLoaded();
+        const p = this.lib.pubs.find((q2) => q2.symbol.toLowerCase() === x.symbol.toLowerCase());
+        const iss = p && x.issue && (p.issues || []).find((i) => String(i.key).startsWith(x.issue) || x.issue.startsWith(String(i.key)));
+        to = p ? iss ? { mode: "issue", sym: p.symbol, issue: iss.key } : { mode: "pub", sym: p.symbol } : { mode: "home" };
+      }
+      if (!to) throw new Error(t("\xAB{sym}\xBB non c\u2019\xE8: controlla il simbolo, o il numero non \xE8 ancora uscito.", { sym: x.title }));
+      if (!read || from === this.renderToken) this.navigate(to);
+      else new import_obsidian16.Notice(t("\xAB{sym}\xBB \xE8 pronta da leggere.", { sym: x.title }));
+    } catch (e) {
+      if (!(e && e.cancelled)) new import_obsidian16.Notice(e.message || String(e));
+    } finally {
+      n.hide();
+      el.removeClass("is-busy");
+    }
   }
   askRemove(p, issue) {
     new RemovePubModal(this.app, issue ? `${p.title} \xB7 ${issueLabel(issue)}` : p.title, async () => {
@@ -14313,24 +15735,7 @@ var LibraryView = class extends import_obsidian16.ItemView {
     (0, import_obsidian16.setIcon)(art.createDiv("lmp-lib-latest-get"), "download");
     tile.createDiv({ cls: "lmp-lib-tile-title", text: x.title });
     tile.createDiv({ cls: "lmp-lib-tile-meta", text: x.meta ? `${t("Da scaricare")} \xB7 ${x.meta}` : t("Da scaricare") });
-    const go = async () => {
-      if (tile.hasClass("is-busy")) return;
-      tile.addClass("is-busy");
-      const n = new import_obsidian16.Notice(t("Cerco\u2026"), 0);
-      try {
-        const r = await this.plugin.downloadPub(x.symbol, x.issue || "", (m) => n.setMessage(m));
-        if (!r) throw new Error(t("\xAB{sym}\xBB non c\u2019\xE8: controlla il simbolo, o il numero non \xE8 ancora uscito.", { sym: x.title }));
-        const p = this.lib.pubs.find((q2) => q2.symbol.toLowerCase() === x.symbol.toLowerCase());
-        const iss = p && x.issue && (p.issues || []).find((i) => String(i.key).startsWith(x.issue) || x.issue.startsWith(String(i.key)));
-        if (p) this.navigate(iss ? { mode: "issue", sym: p.symbol, issue: iss.key } : { mode: "pub", sym: p.symbol });
-      } catch (e) {
-        if (!(e && e.cancelled)) new import_obsidian16.Notice(e.message || String(e));
-      } finally {
-        n.hide();
-        tile.removeClass("is-busy");
-      }
-    };
-    const choose = () => this.offerRemote(tile, x, go);
+    const choose = () => this.offerRemote(tile, x, () => this.getRemote(tile, x), category);
     tile.addEventListener("click", choose);
     tile.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), choose()));
   }
@@ -14604,18 +16009,25 @@ var LibraryView = class extends import_obsidian16.ItemView {
   /* ---------------- pubblicazione ---------------- */
   pubHeader(wrap, p, docs, subtitle, issue = "") {
     const head = wrap.createDiv({ cls: `lmp-lib-head cat-lib-${p.category}` });
-    const cover = this.lib.coverOf(docs) || this.lib.symCovers.get(p.symbol);
+    const cover = p.cover || this.lib.coverOf(docs) || this.lib.symCovers.get(p.symbol);
     const art = head.createDiv("lmp-lib-cover lmp-lib-cover-big");
     if (cover) art.createEl("img", { attr: { src: fileSrc(this.app, cover), alt: "" } });
     else this.fakeCover(art, p);
     const txt = head.createDiv();
     txt.createEl("h2", { text: p.title });
     txt.createDiv({ cls: "lmp-lib-head-meta", text: subtitle });
+    if (p.temp) return this.tempSource(txt.createDiv("lmp-lib-head-src"), p, issue);
     if (!(p.issues && !issue) && this.plugin.has("pubSource")) this.pubSource(txt.createDiv("lmp-lib-head-src"), p, issue, docs);
     pubLangButton(this.plugin, head, (evt) => this.pubLangMenu(evt, p, issue));
     const del = head.createEl("button", { cls: "clickable-icon lmp-lib-del", attr: { "aria-label": issue ? t("Togli questo numero") : t("Togli la pubblicazione") } });
     (0, import_obsidian16.setIcon)(del, "trash-2");
     del.addEventListener("click", () => this.askRemove(p, issue));
+  }
+  /** Pubblicazione aperta senza salvarla: lo dice, e si può scaricare davvero. */
+  tempSource(el, p, issue) {
+    el.createSpan({ text: t("Solo lettura: non \xE8 salvata, chiudendo Obsidian sparisce.") });
+    const b = el.createEl("button", { cls: "mod-cta", text: t("Scarica") });
+    b.addEventListener("click", () => this.getRemote(b, { symbol: p.symbol, issue, title: p.title }));
   }
   /** Lingue (codici) in cui c'è questa pubblicazione, oltre a quella attuale. */
   async pubLangsOf(p) {
@@ -14647,7 +16059,7 @@ var LibraryView = class extends import_obsidian16.ItemView {
   async langItems(menu) {
     const st = this.state;
     const d = st.mode === "doc" ? this.lib.byDocId.get(st.doc) : null;
-    const p = d ? d.pub : st.sym ? this.lib.bySym.get(st.sym) : null;
+    const p = d ? d.pub : st.sym ? this.lib.pubOf(st.sym, st.issue) : null;
     if (!p) return pubLangItems(this.plugin, menu);
     await this.pubLangItemsOf(menu, p, d ? d.issue !== "altro" ? d.issue : "" : st.issue || "", d);
     const have = d ? await this.pubLangsOf(p) : [];
@@ -14764,9 +16176,9 @@ var LibraryView = class extends import_obsidian16.ItemView {
     tile.addEventListener("click", () => this.navigate({ mode: "issue", sym: p.symbol, issue: iss.key }));
   }
   renderPub() {
-    const p = this.lib.bySym.get(this.state.sym);
+    const p = this.lib.pubOf(this.state.sym, this.state.issue);
     if (!p) return this.renderHome();
-    const cat = p.issues && this.lib.categories().find((c) => c.pubs.includes(p));
+    const cat = p.issues && !p.temp && this.lib.categories().find((c) => c.pubs.includes(p));
     if (cat && cat.pubs.every((x) => x.issues)) {
       this.state = { mode: "cat", cat: cat.id };
       return this.renderCat();
@@ -14830,7 +16242,7 @@ var LibraryView = class extends import_obsidian16.ItemView {
     for (const d of docs) if (left.has(d.id)) this.docRow(list = list || wrap.createDiv("lmp-lib-doclist"), d);
   }
   renderIssue() {
-    const p = this.lib.bySym.get(this.state.sym);
+    const p = this.lib.pubOf(this.state.sym, this.state.issue);
     const iss = p && p.issues && p.issues.find((i) => i.key === this.state.issue);
     if (!iss) return this.renderPub();
     const wrap = this.mainEl.createDiv("lmp-lib-page");
@@ -15058,12 +16470,12 @@ var LibraryView = class extends import_obsidian16.ItemView {
     const alts = await this.plugin.imageAlts(d, files, fileMeta(this.app, file)?.frontmatter?.source);
     if (token !== this.renderToken) return;
     for (const [i, { e, block, cap }] of figs.entries()) {
-      const alt = alts[files[i]];
-      if (!alt || cap && norm(cap.textContent) === norm(alt)) continue;
-      e.setAttribute("alt", alt);
+      const alt2 = alts[files[i]];
+      if (!alt2 || cap && norm(cap.textContent) === norm(alt2)) continue;
+      e.setAttribute("alt", alt2);
       const img = e.querySelector("img");
-      if (img) img.setAttribute("alt", alt);
-      (cap || block).after(createDiv({ cls: "lmp-img-alt", text: alt, attr: { "data-label": t("Descrizione dell'immagine") } }));
+      if (img) img.setAttribute("alt", alt2);
+      (cap || block).after(createDiv({ cls: "lmp-img-alt", text: alt2, attr: { "data-label": t("Descrizione dell'immagine") } }));
     }
   }
   /**
@@ -15114,7 +16526,7 @@ var LibraryView = class extends import_obsidian16.ItemView {
   }
   /** Campi "La tua risposta" come in JW Library: la risposta del backup o quella scritta qui, modificabile. */
   async renderAnswerFields(d, wrap, token) {
-    const labels = [...wrap.querySelectorAll("[data-pid]")].filter((b) => /^(la tua risposta|le tue risposte|your answers?)$/i.test(b.textContent.trim()));
+    const labels = [...wrap.querySelectorAll("[data-pid]")].filter((b) => ANSWER_RE.test(b.textContent.trim()));
     if (!labels.length) return;
     const [fields, base] = await Promise.all([this.plugin.docAnswerFields(d), this.plugin.baseAnswers()]);
     if (token !== this.renderToken || !fields) return;
@@ -19462,7 +20874,7 @@ var LibrarySearch = class {
   async docs() {
     const lib = this.plugin.library;
     await lib.ensureLoaded();
-    return lib.pubs.filter((p) => !/^dx/.test(p.symbol)).flatMap((p) => p.docs.filter((d) => d.file && d.title !== "Indice"));
+    return lib.pubs.filter((p) => !/^dx/.test(p.symbol)).flatMap((p) => p.docs.filter((d) => d.file && !CONTENTS_TITLES.has(d.title)));
   }
   /** Cartelle di note in cui cercare anche (Impostazioni → Intelligenza artificiale), una per riga. */
   folders() {
@@ -20803,10 +22215,10 @@ async function zipFiles(files) {
   end.setUint16(10, files.length, true);
   end.setUint32(12, cdSize, true);
   end.setUint32(16, offset, true);
-  const all = [...chunks, ...central, new Uint8Array(end.buffer)];
-  const out = new Uint8Array(all.reduce((n, c) => n + c.length, 0));
+  const all2 = [...chunks, ...central, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all2.reduce((n, c) => n + c.length, 0));
   let p = 0;
-  for (const c of all) {
+  for (const c of all2) {
     out.set(c, p);
     p += c.length;
   }
@@ -21400,20 +22812,20 @@ function newsBetween(md, from, to) {
     return !to || cmpVersion(m[1], to) === 0;
   }).join("").trim();
 }
-function olderNews(all, shown) {
+function olderNews(all2, shown) {
   const vers = [...String(shown).matchAll(/^## (\d+(?:\.\d+)*)/gm)].map((m) => m[1]);
-  if (!all || !vers.length) return "";
+  if (!all2 || !vers.length) return "";
   const oldest = vers.reduce((a, b) => cmpVersion(a, b) < 0 ? a : b);
-  return all.split(/^(?=## )/m).filter((s) => {
+  return all2.split(/^(?=## )/m).filter((s) => {
     const m = /^## (\d+(?:\.\d+)*)/.exec(s);
     return m && cmpVersion(m[1], oldest) < 0;
   }).join("").trim();
 }
 var NewsModal = class extends import_obsidian26.Modal {
   /** all: il CHANGELOG intero, per mostrare a richiesta le versioni prima di quelle in md. */
-  constructor(app, title, md, all = "") {
+  constructor(app, title, md, all2 = "") {
     super(app);
-    this.parts = [{ title, md, all }];
+    this.parts = [{ title, md, all: all2 }];
   }
   onOpen() {
     this.contentEl.addClass("lmp-news");
@@ -21430,11 +22842,11 @@ var NewsModal = class extends import_obsidian26.Modal {
     const many = this.parts.length > 1;
     this.titleEl.setText(many ? t("Novit\xE0") : this.parts[0].title);
     this.contentEl.empty();
-    for (const { title, md, all } of this.parts) {
+    for (const { title, md, all: all2 } of this.parts) {
       const box = this.contentEl.createDiv("lmp-news-part");
       if (many) box.createEl("h1", { text: title });
       import_obsidian26.MarkdownRenderer.render(this.app, md, box.createDiv(), "", this.comp);
-      const older = olderNews(all, md);
+      const older = olderNews(all2, md);
       if (!older) continue;
       const more = box.createEl("button", { cls: "lmp-news-more", text: t("Vedi gli aggiornamenti precedenti") });
       more.addEventListener("click", () => {
@@ -22150,13 +23562,14 @@ var LampadaPlugin = class extends import_obsidian27.Plugin {
   async docAnswerFields(d) {
     const known = await this.readJson(this.answerFieldsPath);
     if (known && known.docs && known.docs[d.id]) return known.docs[d.id];
+    if (d.pub?.temp) return null;
     return this.ask("answerFields", d);
   }
   /** Testi alternativi delle immagini del documento: { file: testo }. Se ne manca qualcuno, li chiede ai fornitori. */
   async imageAlts(d, files, url) {
     const data = await this.readJson(this.imageAltsPath);
     const alts = data && data.alts || {};
-    if (!files || files.every((f) => alts[f])) return alts;
+    if (!files || d.pub?.temp || files.every((f) => alts[f])) return alts;
     try {
       return await this.ask("imageAlts", d, files, url) || alts;
     } catch (e) {
@@ -22609,9 +24022,9 @@ Fonte: ${source}`;
   }
   /** Formato preferito (Impostazioni → Dati e backup). Non scelto: quello dell'estensione, se c'è (più completo dell'EPUB). */
   downloadFormat() {
-    const all = this.downloadFormats();
+    const all2 = this.downloadFormats();
     const f = this.settings.downloadFormat;
-    return all.some((x) => x.id === f) ? f : (all[1] || all[0]).id;
+    return all2.some((x) => x.id === f) ? f : (all2[1] || all2[0]).id;
   }
   /**
    * Scarica una pubblicazione o un numero: prima nel formato preferito, poi negli altri (EPUB da jw.org con la conferma,
@@ -22627,6 +24040,16 @@ Fonte: ${source}`;
       return r;
     }
     return null;
+  }
+  /** Apre una pubblicazione o un numero senza salvarlo nel vault (hook readPub): stato della Biblioteca da aprire, null = non c'è. */
+  async readPub(symbol, issue = "", progress = () => {
+  }) {
+    const open = this.library.temp;
+    const same = open && open.symbol.toLowerCase() === symbol.toLowerCase() && (open.issues ? issue && open.issues[0].key.startsWith(issue) : !issue);
+    const r = !same && await this.ask("readPub", { symbol, issue }, progress);
+    if (!same && !r) return null;
+    const p = same ? open : await this.library.openTemp(r);
+    return p.issues ? { mode: "issue", sym: p.symbol, issue: p.issues[0].key } : { mode: "pub", sym: p.symbol };
   }
   /**
    * Nuovi numeri una volta al giorno (solo l'elenco, niente download): ui.newIssues = { day, list: [{ symbol, issue,
@@ -23035,8 +24458,8 @@ Fonte: ${source}`;
     const strip = (title, items, kind) => {
       const head = el.createDiv("lmp-strip-head");
       head.createEl("h4", { cls: "lmp-section-title", text: title });
-      const all = head.createEl("button", { cls: "lmp-strip-all", text: t("Tutti") });
-      all.addEventListener("click", () => new PlacesModal(this, null, kind).open());
+      const all2 = head.createEl("button", { cls: "lmp-strip-all", text: t("Tutti") });
+      all2.addEventListener("click", () => new PlacesModal(this, null, kind).open());
       const row = el.createDiv("lmp-strip");
       for (const [, x] of items) {
         const chip = row.createEl("button", { cls: "lmp-chip", attr: { "aria-label": `${x.title} \xB7 ${x.sub}` } });

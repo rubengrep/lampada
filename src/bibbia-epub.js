@@ -14,6 +14,7 @@ import { verseCode } from './testo.js';
 const BIBLE_LANGS = [
   ['I', 'Italiano'],
   ['E', 'English'],
+  ['S', 'Español'],
 ];
 // Simbolo della Bibbia con l'EPUB (quella per lo studio non ce l'ha).
 const EPUB_SYMBOL = 'nwt';

@@ -1,6 +1,7 @@
 import { t } from './lingua.js';
 import { dataDir } from './costanti.js';
 import { folderFiles } from './file.js';
+import { mapWords } from './lingue-contenuti.js';
 
 /*
  * Cartine della biblioteca, per la scheda «Cartine» di SCRABB. Tre fonti, unite per luogo:
@@ -18,12 +19,13 @@ import { folderFiles } from './file.js';
 const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 // Nell'indice il nome comune va dopo la virgola: «Carmelo, M.» → «Monte Carmelo», «Rosso, Mar» → «Mar Rosso».
-// ponytail: solo le abbreviazioni dell'indice italiano; nelle altre lingue il nome resta com'è scritto.
+// ponytail: solo le abbreviazioni dell'indice italiano e di quello spagnolo; nelle altre lingue il nome resta com'è scritto.
 const EXPAND = {
   'M.': 'Monte', 'Mt.': 'Monte', 'M. dell’': 'Monte dell’', 'M. degli': 'Monte degli', 'Mti di': 'Monti di', 'Mti del': 'Monti del',
   'V. del t.': 'Valle del torrente', 'V. del t. di': 'Valle del torrente di', 'V. del t. d’': 'Valle del torrente d’', fiume: 'Fiume',
+  'Mte.': 'Monte', 'Mte. de los': 'Monte de los', 'Mtes.': 'Montes', 'Mts.': 'Montes', 'Mts. de': 'Montes de', 'Mts. del': 'Montes del',
 };
-const GENERIC = /^(Monte|Monti|Monti della|Lago|Lago di|Mar|Mare di|Mar di|Golfo|Golfo di|Pianura di|Pianure di|Bassopiano di|Deserto|Deserto di|Deserto della|Deserto del|Regno di|Piscina di|Valle di|Valle del|Isola di|Giardino di|Pozzo di|Caverna di|Città di|Città del|Mercato)$/;
+const GENERIC = /^(Monte|Monti|Monti della|Lago|Lago di|Mar|Mare di|Mar di|Golfo|Golfo di|Pianura di|Pianure di|Bassopiano di|Deserto|Deserto di|Deserto della|Deserto del|Regno di|Piscina di|Valle di|Valle del|Isola di|Giardino di|Pozzo di|Caverna di|Città di|Città del|Mercato|Golfo de|Isla|Isla de|Llanuras? de|Llanura baja de|Desierto de|Reino de|Estanque de|Valle de|Pozo de|Cueva de|Ciudad de|Fuente de|Casa de|Mar de)$/;
 
 /** Righe dell'indice: «Afec (Efraim): [[it_…|1:737]], [[it_…]]» → [{ raw, files }]. */
 function parseMapIndex(md) {
@@ -87,7 +89,7 @@ function placeEntries(rows) {
 /** Le cartine di un articolo: ![[immagine]] seguita dalla didascalia «CARTINA: titolo». */
 function mapImages(md) {
   const lines = String(md).split('\n');
-  const head = fold(t('CARTINA:'));
+  const heads = mapWords('caption').map(fold);
   const out = [];
   lines.forEach((l, i) => {
     const img = /^!\[\[([^\]|]+\.(?:jpe?g|png|webp|gif))/i.exec(l.trim());
@@ -95,7 +97,8 @@ function mapImages(md) {
     for (const c of lines.slice(i + 1, i + 4)) {
       const plain = c.replace(/\*\*/g, '').replace(/\s*\^p\d+\s*$/, '').trim();
       if (!plain) continue;
-      if (fold(plain).startsWith(head)) out.push({ img: img[1].trim(), title: plain.slice(head.length).trim() });
+      const head = heads.find((h) => fold(plain).startsWith(h));
+      if (head) out.push({ img: img[1].trim(), title: plain.slice(head.length).trim() });
       break;
     }
   });
@@ -127,8 +130,8 @@ function listNames(raw) {
 /** L'elenco «Luoghi indicati sulla cartina» di un documento: un nome (con gli altri nomi) per riga. */
 function placeList(md) {
   const lines = String(md).split('\n');
-  const head = fold(t('Luoghi indicati sulla cartina'));
-  const at = lines.findIndex((l) => fold(l.replace(/[-*#_\s]+/g, ' ')).replace(/\s*\^p\d+$/, '').trim() === head);
+  const heads = mapWords('places').map(fold);
+  const at = lines.findIndex((l) => heads.includes(fold(l.replace(/[-*#_\s]+/g, ' ')).replace(/\s*\^p\d+$/, '').trim()));
   if (at < 0) return [];
   const out = [];
   for (const l of lines.slice(at + 1)) {
@@ -382,10 +385,10 @@ async function loadMaps(plugin) {
   };
 
   // 1. Perspicacia: «Indice delle cartine» → articoli con la cartina.
-  const want = fold(t('Indice delle cartine'));
+  const want = mapWords('index').map(fold);
   for (const pub of lib.pubs)
     for (const d of pub.docs) {
-      if (fold(d.title) !== want) continue;
+      if (!want.includes(fold(d.title))) continue;
       const places = placeEntries(parseMapIndex(await read(d)));
       const seen = new Map();
       for (const file of new Set(places.flatMap((p) => p.files))) {
@@ -407,10 +410,10 @@ async function loadMaps(plugin) {
     }
 
   // 2. Atlante: «Indice dei nomi» con pagina e quadrato della griglia.
-  const wantNames = fold(t('Indice dei nomi'));
+  const wantNames = mapWords('names').map(fold);
   for (const pub of lib.pubs)
     for (const d of pub.docs) {
-      if (fold(d.title) !== wantNames) continue;
+      if (!wantNames.includes(fold(d.title))) continue;
       const entries = parseNameIndex(await read(d));
       const pageDocs = new Map();
       // Il primo documento è il frontespizio: la sua immagine a tutta pagina (la copertina) non è una cartina da elencare.
@@ -648,7 +651,7 @@ async function readMapLabels(plugin, progress = () => {}) {
  * nome). Togliendo «Monte», «Valle di»… solo se il resto non è a sua volta un luogo: «Mar Nero» non è Nerone.
  * ponytail: parole italiane; nelle altre lingue trova solo i titoli uguali al nome.
  */
-const GEN_HEAD = /^(Monte|Monti|Mar|Mare|Lago|Fiume|Valle|Golfo|Giardino|Pianura|Pianure|Bassopiano|Deserto|Regno|Piscina|Isola|Pozzo|Caverna|Città|Mercato)\b/;
+const GEN_HEAD = /^(Monte|Monti|Mar|Mare|Lago|Fiume|Valle|Golfo|Giardino|Pianura|Pianure|Bassopiano|Deserto|Regno|Piscina|Isola|Pozzo|Caverna|Città|Mercato|Montes|Río|Isla|Llanuras?|Desierto|Reino|Estanque|Pozo|Cueva|Ciudad|Fuente)\b/;
 function perspicaciaFinder(docs, places) {
   const exact = new Map();
   const head = new Map();
