@@ -1,5 +1,15 @@
 # Novità
 
+## 0.31.1 — 2026-12-27
+
+### Miglioramenti
+- Ebraico: titoli, numeri e barra in alto sono nell’ordine giusto.
+
+### Correzioni
+- Inglese: la ricerca, lo studio della parola e i luoghi del capitolo trovano anche i nomi scritti con i segni di pronuncia, come «Sa·mar′i·a». Per trovarli anche in Chiedi, ricrea l’indice.
+- Ebraico: i riferimenti biblici sono cliccabili e la ricerca funziona anche sul testo con le vocali. Riscarica le pubblicazioni in ebraico che hai già.
+- Ricerca: il tipo delle schede SCRABB è nella lingua dell’interfaccia.
+
 ## 0.31.0 — 2026-12-27
 
 ### Novità

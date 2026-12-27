@@ -237,7 +237,7 @@ No. En tus notas las referencias se vuelven enlaces solo en la pantalla. El text
 <summary><b>¿Cómo lo uso en el ordenador y en el teléfono?</b></summary>
 <br>
 
-Lampada lo guarda todo en el vault, así que sirve cualquier sincronización: Obsidian Sync, iCloud Drive o Syncthing.
+Lampada lo guarda todo en el vault, así que viaja con iCloud Drive o Syncthing. Obsidian Sync lleva tus notas y, con *Sync all other types* activado, tus resaltados; pero omite las carpetas ocultas, así que la Biblia y las publicaciones hay que descargarlas en cada dispositivo. En cada dispositivo, la primera vez, activa los plugins de la comunidad.
 </details>
 
 ## Cómo funcionan la búsqueda y Preguntar
@@ -255,7 +255,7 @@ flowchart LR
 ```
 
 - **La unidad es el párrafo.** Cada publicación se divide en sus propios párrafos numerados, así que una fuente es siempre un punto exacto que puedes abrir, no un fragmento suelto.
-- **El índice es local.** Es un simple índice de palabras, guardado en el vault y dividido en archivos pequeños: una búsqueda lee solo los que necesita, también en el teléfono. Llega a tus otros dispositivos con la sincronización.
+- **El índice es local.** Es un simple índice de palabras, guardado en el vault y dividido en archivos pequeños: una búsqueda lee solo los que necesita, también en el teléfono. Llega a tus otros dispositivos con iCloud Drive o Syncthing.
 - **El orden de los resultados es BM25**, la fórmula clásica de los buscadores: las palabras raras cuentan más, y los párrafos largos no ganan solo por ser largos. Se quitan las terminaciones (*perdonar, perdonado, perdonando*), con reglas para cada idioma de la interfaz. De un mismo documento salen como máximo dos párrafos, para que los resultados no sean todos de un solo artículo.
 - **Sin embeddings.** La búsqueda va por palabras, no por significado. En Preguntar lo compensa el modelo, que vuelve a buscar con sinónimos y otras formas.
 - **El modelo tiene dos herramientas**: *buscar* (palabras y, si hace falta, una sola publicación o solo tus apuntes) y *versículo* (el texto con sus notas y enlaces). Puede usarlas en varias rondas; después tiene que responder.

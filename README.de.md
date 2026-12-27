@@ -237,7 +237,7 @@ Nein. In deinen Notizen werden Bibelstellen nur auf dem Bildschirm anklickbar. D
 <summary><b>Wie nutze ich es am Computer und auf dem Smartphone?</b></summary>
 <br>
 
-Lampada speichert alles im Vault, daher passt jede Synchronisierung: Obsidian Sync, iCloud Drive oder Syncthing.
+Lampada speichert alles im Vault, daher wandert alles mit iCloud Drive oder Syncthing mit. Obsidian Sync überträgt deine Notizen und, wenn *Sync all other types* eingeschaltet ist, deine Markierungen; versteckte Ordner lässt es aber aus, deshalb müssen die Bibel und die Publikationen auf jedem Gerät heruntergeladen werden. Schalte auf jedem Gerät beim ersten Mal die Community-Plugins ein.
 </details>
 
 ## So funktionieren die Suche und Fragen
@@ -255,7 +255,7 @@ flowchart LR
 ```
 
 - **Die Einheit ist der Absatz.** Jede Publikation wird in ihre eigenen nummerierten Absätze geteilt. Eine Quelle ist also immer eine genaue Stelle, die du öffnen kannst, kein loses Bruchstück.
-- **Der Index ist lokal.** Er ist ein einfacher Wortindex, im Vault gespeichert und in kleine Dateien geteilt: Eine Suche liest nur die, die sie braucht, auch auf dem Smartphone. Auf deine anderen Geräte kommt er durch die Synchronisierung.
+- **Der Index ist lokal.** Er ist ein einfacher Wortindex, im Vault gespeichert und in kleine Dateien geteilt: Eine Suche liest nur die, die sie braucht, auch auf dem Smartphone. Auf deine anderen Geräte kommt er mit iCloud Drive oder Syncthing.
 - **Die Reihenfolge bestimmt BM25**, die klassische Formel der Suchmaschinen: Seltene Wörter zählen mehr, und lange Absätze gewinnen nicht nur, weil sie lang sind. Endungen werden entfernt (*vergeben, vergebe, vergebend*), mit Regeln für jede Sprache der Oberfläche. Aus demselben Dokument kommen höchstens zwei Absätze, damit die Ergebnisse nicht alle aus einem Artikel stammen.
 - **Keine Embeddings.** Die Suche geht nach Wörtern, nicht nach Bedeutung. In Fragen gleicht das Modell das aus, indem es mit Synonymen und anderen Formen noch einmal sucht.
 - **Das Modell hat zwei Werkzeuge**: *suchen* (Wörter und bei Bedarf eine einzelne Publikation oder nur deine Notizen) und *Vers* (der Text mit seinen Notizen und Links). Es kann sie in mehreren Runden nutzen, dann muss es antworten.

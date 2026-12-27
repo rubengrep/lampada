@@ -237,7 +237,7 @@ No. Nelle tue note i riferimenti diventano cliccabili solo a video. Il testo cam
 <summary><b>Come passo dal computer al telefono?</b></summary>
 <br>
 
-Lampada salva tutto nel vault, quindi va bene qualsiasi sincronizzazione: Obsidian Sync, iCloud Drive o Syncthing. Vedi [Sincronizzare telefono e computer](docs/guida.md#sincronizzare-telefono-e-computer).
+Lampada salva tutto nel vault, quindi viaggia con iCloud Drive o Syncthing. Obsidian Sync porta le tue note e, con *Sync all other types* acceso, le evidenziazioni; salta però le cartelle nascoste, quindi la Bibbia e le pubblicazioni vanno scaricate su ogni dispositivo. Su ogni dispositivo, la prima volta, attiva i plugin della community. Vedi [Sincronizzare telefono e computer](docs/guida.md#sincronizzare-telefono-e-computer).
 </details>
 
 ## Come funzionano la ricerca e Chiedi
@@ -255,7 +255,7 @@ flowchart LR
 ```
 
 - **L'unità è il paragrafo.** Ogni pubblicazione è divisa nei suoi paragrafi numerati: una fonte è sempre un punto preciso che puoi aprire, non un frammento qualsiasi.
-- **L'indice è locale.** È un semplice indice delle parole, salvato nel vault e diviso in piccoli file: una ricerca legge solo quelli che servono, anche sul telefono. Arriva agli altri dispositivi con la sincronizzazione.
+- **L'indice è locale.** È un semplice indice delle parole, salvato nel vault e diviso in piccoli file: una ricerca legge solo quelli che servono, anche sul telefono. Arriva agli altri dispositivi con iCloud Drive o Syncthing.
 - **L'ordine dei risultati è BM25**, la formula classica dei motori di ricerca: le parole rare contano di più, e i paragrafi lunghi non vincono solo perché sono lunghi. Le desinenze vengono tolte (*perdonare, perdonato, perdonando*), con regole per ogni lingua dell'interfaccia. Dallo stesso documento arrivano al massimo due paragrafi, così i risultati non sono tutti di un solo articolo.
 - **Niente embedding.** La ricerca va per parole, non per significato. In Chiedi rimedia il modello, che cerca di nuovo con sinonimi e altre forme.
 - **Il modello ha due strumenti**: *cerca* (parole e, se serve, una sola pubblicazione o solo i tuoi appunti) e *versetto* (il testo con le note e i collegamenti). Può usarli in più passaggi, poi deve rispondere.

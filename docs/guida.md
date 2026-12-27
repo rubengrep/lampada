@@ -105,7 +105,36 @@ Lampada non dipende da altri plugin: BRAT serve solo per installarlo e aggiornar
 
 ### Sincronizzare telefono e computer
 
-Lampada salva tutto nel vault, quindi funziona con qualsiasi sistema di sincronizzazione di Obsidian: Obsidian Sync, iCloud Drive o Syncthing. Le impostazioni di lettura (carattere, tema, pagine) restano diverse per ogni dispositivo.
+Lampada salva tutto nel vault. Usa un solo sistema di sincronizzazione per lo stesso vault, non due insieme.
+
+| | iCloud Drive o Syncthing | Obsidian Sync |
+|---|---|---|
+| Note | sì | sì |
+| Evidenziazioni, segnalibri e risposte | sì | solo con *Sync all other types* acceso |
+| Lampada e le sue impostazioni | sì | solo con le due voci sui plugin della community accese |
+| Bibbia e pubblicazioni | sì | no: vanno scaricate su ogni dispositivo |
+
+**Con iCloud Drive (iPhone, iPad e Mac)**
+
+1. Il vault deve stare in *iCloud Drive → Obsidian*, la cartella con l'icona dell'app. Su iPhone e iPad, quando lo crei, accendi *Store in iCloud*; sul Mac crealo dentro quella cartella.
+2. Sull'altro dispositivo **apri il vault che c'è già**: non crearne uno nuovo con lo stesso nome, sarebbe vuoto.
+3. La prima volta aspetta che iCloud abbia scaricato tutto: Obsidian non legge i file rimasti solo online. Sul Mac con macOS 15 o successivo fai clic destro sulla cartella Obsidian e scegli *Mantieni scaricato* (*Keep Downloaded*).
+4. In *Impostazioni → Plugin della community* attiva i plugin e controlla che Lampada sia accesa.
+5. Chiudi del tutto Obsidian e riaprilo.
+
+Su Windows iCloud Drive può duplicare o rovinare i file: meglio un altro sistema.
+
+**Con Syncthing**
+
+Apri Obsidian sul nuovo dispositivo solo quando la copia è finita: se lo apri prima, crea impostazioni vuote che vanno in conflitto con le tue. Poi segui i punti 4 e 5 qui sopra.
+
+**Con Obsidian Sync**
+
+1. Su ogni dispositivo, nelle impostazioni di Sync, accendi *Sync all other types*, *Active community plugin list* e *Installed community plugin list*.
+2. Chiudi del tutto Obsidian e riaprilo, poi segui il punto 4 qui sopra.
+3. Scarica la Bibbia e le pubblicazioni anche su quel dispositivo: stanno in `.lampada`, una cartella nascosta che Obsidian Sync non copia.
+
+**Non trovi le impostazioni di Lampada?** Quasi sempre i plugin della community non sono ancora attivi su quel dispositivo, oppure è aperto un altro vault. Il carattere, i margini, il tema di lettura e le pagine sono invece diversi apposta su ogni dispositivo.
 
 ### Su un computer senza Obsidian
 

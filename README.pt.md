@@ -239,7 +239,7 @@ Não. Nas suas notas as referências ficam clicáveis só na tela. O texto muda 
 <summary><b>Como uso no computador e no celular?</b></summary>
 <br>
 
-O Lampada salva tudo no cofre, então qualquer sincronização serve: Obsidian Sync, iCloud Drive ou Syncthing.
+O Lampada salva tudo no cofre, então ele viaja com o iCloud Drive ou o Syncthing. O Obsidian Sync leva suas notas e, com *Sync all other types* ativado, seus destaques; mas ele ignora as pastas ocultas, então a Bíblia e as publicações precisam ser baixadas em cada dispositivo. Em cada dispositivo, na primeira vez, ative os plugins da comunidade.
 </details>
 
 ## Como funcionam a pesquisa e Perguntar
@@ -257,7 +257,7 @@ flowchart LR
 ```
 
 - **A unidade é o parágrafo.** Cada publicação é dividida em seus próprios parágrafos numerados; assim, uma fonte é sempre um ponto exato que você pode abrir, não um fragmento solto.
-- **O índice é local.** É um simples índice de palavras, salvo no cofre e dividido em arquivos pequenos: uma pesquisa lê só os que precisa, também no celular. Ele chega aos seus outros aparelhos pela sincronização.
+- **O índice é local.** É um simples índice de palavras, salvo no cofre e dividido em arquivos pequenos: uma pesquisa lê só os que precisa, também no celular. Ele chega aos seus outros aparelhos com o iCloud Drive ou o Syncthing.
 - **A ordem dos resultados é BM25**, a fórmula clássica dos mecanismos de busca: palavras raras contam mais, e parágrafos longos não ganham só por serem longos. As terminações são retiradas (*perdoar, perdoado, perdoando*), com regras para cada idioma da interface. De um mesmo documento vêm no máximo dois parágrafos, para que os resultados não sejam todos de um só artigo.
 - **Sem embeddings.** A pesquisa é por palavras, não por significado. Em Perguntar, o modelo compensa isso procurando de novo com sinônimos e outras formas.
 - **O modelo tem duas ferramentas**: *procurar* (palavras e, se preciso, uma só publicação ou só as suas anotações) e *versículo* (o texto com suas notas e links). Ele pode usá-las em várias rodadas; depois tem de responder.

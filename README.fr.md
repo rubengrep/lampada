@@ -237,7 +237,7 @@ Non. Dans tes notes, les références deviennent cliquables à l’écran seulem
 <summary><b>Comment l’utiliser à la fois sur l’ordinateur et sur le téléphone ?</b></summary>
 <br>
 
-Lampada enregistre tout dans le coffre, donc n’importe quelle synchronisation convient : Obsidian Sync, iCloud Drive ou Syncthing.
+Lampada enregistre tout dans le coffre, qui voyage donc avec iCloud Drive ou Syncthing. Obsidian Sync transporte tes notes et, avec *Sync all other types* activé, tes surlignages ; mais il ignore les dossiers cachés : la Bible et les publications sont donc à télécharger sur chaque appareil. Sur chaque appareil, la première fois, active les plugins de la communauté.
 </details>
 
 ## Comment fonctionnent la recherche et Demander
@@ -255,7 +255,7 @@ flowchart LR
 ```
 
 - **L’unité est le paragraphe.** Chaque publication est divisée en ses propres paragraphes numérotés : une source est donc toujours un endroit précis que tu peux ouvrir, pas un fragment isolé.
-- **L’index est local.** C’est un simple index de mots, enregistré dans le coffre et divisé en petits fichiers : une recherche ne lit que ceux dont elle a besoin, même sur un téléphone. Il arrive sur tes autres appareils par la synchronisation.
+- **L’index est local.** C’est un simple index de mots, enregistré dans le coffre et divisé en petits fichiers : une recherche ne lit que ceux dont elle a besoin, même sur un téléphone. Il arrive sur tes autres appareils avec iCloud Drive ou Syncthing.
 - **Le classement est BM25**, la formule classique des moteurs de recherche : les mots rares comptent plus, et les longs paragraphes ne gagnent pas juste parce qu’ils sont longs. Les terminaisons sont retirées (*pardonner, pardonné, pardonnant*), avec des règles pour chaque langue de l’interface. Un même document donne au plus deux paragraphes, pour que les résultats ne viennent pas tous d’un seul article.
 - **Pas d’embeddings.** La recherche se fait par mots, pas par sens. Dans Demander, le modèle compense en cherchant à nouveau avec des synonymes et d’autres formes.
 - **Le modèle a deux outils** : *chercher* (des mots et, si besoin, une seule publication ou seulement tes notes) et *verset* (le texte avec ses notes et ses liens). Il peut les utiliser en plusieurs étapes, puis il doit répondre.

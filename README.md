@@ -237,7 +237,7 @@ No. In your notes, references become clickable on screen only. The text changes 
 <summary><b>How do I use it on both computer and phone?</b></summary>
 <br>
 
-Lampada saves everything in the vault, so any sync works: Obsidian Sync, iCloud Drive, or Syncthing.
+Lampada saves everything in the vault, so it travels with iCloud Drive or Syncthing. Obsidian Sync carries your notes and, with *Sync all other types* on, your highlights; it skips hidden folders, so the Bible and the publications have to be downloaded on each device. On every device, turn on community plugins the first time.
 </details>
 
 ## How search and Ask work
@@ -255,7 +255,7 @@ flowchart LR
 ```
 
 - **The unit is the paragraph.** Each publication is split into its own numbered paragraphs, so a source is always an exact place that you can open, not a loose fragment.
-- **The index is local.** It is a plain word index, saved in the vault and split into small files: a search reads only the ones it needs, also on a phone. It reaches your other devices through sync.
+- **The index is local.** It is a plain word index, saved in the vault and split into small files: a search reads only the ones it needs, also on a phone. It reaches your other devices with iCloud Drive or Syncthing.
 - **Ranking is BM25**, the classic formula of search engines: rare words count more, long paragraphs do not win just because they are long. Endings are removed (*forgive, forgiven, forgiving*), with rules for each interface language. At most two paragraphs come from the same document, so the results are not all from one article.
 - **No embeddings.** The search goes by words, not by meaning. In Ask the model makes up for this by searching again with synonyms and other forms.
 - **The model has two tools**: *search* (words, and if needed a single publication or only your notes) and *verse* (the text with its notes and links). It can use them over several rounds, then it has to answer.
