@@ -1,5 +1,19 @@
 # Novità
 
+## 0.31.0 — 2026-12-27
+
+### Novità
+- **Interfaccia in sei lingue**: a italiano, inglese e spagnolo si aggiungono francese, portoghese (Brasile) e tedesco.
+- **Pubblicazioni in 218 lingue**: con «Altre lingue…» scegli una qualsiasi lingua che ha la Bibbia in EPUB su jw.org. L’elenco ha la ricerca.
+
+### Miglioramenti
+- Le lingue che si leggono da destra a sinistra, come l’ebraico, hanno il testo nella direzione giusta.
+- In «Chiedi», le fonti con un titolo poco chiaro mostrano anche la pubblicazione: non più solo «Aprile», ma «Esaminiamo le Scritture ogni giorno del 2026, «Aprile»».
+- La finestra di download apre le condizioni d’uso di jw.org anche in francese, portoghese e tedesco.
+
+### Correzioni
+- Nel pannello del versetto non compare più la linguetta «Rbi8» quando è vuota.
+
 ## 0.30.0 — 2026-12-27
 
 ### Novità
