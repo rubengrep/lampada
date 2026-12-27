@@ -196,11 +196,13 @@ The same cards become a **timeline** and a **map** to explore, with routes, dist
 
 ## In your pocket, on the desk, open like a book
 
-On a phone the tabs are at the bottom and the study panel slides up with your finger. On tablets and foldables you read on two pages, as in a book. Choose the font, the margins, and the theme: Paper, Sepia, or Night.
+On a phone the tabs are at the bottom and the study panel slides up with your finger. On tablets and foldables you read on two pages, as in a book. It is **compatible with iPhone Duo**: opened like a book, it shows one page on each side of the fold. Choose the font, the margins, and the theme: Paper, Sepia, or Night.
 
 ![Lampada on a phone in the dark theme and on two pages on a foldable](docs/en/devices.webp)
 
 ## Works together with JW Library®
+
+JW Library® is a splendid piece of work, and we are grateful to the brothers and to the organization for the care they put into it and for making it available to everyone, free of charge and in so many languages. Lampada does not replace it, and does not want to: JW Library® remains the reference app for reading the Bible and the publications. Lampada stands beside it, for those who like to gather and connect their research in Obsidian.
 
 - **Bring what you already have.** Import notes, highlights, bookmarks, tags, and answers from a `.jwlibrary` backup.
 - **Take it back.** Export a backup with the changes you made in Obsidian and open it in JW Library®.

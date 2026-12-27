@@ -196,11 +196,13 @@ Les mêmes fiches deviennent une **chronologie** et une **carte** à explorer, a
 
 ## Dans la poche, sur la table, ouvert comme un livre
 
-Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec le doigt. Sur les tablettes et les appareils pliables, tu lis sur deux pages, comme dans un livre. Choisis la police, les marges et le thème : Papier, Sépia ou Nuit.
+Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec le doigt. Sur les tablettes et les appareils pliables, tu lis sur deux pages, comme dans un livre. Lampada est **compatible avec l’iPhone Duo** : ouvert comme un livre, il affiche une page de chaque côté du pli. Choisis la police, les marges et le thème : Papier, Sépia ou Nuit.
 
 ![Lampada sur un téléphone avec le thème sombre et sur deux pages sur un appareil pliable](docs/en/devices.webp)
 
 ## Fonctionne avec JW Library®
+
+JW Library® est un travail magnifique, et nous sommes reconnaissants aux frères et à l’organisation pour le soin qu’ils y apportent et parce qu’ils la mettent à la disposition de tous, gratuitement et dans de très nombreuses langues. Lampada ne la remplace pas et ne cherche pas à le faire : JW Library® reste l’appli de référence pour lire la Bible et les publications. Lampada se tient à ses côtés, pour ceux qui aiment rassembler et relier leurs recherches dans Obsidian.
 
 - **Apporte ce que tu as déjà.** Importe notes, surlignages, marque-pages, étiquettes et réponses depuis une sauvegarde `.jwlibrary`.
 - **Fais le chemin inverse.** Exporte une sauvegarde avec les modifications faites dans Obsidian et ouvre-la dans JW Library®.

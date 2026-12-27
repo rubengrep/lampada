@@ -196,11 +196,13 @@ Aus denselben Karten entstehen eine **Zeitleiste** und eine **Landkarte** zum Er
 
 ## In der Tasche, auf dem Tisch, aufgeschlagen wie ein Buch
 
-Auf dem Smartphone sind die Tabs unten, und den Studienbereich ziehst du mit dem Finger nach oben. Auf Tablets und faltbaren Geräten liest du auf zwei Seiten, wie in einem Buch. Wähle Schrift, Ränder und Design: Papier, Sepia oder Nacht.
+Auf dem Smartphone sind die Tabs unten, und den Studienbereich ziehst du mit dem Finger nach oben. Auf Tablets und faltbaren Geräten liest du auf zwei Seiten, wie in einem Buch. Lampada ist **mit dem iPhone Duo kompatibel**: Aufgeklappt wie ein Buch zeigt es auf jeder Seite des Falzes eine Seite. Wähle Schrift, Ränder und Design: Papier, Sepia oder Nacht.
 
 ![Lampada auf dem Smartphone im dunklen Design und auf zwei Seiten auf einem faltbaren Gerät](docs/en/devices.webp)
 
 ## Arbeitet mit JW Library® zusammen
+
+JW Library® ist eine großartige Arbeit, und wir sind den Brüdern und der Organisation dankbar für die Sorgfalt, mit der sie die App gestalten, und dafür, dass sie allen kostenlos und in sehr vielen Sprachen zur Verfügung steht. Lampada ersetzt sie nicht und will das auch nicht: JW Library® bleibt die maßgebliche App, um die Bibel und die Veröffentlichungen zu lesen. Lampada steht ihr zur Seite, für alle, die ihre Nachforschungen gern in Obsidian sammeln und verknüpfen.
 
 - **Bring mit, was du schon hast.** Importiere Notizen, Markierungen, Lesezeichen, Tags und Antworten aus einem `.jwlibrary`-Backup.
 - **Nimm es wieder mit zurück.** Exportiere ein Backup mit den Änderungen aus Obsidian und öffne es in JW Library®.

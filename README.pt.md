@@ -198,11 +198,13 @@ As mesmas fichas viram uma **linha do tempo** e um **mapa** para explorar, com r
 
 ## No bolso, na mesa, aberto como um livro
 
-No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablets e dobráveis você lê em duas páginas, como num livro. Escolha a fonte, as margens e o tema: Papel, Sépia ou Noite.
+No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablets e dobráveis você lê em duas páginas, como num livro. É **compatível com o iPhone Duo**: aberto como um livro, mostra uma página de cada lado da dobra. Escolha a fonte, as margens e o tema: Papel, Sépia ou Noite.
 
 ![Lampada no celular com o tema escuro e em duas páginas num dobrável](docs/en/devices.webp)
 
 ## Funciona junto com o JW Library®
+
+O JW Library® é um trabalho esplêndido, e somos gratos aos irmãos e à organização pelo cuidado com que o fazem e por colocá-lo à disposição de todos, de graça e em muitíssimos idiomas. O Lampada não o substitui nem pretende fazer isso: o JW Library® continua sendo o app de referência para ler a Bíblia e as publicações. O Lampada fica ao lado dele, para quem gosta de reunir e relacionar suas pesquisas no Obsidian.
 
 - **Traga o que você já tem.** Importe notas, destaques, favoritos, etiquetas e respostas de um backup `.jwlibrary`.
 - **Leve de volta.** Exporte um backup com as mudanças feitas no Obsidian e abra-o no JW Library®.

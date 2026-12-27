@@ -196,11 +196,13 @@ Las mismas fichas se convierten en una **cronología** y en un **mapa** para exp
 
 ## En el bolsillo, en la mesa, abierto como un libro
 
-En el teléfono las pestañas están abajo y el panel de estudio sube con el dedo. En tabletas y plegables lees a dos páginas, como en un libro. Elige la letra, los márgenes y el tema: Papel, Sepia o Noche.
+En el teléfono las pestañas están abajo y el panel de estudio sube con el dedo. En tabletas y plegables lees a dos páginas, como en un libro. Es **compatible con el iPhone Duo**: abierto como un libro, muestra una página a cada lado del pliegue. Elige la letra, los márgenes y el tema: Papel, Sepia o Noche.
 
 ![Lampada en el teléfono con el tema oscuro y a dos páginas en un plegable](docs/en/devices.webp)
 
 ## Funciona junto con JW Library®
+
+JW Library® es un trabajo espléndido, y agradecemos a los hermanos y a la organización el cuidado con que lo realizan y que lo pongan a disposición de todos, gratis y en muchísimos idiomas. Lampada no la sustituye ni pretende hacerlo: JW Library® sigue siendo la app de referencia para leer la Biblia y las publicaciones. Lampada está a su lado, para quienes disfrutan reuniendo y relacionando sus investigaciones en Obsidian.
 
 - **Trae lo que ya tienes.** Importa notas, resaltados, marcadores, etiquetas y respuestas de una copia de seguridad `.jwlibrary`.
 - **Llévalo de vuelta.** Exporta una copia con los cambios hechos en Obsidian y ábrela en JW Library®.
