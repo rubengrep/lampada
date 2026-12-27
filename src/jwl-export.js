@@ -1,9 +1,10 @@
 import { Modal, Setting, normalizePath } from 'obsidian';
-import { JWL_COLORS, langOfMeps, mepsOf, unzipEntries } from './jwl-formats.js';
+import { JWL_COLORS, jwlTag, langOfMeps, mepsOf, unzipEntries } from './jwl-formats.js';
 import { baseLang } from './constants.js';
 import { JwlImportModal, JwlImporter } from './jwl-import.js';
 import { JWL_MARKER_RE, jwTokenCount, parseCode } from './text.js';
 import { t } from './i18n.js';
+import { bookmarkKey } from './ui.js';
 
 /* ------------------------------------------------------------------ */
 /* Export of a JW Library® backup (.jwlibrary)                         */
@@ -122,8 +123,10 @@ function parseJwlBlocks(text) {
     if (stop >= 0) body = body.slice(0, stop);
     let content = body.join('\n').replace(/\r\n/g, '\n').trim();
     // Final line added on import: tags and date.
+    const meta = /(?:^|\n)(#[^\s#]+(?: +#[^\s#]+)*)?(?: · )?(?:\*JW Library · \d{4}-\d{2}-\d{2}\*)?$/.exec(content);
+    const tags = ((meta && meta[1]) || '').split(/\s+/).filter(Boolean).map((x) => x.slice(1));
     content = content.replace(/\n*(?:#[^\s#]+(?: #[^\s#]+)*)?(?: · )?(?:\*JW Library · \d{4}-\d{2}-\d{2}\*)?$/, '').trim();
-    out.push({ guid: marker[1], mark: marker[2] || '', title: head[1].trim(), content, doc });
+    out.push({ guid: marker[1], mark: marker[2] || '', title: head[1].trim(), content, doc, tags });
   }
   return out;
 }
@@ -135,6 +138,83 @@ function parseJwlBlocks(text) {
 function sameNoteTitle(blockTitle, dbTitle) {
   const old = (dbTitle || '').replace(/\s+/g, ' ').trim();
   return blockTitle === old.slice(0, 160).trim() || (blockTitle === 'Nota' && !old);
+}
+
+/** Rows of a query on the backup database, as objects. */
+function dbRows(db, sql, params = []) {
+  const st = db.prepare(sql);
+  const out = [];
+  st.bind(params);
+  while (st.step()) out.push(st.getAsObject());
+  st.free();
+  return out;
+}
+
+/**
+ * Tags of a note: those missing in the backup are added (names = label with spaces and emoji). None is removed: the note
+ * in the vault does not know the tags added in JW Library® after its import. Returns how many were added.
+ */
+function writeTags(db, noteId, tags, nameOf) {
+  if (!tags.length) return 0;
+  const have = new Set(dbRows(db, 'SELECT t.Name AS name FROM TagMap m JOIN Tag t ON t.TagId = m.TagId WHERE m.NoteId = ? AND t.Type = 1', [noteId]).map((r) => jwlTag(r.name)));
+  let n = 0;
+  for (const tag of new Set(tags.map(jwlTag))) {
+    if (!tag || have.has(tag)) continue;
+    const find = () => dbRows(db, 'SELECT TagId AS id, Name AS name FROM Tag WHERE Type = 1').find((r) => jwlTag(r.name) === tag);
+    let row = find();
+    if (!row) {
+      db.run('INSERT INTO Tag (Type, Name) VALUES (1, ?)', [nameOf(tag)]);
+      row = dbRows(db, 'SELECT last_insert_rowid() AS id')[0];
+    }
+    db.run('INSERT INTO TagMap (NoteId, TagId, Position) SELECT ?, ?, COALESCE(MAX(Position), -1) + 1 FROM TagMap WHERE TagId = ?', [noteId, row.id, row.id]);
+    n++;
+  }
+  return n;
+}
+
+/** JW Library® has ten bookmarks per publication (the Bible is one, an issue is one). */
+const BOOKMARK_SLOTS = 10;
+
+/**
+ * Bookmarks: removes from the backup those in `gone` (keys of bookmarkKey) and adds the missing ones of `list` in the free
+ * slots. place(b) → { loc, title, snippet } (Location of the chapter or document), null = not known here.
+ * Returns { added, deleted, full (no free slot) }.
+ */
+async function writeBookmarks(db, list, gone, place) {
+  const res = { added: 0, deleted: 0, full: 0 };
+  const have = new Set();
+  for (const r of dbRows(db, `SELECT b.BookmarkId AS id, l.BookNumber AS book, l.ChapterNumber AS chapter, l.DocumentId AS doc, b.BlockType AS t, b.BlockIdentifier AS v
+      FROM Bookmark b JOIN Location l ON l.LocationId = b.LocationId`)) {
+    // Same reading as the import: a bookmark on the whole chapter is on verse 1.
+    const key = bookmarkKey(r.book ? { book: r.book, chapter: r.chapter, verse: (r.t === 2 && r.v) || 1 } : { doc: r.doc, par: r.t === 1 ? r.v : 0 });
+    if (gone.has(key)) {
+      db.run('DELETE FROM Bookmark WHERE BookmarkId = ?', [r.id]);
+      res.deleted++;
+    } else have.add(key);
+  }
+  for (const b of [...list].sort((x, y) => (y.created || 0) - (x.created || 0))) {
+    if (have.has(bookmarkKey(b))) continue;
+    const p = await place(b);
+    if (!p) continue;
+    const l = dbRows(db, 'SELECT KeySymbol AS k, MepsLanguage AS m, IssueTagNumber AS i FROM Location WHERE LocationId = ?', [p.loc])[0];
+    let pub = dbRows(db, 'SELECT LocationId AS id FROM Location WHERE Type = 1 AND KeySymbol = ? AND MepsLanguage = ? AND IssueTagNumber = ?', [l.k, l.m, l.i])[0];
+    if (!pub) {
+      db.run('INSERT INTO Location (KeySymbol, MepsLanguage, IssueTagNumber, Type) VALUES (?, ?, ?, 1)', [l.k, l.m, l.i]);
+      pub = dbRows(db, 'SELECT last_insert_rowid() AS id')[0];
+    }
+    const used = new Set(dbRows(db, 'SELECT Slot AS s FROM Bookmark WHERE PublicationLocationId = ?', [pub.id]).map((r) => r.s));
+    const slot = [...Array(BOOKMARK_SLOTS).keys()].find((s) => !used.has(s));
+    if (slot === undefined) {
+      res.full++;
+      continue;
+    }
+    const block = b.doc ? b.par || null : b.verse;
+    db.run('INSERT INTO Bookmark (LocationId, PublicationLocationId, Slot, Title, Snippet, BlockType, BlockIdentifier) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+      p.loc, pub.id, slot, p.title, p.snippet || null, block ? (b.doc ? 1 : 2) : 0, block,
+    ]);
+    res.added++;
+  }
+  return res;
 }
 
 class JwlExporter {
@@ -158,7 +238,7 @@ class JwlExporter {
     const manifest = JSON.parse(new TextDecoder().decode(entries['manifest.json']));
     const SQL = await this.importer.loadSqlJs(progress);
     const db = new SQL.Database(entries[dbName]);
-    const res = { added: 0, updated: 0, deleted: 0, notesUpdated: 0, notesAdded: 0, notesSkipped: 0 };
+    const res = { added: 0, updated: 0, deleted: 0, notesUpdated: 0, notesAdded: 0, notesSkipped: 0, tags: 0 };
     let bytes;
     try {
       const one = (sql, params) => {
@@ -282,7 +362,26 @@ class JwlExporter {
         res.answers++;
       }
 
+      // Removed here after the starting backup: those removed before may have been put back in JW Library®.
+      const since = Date.parse(base.importedAt) || 0;
+      const gone = new Set(Object.entries(this.plugin.bmTomb || {}).filter(([, at]) => at > since).map(([k]) => k));
+      for (const b of this.plugin.bookmarks) gone.delete(bookmarkKey(b));
+      res.bookmarks = await writeBookmarks(db, this.plugin.bookmarks, gone, async (b) => {
+        if (b.doc) {
+          const d = lib.byDocId.get(String(b.doc));
+          if (!d) return null;
+          const snippet = b.par ? await lib.paragraphText(d, b.par, true).catch(() => '') : '';
+          return { loc: docLocationId({ doc: b.doc, lang: this.plugin.langField().lang }), title: d.title, snippet };
+        }
+        const book = this.bible.byNum.get(b.book);
+        if (!book) return null;
+        const data = await this.bible.getChapter(b.book, b.chapter).catch(() => null);
+        return { loc: locationId(b.book, b.chapter), title: `${book.title} ${b.chapter}:${b.verse}`, snippet: data ? this.bible.verseText(data, b.verse) : '' };
+      });
+
       progress(t('Notes…'));
+      await this.plugin.loadTagNames();
+      const tagNote = (id, blk) => (res.tags += writeTags(db, id, blk.tags, (x) => this.plugin.tagLabel(x)));
       const folder = normalizePath(this.plugin.settings.notesFolder);
       for (const f of this.app.vault.getMarkdownFiles().filter((x) => x.path.startsWith(`${folder}/`))) {
         const text = await this.app.vault.cachedRead(f);
@@ -291,6 +390,7 @@ class JwlExporter {
         for (const blk of parseJwlBlocks(text)) {
           const row = one('SELECT NoteId AS id, Title AS title, Content AS content FROM Note WHERE Guid = ?', [blk.guid]);
           if (row) {
+            tagNote(row.id, blk);
             const sameTitle = sameNoteTitle(blk.title, row.title);
             const sameContent = blk.content === (row.content || '').replace(/\r\n/g, '\n').trim();
             if (sameTitle && sameContent) continue;
@@ -311,6 +411,7 @@ class JwlExporter {
               blk.content,
               r.verse,
             ]);
+            tagNote(lastId(), blk);
             res.notesAdded++;
           } else if (blk.doc) {
             // note written in Lampada on a paragraph (BlockType 1) or on the document (0)
@@ -324,6 +425,7 @@ class JwlExporter {
               blk.doc.par ? 1 : 0,
               blk.doc.par,
             ]);
+            tagNote(lastId(), blk);
             res.notesAdded++;
           } else res.notesSkipped++;
         }
@@ -389,7 +491,7 @@ class JwlExportModal extends Modal {
     }
     const pending = this.plugin.marks.filter((m) => m.mod).length + this.plugin.deletedJwl.length;
     contentEl.createEl('p', {
-      text: t('Creates a new .jwlibrary file from “{name}”{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library® blocks.', { name: base.name, device: base.device ? ` (${base.device})` : '', n: pending }),
+      text: t('Creates a new .jwlibrary file from “{name}”{device}, adding the changes made in Obsidian: highlights ({n} to export), bookmarks, and notes with their tags.', { name: base.name, device: base.device ? ` (${base.device})` : '', n: pending }),
     });
     const warn = contentEl.createDiv('lmp-export-warning');
     warn.createEl('strong', { text: t('Warning: ') });
@@ -410,6 +512,10 @@ class JwlExportModal extends Modal {
             const ul = this.statusEl.createEl('ul');
             ul.createEl('li', { text: t('Highlights: {added} new, {updated} changed, {deleted} deleted', { added: res.added, updated: res.updated, deleted: res.deleted }) });
             ul.createEl('li', { text: t('Notes: {added} new, {updated} changed', { added: res.notesAdded, updated: res.notesUpdated }) });
+            const bm = res.bookmarks;
+            if (bm.added || bm.deleted) ul.createEl('li', { text: t('Bookmarks: {added} new, {deleted} deleted', { added: bm.added, deleted: bm.deleted }) });
+            if (bm.full) ul.createEl('li', { text: t('Bookmarks left out: {n}. JW Library® has room for ten in each publication: remove some to make room.', { n: bm.full }) });
+            if (res.tags) ul.createEl('li', { text: t('Tags added to the notes: {n}', { n: res.tags }) });
             if (res.answers) ul.createEl('li', { text: t('Answers in publications: {n}', { n: res.answers }) });
             ul.createEl('li', { text: res.path });
             const p = this.statusEl.createEl('p', { cls: 'setting-item-description' });
@@ -429,4 +535,4 @@ class JwlExportModal extends Modal {
   }
 }
 
-export { JWL_COLOR_INDEX, CRC_TABLE, crc32, zipFiles, sha256Hex, jwlStamp, parseJwlBlocks, sameNoteTitle, JwlExporter, JwlExportModal };
+export { JWL_COLOR_INDEX, CRC_TABLE, crc32, zipFiles, sha256Hex, jwlStamp, parseJwlBlocks, sameNoteTitle, writeBookmarks, writeTags, JwlExporter, JwlExportModal };

@@ -188,10 +188,10 @@ No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablet
 | Destaques, com as cores | ✓ | ✓ |
 | Notas em versículos e parágrafos | ✓ | ✓ |
 | Respostas escritas nas publicações | ✓ | ✓ |
-| Favoritos da Bíblia | ✓ | só os que já estão no backup |
-| Etiquetas | ✓, viram `#tags` | só as que já estão no backup |
+| Favoritos da Bíblia | ✓ | ✓, até dez |
+| Etiquetas das notas | ✓, viram `#tags` | ✓ |
 
-A exportação parte do último backup que você importou e acrescenta suas mudanças, então o resto não se perde. Restaurar um backup no JW Library® substitui os dados daquele aparelho: antes de exportar, importe um recente.
+A exportação parte do último backup que você importou e acrescenta suas mudanças, então o resto não se perde. São no máximo dez favoritos por publicação, como no app; uma etiqueta removida aqui continua no backup. Restaurar um backup no JW Library® substitui os dados daquele aparelho: antes de exportar, importe um recente.
 
 **Entre seus aparelhos, nada de levar backup de um lado para o outro.** Você importa o backup uma vez, em um só aparelho. Depois, com o iCloud Drive, o Syncthing ou o Obsidian Sync, encontra notas, destaques, favoritos, respostas e ponto de leitura no computador, no celular e no tablet. Se você ler em dois aparelhos antes de eles sincronizarem, o Lampada une sozinho destaques, favoritos, respostas e ponto de leitura: em cada item vale a mudança mais recente. As notas são arquivos comuns: se você mudar a mesma nota em dois lugares ao mesmo tempo, quem decide é a sincronização que você escolheu. O backup só é necessário para a troca com o JW Library®.
 

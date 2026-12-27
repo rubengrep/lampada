@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { loadPlugin } = require('./fake-obsidian');
-const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, langOfMeps, mepsOf } = loadPlugin(process.argv[2])._test;
+const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, writeBookmarks, writeTags, langOfMeps, mepsOf } = loadPlugin(process.argv[2])._test;
 
 // Long title: on import it is cut to 160 characters; if the cut ends with a space, on export
 // the whole title from the backup must remain (before it was replaced by the cut one).
@@ -67,6 +67,36 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
     assert.deepStrictEqual(p.docMarks.map((m) => [m.id, m.lang, m.loc.lang]), [['de', 'E', 0]]);
     const p2 = buildJwlPlan(SQL, bytes, { validCode: () => true, hasDoc: () => true });
     assert.deepStrictEqual(p2.docMarks.map((m) => m.id), ['di', 'de']);
+  }
+  // Export: new bookmarks in the free slots, removed ones deleted, the eleventh left out; missing tags added, none removed.
+  {
+    const d = new SQL.Database();
+    d.run(`CREATE TABLE Location (LocationId INTEGER PRIMARY KEY, BookNumber, ChapterNumber, DocumentId, IssueTagNumber NOT NULL DEFAULT 0, KeySymbol, MepsLanguage, Type NOT NULL, Title);
+      CREATE TABLE Bookmark (BookmarkId INTEGER PRIMARY KEY, LocationId, PublicationLocationId, Slot, Title NOT NULL, Snippet, BlockType, BlockIdentifier, UNIQUE (PublicationLocationId, Slot),
+        CHECK((BlockType = 0 AND BlockIdentifier IS NULL) OR (BlockType BETWEEN 1 AND 2 AND BlockIdentifier IS NOT NULL)));
+      CREATE TABLE Tag (TagId INTEGER PRIMARY KEY, Type, Name, UNIQUE (Type, Name));
+      CREATE TABLE TagMap (TagMapId INTEGER PRIMARY KEY, NoteId, TagId, Position, UNIQUE (TagId, Position), UNIQUE (TagId, NoteId));
+      INSERT INTO Location VALUES (1, NULL, NULL, NULL, 0, 'nwtsty', 4, 1, NULL), (2, 21, 1, NULL, 0, 'nwtsty', 4, 0, NULL), (3, NULL, NULL, 77, 20260100, 'w', 4, 0, NULL);
+      INSERT INTO Bookmark VALUES (1, 2, 1, 0, 'Ecclesiaste 1', NULL, 0, NULL), (2, 2, 1, 2, 'Ecclesiaste 1:5', NULL, 2, 5);
+      INSERT INTO Tag VALUES (1, 0, 'Favorite'), (2, 1, 'Discorso pubblico');
+      INSERT INTO TagMap VALUES (1, 10, 2, 4);`);
+    const place = async (b) => (b.doc === 'x' ? null : { loc: b.doc ? 3 : 2, title: 'T' });
+    const verse = (v) => ({ book: 21, chapter: 1, verse: v, created: v });
+    const list = [verse(1), ...[...Array(10).keys()].map((i) => verse(10 + i)), { doc: '77', par: 7 }, { doc: '77' }, { doc: 'x' }];
+    assert.deepStrictEqual(await writeBookmarks(d, list, new Set(['21:1:5']), place), { added: 11, deleted: 1, full: 1 });
+    const slots = (pub) => d.exec(`SELECT Slot, BlockType, BlockIdentifier FROM Bookmark WHERE PublicationLocationId ${pub} ORDER BY Slot`)[0].values;
+    assert.deepStrictEqual(slots('= 1').map((r) => r[0]), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert.deepStrictEqual(slots('= 1')[1], [1, 2, 19], 'the most recent first');
+    assert.deepStrictEqual(slots('<> 1'), [[0, 1, 7], [1, 0, null]]);
+    assert.deepStrictEqual(await writeBookmarks(d, list, new Set(), place), { added: 0, deleted: 0, full: 1 }, 'a second export adds nothing');
+
+    const names = { 'Fede-e-opere': 'Fede e opere' };
+    assert.strictEqual(writeTags(d, 11, ['Discorso-pubblico', 'Fede-e-opere', 'Fede-e-opere'], (x) => names[x]), 2);
+    assert.strictEqual(writeTags(d, 11, ['Fede-e-opere'], (x) => names[x]), 0, 'already there; the other tag stays');
+    assert.deepStrictEqual(d.exec('SELECT m.NoteId, t.Name, m.Position FROM TagMap m JOIN Tag t ON t.TagId = m.TagId ORDER BY 1, 2')[0].values,
+      [[10, 'Discorso pubblico', 4], [11, 'Discorso pubblico', 5], [11, 'Fede e opere', 0]]);
+    const [blk] = parseJwlBlocks(jwlNoteBlock({ title: 'T', content: 'testo #dentro', tags: ['a', 'b-c'], modified: '2026-01-02', guid: 'ABCDEF12-3456' }));
+    assert.deepStrictEqual([blk.tags, blk.content], [['a', 'b-c'], 'testo #dentro']);
   }
   const vault = path.join(__dirname, '..', '..', '..', '..');
   const backup = process.env.JWL_BACKUP || [path.join(vault, 'Note Bibbia'), path.join(vault, 'JWSTUDY', 'Note Bibbia')]

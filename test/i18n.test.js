@@ -42,7 +42,7 @@ for (const d of others) assert.deepStrictEqual(Object.keys(d).sort(), Object.key
 const vars = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 for (const d of [it, ...others]) for (const [k, v] of Object.entries(d)) assert.strictEqual(vars(v), vars(k), `different values in: ${k}`);
 assert.strictEqual(new Set(Object.values(it)).size, Object.keys(it).length, 'two texts with the same Italian: tLabel() needs one');
-for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js') && x !== 'i18n.js')) {
+for (const f of fs.readdirSync(src).filter((x) => x.endsWith('.js') && x !== 'i18n.js' && !x.includes('.sync-conflict-'))) {
   for (const m of fs.readFileSync(path.join(src, f), 'utf8').matchAll(/\bt\(('(?:[^'\\\n]|\\.)*')/g)) {
     const k = new Function(`return ${m[1]}`)();
     assert.ok(k in it, `${f}: no translation for "${k}"`);

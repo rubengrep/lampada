@@ -186,10 +186,10 @@ Sul telefono le linguette stanno in basso e il pannello di studio sale con il di
 | Evidenziazioni, con i colori | ✓ | ✓ |
 | Note su versetti e paragrafi | ✓ | ✓ |
 | Risposte scritte nelle pubblicazioni | ✓ | ✓ |
-| Segnalibri della Bibbia | ✓ | solo quelli già nel backup |
-| Etichette | ✓, diventano `#tag` | solo quelle già nel backup |
+| Segnalibri della Bibbia | ✓ | ✓, fino a dieci |
+| Etichette delle note | ✓, diventano `#tag` | ✓ |
 
-L'esportazione parte dal tuo ultimo backup importato e ci aggiunge le modifiche, così il resto non si perde. Ripristinare un backup in JW Library® sostituisce i dati di quel dispositivo: prima di esportare, importane uno recente.
+L'esportazione parte dal tuo ultimo backup importato e ci aggiunge le modifiche, così il resto non si perde. I segnalibri sono al massimo dieci per pubblicazione, come nell'app; un'etichetta tolta qui resta nel backup. Ripristinare un backup in JW Library® sostituisce i dati di quel dispositivo: prima di esportare, importane uno recente.
 
 **Tra i tuoi dispositivi, niente backup da portare avanti e indietro.** Importi il backup una volta, su un solo dispositivo. Poi con iCloud Drive, Syncthing o Obsidian Sync ritrovi note, evidenziazioni, segnalibri, risposte e punto di lettura su computer, telefono e tablet. Se leggi su due dispositivi prima che si sincronizzino, Lampada unisce da sola evidenziazioni, segnalibri, risposte e punto di lettura: per ogni elemento vale la modifica più recente. Le note sono normali file: se cambi la stessa nota in due posti nello stesso momento, decide il sistema di sincronizzazione che hai scelto. Il backup ti serve solo per lo scambio con JW Library®.
 

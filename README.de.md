@@ -186,10 +186,10 @@ Auf dem Smartphone sind die Tabs unten, und den Studienbereich ziehst du mit dem
 | Markierungen mit ihren Farben | ✓ | ✓ |
 | Notizen zu Versen und Absätzen | ✓ | ✓ |
 | Antworten in den Publikationen | ✓ | ✓ |
-| Lesezeichen in der Bibel | ✓ | nur die, die schon im Backup sind |
-| Tags | ✓, sie werden zu `#tags` | nur die, die schon im Backup sind |
+| Lesezeichen in der Bibel | ✓ | ✓, bis zu zehn |
+| Tags der Notizen | ✓, sie werden zu `#tags` | ✓ |
 
-Der Export geht vom zuletzt importierten Backup aus und fügt deine Änderungen hinzu, der Rest geht also nicht verloren. Ein Backup in JW Library® wiederherzustellen ersetzt die Daten auf dem Gerät: Importiere vor dem Export ein aktuelles.
+Der Export geht vom zuletzt importierten Backup aus und fügt deine Änderungen hinzu, der Rest geht also nicht verloren. Pro Publikation gibt es höchstens zehn Lesezeichen, wie in der App; ein hier entfernter Tag bleibt im Backup. Ein Backup in JW Library® wiederherzustellen ersetzt die Daten auf dem Gerät: Importiere vor dem Export ein aktuelles.
 
 **Zwischen deinen Geräten musst du kein Backup hin- und hertragen.** Du importierst das Backup einmal, auf einem Gerät. Danach findest du mit iCloud Drive, Syncthing oder Obsidian Sync Notizen, Markierungen, Lesezeichen, Antworten und Leseposition auf Computer, Smartphone und Tablet. Liest du auf zwei Geräten, bevor sie sich synchronisieren, führt Lampada Markierungen, Lesezeichen, Antworten und Leseposition von selbst zusammen: Für jedes Element zählt die neueste Änderung. Notizen sind gewöhnliche Dateien: Änderst du dieselbe Notiz an zwei Orten zur gleichen Zeit, entscheidet die Synchronisierung, die du gewählt hast. Ein Backup brauchst du nur für den Austausch mit JW Library®.
 

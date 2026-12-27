@@ -3065,7 +3065,7 @@ var de_default = {
   "Create backup": "Backup erstellen",
   "Create the index": "Index erstellen",
   "Create the card \u201C{name}\u201D": "Karteikarte \u201E{name}\u201C erstellen",
-  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Erstellt aus \u201E{name}\u201C{device} eine neue .jwlibrary-Datei und erg\xE4nzt die \xC4nderungen aus Obsidian: Markierungen ({n} zu exportieren) und Notizen, die in den JW Library\xAE-Bl\xF6cken geschrieben oder ge\xE4ndert wurden.",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export), bookmarks, and notes with their tags.": "Erstellt aus \u201E{name}\u201C{device} eine neue .jwlibrary-Datei und erg\xE4nzt die \xC4nderungen aus Obsidian: Markierungen ({n} zu exportieren), Lesezeichen und Notizen mit ihren Tags.",
   "Creation": "Sch\xF6pfung",
   "OpenRouter credit used up ({msg})": "OpenRouter-Guthaben aufgebraucht ({msg})",
   "Creating the file\u2026": "Datei wird erstellt \u2026",
@@ -3356,6 +3356,9 @@ var de_default = {
   "Publication notes: {i}/{n}\u2026": "Notizen zu Publikationen: {i}/{n} \u2026",
   "Notes, highlights, and bookmarks from a .jwlibrary file.": "Notizen, Markierungen und Lesezeichen aus einer .jwlibrary-Datei.",
   "Notes: {added} new, {updated} changed": "Notizen: {added} neu, {updated} ge\xE4ndert",
+  "Bookmarks: {added} new, {deleted} deleted": "Lesezeichen: {added} neu, {deleted} gel\xF6scht",
+  "Bookmarks left out: {n}. JW Library\xAE has room for ten in each publication: remove some to make room.": "Nicht \xFCbernommene Lesezeichen: {n}. JW Library\xAE hat zehn Pl\xE4tze pro Publikation: Entferne einige, um Platz zu schaffen.",
+  "Tags added to the notes: {n}": "Zu den Notizen hinzugef\xFCgte Tags: {n}",
   "Notes\u2026": "Notizen \u2026",
   "Night": "Nacht",
   "new": "neu",
@@ -4160,7 +4163,7 @@ var es_default = {
   "Create backup": "Crear copia de seguridad",
   "Create the index": "Crear el \xEDndice",
   "Create the card \u201C{name}\u201D": "Crear la ficha \xAB{name}\xBB",
-  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Crea un archivo .jwlibrary nuevo a partir de \xAB{name}\xBB{device} y le a\xF1ade los cambios hechos en Obsidian: resaltados ({n} por exportar) y notas escritas o cambiadas en los bloques de JW Library\xAE.",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export), bookmarks, and notes with their tags.": "Crea un archivo .jwlibrary nuevo a partir de \xAB{name}\xBB{device} y le a\xF1ade los cambios hechos en Obsidian: resaltados ({n} por exportar), marcadores y notas con sus etiquetas.",
   "Creation": "Creaci\xF3n",
   "OpenRouter credit used up ({msg})": "Saldo de OpenRouter agotado ({msg})",
   "Creating the file\u2026": "Creando el archivo\u2026",
@@ -4451,6 +4454,9 @@ var es_default = {
   "Publication notes: {i}/{n}\u2026": "Notas de las publicaciones: {i}/{n}\u2026",
   "Notes, highlights, and bookmarks from a .jwlibrary file.": "Notas, resaltados y marcadores desde un archivo .jwlibrary.",
   "Notes: {added} new, {updated} changed": "Notas: {added} nuevas, {updated} cambiadas",
+  "Bookmarks: {added} new, {deleted} deleted": "Marcadores: {added} nuevos, {deleted} eliminados",
+  "Bookmarks left out: {n}. JW Library\xAE has room for ten in each publication: remove some to make room.": "Marcadores que no caben: {n}. JW Library\xAE tiene diez espacios por publicaci\xF3n: quita alguno para hacer sitio.",
+  "Tags added to the notes: {n}": "Etiquetas a\xF1adidas a las notas: {n}",
   "Notes\u2026": "Notas\u2026",
   "Night": "Noche",
   "new": "nueva",
@@ -5255,7 +5261,7 @@ var fr_default = {
   "Create backup": "Cr\xE9er une sauvegarde",
   "Create the index": "Cr\xE9er l\u2019index",
   "Create the card \u201C{name}\u201D": "Cr\xE9er la fiche \xAB\xA0{name}\xA0\xBB",
-  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Cr\xE9e un nouveau fichier .jwlibrary \xE0 partir de \xAB\xA0{name}\xA0\xBB{device}, en ajoutant les changements faits dans Obsidian\xA0: surlignages ({n} \xE0 exporter) et notes \xE9crites ou modifi\xE9es dans les blocs JW Library\xAE.",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export), bookmarks, and notes with their tags.": "Cr\xE9e un nouveau fichier .jwlibrary \xE0 partir de \xAB\xA0{name}\xA0\xBB{device}, en ajoutant les changements faits dans Obsidian\xA0: surlignages ({n} \xE0 exporter), marque-pages et notes avec leurs \xE9tiquettes.",
   "Creation": "Cr\xE9ation",
   "OpenRouter credit used up ({msg})": "Cr\xE9dit OpenRouter \xE9puis\xE9 ({msg})",
   "Creating the file\u2026": "Cr\xE9ation du fichier\u2026",
@@ -5546,6 +5552,9 @@ var fr_default = {
   "Publication notes: {i}/{n}\u2026": "Notes des publications\xA0: {i}/{n}\u2026",
   "Notes, highlights, and bookmarks from a .jwlibrary file.": "Notes, surlignages et marque-pages depuis un fichier .jwlibrary.",
   "Notes: {added} new, {updated} changed": "Notes\xA0: {added} nouvelles, {updated} modifi\xE9es",
+  "Bookmarks: {added} new, {deleted} deleted": "Marque-pages : {added} nouveaux, {deleted} supprim\xE9s",
+  "Bookmarks left out: {n}. JW Library\xAE has room for ten in each publication: remove some to make room.": "Marque-pages laiss\xE9s de c\xF4t\xE9 : {n}. JW Library\xAE a dix places par publication : enl\xE8ves-en pour faire de la place.",
+  "Tags added to the notes: {n}": "\xC9tiquettes ajout\xE9es aux notes : {n}",
   "Notes\u2026": "Notes\u2026",
   "Night": "Nuit",
   "new": "nouvelle",
@@ -6359,7 +6368,7 @@ Poi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, gra
   "Create backup": "Crea backup",
   "Create the index": "Crea l\u2019indice",
   "Create the card \u201C{name}\u201D": "Crea la scheda \xAB{name}\xBB",
-  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Crea un nuovo file .jwlibrary partendo da \xAB{name}\xBB{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare) e note scritte o modificate nei blocchi JW Library\xAE.",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export), bookmarks, and notes with their tags.": "Crea un nuovo file .jwlibrary partendo da \xAB{name}\xBB{device} e aggiungendo le modifiche fatte in Obsidian: evidenziazioni ({n} da esportare), segnalibri e note con le loro etichette.",
   "Creation": "Creazione",
   "OpenRouter credit used up ({msg})": "Credito OpenRouter esaurito ({msg})",
   "Creating the file\u2026": "Creo il file\u2026",
@@ -6650,6 +6659,9 @@ Poi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, gra
   "Publication notes: {i}/{n}\u2026": "Note sulle pubblicazioni: {i}/{n}\u2026",
   "Notes, highlights, and bookmarks from a .jwlibrary file.": "Note, evidenziazioni e segnalibri da un file .jwlibrary.",
   "Notes: {added} new, {updated} changed": "Note: {added} nuove, {updated} modificate",
+  "Bookmarks: {added} new, {deleted} deleted": "Segnalibri: {added} nuovi, {deleted} eliminati",
+  "Bookmarks left out: {n}. JW Library\xAE has room for ten in each publication: remove some to make room.": "Segnalibri rimasti fuori: {n}. JW Library\xAE ha dieci posti per ogni pubblicazione: togline qualcuno per fare spazio.",
+  "Tags added to the notes: {n}": "Etichette aggiunte alle note: {n}",
   "Notes\u2026": "Note\u2026",
   "Night": "Notte",
   "new": "nuova",
@@ -7460,7 +7472,7 @@ var pt_default = {
   "Create backup": "Criar backup",
   "Create the index": "Criar o \xEDndice",
   "Create the card \u201C{name}\u201D": "Criar a ficha \u201C{name}\u201D",
-  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.": "Cria um novo arquivo .jwlibrary a partir de \u201C{name}\u201D{device}, acrescentando as mudan\xE7as feitas no Obsidian: destaques ({n} para exportar) e anota\xE7\xF5es escritas ou alteradas nos blocos do JW Library\xAE.",
+  "Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export), bookmarks, and notes with their tags.": "Cria um novo arquivo .jwlibrary a partir de \u201C{name}\u201D{device}, acrescentando as mudan\xE7as feitas no Obsidian: destaques ({n} para exportar), marcadores e anota\xE7\xF5es com suas tags.",
   "Creation": "Cria\xE7\xE3o",
   "OpenRouter credit used up ({msg})": "Cr\xE9dito do OpenRouter esgotado ({msg})",
   "Creating the file\u2026": "Criando o arquivo\u2026",
@@ -7751,6 +7763,9 @@ var pt_default = {
   "Publication notes: {i}/{n}\u2026": "Anota\xE7\xF5es das publica\xE7\xF5es: {i}/{n}\u2026",
   "Notes, highlights, and bookmarks from a .jwlibrary file.": "Anota\xE7\xF5es, destaques e marcadores de um arquivo .jwlibrary.",
   "Notes: {added} new, {updated} changed": "Anota\xE7\xF5es: {added} novas, {updated} alteradas",
+  "Bookmarks: {added} new, {deleted} deleted": "Marcadores: {added} novos, {deleted} exclu\xEDdos",
+  "Bookmarks left out: {n}. JW Library\xAE has room for ten in each publication: remove some to make room.": "Marcadores que ficaram de fora: {n}. O JW Library\xAE tem dez lugares por publica\xE7\xE3o: tire alguns para abrir espa\xE7o.",
+  "Tags added to the notes: {n}": "Tags adicionadas \xE0s anota\xE7\xF5es: {n}",
   "Notes\u2026": "Anota\xE7\xF5es\u2026",
   "Night": "Noite",
   "new": "nova",
@@ -26474,14 +26489,83 @@ function parseJwlBlocks(text) {
     const stop = body.findIndex((l) => /^(#{1,2} |---\s*$)/.test(l));
     if (stop >= 0) body = body.slice(0, stop);
     let content = body.join("\n").replace(/\r\n/g, "\n").trim();
+    const meta = /(?:^|\n)(#[^\s#]+(?: +#[^\s#]+)*)?(?: · )?(?:\*JW Library · \d{4}-\d{2}-\d{2}\*)?$/.exec(content);
+    const tags = (meta && meta[1] || "").split(/\s+/).filter(Boolean).map((x) => x.slice(1));
     content = content.replace(/\n*(?:#[^\s#]+(?: #[^\s#]+)*)?(?: · )?(?:\*JW Library · \d{4}-\d{2}-\d{2}\*)?$/, "").trim();
-    out.push({ guid: marker[1], mark: marker[2] || "", title: head[1].trim(), content, doc });
+    out.push({ guid: marker[1], mark: marker[2] || "", title: head[1].trim(), content, doc, tags });
   }
   return out;
 }
 function sameNoteTitle(blockTitle, dbTitle) {
   const old = (dbTitle || "").replace(/\s+/g, " ").trim();
   return blockTitle === old.slice(0, 160).trim() || blockTitle === "Nota" && !old;
+}
+function dbRows(db, sql, params = []) {
+  const st = db.prepare(sql);
+  const out = [];
+  st.bind(params);
+  while (st.step()) out.push(st.getAsObject());
+  st.free();
+  return out;
+}
+function writeTags(db, noteId, tags, nameOf2) {
+  if (!tags.length) return 0;
+  const have = new Set(dbRows(db, "SELECT t.Name AS name FROM TagMap m JOIN Tag t ON t.TagId = m.TagId WHERE m.NoteId = ? AND t.Type = 1", [noteId]).map((r) => jwlTag(r.name)));
+  let n = 0;
+  for (const tag of new Set(tags.map(jwlTag))) {
+    if (!tag || have.has(tag)) continue;
+    const find = () => dbRows(db, "SELECT TagId AS id, Name AS name FROM Tag WHERE Type = 1").find((r) => jwlTag(r.name) === tag);
+    let row = find();
+    if (!row) {
+      db.run("INSERT INTO Tag (Type, Name) VALUES (1, ?)", [nameOf2(tag)]);
+      row = dbRows(db, "SELECT last_insert_rowid() AS id")[0];
+    }
+    db.run("INSERT INTO TagMap (NoteId, TagId, Position) SELECT ?, ?, COALESCE(MAX(Position), -1) + 1 FROM TagMap WHERE TagId = ?", [noteId, row.id, row.id]);
+    n++;
+  }
+  return n;
+}
+var BOOKMARK_SLOTS = 10;
+async function writeBookmarks(db, list, gone, place) {
+  const res = { added: 0, deleted: 0, full: 0 };
+  const have = /* @__PURE__ */ new Set();
+  for (const r of dbRows(db, `SELECT b.BookmarkId AS id, l.BookNumber AS book, l.ChapterNumber AS chapter, l.DocumentId AS doc, b.BlockType AS t, b.BlockIdentifier AS v
+      FROM Bookmark b JOIN Location l ON l.LocationId = b.LocationId`)) {
+    const key = bookmarkKey(r.book ? { book: r.book, chapter: r.chapter, verse: r.t === 2 && r.v || 1 } : { doc: r.doc, par: r.t === 1 ? r.v : 0 });
+    if (gone.has(key)) {
+      db.run("DELETE FROM Bookmark WHERE BookmarkId = ?", [r.id]);
+      res.deleted++;
+    } else have.add(key);
+  }
+  for (const b of [...list].sort((x, y) => (y.created || 0) - (x.created || 0))) {
+    if (have.has(bookmarkKey(b))) continue;
+    const p = await place(b);
+    if (!p) continue;
+    const l = dbRows(db, "SELECT KeySymbol AS k, MepsLanguage AS m, IssueTagNumber AS i FROM Location WHERE LocationId = ?", [p.loc])[0];
+    let pub = dbRows(db, "SELECT LocationId AS id FROM Location WHERE Type = 1 AND KeySymbol = ? AND MepsLanguage = ? AND IssueTagNumber = ?", [l.k, l.m, l.i])[0];
+    if (!pub) {
+      db.run("INSERT INTO Location (KeySymbol, MepsLanguage, IssueTagNumber, Type) VALUES (?, ?, ?, 1)", [l.k, l.m, l.i]);
+      pub = dbRows(db, "SELECT last_insert_rowid() AS id")[0];
+    }
+    const used = new Set(dbRows(db, "SELECT Slot AS s FROM Bookmark WHERE PublicationLocationId = ?", [pub.id]).map((r) => r.s));
+    const slot = [...Array(BOOKMARK_SLOTS).keys()].find((s) => !used.has(s));
+    if (slot === void 0) {
+      res.full++;
+      continue;
+    }
+    const block = b.doc ? b.par || null : b.verse;
+    db.run("INSERT INTO Bookmark (LocationId, PublicationLocationId, Slot, Title, Snippet, BlockType, BlockIdentifier) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+      p.loc,
+      pub.id,
+      slot,
+      p.title,
+      p.snippet || null,
+      block ? b.doc ? 1 : 2 : 0,
+      block
+    ]);
+    res.added++;
+  }
+  return res;
 }
 var JwlExporter = class {
   constructor(plugin) {
@@ -26503,7 +26587,7 @@ var JwlExporter = class {
     const manifest = JSON.parse(new TextDecoder().decode(entries["manifest.json"]));
     const SQL = await this.importer.loadSqlJs(progress);
     const db = new SQL.Database(entries[dbName]);
-    const res = { added: 0, updated: 0, deleted: 0, notesUpdated: 0, notesAdded: 0, notesSkipped: 0 };
+    const res = { added: 0, updated: 0, deleted: 0, notesUpdated: 0, notesAdded: 0, notesSkipped: 0, tags: 0 };
     let bytes;
     try {
       const one = (sql, params) => {
@@ -26614,7 +26698,24 @@ var JwlExporter = class {
         else exec("DELETE FROM InputField WHERE LocationId = ? AND TextTag = ?", [locId, ans.tag]);
         res.answers++;
       }
+      const since = Date.parse(base.importedAt) || 0;
+      const gone = new Set(Object.entries(this.plugin.bmTomb || {}).filter(([, at]) => at > since).map(([k]) => k));
+      for (const b of this.plugin.bookmarks) gone.delete(bookmarkKey(b));
+      res.bookmarks = await writeBookmarks(db, this.plugin.bookmarks, gone, async (b) => {
+        if (b.doc) {
+          const d = lib.byDocId.get(String(b.doc));
+          if (!d) return null;
+          const snippet = b.par ? await lib.paragraphText(d, b.par, true).catch(() => "") : "";
+          return { loc: docLocationId({ doc: b.doc, lang: this.plugin.langField().lang }), title: d.title, snippet };
+        }
+        const book = this.bible.byNum.get(b.book);
+        if (!book) return null;
+        const data = await this.bible.getChapter(b.book, b.chapter).catch(() => null);
+        return { loc: locationId(b.book, b.chapter), title: `${book.title} ${b.chapter}:${b.verse}`, snippet: data ? this.bible.verseText(data, b.verse) : "" };
+      });
       progress(t("Notes\u2026"));
+      await this.plugin.loadTagNames();
+      const tagNote = (id, blk) => res.tags += writeTags(db, id, blk.tags, (x) => this.plugin.tagLabel(x));
       const folder = (0, import_obsidian28.normalizePath)(this.plugin.settings.notesFolder);
       for (const f of this.app.vault.getMarkdownFiles().filter((x) => x.path.startsWith(`${folder}/`))) {
         const text = await this.app.vault.cachedRead(f);
@@ -26623,6 +26724,7 @@ var JwlExporter = class {
         for (const blk of parseJwlBlocks(text)) {
           const row = one("SELECT NoteId AS id, Title AS title, Content AS content FROM Note WHERE Guid = ?", [blk.guid]);
           if (row) {
+            tagNote(row.id, blk);
             const sameTitle = sameNoteTitle(blk.title, row.title);
             const sameContent = blk.content === (row.content || "").replace(/\r\n/g, "\n").trim();
             if (sameTitle && sameContent) continue;
@@ -26643,6 +26745,7 @@ var JwlExporter = class {
               blk.content,
               r.verse
             ]);
+            tagNote(lastId(), blk);
             res.notesAdded++;
           } else if (blk.doc) {
             const um = blk.mark ? one("SELECT UserMarkId AS id FROM UserMark WHERE UserMarkGuid = ?", [blk.mark]) : null;
@@ -26655,6 +26758,7 @@ var JwlExporter = class {
               blk.doc.par ? 1 : 0,
               blk.doc.par
             ]);
+            tagNote(lastId(), blk);
             res.notesAdded++;
           } else res.notesSkipped++;
         }
@@ -26712,7 +26816,7 @@ var JwlExportModal = class extends import_obsidian28.Modal {
     }
     const pending = this.plugin.marks.filter((m) => m.mod).length + this.plugin.deletedJwl.length;
     contentEl.createEl("p", {
-      text: t("Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export) and notes written or changed in the JW Library\xAE blocks.", { name: base.name, device: base.device ? ` (${base.device})` : "", n: pending })
+      text: t("Creates a new .jwlibrary file from \u201C{name}\u201D{device}, adding the changes made in Obsidian: highlights ({n} to export), bookmarks, and notes with their tags.", { name: base.name, device: base.device ? ` (${base.device})` : "", n: pending })
     });
     const warn = contentEl.createDiv("lmp-export-warning");
     warn.createEl("strong", { text: t("Warning: ") });
@@ -26730,6 +26834,10 @@ var JwlExportModal = class extends import_obsidian28.Modal {
           const ul = this.statusEl.createEl("ul");
           ul.createEl("li", { text: t("Highlights: {added} new, {updated} changed, {deleted} deleted", { added: res.added, updated: res.updated, deleted: res.deleted }) });
           ul.createEl("li", { text: t("Notes: {added} new, {updated} changed", { added: res.notesAdded, updated: res.notesUpdated }) });
+          const bm = res.bookmarks;
+          if (bm.added || bm.deleted) ul.createEl("li", { text: t("Bookmarks: {added} new, {deleted} deleted", { added: bm.added, deleted: bm.deleted }) });
+          if (bm.full) ul.createEl("li", { text: t("Bookmarks left out: {n}. JW Library\xAE has room for ten in each publication: remove some to make room.", { n: bm.full }) });
+          if (res.tags) ul.createEl("li", { text: t("Tags added to the notes: {n}", { n: res.tags }) });
           if (res.answers) ul.createEl("li", { text: t("Answers in publications: {n}", { n: res.answers }) });
           ul.createEl("li", { text: res.path });
           const p = this.statusEl.createEl("p", { cls: "setting-item-description" });
@@ -29132,7 +29240,7 @@ ${md}
 
 // src/main.js
 var main_default = LampadaPlugin;
-var _test = { wordKey, highlightParts, sourceLabel, norm, NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, studyWeeks, weekFromNumbers, monthStart, plainText, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, noRuby, parseSymbol, refRange };
+var _test = { wordKey, highlightParts, sourceLabel, norm, NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, studyWeeks, weekFromNumbers, monthStart, plainText, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, writeBookmarks, writeTags, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, noRuby, parseSymbol, refRange };
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade

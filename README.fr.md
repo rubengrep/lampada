@@ -186,10 +186,10 @@ Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec 
 | Surlignages, avec leurs couleurs | ✓ | ✓ |
 | Notes sur les versets et les paragraphes | ✓ | ✓ |
 | Réponses écrites dans les publications | ✓ | ✓ |
-| Marque-pages de la Bible | ✓ | seulement ceux déjà dans la sauvegarde |
-| Étiquettes | ✓, elles deviennent des `#tags` | seulement celles déjà dans la sauvegarde |
+| Marque-pages de la Bible | ✓ | ✓, jusqu’à dix |
+| Étiquettes des notes | ✓, elles deviennent des `#tags` | ✓ |
 
-L’exportation part de la dernière sauvegarde importée et y ajoute tes modifications : le reste n’est donc pas perdu. Restaurer une sauvegarde dans JW Library® remplace les données de l’appareil : avant d’exporter, importes-en une récente.
+L’exportation part de la dernière sauvegarde importée et y ajoute tes modifications : le reste n’est donc pas perdu. Il y a au plus dix marque-pages par publication, comme dans l’appli ; une étiquette enlevée ici reste dans la sauvegarde. Restaurer une sauvegarde dans JW Library® remplace les données de l’appareil : avant d’exporter, importes-en une récente.
 
 **Entre tes appareils, plus de sauvegarde à transporter.** Tu importes la sauvegarde une fois, sur un seul appareil. Ensuite, avec iCloud Drive, Syncthing ou Obsidian Sync, tu retrouves notes, surlignages, marque-pages, réponses et position de lecture sur l’ordinateur, le téléphone et la tablette. Si tu lis sur deux appareils avant qu’ils se synchronisent, Lampada fusionne tout seul surlignages, marque-pages, réponses et position de lecture : pour chaque élément, la modification la plus récente compte. Les notes sont des fichiers ordinaires : si tu modifies la même note à deux endroits au même moment, c’est la synchronisation que tu as choisie qui décide. La sauvegarde ne sert qu’aux échanges avec JW Library®.
 
