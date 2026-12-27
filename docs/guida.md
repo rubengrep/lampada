@@ -1,5 +1,7 @@
 # Guida di Lampada
 
+[English](guide.md) · **Italiano**
+
 [← Torna a Lampada](../README.it.md)
 
 - [Come si installa](#come-si-installa)
@@ -20,7 +22,7 @@ Servono una decina di minuti. I passaggi sono gli stessi su computer (Windows, M
    - **Android**: dal Google Play Store;
    - **iPhone e iPad**: dall'App Store.
 2. Aprilo e scegli **Crea nuovo vault** (*Create new vault*). Un vault è solo una cartella in cui Obsidian tiene le tue note: dagli un nome, per esempio `Studio`, e scegli dove salvarlo.
-   - Sul telefono, se vuoi usare lo stesso vault anche sul computer, leggi prima [Sincronizzare telefono e computer](#sincronizzare-telefono-e-computer): su iPhone, per esempio, il vault va creato direttamente in iCloud.
+   - Se vuoi usare lo stesso vault su telefono e computer, leggi prima [Sincronizzare telefono e computer](#sincronizzare-telefono-e-computer): con alcuni metodi il vault va creato in un punto preciso.
 3. Se hai già un vault con le tue note, puoi usare quello: Lampada non tocca le note che ci sono.
 
 ### 2. Attiva i plugin della community
@@ -105,42 +107,44 @@ Lampada non dipende da altri plugin: BRAT serve solo per installarlo e aggiornar
 
 ### Sincronizzare telefono e computer
 
-Lampada salva tutto nel vault. Usa un solo sistema di sincronizzazione per lo stesso vault, non due insieme.
+**Usa il metodo che preferisci.** Lampada non ha una sincronizzazione sua e non ne richiede una in particolare: salva tutto nel vault, in normali file. Va bene qualsiasi cosa tenga uguale la cartella del vault sui tuoi dispositivi: una cartella nel cloud, un programma che copia le cartelle tra dispositivi, il servizio di Obsidian, un plugin di sincronizzazione, Git. Usane uno solo per lo stesso vault, non due insieme.
 
-| | iCloud Drive o Syncthing | Obsidian Sync |
+Quello che arriva agli altri dispositivi dipende da una cosa: se il tuo metodo copia anche le **cartelle nascoste**, quelle con il nome che comincia con un punto.
+
+| | Copia tutto il vault, anche le cartelle nascoste | Salta le cartelle nascoste |
 |---|---|---|
 | Note | sì | sì |
-| Evidenziazioni, segnalibri e risposte | sì | solo con *Sync all other types* acceso |
-| Lampada e le sue impostazioni | sì | solo con le due voci sui plugin della community accese |
-| Bibbia e pubblicazioni | sì | no: vanno scaricate su ogni dispositivo |
+| Evidenziazioni, segnalibri e risposte (file `.json`) | sì | sì, se copia ogni tipo di file |
+| Lampada e le sue impostazioni (`.obsidian`) | sì | solo se gestisce quella cartella; altrimenti installa Lampada su ogni dispositivo |
+| Bibbia e pubblicazioni (`.lampada`) | sì | no: vanno scaricate su ogni dispositivo |
 
-**Il backup di JW Library® si importa una volta sola, su un dispositivo.** Note, evidenziazioni, segnalibri e risposte arrivano agli altri con la sincronizzazione. Se due dispositivi cambiano qualcosa prima di sincronizzarsi, Lampada unisce da sola evidenziazioni, segnalibri, risposte e punto di lettura: vale la modifica più recente. Se invece cambi la stessa nota in due posti nello stesso momento, decide il sistema di sincronizzazione. Attenzione: un nuovo backup importato sostituisce le evidenziazioni di quello precedente, quindi non alternare i backup di dispositivi diversi.
+Se il tuo metodo ha un'opzione per i file nascosti, o per «tutti i tipi di file», accendila.
 
-**Con iCloud Drive (iPhone, iPad e Mac)**
+**Su ogni dispositivo nuovo**
 
-1. Il vault deve stare in *iCloud Drive → Obsidian*, la cartella con l'icona dell'app. Su iPhone e iPad, quando lo crei, accendi *Store in iCloud*; sul Mac crealo dentro quella cartella.
-2. Sull'altro dispositivo **apri il vault che c'è già**: non crearne uno nuovo con lo stesso nome, sarebbe vuoto.
-3. La prima volta aspetta che iCloud abbia scaricato tutto: Obsidian non legge i file rimasti solo online. Sul Mac con macOS 15 o successivo fai clic destro sulla cartella Obsidian e scegli *Mantieni scaricato* (*Keep Downloaded*).
-4. In *Impostazioni → Plugin della community* attiva i plugin e controlla che Lampada sia accesa.
-5. Chiudi del tutto Obsidian e riaprilo.
+1. Aspetta che la copia sia finita prima di aprire Obsidian. Se lo apri prima, crea impostazioni vuote che vanno in conflitto con le tue.
+2. **Apri il vault che c'è già**: non crearne uno nuovo con lo stesso nome, sarebbe vuoto.
+3. In *Impostazioni → Plugin della community* attiva i plugin e controlla che Lampada sia accesa. Obsidian lo chiede su ogni dispositivo.
+4. Chiudi del tutto Obsidian e riaprilo.
 
-Su Windows iCloud Drive può duplicare o rovinare i file: meglio un altro sistema.
+**Il backup di JW Library® si importa una volta sola, su un dispositivo.** Note, evidenziazioni, segnalibri e risposte arrivano agli altri con la sincronizzazione. Se due dispositivi cambiano qualcosa prima di sincronizzarsi, Lampada unisce da sola evidenziazioni, segnalibri, risposte e punto di lettura: vale la modifica più recente. Se invece cambi la stessa nota in due posti nello stesso momento, decide il tuo metodo di sincronizzazione. Attenzione: un nuovo backup importato sostituisce le evidenziazioni di quello precedente, quindi non alternare i backup di dispositivi diversi.
 
-**Con Syncthing**
+<details>
+<summary><b>Note su alcuni metodi</b></summary>
 
-Apri Obsidian sul nuovo dispositivo solo quando la copia è finita: se lo apri prima, crea impostazioni vuote che vanno in conflitto con le tue. Poi segui i punti 4 e 5 qui sopra.
+Sono solo esempi, non l'elenco di quelli supportati.
 
-**Con Obsidian Sync**
-
-1. Su ogni dispositivo, nelle impostazioni di Sync, accendi *Sync all other types*, *Active community plugin list* e *Installed community plugin list*.
-2. Chiudi del tutto Obsidian e riaprilo, poi segui il punto 4 qui sopra.
-3. Scarica la Bibbia e le pubblicazioni anche su quel dispositivo: stanno in `.lampada`, una cartella nascosta che Obsidian Sync non copia.
+- **iCloud Drive** (iPhone, iPad, Mac): il vault deve stare in *iCloud Drive → Obsidian*, la cartella con l'icona dell'app. Su iPhone e iPad accendi *Store in iCloud* quando lo crei. Obsidian non legge i file rimasti solo online: con macOS 15 o successivo fai clic destro sulla cartella Obsidian e scegli *Mantieni scaricato* (*Keep Downloaded*). Su Windows iCloud Drive può duplicare o rovinare i file: meglio un altro metodo.
+- **Syncthing** e programmi simili: copiano tutta la cartella, comprese quelle nascoste.
+- **Obsidian Sync**: su ogni dispositivo accendi *Sync all other types*, *Active community plugin list* e *Installed community plugin list*. Non copia `.lampada`: scarica la Bibbia e le pubblicazioni su ogni dispositivo.
+- **Plugin di sincronizzazione e Git**: controlla nelle loro impostazioni se includono le cartelle nascoste e i file `.json`.
+</details>
 
 **Non trovi le impostazioni di Lampada?** Quasi sempre i plugin della community non sono ancora attivi su quel dispositivo, oppure è aperto un altro vault. Il carattere, i margini, il tema di lettura e le pagine sono invece diversi apposta su ogni dispositivo.
 
 ### Su un computer senza Obsidian
 
-Dove non puoi installare Obsidian (per esempio un PC dell'ufficio), Lampada si apre anche nel browser. Accendi *Impostazioni → Lampada web*: Lampada mette `Lampada.html` nel vault e lo aggiorna a ogni versione. Quando il vault arriva su quel computer (per esempio con OneDrive), apri `Lampada.html` con un doppio clic in Edge o Chrome e scegli la cartella del vault. È la stessa Lampada, con gli stessi dati. Nel browser non si scaricano pubblicazioni e le note si leggono soltanto. Il codice è in [lampada-web](https://github.com/rubengrep/lampada-web).
+Dove non puoi installare Obsidian (per esempio un PC dell'ufficio), Lampada si apre anche nel browser. Accendi *Impostazioni → Lampada web*: Lampada mette `Lampada.html` nel vault e lo aggiorna a ogni versione. Quando il vault arriva su quel computer, apri `Lampada.html` con un doppio clic in Edge o Chrome e scegli la cartella del vault. È la stessa Lampada, con gli stessi dati. Nel browser non si scaricano pubblicazioni e le note si leggono soltanto. Il codice è in [lampada-web](https://github.com/rubengrep/lampada-web).
 
 ### Dove stanno i dati
 
@@ -302,7 +306,7 @@ Ogni altro campo resta tuo: Lampada non lo usa e lo mostra in «Modifica → Alt
 
 ### Chiedi: ricerca e risposte con le fonti
 
-- **Ricerca nella biblioteca**: cerca un argomento in tutte le pubblicazioni importate e nelle cartelle di note che scegli. L'indice riconosce le forme delle parole italiane (perdono, perdonare, perdonò…) ed è costruito e interrogato sul dispositivo, offline. La prima volta tocca **Crea l'indice** in *Chiedi*.
+- **Ricerca nella biblioteca**: cerca un argomento in tutte le pubblicazioni importate e nelle cartelle di note che scegli. L'indice riconosce le forme delle parole (perdono, perdonare, perdonò…) nelle lingue principali, ed è costruito e interrogato sul dispositivo, offline. La prima volta tocca **Crea l'indice** in *Chiedi*.
 - **Assistente AI (facoltativo), in stile RAG**: prima cerca nell'indice locale i paragrafi pertinenti, poi risponde usando **solo** quelli, con il rimando a ogni fonte da aprire con un tocco. Se le fonti non bastano, lo dice.
 - **Spunti per i commenti**: dalla lampadina nel campo "La tua risposta", proposte brevi basate sul paragrafo, sulle scritture citate e sulle tue note. Puoi usare i prompt rapidi o scrivere la tua richiesta. Se il prompt contiene `{risposta}`, lavora su quello che hai scritto nel campo (per esempio «Accorcia {risposta}») invece che sull'articolo.
 - L'assistente è **spento di base** e funziona solo con una tua chiave.

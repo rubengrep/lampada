@@ -2,16 +2,16 @@
   <img src="docs/en/hero.webp" alt="Lampada: 1. Mose 3 mit Markierungen und verknüpften Notizen, daneben die Seite „Heute“ auf einem Smartphone" width="100%">
 </p>
 
-<h1 align="center">Tiefgründiges Bibelstudium, direkt in Obsidian</h1>
+<h1 align="center">Lampada: das Obsidian-Plugin für Jehovas Zeugen</h1>
 
 <p align="center">
-  Das <a href="https://obsidian.md">Obsidian</a>-Plugin für <b>Jehovas Zeugen</b>.<br>
+  <b>Tiefgründiges Bibelstudium, direkt in <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Lies, markiere, bereite dich auf die Zusammenkünfte vor und finde alles wieder, was du geschrieben hast, am Computer und auf dem Smartphone.
 </p>
 
 <p align="center">
   <a href="#installieren"><b>Installieren</b></a> &nbsp;·&nbsp;
-  <a href="docs/guida.md">Anleitung (auf Italienisch)</a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">Anleitung (auf Englisch)</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Neuigkeiten (auf Italienisch)</a>
 </p>
 
@@ -29,6 +29,8 @@
 </p>
 
 <br>
+
+**Lampada** ist ein kostenloses Obsidian-Plugin für das Bibelstudium und die Vorbereitung auf die Zusammenkünfte von Jehovas Zeugen (JW): die *Neue-Welt-Übersetzung* und die Publikationen, Notizen und Markierungen, Studienkarten, Import und Export von JW Library®-Backups (`.jwlibrary`).
 
 Nicht einfach noch eine Lese-App, sondern ein Werkzeug, um **gründlich zu studieren**. Von einem Wort kommst du zu allen Versen, in denen es vorkommt, von einem Vers zu deinen Notizen und Studienkarten, von einer Frage zu den Absätzen, die sie beantworten. Und was du findest, bleibt verknüpft und ist beim nächsten Studium wieder da.
 
@@ -191,7 +193,7 @@ Auf dem Smartphone sind die Tabs unten, und den Studienbereich ziehst du mit dem
 
 Der Export geht vom zuletzt importierten Backup aus und fügt deine Änderungen hinzu, der Rest geht also nicht verloren. Pro Publikation gibt es höchstens zehn Lesezeichen, wie in der App; ein hier entfernter Tag bleibt im Backup. Ein Backup in JW Library® wiederherzustellen ersetzt die Daten auf dem Gerät: Importiere vor dem Export ein aktuelles.
 
-**Zwischen deinen Geräten musst du kein Backup hin- und hertragen.** Du importierst das Backup einmal, auf einem Gerät. Danach findest du mit iCloud Drive, Syncthing oder Obsidian Sync Notizen, Markierungen, Lesezeichen, Antworten und Leseposition auf Computer, Smartphone und Tablet. Liest du auf zwei Geräten, bevor sie sich synchronisieren, führt Lampada Markierungen, Lesezeichen, Antworten und Leseposition von selbst zusammen: Für jedes Element zählt die neueste Änderung. Notizen sind gewöhnliche Dateien: Änderst du dieselbe Notiz an zwei Orten zur gleichen Zeit, entscheidet die Synchronisierung, die du gewählt hast. Ein Backup brauchst du nur für den Austausch mit JW Library®.
+**Zwischen deinen Geräten musst du kein Backup hin- und hertragen.** Du importierst das Backup einmal, auf einem Gerät. Danach findest du mit der Synchronisierung deiner Wahl Notizen, Markierungen, Lesezeichen, Antworten und Leseposition auf Computer, Smartphone und Tablet. Liest du auf zwei Geräten, bevor sie sich synchronisieren, führt Lampada Markierungen, Lesezeichen, Antworten und Leseposition von selbst zusammen: Für jedes Element zählt die neueste Änderung. Notizen sind gewöhnliche Dateien: Änderst du dieselbe Notiz an zwei Orten zur gleichen Zeit, entscheidet die Synchronisierung, die du gewählt hast. Ein Backup brauchst du nur für den Austausch mit JW Library®.
 
 Lampada soll weder JW Library® noch jw.org ersetzen; sie bleiben die offiziellen Quellen. Es ist das Studienheft, das daneben liegt. Es hilft auch dort, wo es die App nicht gibt, zum Beispiel unter Linux oder auf einem Gerät, das nicht mehr unterstützt wird.
 
@@ -217,7 +219,7 @@ Du brauchst [Obsidian](https://obsidian.md/download), kostenlos für Windows, Ma
 
 Lampada richtet sich nach der Sprache von Obsidian; du kannst sie in den Einstellungen von Lampada ändern.
 
-Die ausführlichen Schritte, die manuelle Installation und die Synchronisierung zwischen Geräten stehen in der **[vollständigen Anleitung](docs/guida.md)** (auf Italienisch).
+Die ausführlichen Schritte, die manuelle Installation und die Synchronisierung zwischen Geräten stehen in der **[vollständigen Anleitung](docs/guide.md)** (auf Englisch).
 
 ## Fragen
 
@@ -255,7 +257,7 @@ Nein. In deinen Notizen werden Bibelstellen nur auf dem Bildschirm anklickbar. D
 <summary><b>Wie nutze ich es am Computer und auf dem Smartphone?</b></summary>
 <br>
 
-Lampada speichert alles im Vault, daher wandert alles mit iCloud Drive oder Syncthing mit. Obsidian Sync überträgt deine Notizen und, wenn *Sync all other types* eingeschaltet ist, deine Markierungen; versteckte Ordner lässt es aber aus, deshalb müssen die Bibel und die Publikationen auf jedem Gerät heruntergeladen werden. Schalte auf jedem Gerät beim ersten Mal die Community-Plugins ein.
+Lampada speichert alles im Vault, in gewöhnlichen Dateien, du kannst also **die Synchronisierung deiner Wahl** verwenden: einen Cloud-Ordner, ein Programm, das Ordner zwischen Geräten kopiert, den Dienst von Obsidian, ein Sync-Plugin. Kopiert sie auch versteckte Ordner, kommt alles an; lässt sie diese aus, lädst du die Bibel und die Publikationen auf jedem Gerät herunter. Schalte auf jedem Gerät beim ersten Mal die Community-Plugins ein. Mehr dazu unter [Sync phone and computer](docs/guide.md#sync-phone-and-computer) (auf Englisch).
 </details>
 
 ## So funktionieren die Suche und Fragen
@@ -273,7 +275,7 @@ flowchart LR
 ```
 
 - **Die Einheit ist der Absatz.** Jede Publikation wird in ihre eigenen nummerierten Absätze geteilt. Eine Quelle ist also immer eine genaue Stelle, die du öffnen kannst, kein loses Bruchstück.
-- **Der Index ist lokal.** Er ist ein einfacher Wortindex, im Vault gespeichert und in kleine Dateien geteilt: Eine Suche liest nur die, die sie braucht, auch auf dem Smartphone. Auf deine anderen Geräte kommt er mit iCloud Drive oder Syncthing.
+- **Der Index ist lokal.** Er ist ein einfacher Wortindex, im Vault gespeichert und in kleine Dateien geteilt: Eine Suche liest nur die, die sie braucht, auch auf dem Smartphone. Auf deine anderen Geräte kommt er, wenn deine Synchronisierung versteckte Ordner kopiert; sonst erstellst du ihn auf jedem Gerät.
 - **Die Reihenfolge bestimmt BM25**, die klassische Formel der Suchmaschinen: Seltene Wörter zählen mehr, und lange Absätze gewinnen nicht nur, weil sie lang sind. Endungen werden entfernt (*vergeben, vergebe, vergebend*), mit Regeln für jede Sprache der Oberfläche. Aus demselben Dokument kommen höchstens zwei Absätze, damit die Ergebnisse nicht alle aus einem Artikel stammen.
 - **Keine Embeddings.** Die Suche geht nach Wörtern, nicht nach Bedeutung. In Fragen gleicht das Modell das aus, indem es mit Synonymen und anderen Formen noch einmal sucht.
 - **Das Modell hat zwei Werkzeuge**: *suchen* (Wörter und bei Bedarf eine einzelne Publikation oder nur deine Notizen) und *Vers* (der Text mit seinen Notizen und Links). Es kann sie in mehreren Runden nutzen, dann muss es antworten.

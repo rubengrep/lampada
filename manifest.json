@@ -3,7 +3,7 @@
   "name": "Lampada",
   "version": "0.31.1",
   "minAppVersion": "1.5.0",
-  "description": "Studio della Bibbia per i Testimoni di Geova: Bibbia e pubblicazioni collegate alle tue note, adunanze della settimana, evidenziazioni, più lingue, schede di studio e backup delle note.",
+  "description": "Bible study for Jehovah’s Witnesses (JW): Bible and publications linked to your notes, weekly meetings, highlights, many languages, study cards, and notes backup.",
   "author": "rubengrep",
   "isDesktopOnly": false,
   "authorUrl": "https://github.com/rubengrep"

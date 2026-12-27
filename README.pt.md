@@ -2,16 +2,16 @@
   <img src="docs/en/hero.webp" alt="Lampada: Gênesis 3 com destaques e notas ligadas, e a página Hoje no celular" width="100%">
 </p>
 
-<h1 align="center">O estudo profundo da Bíblia, dentro do Obsidian</h1>
+<h1 align="center">Lampada: o plugin do Obsidian para as Testemunhas de Jeová</h1>
 
 <p align="center">
-  O plugin do <a href="https://obsidian.md">Obsidian</a> para as <b>Testemunhas de Jeová</b>.<br>
+  <b>O estudo profundo da Bíblia, dentro do <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Leia, destaque, prepare as reuniões e encontre tudo o que você já escreveu, no computador e no celular.
 </p>
 
 <p align="center">
   <a href="#instalar"><b>Instalar</b></a> &nbsp;·&nbsp;
-  <a href="docs/guida.md">Guia (em italiano)</a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">Guia (em inglês)</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Novidades (em italiano)</a>
 </p>
 
@@ -29,6 +29,8 @@
 </p>
 
 <br>
+
+O **Lampada** é um plugin gratuito do Obsidian para o estudo da Bíblia e a preparação das reuniões das Testemunhas de Jeová (JW): a *Tradução do Novo Mundo* e as publicações, notas e destaques, fichas de estudo, importação e exportação de backups do JW Library® (`.jwlibrary`).
 
 Não é só mais um leitor: é uma ferramenta para **estudar a fundo**. De uma palavra você chega a todos os versículos em que ela aparece; de um versículo, às suas anotações e fichas de estudo; de uma pergunta, aos parágrafos que a respondem. E o que você encontra fica conectado, pronto para a próxima vez que estudar.
 
@@ -193,7 +195,7 @@ No celular as abas ficam embaixo e o painel de estudo sobe com o dedo. Em tablet
 
 A exportação parte do último backup que você importou e acrescenta suas mudanças, então o resto não se perde. São no máximo dez favoritos por publicação, como no app; uma etiqueta removida aqui continua no backup. Restaurar um backup no JW Library® substitui os dados daquele aparelho: antes de exportar, importe um recente.
 
-**Entre seus aparelhos, nada de levar backup de um lado para o outro.** Você importa o backup uma vez, em um só aparelho. Depois, com o iCloud Drive, o Syncthing ou o Obsidian Sync, encontra notas, destaques, favoritos, respostas e ponto de leitura no computador, no celular e no tablet. Se você ler em dois aparelhos antes de eles sincronizarem, o Lampada une sozinho destaques, favoritos, respostas e ponto de leitura: em cada item vale a mudança mais recente. As notas são arquivos comuns: se você mudar a mesma nota em dois lugares ao mesmo tempo, quem decide é a sincronização que você escolheu. O backup só é necessário para a troca com o JW Library®.
+**Entre seus aparelhos, nada de levar backup de um lado para o outro.** Você importa o backup uma vez, em um só aparelho. Depois, com o método de sincronização que preferir, encontra notas, destaques, favoritos, respostas e ponto de leitura no computador, no celular e no tablet. Se você ler em dois aparelhos antes de eles sincronizarem, o Lampada une sozinho destaques, favoritos, respostas e ponto de leitura: em cada item vale a mudança mais recente. As notas são arquivos comuns: se você mudar a mesma nota em dois lugares ao mesmo tempo, quem decide é a sincronização que você escolheu. O backup só é necessário para a troca com o JW Library®.
 
 O Lampada não pretende substituir o JW Library® nem o jw.org, que continuam sendo as fontes oficiais. Ele é o caderno de estudo que fica ao lado. Também ajuda onde o app não está disponível, como no Linux ou num aparelho que não é mais compatível.
 
@@ -219,7 +221,7 @@ Você precisa do [Obsidian](https://obsidian.md/download), gratuito para Windows
 
 O Lampada segue o idioma do Obsidian; você pode mudá-lo nas configurações do Lampada.
 
-Os passos detalhados, a instalação manual e a sincronização entre aparelhos estão no **[guia completo](docs/guida.md)** (em italiano).
+Os passos detalhados, a instalação manual e a sincronização entre aparelhos estão no **[guia completo](docs/guide.md)** (em inglês).
 
 ## Perguntas
 
@@ -257,7 +259,7 @@ Não. Nas suas notas as referências ficam clicáveis só na tela. O texto muda 
 <summary><b>Como uso no computador e no celular?</b></summary>
 <br>
 
-O Lampada salva tudo no cofre, então ele viaja com o iCloud Drive ou o Syncthing. O Obsidian Sync leva suas notas e, com *Sync all other types* ativado, seus destaques; mas ele ignora as pastas ocultas, então a Bíblia e as publicações precisam ser baixadas em cada dispositivo. Em cada dispositivo, na primeira vez, ative os plugins da comunidade.
+O Lampada salva tudo no cofre, em arquivos comuns, então você pode usar **o método de sincronização que preferir**: uma pasta na nuvem, um programa que copia pastas entre aparelhos, o serviço do Obsidian, um plugin de sincronização. Se ele copia também as pastas ocultas, chega tudo; se as ignora, você baixa a Bíblia e as publicações em cada dispositivo. Em cada dispositivo, na primeira vez, ative os plugins da comunidade. Mais detalhes em [Sync phone and computer](docs/guide.md#sync-phone-and-computer) (em inglês).
 </details>
 
 ## Como funcionam a pesquisa e Perguntar
@@ -275,7 +277,7 @@ flowchart LR
 ```
 
 - **A unidade é o parágrafo.** Cada publicação é dividida em seus próprios parágrafos numerados; assim, uma fonte é sempre um ponto exato que você pode abrir, não um fragmento solto.
-- **O índice é local.** É um simples índice de palavras, salvo no cofre e dividido em arquivos pequenos: uma pesquisa lê só os que precisa, também no celular. Ele chega aos seus outros aparelhos com o iCloud Drive ou o Syncthing.
+- **O índice é local.** É um simples índice de palavras, salvo no cofre e dividido em arquivos pequenos: uma pesquisa lê só os que precisa, também no celular. Ele chega aos seus outros aparelhos se o seu método de sincronização copiar as pastas ocultas; se não, você o cria em cada um.
 - **A ordem dos resultados é BM25**, a fórmula clássica dos mecanismos de busca: palavras raras contam mais, e parágrafos longos não ganham só por serem longos. As terminações são retiradas (*perdoar, perdoado, perdoando*), com regras para cada idioma da interface. De um mesmo documento vêm no máximo dois parágrafos, para que os resultados não sejam todos de um só artigo.
 - **Sem embeddings.** A pesquisa é por palavras, não por significado. Em Perguntar, o modelo compensa isso procurando de novo com sinônimos e outras formas.
 - **O modelo tem duas ferramentas**: *procurar* (palavras e, se preciso, uma só publicação ou só as suas anotações) e *versículo* (o texto com suas notas e links). Ele pode usá-las em várias rodadas; depois tem de responder.

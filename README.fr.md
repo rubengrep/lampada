@@ -2,16 +2,16 @@
   <img src="docs/en/hero.webp" alt="Lampada : Genèse 3 avec des surlignages et des notes reliées, et la page Aujourd’hui sur un téléphone" width="100%">
 </p>
 
-<h1 align="center">L’étude approfondie de la Bible, dans Obsidian</h1>
+<h1 align="center">Lampada : le plugin Obsidian pour les Témoins de Jéhovah</h1>
 
 <p align="center">
-  Le plugin <a href="https://obsidian.md">Obsidian</a> pour les <b>Témoins de Jéhovah</b>.<br>
+  <b>L’étude approfondie de la Bible, dans <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Lis, surligne, prépare les réunions et retrouve tout ce que tu as écrit, sur l’ordinateur et sur le téléphone.
 </p>
 
 <p align="center">
   <a href="#installer"><b>Installer</b></a> &nbsp;·&nbsp;
-  <a href="docs/guida.md">Guide (en italien)</a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">Guide (en anglais)</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Nouveautés (en italien)</a>
 </p>
 
@@ -29,6 +29,8 @@
 </p>
 
 <br>
+
+**Lampada** est un plugin Obsidian gratuit pour l’étude de la Bible et la préparation des réunions des Témoins de Jéhovah (JW) : la *Traduction du monde nouveau* et les publications, notes et surlignages, fiches d’étude, importation et exportation des sauvegardes de JW Library® (`.jwlibrary`).
 
 Ce n’est pas juste un lecteur de plus : c’est un outil pour **étudier en profondeur**. D’un mot, tu arrives à tous les versets où il apparaît ; d’un verset, à tes notes et à tes fiches d’étude ; d’une question, aux paragraphes qui y répondent. Et ce que tu trouves reste relié, prêt pour ta prochaine étude.
 
@@ -191,7 +193,7 @@ Sur le téléphone, les onglets sont en bas et le panneau d’étude monte avec 
 
 L’exportation part de la dernière sauvegarde importée et y ajoute tes modifications : le reste n’est donc pas perdu. Il y a au plus dix marque-pages par publication, comme dans l’appli ; une étiquette enlevée ici reste dans la sauvegarde. Restaurer une sauvegarde dans JW Library® remplace les données de l’appareil : avant d’exporter, importes-en une récente.
 
-**Entre tes appareils, plus de sauvegarde à transporter.** Tu importes la sauvegarde une fois, sur un seul appareil. Ensuite, avec iCloud Drive, Syncthing ou Obsidian Sync, tu retrouves notes, surlignages, marque-pages, réponses et position de lecture sur l’ordinateur, le téléphone et la tablette. Si tu lis sur deux appareils avant qu’ils se synchronisent, Lampada fusionne tout seul surlignages, marque-pages, réponses et position de lecture : pour chaque élément, la modification la plus récente compte. Les notes sont des fichiers ordinaires : si tu modifies la même note à deux endroits au même moment, c’est la synchronisation que tu as choisie qui décide. La sauvegarde ne sert qu’aux échanges avec JW Library®.
+**Entre tes appareils, plus de sauvegarde à transporter.** Tu importes la sauvegarde une fois, sur un seul appareil. Ensuite, avec la méthode de synchronisation que tu préfères, tu retrouves notes, surlignages, marque-pages, réponses et position de lecture sur l’ordinateur, le téléphone et la tablette. Si tu lis sur deux appareils avant qu’ils se synchronisent, Lampada fusionne tout seul surlignages, marque-pages, réponses et position de lecture : pour chaque élément, la modification la plus récente compte. Les notes sont des fichiers ordinaires : si tu modifies la même note à deux endroits au même moment, c’est la synchronisation que tu as choisie qui décide. La sauvegarde ne sert qu’aux échanges avec JW Library®.
 
 Lampada n’a pas pour but de remplacer JW Library® ni jw.org, qui restent les sources officielles. C’est le cahier d’étude qui les accompagne. Il est aussi utile là où l’appli n’est pas disponible, par exemple sous Linux ou sur un appareil qui n’est plus pris en charge.
 
@@ -217,7 +219,7 @@ Il te faut [Obsidian](https://obsidian.md/download), gratuit pour Windows, Mac, 
 
 Lampada suit la langue d’Obsidian ; tu peux la changer dans les paramètres de Lampada.
 
-Les étapes détaillées, l’installation manuelle et la synchronisation entre appareils sont dans le **[guide complet](docs/guida.md)** (en italien).
+Les étapes détaillées, l’installation manuelle et la synchronisation entre appareils sont dans le **[guide complet](docs/guide.md)** (en anglais).
 
 ## Questions
 
@@ -255,7 +257,7 @@ Non. Dans tes notes, les références deviennent cliquables à l’écran seulem
 <summary><b>Comment l’utiliser à la fois sur l’ordinateur et sur le téléphone ?</b></summary>
 <br>
 
-Lampada enregistre tout dans le coffre, qui voyage donc avec iCloud Drive ou Syncthing. Obsidian Sync transporte tes notes et, avec *Sync all other types* activé, tes surlignages ; mais il ignore les dossiers cachés : la Bible et les publications sont donc à télécharger sur chaque appareil. Sur chaque appareil, la première fois, active les plugins de la communauté.
+Lampada enregistre tout dans le coffre, dans des fichiers ordinaires : tu peux donc utiliser **la méthode de synchronisation que tu préfères**, par exemple un dossier dans le cloud, un programme qui copie les dossiers entre appareils, le service d’Obsidian ou un plugin de synchronisation. Si elle copie aussi les dossiers cachés, tout arrive ; si elle les ignore, tu télécharges la Bible et les publications sur chaque appareil. Sur chaque appareil, la première fois, active les plugins de la communauté. Plus de détails dans [Sync phone and computer](docs/guide.md#sync-phone-and-computer) (en anglais).
 </details>
 
 ## Comment fonctionnent la recherche et Demander
@@ -273,7 +275,7 @@ flowchart LR
 ```
 
 - **L’unité est le paragraphe.** Chaque publication est divisée en ses propres paragraphes numérotés : une source est donc toujours un endroit précis que tu peux ouvrir, pas un fragment isolé.
-- **L’index est local.** C’est un simple index de mots, enregistré dans le coffre et divisé en petits fichiers : une recherche ne lit que ceux dont elle a besoin, même sur un téléphone. Il arrive sur tes autres appareils avec iCloud Drive ou Syncthing.
+- **L’index est local.** C’est un simple index de mots, enregistré dans le coffre et divisé en petits fichiers : une recherche ne lit que ceux dont elle a besoin, même sur un téléphone. Il arrive sur tes autres appareils si ta méthode de synchronisation copie les dossiers cachés ; sinon, tu le crées sur chacun.
 - **Le classement est BM25**, la formule classique des moteurs de recherche : les mots rares comptent plus, et les longs paragraphes ne gagnent pas juste parce qu’ils sont longs. Les terminaisons sont retirées (*pardonner, pardonné, pardonnant*), avec des règles pour chaque langue de l’interface. Un même document donne au plus deux paragraphes, pour que les résultats ne viennent pas tous d’un seul article.
 - **Pas d’embeddings.** La recherche se fait par mots, pas par sens. Dans Demander, le modèle compense en cherchant à nouveau avec des synonymes et d’autres formes.
 - **Le modèle a deux outils** : *chercher* (des mots et, si besoin, une seule publication ou seulement tes notes) et *verset* (le texte avec ses notes et ses liens). Il peut les utiliser en plusieurs étapes, puis il doit répondre.

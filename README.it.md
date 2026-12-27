@@ -2,10 +2,10 @@
   <img src="docs/it/hero.webp" alt="Lampada: Genesi 3 con evidenziazioni e note collegate, e la pagina Oggi sul telefono" width="100%">
 </p>
 
-<h1 align="center">Lo studio approfondito della Bibbia, dentro Obsidian</h1>
+<h1 align="center">Lampada: il plugin di Obsidian per i Testimoni di Geova</h1>
 
 <p align="center">
-  Il plugin di <a href="https://obsidian.md">Obsidian</a> per i <b>Testimoni di Geova</b>.<br>
+  <b>Lo studio approfondito della Bibbia, dentro <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Leggi, evidenzia, prepari le adunanze e ritrovi tutto quello che hai scritto, sul computer e sul telefono.
 </p>
 
@@ -29,6 +29,8 @@
 </p>
 
 <br>
+
+**Lampada** è un plugin gratuito di Obsidian per lo studio della Bibbia e la preparazione delle adunanze dei Testimoni di Geova (JW): la *Traduzione del Nuovo Mondo* e le pubblicazioni, note ed evidenziazioni, schede di studio, importazione ed esportazione dei backup di JW Library® (`.jwlibrary`).
 
 Non è solo un altro lettore: è uno strumento per **studiare in profondità**. Da una parola arrivi a tutti i versetti in cui compare, da un versetto ai tuoi appunti e alle schede di studio, da una domanda ai paragrafi che rispondono. E quello che trovi resta collegato, pronto per la prossima volta che studi.
 
@@ -191,7 +193,7 @@ Sul telefono le linguette stanno in basso e il pannello di studio sale con il di
 
 L'esportazione parte dal tuo ultimo backup importato e ci aggiunge le modifiche, così il resto non si perde. I segnalibri sono al massimo dieci per pubblicazione, come nell'app; un'etichetta tolta qui resta nel backup. Ripristinare un backup in JW Library® sostituisce i dati di quel dispositivo: prima di esportare, importane uno recente.
 
-**Tra i tuoi dispositivi, niente backup da portare avanti e indietro.** Importi il backup una volta, su un solo dispositivo. Poi con iCloud Drive, Syncthing o Obsidian Sync ritrovi note, evidenziazioni, segnalibri, risposte e punto di lettura su computer, telefono e tablet. Se leggi su due dispositivi prima che si sincronizzino, Lampada unisce da sola evidenziazioni, segnalibri, risposte e punto di lettura: per ogni elemento vale la modifica più recente. Le note sono normali file: se cambi la stessa nota in due posti nello stesso momento, decide il sistema di sincronizzazione che hai scelto. Il backup ti serve solo per lo scambio con JW Library®.
+**Tra i tuoi dispositivi, niente backup da portare avanti e indietro.** Importi il backup una volta, su un solo dispositivo. Poi, con il metodo di sincronizzazione che preferisci, ritrovi note, evidenziazioni, segnalibri, risposte e punto di lettura su computer, telefono e tablet. Se leggi su due dispositivi prima che si sincronizzino, Lampada unisce da sola evidenziazioni, segnalibri, risposte e punto di lettura: per ogni elemento vale la modifica più recente. Le note sono normali file: se cambi la stessa nota in due posti nello stesso momento, decide il sistema di sincronizzazione che hai scelto. Il backup ti serve solo per lo scambio con JW Library®.
 
 Lampada non vuole sostituire JW Library® né jw.org, che restano le fonti ufficiali. È il quaderno di studio che sta accanto. È utile anche dove l'app non c'è, per esempio su Linux o su un dispositivo non più supportato.
 
@@ -255,7 +257,7 @@ No. Nelle tue note i riferimenti diventano cliccabili solo a video. Il testo cam
 <summary><b>Come passo dal computer al telefono?</b></summary>
 <br>
 
-Lampada salva tutto nel vault, quindi viaggia con iCloud Drive o Syncthing. Obsidian Sync porta le tue note e, con *Sync all other types* acceso, le evidenziazioni; salta però le cartelle nascoste, quindi la Bibbia e le pubblicazioni vanno scaricate su ogni dispositivo. Su ogni dispositivo, la prima volta, attiva i plugin della community. Vedi [Sincronizzare telefono e computer](docs/guida.md#sincronizzare-telefono-e-computer).
+Lampada salva tutto nel vault, in normali file, quindi puoi usare **il metodo di sincronizzazione che preferisci**: una cartella nel cloud, un programma che copia le cartelle tra dispositivi, il servizio di Obsidian, un plugin di sincronizzazione. Se copia anche le cartelle nascoste, arriva tutto; se le salta, scarichi la Bibbia e le pubblicazioni su ogni dispositivo. Su ogni dispositivo, la prima volta, attiva i plugin della community. Vedi [Sincronizzare telefono e computer](docs/guida.md#sincronizzare-telefono-e-computer).
 </details>
 
 ## Come funzionano la ricerca e Chiedi
@@ -273,7 +275,7 @@ flowchart LR
 ```
 
 - **L'unità è il paragrafo.** Ogni pubblicazione è divisa nei suoi paragrafi numerati: una fonte è sempre un punto preciso che puoi aprire, non un frammento qualsiasi.
-- **L'indice è locale.** È un semplice indice delle parole, salvato nel vault e diviso in piccoli file: una ricerca legge solo quelli che servono, anche sul telefono. Arriva agli altri dispositivi con iCloud Drive o Syncthing.
+- **L'indice è locale.** È un semplice indice delle parole, salvato nel vault e diviso in piccoli file: una ricerca legge solo quelli che servono, anche sul telefono. Arriva agli altri dispositivi se il tuo metodo di sincronizzazione copia le cartelle nascoste; altrimenti lo crei su ognuno.
 - **L'ordine dei risultati è BM25**, la formula classica dei motori di ricerca: le parole rare contano di più, e i paragrafi lunghi non vincono solo perché sono lunghi. Le desinenze vengono tolte (*perdonare, perdonato, perdonando*), con regole per ogni lingua dell'interfaccia. Dallo stesso documento arrivano al massimo due paragrafi, così i risultati non sono tutti di un solo articolo.
 - **Niente embedding.** La ricerca va per parole, non per significato. In Chiedi rimedia il modello, che cerca di nuovo con sinonimi e altre forme.
 - **Il modello ha due strumenti**: *cerca* (parole e, se serve, una sola pubblicazione o solo i tuoi appunti) e *versetto* (il testo con le note e i collegamenti). Può usarli in più passaggi, poi deve rispondere.

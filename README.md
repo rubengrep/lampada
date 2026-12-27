@@ -2,16 +2,16 @@
   <img src="docs/en/hero.webp" alt="Lampada: Genesis 3 with highlights and linked notes, and the Today page on a phone" width="100%">
 </p>
 
-<h1 align="center">Deep Bible study, inside Obsidian</h1>
+<h1 align="center">Lampada: the Obsidian plugin for Jehovah’s Witnesses</h1>
 
 <p align="center">
-  The <a href="https://obsidian.md">Obsidian</a> plugin for <b>Jehovah’s Witnesses</b>.<br>
+  <b>Deep Bible study, inside <a href="https://obsidian.md">Obsidian</a>.</b><br>
   Read, highlight, prepare for the meetings, and find everything you ever wrote, on your computer and your phone.
 </p>
 
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
-  <a href="docs/guida.md">Guide (in Italian)</a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">Guide</a> &nbsp;·&nbsp;
   <a href="CHANGELOG.md">What’s new (in Italian)</a>
 </p>
 
@@ -29,6 +29,8 @@
 </p>
 
 <br>
+
+**Lampada** is a free Obsidian plugin for JW Bible study and meeting preparation: the *New World Translation* and the publications, notes and highlights, study cards, and import and export of JW Library® backups (`.jwlibrary`).
 
 Not just another reader: a tool for **studying in depth**. From one word you reach every verse where it occurs, from a verse your notes and study cards, from a question the paragraphs that answer it. And whatever you find stays connected, ready for the next time you study.
 
@@ -191,7 +193,7 @@ On a phone the tabs are at the bottom and the study panel slides up with your fi
 
 The export starts from the last backup you imported and adds your changes, so the rest is not lost. There are at most ten bookmarks per publication, as in the app; a tag removed here stays in the backup. Restoring a backup in JW Library® replaces the data on that device: before exporting, import a recent one.
 
-**Between your own devices, no backups to carry back and forth.** You import the backup once, on one device. Then, with iCloud Drive, Syncthing, or Obsidian Sync, you find your notes, highlights, bookmarks, answers, and reading position on computer, phone, and tablet. If you read on two devices before they sync, Lampada merges highlights, bookmarks, answers, and reading position by itself: for each item, the most recent change counts. Notes are ordinary files: if you change the same note in two places at the same moment, the sync you chose decides. You need a backup only to exchange data with JW Library®.
+**Between your own devices, no backups to carry back and forth.** You import the backup once, on one device. Then, with whatever sync method you prefer, you find your notes, highlights, bookmarks, answers, and reading position on computer, phone, and tablet. If you read on two devices before they sync, Lampada merges highlights, bookmarks, answers, and reading position by itself: for each item, the most recent change counts. Notes are ordinary files: if you change the same note in two places at the same moment, the sync you chose decides. You need a backup only to exchange data with JW Library®.
 
 Lampada is not meant to replace JW Library® or jw.org, which remain the official sources. It is the study notebook that sits beside them. It also helps where the app is not available, such as on Linux or on a device that is no longer supported.
 
@@ -217,7 +219,7 @@ You need [Obsidian](https://obsidian.md/download), free for Windows, Mac, Linux,
 
 Lampada follows the language of Obsidian; you can change it in *Settings → Lampada*.
 
-The detailed steps, manual installation, and sync between devices are in the **[complete guide](docs/guida.md)** (in Italian).
+The detailed steps, manual installation, and sync between devices are in the **[complete guide](docs/guide.md)**.
 
 ## Questions
 
@@ -255,7 +257,7 @@ No. In your notes, references become clickable on screen only. The text changes 
 <summary><b>How do I use it on both computer and phone?</b></summary>
 <br>
 
-Lampada saves everything in the vault, so it travels with iCloud Drive or Syncthing. Obsidian Sync carries your notes and, with *Sync all other types* on, your highlights; it skips hidden folders, so the Bible and the publications have to be downloaded on each device. On every device, turn on community plugins the first time.
+Lampada saves everything in the vault, as ordinary files, so you can use **whatever sync method you prefer**: a cloud folder, a program that copies folders between devices, Obsidian's own service, a sync plugin. If it copies hidden folders too, everything arrives; if it skips them, download the Bible and the publications on each device. On every device, turn on community plugins the first time. Details in [Sync phone and computer](docs/guide.md#sync-phone-and-computer).
 </details>
 
 ## How search and Ask work
@@ -273,7 +275,7 @@ flowchart LR
 ```
 
 - **The unit is the paragraph.** Each publication is split into its own numbered paragraphs, so a source is always an exact place that you can open, not a loose fragment.
-- **The index is local.** It is a plain word index, saved in the vault and split into small files: a search reads only the ones it needs, also on a phone. It reaches your other devices with iCloud Drive or Syncthing.
+- **The index is local.** It is a plain word index, saved in the vault and split into small files: a search reads only the ones it needs, also on a phone. It reaches your other devices if your sync method copies hidden folders; otherwise you create it on each one.
 - **Ranking is BM25**, the classic formula of search engines: rare words count more, long paragraphs do not win just because they are long. Endings are removed (*forgive, forgiven, forgiving*), with rules for each interface language. At most two paragraphs come from the same document, so the results are not all from one article.
 - **No embeddings.** The search goes by words, not by meaning. In Ask the model makes up for this by searching again with synonyms and other forms.
 - **The model has two tools**: *search* (words, and if needed a single publication or only your notes) and *verse* (the text with its notes and links). It can use them over several rounds, then it has to answer.
