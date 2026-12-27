@@ -165,15 +165,7 @@ O assistente é **opcional e vem desligado**. Funciona com a sua própria chave 
 
 **Por que o OpenRouter.** É uma única porta para centenas de modelos de empresas diferentes. Com uma só chave você escolhe o modelo que preferir e troca quando quiser, sem abrir uma conta nova a cada vez e sem que o Lampada prenda você a uma empresa. Você paga ao OpenRouter só o que usa, pelo preço do modelo (há uma taxa na compra de crédito); o Lampada não ganha nada com isso. O OpenRouter recebe só a pergunta, a conversa e os parágrafos necessários para responder, e os repassa à empresa que opera o modelo.
 
-**Começar de graça.** Alguns modelos não custam nada. Em *Configurações → Lampada → IA*, cole um destes nomes em *Modelo de IA*:
-
-| Nome | De quem é |
-|---|---|
-| `google/gemma-4-31b-it:free` | Google |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
-| `z-ai/glm-5.3:free` | Z.ai |
-
-Todos sabem fazer as pesquisas de que o Perguntar precisa. Não comparamos a qualidade das respostas: experimente e fique com o que mais agradar. Os modelos gratuitos mudam com frequência: se um parar de responder, escolha outro na [lista atualizada](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+**Começar de graça.** Alguns modelos não custam nada. Escolha um [nesta lista atualizada](https://openrouter.ai/models?max_price=0&supported_parameters=tools), que mostra só os modelos gratuitos capazes de fazer as pesquisas de que o Perguntar precisa, copie o nome dele (termina com `:free`) e cole em *Modelo de IA*, em *Configurações → Lampada → IA*. Os modelos gratuitos são compartilhados por todos: às vezes estão lotados e não respondem, e mudam com frequência. Se isso acontecer, tente mais tarde ou escolha outro; para uso regular, um modelo pago barato é mais confiável.
 
 - **Limites**: 50 solicitações por dia, 1.000 se você comprou pelo menos 10 créditos. Uma pergunta pode usar até oito.
 - **Privacidade**: alguns modelos gratuitos são oferecidos em troca do uso do que você escreve para treinamento. O OpenRouter só os usa se você permitir nas [configurações de privacidade](https://openrouter.ai/settings/privacy) dele: se você também pesquisa nas suas anotações pessoais, melhor não.

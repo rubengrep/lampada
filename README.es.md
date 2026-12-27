@@ -163,15 +163,7 @@ El asistente es **opcional y está apagado de entrada**. Funciona con tu propia 
 
 **Por qué OpenRouter.** Es una sola puerta a cientos de modelos de empresas distintas. Con una única clave eliges el modelo que prefieras y lo cambias cuando quieras, sin abrir una cuenta nueva cada vez y sin que Lampada te ate a una empresa. Pagas a OpenRouter solo lo que usas, al precio del modelo (hay una comisión al comprar crédito); Lampada no gana nada con ello. OpenRouter recibe solo la pregunta, la conversación y los párrafos necesarios para responder, y los pasa a la empresa que gestiona el modelo.
 
-**Empezar gratis.** Algunos modelos no cuestan nada. En *Ajustes → Lampada → Inteligencia artificial*, pega uno de estos nombres en *Modelo de IA*:
-
-| Nombre | De quién es |
-|---|---|
-| `google/gemma-4-31b-it:free` | Google |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
-| `z-ai/glm-5.3:free` | Z.ai |
-
-Todos saben hacer las búsquedas que necesita Preguntar. No hemos comparado la calidad de sus respuestas: pruébalos y quédate con el que más te convenza. Los modelos gratuitos cambian a menudo: si uno deja de responder, elige otro de la [lista actualizada](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+**Empezar gratis.** Algunos modelos no cuestan nada. Elige uno de [esta lista actualizada](https://openrouter.ai/models?max_price=0&supported_parameters=tools), que muestra solo los modelos gratuitos capaces de hacer las búsquedas que necesita Preguntar, copia su nombre (termina en `:free`) y pégalo en *Modelo de IA*, en *Ajustes → Lampada → Inteligencia artificial*. Los modelos gratuitos los comparten todos: a veces están llenos y no responden, y cambian a menudo. Si ocurre, inténtalo más tarde o elige otro; para un uso habitual es más fiable un modelo de pago económico.
 
 - **Límites**: 50 solicitudes al día, 1000 si has comprado al menos 10 créditos. Una pregunta puede usar hasta ocho.
 - **Privacidad**: algunos modelos gratuitos se ofrecen a cambio de usar lo que escribes para el entrenamiento. OpenRouter los usa solo si lo permites en sus [ajustes de privacidad](https://openrouter.ai/settings/privacy): si también buscas en tus notas personales, mejor que no.

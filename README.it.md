@@ -163,15 +163,7 @@ L'assistente è **facoltativo e spento in partenza**. Funziona con una tua chiav
 
 **Perché OpenRouter.** È un'unica porta verso centinaia di modelli di aziende diverse. Con una sola chiave scegli il modello che preferisci e lo cambi quando vuoi, senza aprire ogni volta un nuovo account e senza che Lampada ti leghi a un'azienda. Paghi a OpenRouter solo quello che usi, al prezzo del modello (c'è una commissione quando compri credito); Lampada non ci guadagna nulla. A OpenRouter arrivano solo la domanda, la conversazione e i paragrafi necessari per rispondere, e da lì passano all'azienda che gestisce il modello.
 
-**Iniziare gratis.** Alcuni modelli non costano nulla. In *Impostazioni → Lampada → Intelligenza artificiale* incolla uno di questi nomi in *Modello AI*:
-
-| Nome | Di chi è |
-|---|---|
-| `google/gemma-4-31b-it:free` | Google |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
-| `z-ai/glm-5.3:free` | Z.ai |
-
-Sanno tutti fare le ricerche che servono a Chiedi. Non abbiamo confrontato la qualità delle risposte: provali e tieni quello che ti convince di più. I modelli gratuiti cambiano spesso: se uno non risponde più, scegline un altro dall'[elenco aggiornato](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+**Iniziare gratis.** Alcuni modelli non costano nulla. Scegline uno da [questo elenco aggiornato](https://openrouter.ai/models?max_price=0&supported_parameters=tools), che mostra solo i modelli gratuiti capaci di fare le ricerche che servono a Chiedi, copia il suo nome (finisce con `:free`) e incollalo in *Modello AI*, in *Impostazioni → Lampada → Intelligenza artificiale*. I modelli gratuiti sono condivisi da tutti: a volte sono pieni e non rispondono, e cambiano spesso. Se succede, riprova più tardi o scegline un altro; per un uso regolare è più affidabile un modello a pagamento economico.
 
 - **Limiti**: 50 richieste al giorno, 1000 se hai comprato almeno 10 crediti. Una domanda a Chiedi può usarne fino a otto.
 - **Privacy**: alcuni modelli gratuiti sono offerti in cambio dell'uso di quello che scrivi per l'addestramento. OpenRouter li usa solo se lo permetti nelle sue [impostazioni sulla privacy](https://openrouter.ai/settings/privacy): se cerchi anche nei tuoi appunti personali, meglio di no.

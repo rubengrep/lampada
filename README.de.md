@@ -163,15 +163,7 @@ Der Assistent ist **freiwillig und zunächst ausgeschaltet**. Er funktioniert mi
 
 **Warum OpenRouter.** Es ist eine einzige Tür zu Hunderten von Modellen verschiedener Unternehmen. Mit einem Schlüssel wählst du das Modell, das dir gefällt, und wechselst, wann du willst, ohne jedes Mal ein neues Konto und ohne dass Lampada dich an ein Unternehmen bindet. Du zahlst OpenRouter nur, was du nutzt, zum Preis des Modells (beim Kauf von Guthaben fällt eine Gebühr an); Lampada verdient daran nichts. OpenRouter erhält nur die Frage, das Gespräch und die Absätze, die für die Antwort nötig sind, und gibt sie an das Unternehmen weiter, das das Modell betreibt.
 
-**Kostenlos anfangen.** Einige Modelle kosten nichts. Füge unter *Einstellungen → Lampada → KI* einen dieser Namen bei *KI-Modell* ein:
-
-| Name | Von |
-|---|---|
-| `google/gemma-4-31b-it:free` | Google |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
-| `z-ai/glm-5.3:free` | Z.ai |
-
-Alle können die Suchen ausführen, die Fragen braucht. Die Qualität ihrer Antworten haben wir nicht verglichen: Probier sie aus und behalte das, das dir am besten gefällt. Kostenlose Modelle wechseln oft: Antwortet eines nicht mehr, nimm ein anderes aus der [aktuellen Liste](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+**Kostenlos anfangen.** Einige Modelle kosten nichts. Such dir eines aus [dieser aktuellen Liste](https://openrouter.ai/models?max_price=0&supported_parameters=tools) aus, die nur kostenlose Modelle zeigt, die die Suchen für Fragen ausführen können, kopiere seinen Namen (er endet auf `:free`) und füge ihn unter *Einstellungen → Lampada → KI* bei *KI-Modell* ein. Kostenlose Modelle teilen sich alle: Manchmal sind sie ausgelastet und antworten nicht, und sie wechseln oft. Versuch es dann später noch einmal oder nimm ein anderes; für den regelmäßigen Gebrauch ist ein günstiges kostenpflichtiges Modell zuverlässiger.
 
 - **Grenzen**: 50 Anfragen am Tag, 1000, wenn du mindestens 10 Credits gekauft hast. Eine Frage kann bis zu acht davon verbrauchen.
 - **Datenschutz**: Einige kostenlose Modelle gibt es im Tausch dafür, dass deine Eingaben zum Training verwendet werden. OpenRouter nutzt sie nur, wenn du es in den [Datenschutzeinstellungen](https://openrouter.ai/settings/privacy) erlaubst: Wenn du auch deine persönlichen Notizen durchsuchst, besser nicht.

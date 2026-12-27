@@ -163,15 +163,7 @@ The assistant is **optional and off by default**. It works with your own [OpenRo
 
 **Why OpenRouter.** It is a single door to hundreds of models from different companies. With one key you choose the model you prefer and change it whenever you like, without a new account each time and without Lampada tying you to one company. You pay OpenRouter only for what you use, at the price of the model (there is a fee when you buy credit); Lampada earns nothing from it. OpenRouter receives only the question, the conversation, and the paragraphs needed to answer, and passes them to the company that runs the model.
 
-**Starting for free.** Some models cost nothing. In *Settings → Lampada → AI*, paste one of these names into *AI model*:
-
-| Name | Made by |
-|---|---|
-| `google/gemma-4-31b-it:free` | Google |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
-| `z-ai/glm-5.3:free` | Z.ai |
-
-They can all run the searches that Ask needs. We have not compared the quality of their answers: try them and keep the one you like best. Free models change often: if one no longer answers, pick another from the [updated list](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+**Starting for free.** Some models cost nothing. Choose one from [this updated list](https://openrouter.ai/models?max_price=0&supported_parameters=tools), which shows only the free models able to run the searches that Ask needs, copy its name (it ends with `:free`), and paste it into *AI model* in *Settings → Lampada → AI*. Free models are shared by everyone: at times they are full and do not answer, and they change often. If that happens, try again later or choose another; for regular use, an inexpensive paid model is more reliable.
 
 - **Limits**: 50 requests a day, 1,000 if you have bought at least 10 credits. One question to Ask can use up to eight.
 - **Privacy**: some free models are offered in exchange for using what you write for training. OpenRouter uses them only if you allow it in its [privacy settings](https://openrouter.ai/settings/privacy): if you also search your personal notes, better not.
