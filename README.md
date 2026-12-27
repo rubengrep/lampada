@@ -92,6 +92,12 @@ Take notes the way you always have in Obsidian. Bible references become clickabl
 
 ![The Bible open next to an Obsidian note](docs/en/notes.webp)
 
+## Everything you need, side by side
+
+Obsidian divides the window into as many panes as you like, and Lampada can be in any of them: a PDF on one side, the Bible on the other, and a study article below it. Drag a tab to an edge to open a new pane, or move it to a window of its own on a second screen. Each pane keeps its own place.
+
+![A PDF on the left, Matthew 6 at the top right, and a study article below it, in three Obsidian panes](docs/en/windows.webp)
+
 ## This week’s meetings are ready for you
 
 The **Today** page brings together the daily text, the Bible reading, the midweek meeting, and the *Watchtower* study. Write your comments in the “Your answer” fields under each question, and have them on your phone at the Kingdom Hall.
@@ -153,7 +159,22 @@ It is instructed to use only the sources it finds, and to say so when they are n
 
 If you choose to, it also searches your own notes, and tells you when an idea comes from there. In study articles and in the Bible, the light bulb suggests ideas for a comment, with the sources, to put into your own words.
 
-The assistant is **optional and off by default**. You need your own [OpenRouter](https://openrouter.ai) key, and you choose the model; the cost depends on the model. OpenRouter receives only the question and the paragraphs needed to answer. [How it works in detail](#how-search-and-ask-work)
+The assistant is **optional and off by default**. It works with your own [OpenRouter](https://openrouter.ai) key. [How it works in detail](#how-search-and-ask-work)
+
+**Why OpenRouter.** It is a single door to hundreds of models from different companies. With one key you choose the model you prefer and change it whenever you like, without a new account each time and without Lampada tying you to one company. You pay OpenRouter only for what you use, at the price of the model (there is a fee when you buy credit); Lampada earns nothing from it. OpenRouter receives only the question, the conversation, and the paragraphs needed to answer, and passes them to the company that runs the model.
+
+**Starting for free.** Some models cost nothing. In *Settings → Lampada → AI*, paste one of these names into *AI model*:
+
+| Name | Made by |
+|---|---|
+| `google/gemma-4-31b-it:free` | Google |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
+| `z-ai/glm-5.3:free` | Z.ai |
+
+They can all run the searches that Ask needs. We have not compared the quality of their answers: try them and keep the one you like best. Free models change often: if one no longer answers, pick another from the [updated list](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+
+- **Limits**: 50 requests a day, 1,000 if you have bought at least 10 credits. One question to Ask can use up to eight.
+- **Privacy**: some free models are offered in exchange for using what you write for training. OpenRouter uses them only if you allow it in its [privacy settings](https://openrouter.ai/settings/privacy): if you also search your personal notes, better not.
 
 ## What you learn stays, and connects
 

@@ -178,6 +178,11 @@ const answers = {
 };
 const trip = 'Antiochia,Derbe,Listra,Troas,Filippi,Tessalonica,Berea,Atene,Corinto,Efeso,Cesarea,Gerusalemme';
 const route = (l) => trip.split(',').map((n) => `${places.find((x) => x[0].it === n)[0][l]}${/Filippi|Efeso|Cesarea/.test(n) ? ' (nave)' : ''}`);
+// An invented worksheet, printed to PDF by readme-images.js: the panes of Obsidian next to Lampada.
+const sheet = {
+  it: ['Ansia e fiducia', 'Foglio di studio', '<h2>Da dove parto</h2><p>Gesù parla a persone che hanno pensieri veri: il cibo, i vestiti, il domani. Non li rimprovera: insegna dove guardare.</p><h2>Tre domande</h2><ol><li>Che cosa fanno gli uccelli, e che cosa non fanno?</li><li>Che cosa vuol dire cercare <b>prima</b> il Regno, in una giornata normale?</li><li>Perché basta il problema di oggi?</li></ol><h2>Da collegare</h2><table><tr><th>Versetto</th><th>Idea</th></tr><tr><td>Matteo 6:26</td><td>Quanto valiamo per il Padre</td></tr><tr><td>Matteo 6:33</td><td>Le priorità, poi la promessa</td></tr><tr><td>Filippesi 4:6, 7</td><td>Pregare, e ringraziare</td></tr><tr><td>1 Pietro 5:7</td><td>Gettare <i>tutta</i> l’ansia</td></tr></table><h2>Da fare questa settimana</h2><p>Ogni sera, scrivere una cosa bella della giornata.</p>'],
+  en: ['Anxiety and trust', 'Study worksheet', '<h2>Where I start</h2><p>Jesus speaks to people with real worries: food, clothing, tomorrow. He does not scold them: he teaches them where to look.</p><h2>Three questions</h2><ol><li>What do the birds do, and what do they not do?</li><li>What does it mean to seek the Kingdom <b>first</b>, on an ordinary day?</li><li>Why are today’s troubles enough?</li></ol><h2>To connect</h2><table><tr><th>Verse</th><th>Idea</th></tr><tr><td>Matthew 6:26</td><td>What we are worth to the Father</td></tr><tr><td>Matthew 6:33</td><td>Priorities, then the promise</td></tr><tr><td>Philippians 4:6, 7</td><td>Pray, and give thanks</td></tr><tr><td>1 Peter 5:7</td><td>Throw <i>all</i> your anxiety</td></tr></table><h2>To do this week</h2><p>Every evening, write down one good thing about the day.</p>'],
+};
 const query = L('perdonare', 'forgive');
 const root = "document.querySelector('.workspace-split.mod-root')";
 const wide = [1180, 760];
@@ -193,8 +198,8 @@ const scrabb = (state) => `await p.openScrabb({ focus: null, sel: null, study: n
 module.exports = {
   day: '2026, 11, 26, 9',
   pubs: [['w', '202608'], ['w', '202609'], ['w', '202610'], ['w', '202611'], ['mwb', '202611'], ['es26', ''], ['lff', ''], ['cl', ''], ['jy', '']],
-  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), jericho: 'Gerico', chat: chat.it, query: query.it, atlas, offRoute: ['Gerusalemme', 'Tiatira', 'Iconio', 'Lidia'], select: 'Dove sei', word: 'riscatto', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
-  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), jericho: 'Jericho', chat: chat.en, query: query.en, atlas, offRoute: ['Jerusalem', 'Thyatira', 'Iconium'], select: 'Where are you', word: 'ransom', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
+  it: { sheet: sheet.it, codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), jericho: 'Gerico', chat: chat.it, query: query.it, atlas, offRoute: ['Gerusalemme', 'Tiatira', 'Iconio', 'Lidia'], select: 'Dove sei', word: 'riscatto', cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
+  en: { sheet: sheet.en, codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), jericho: 'Jericho', chat: chat.en, query: query.en, atlas, offRoute: ['Jerusalem', 'Thyatira', 'Iconium'], select: 'Where are you', word: 'ransom', cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
   // size of the window; run = opens the screen; after = last touches.
   shots: {
     bible: { size: wide, run: pane('Note') + genesis(1), after: lines(1), wait: 2500 },
@@ -231,5 +236,7 @@ module.exports = {
     'phone-article': { size: phone, run: article, settings: { readingTheme: 'sepia' }, after: toPar(46), wait: 2500 },
     pages: { size: [1180, 820], run: 'await p.openReader({ book: 23, chapter: 40 });', settings: { pageMode: 'spread', readingTheme: 'paper' }, wait: 2500 },
     note: { size: [1500, 860], app: false, run: matthew(26) + "p.views().forEach((v) => v.paneVisible && v.togglePane()); const f = app.vault.getAbstractFileByPath(D.cards.note); const leaf = app.workspace.getLeaf('split', 'vertical'); await leaf.openFile(f, { active: true });", wait: 2500 },
+    // Obsidian's panes: a PDF, the Bible and below it the study article. Last: it leaves its panes open.
+    windows: { size: [1500, 960], app: false, run: `const ws = app.workspace; const [bible, ...others] = ws.getLeavesOfType('lampada-app'); others.forEach((l) => l.detach()); const pdf = ws.createLeafBySplit(bible, 'vertical', true); await pdf.openFile(app.vault.getAbstractFileByPath(D.sheet[0] + '.pdf')); await bible.setViewState({ type: 'lampada-app', state: { area: 'bible', bible: { book: 40, chapter: 6, verse: 26 } } }); const doc = ws.createLeafBySplit(bible, 'horizontal'); await doc.setViewState({ type: 'lampada-app', state: { area: 'lib', lib: { mode: 'doc', sym: 'w', doc: '${DOC}' } } }); await wait(1500); p.views().forEach((v) => v.paneVisible && v.togglePane());`, after: "document.querySelector('.lmp-verse[data-v=\"26\"]')?.scrollIntoView({ block: 'center' }); if (D.codes[0] === 'E') document.querySelectorAll('.pdf-toolbar span').forEach((e) => { if (!e.children.length) e.textContent = e.textContent.replace(/^di /, 'of '); }); " + toPar(11), wait: 3500 },
   },
 };

@@ -92,6 +92,12 @@ Mach dir Notizen, wie du es in Obsidian immer getan hast. Bibelstellen werden vo
 
 ![Die Bibel neben einer Obsidian-Notiz](docs/en/notes.webp)
 
+## Alles, was du brauchst, nebeneinander
+
+Obsidian teilt das Fenster in so viele Bereiche, wie du möchtest, und Lampada kann in jedem davon sein: auf der einen Seite ein PDF, auf der anderen die Bibel und darunter ein Studienartikel. Zieh einen Tab an einen Rand, um einen neuen Bereich zu öffnen, oder verschiebe ihn in ein eigenes Fenster auf einem zweiten Bildschirm. Jeder Bereich merkt sich seine Stelle.
+
+![Links ein PDF, rechts oben Matthäus 6 und darunter ein Studienartikel, in drei Bereichen von Obsidian](docs/en/windows.webp)
+
 ## Die Zusammenkünfte der Woche sind schon vorbereitet
 
 Die Seite **Heute** vereint den Tagestext, das Bibellesen, die Zusammenkunft unter der Woche und das *Wachtturm*-Studium. Schreib deine Kommentare in die Felder „Deine Antwort“ unter jeder Frage und hab sie im Königreichssaal auf dem Smartphone dabei.
@@ -153,7 +159,22 @@ Er ist angewiesen, nur die gefundenen Quellen zu verwenden und zu sagen, wenn si
 
 Wenn du möchtest, sucht er auch in deinen eigenen Notizen und sagt dir, wenn ein Gedanke von dort stammt. In Studienartikeln und in der Bibel schlägt die Glühbirne Ideen für einen Kommentar vor, mit Quellen, damit du sie in eigenen Worten sagst.
 
-Der Assistent ist **freiwillig und zunächst ausgeschaltet**. Du brauchst einen eigenen [OpenRouter](https://openrouter.ai)-Schlüssel und wählst das Modell, von dem die Kosten abhängen. OpenRouter erhält nur die Frage und die Absätze, die für die Antwort nötig sind. [So funktioniert es im Detail](#so-funktionieren-die-suche-und-fragen)
+Der Assistent ist **freiwillig und zunächst ausgeschaltet**. Er funktioniert mit deinem eigenen [OpenRouter](https://openrouter.ai)-Schlüssel. [So funktioniert es im Detail](#so-funktionieren-die-suche-und-fragen)
+
+**Warum OpenRouter.** Es ist eine einzige Tür zu Hunderten von Modellen verschiedener Unternehmen. Mit einem Schlüssel wählst du das Modell, das dir gefällt, und wechselst, wann du willst, ohne jedes Mal ein neues Konto und ohne dass Lampada dich an ein Unternehmen bindet. Du zahlst OpenRouter nur, was du nutzt, zum Preis des Modells (beim Kauf von Guthaben fällt eine Gebühr an); Lampada verdient daran nichts. OpenRouter erhält nur die Frage, das Gespräch und die Absätze, die für die Antwort nötig sind, und gibt sie an das Unternehmen weiter, das das Modell betreibt.
+
+**Kostenlos anfangen.** Einige Modelle kosten nichts. Füge unter *Einstellungen → Lampada → KI* einen dieser Namen bei *KI-Modell* ein:
+
+| Name | Von |
+|---|---|
+| `google/gemma-4-31b-it:free` | Google |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
+| `z-ai/glm-5.3:free` | Z.ai |
+
+Alle können die Suchen ausführen, die Fragen braucht. Die Qualität ihrer Antworten haben wir nicht verglichen: Probier sie aus und behalte das, das dir am besten gefällt. Kostenlose Modelle wechseln oft: Antwortet eines nicht mehr, nimm ein anderes aus der [aktuellen Liste](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+
+- **Grenzen**: 50 Anfragen am Tag, 1000, wenn du mindestens 10 Credits gekauft hast. Eine Frage kann bis zu acht davon verbrauchen.
+- **Datenschutz**: Einige kostenlose Modelle gibt es im Tausch dafür, dass deine Eingaben zum Training verwendet werden. OpenRouter nutzt sie nur, wenn du es in den [Datenschutzeinstellungen](https://openrouter.ai/settings/privacy) erlaubst: Wenn du auch deine persönlichen Notizen durchsuchst, besser nicht.
 
 ## Was du lernst, bleibt und verbindet sich
 

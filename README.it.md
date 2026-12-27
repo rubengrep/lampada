@@ -92,6 +92,12 @@ Prendi appunti come hai sempre fatto in Obsidian. I riferimenti biblici diventan
 
 ![La Bibbia aperta accanto a una nota di Obsidian](docs/it/notes.webp)
 
+## Tutto quello che ti serve, fianco a fianco
+
+Obsidian divide la finestra in tutti i riquadri che vuoi, e Lampada può stare in ognuno: un PDF da una parte, la Bibbia dall’altra e sotto un articolo di studio. Trascini una scheda verso un bordo e si apre un riquadro nuovo, oppure la sposti in una finestra a parte, magari su un secondo schermo. Ogni riquadro tiene il suo punto.
+
+![Un PDF a sinistra, Matteo 6 in alto a destra e sotto un articolo di studio, in tre riquadri di Obsidian](docs/it/windows.webp)
+
 ## La settimana di adunanze è già pronta
 
 La pagina **Oggi** riunisce la scrittura del giorno, la lettura biblica, l'adunanza infrasettimanale e lo studio della *Torre di Guardia*. Scrivi i commenti nei campi «La tua risposta», sotto ogni domanda, e in sala li hai sul telefono.
@@ -153,7 +159,22 @@ Ha l'istruzione di usare solo le fonti trovate e di dire quando non bastano. Pu�
 
 Se vuoi, cerca anche nei tuoi appunti e ti dice quando un'idea viene da lì. Negli articoli di studio e nella Bibbia, la lampadina suggerisce idee per un commento, con le fonti, da dire con parole tue.
 
-L'assistente è **facoltativo e spento in partenza**. Serve una tua chiave [OpenRouter](https://openrouter.ai) e scegli tu il modello, da cui dipende il costo. A OpenRouter arrivano solo la domanda e i paragrafi necessari per rispondere. [Come funziona nei dettagli](#come-funzionano-la-ricerca-e-chiedi)
+L'assistente è **facoltativo e spento in partenza**. Funziona con una tua chiave [OpenRouter](https://openrouter.ai). [Come funziona nei dettagli](#come-funzionano-la-ricerca-e-chiedi)
+
+**Perché OpenRouter.** È un'unica porta verso centinaia di modelli di aziende diverse. Con una sola chiave scegli il modello che preferisci e lo cambi quando vuoi, senza aprire ogni volta un nuovo account e senza che Lampada ti leghi a un'azienda. Paghi a OpenRouter solo quello che usi, al prezzo del modello (c'è una commissione quando compri credito); Lampada non ci guadagna nulla. A OpenRouter arrivano solo la domanda, la conversazione e i paragrafi necessari per rispondere, e da lì passano all'azienda che gestisce il modello.
+
+**Iniziare gratis.** Alcuni modelli non costano nulla. In *Impostazioni → Lampada → Intelligenza artificiale* incolla uno di questi nomi in *Modello AI*:
+
+| Nome | Di chi è |
+|---|---|
+| `google/gemma-4-31b-it:free` | Google |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
+| `z-ai/glm-5.3:free` | Z.ai |
+
+Sanno tutti fare le ricerche che servono a Chiedi. Non abbiamo confrontato la qualità delle risposte: provali e tieni quello che ti convince di più. I modelli gratuiti cambiano spesso: se uno non risponde più, scegline un altro dall'[elenco aggiornato](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+
+- **Limiti**: 50 richieste al giorno, 1000 se hai comprato almeno 10 crediti. Una domanda a Chiedi può usarne fino a otto.
+- **Privacy**: alcuni modelli gratuiti sono offerti in cambio dell'uso di quello che scrivi per l'addestramento. OpenRouter li usa solo se lo permetti nelle sue [impostazioni sulla privacy](https://openrouter.ai/settings/privacy): se cerchi anche nei tuoi appunti personali, meglio di no.
 
 ## Quello che impari resta, e si collega
 

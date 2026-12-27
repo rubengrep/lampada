@@ -213,6 +213,7 @@ La pagina iniziale mette insieme quello che serve oggi: la lettura biblica della
 Lampada è pensato prima di tutto per il telefono.
 
 - **Linguette in basso** (Oggi, Bibbia, Biblioteca, SCRABB, Chiedi) e **modalità app**, che nasconde Obsidian intorno a Lampada.
+- **Più riquadri**: con la modalità app spenta, trascina una scheda verso un bordo della finestra per tenere affiancati la Bibbia, una pubblicazione, una nota o un PDF. Sul computer, *Sposta in una nuova finestra* nel menu della scheda la porta su un altro schermo.
 - Il pannello di studio sale dal basso come un **foglio da trascinare**.
 - Le barre si nascondono mentre scorri. Un tocco sul testo passa a schermo intero.
 - Campi di testo a 16 px, così iOS non ingrandisce la pagina mentre scrivi.

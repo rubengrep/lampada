@@ -92,6 +92,12 @@ Prends des notes comme tu l’as toujours fait dans Obsidian. Les références b
 
 ![La Bible ouverte à côté d’une note Obsidian](docs/en/notes.webp)
 
+## Tout ce qu’il te faut, côte à côte
+
+Obsidian divise la fenêtre en autant de volets que tu veux, et Lampada peut être dans chacun d’eux : un PDF d’un côté, la Bible de l’autre et, en dessous, un article d’étude. Fais glisser un onglet vers un bord pour ouvrir un nouveau volet, ou déplace-le dans une fenêtre à part sur un deuxième écran. Chaque volet garde sa place.
+
+![Un PDF à gauche, Matthieu 6 en haut à droite et un article d’étude en dessous, dans trois volets d’Obsidian](docs/en/windows.webp)
+
 ## Les réunions de la semaine sont déjà prêtes
 
 La page **Aujourd’hui** rassemble le texte du jour, la lecture de la Bible, la réunion de semaine et l’étude de *La Tour de Garde*. Écris tes commentaires dans les champs « Ta réponse », sous chaque question, et retrouve-les sur ton téléphone à la Salle du Royaume.
@@ -153,7 +159,22 @@ Il a pour consigne d’utiliser seulement les sources trouvées et de dire quand
 
 Si tu veux, il cherche aussi dans tes notes et te dit quand une idée vient de là. Dans les articles d’étude et dans la Bible, l’ampoule suggère des idées de commentaire, avec les sources, à exprimer avec tes propres mots.
 
-L’assistant est **facultatif et désactivé au départ**. Il faut ta propre clé [OpenRouter](https://openrouter.ai) et tu choisis le modèle, dont dépend le coût. OpenRouter reçoit seulement la question et les paragraphes nécessaires pour répondre. [Le fonctionnement en détail](#comment-fonctionnent-la-recherche-et-demander)
+L’assistant est **facultatif et désactivé au départ**. Il fonctionne avec ta propre clé [OpenRouter](https://openrouter.ai). [Le fonctionnement en détail](#comment-fonctionnent-la-recherche-et-demander)
+
+**Pourquoi OpenRouter.** C’est une seule porte vers des centaines de modèles de différentes entreprises. Avec une seule clé, tu choisis le modèle que tu préfères et tu en changes quand tu veux, sans ouvrir un nouveau compte à chaque fois et sans que Lampada te lie à une entreprise. Tu paies à OpenRouter seulement ce que tu utilises, au prix du modèle (il y a des frais à l’achat de crédit) ; Lampada n’y gagne rien. OpenRouter reçoit seulement la question, la conversation et les paragraphes nécessaires pour répondre, et les transmet à l’entreprise qui gère le modèle.
+
+**Commencer gratuitement.** Certains modèles ne coûtent rien. Dans *Paramètres → Lampada → IA*, colle l’un de ces noms dans *Modèle d’IA* :
+
+| Nom | Créé par |
+|---|---|
+| `google/gemma-4-31b-it:free` | Google |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | NVIDIA |
+| `z-ai/glm-5.3:free` | Z.ai |
+
+Tous savent faire les recherches dont Demander a besoin. Nous n’avons pas comparé la qualité de leurs réponses : essaie-les et garde celui qui te convient le mieux. Les modèles gratuits changent souvent : si l’un ne répond plus, choisis-en un autre dans la [liste à jour](https://openrouter.ai/models?max_price=0&supported_parameters=tools).
+
+- **Limites** : 50 requêtes par jour, 1000 si tu as acheté au moins 10 crédits. Une question peut en utiliser jusqu’à huit.
+- **Confidentialité** : certains modèles gratuits sont offerts en échange de l’utilisation de ce que tu écris pour l’entraînement. OpenRouter ne les utilise que si tu l’autorises dans ses [paramètres de confidentialité](https://openrouter.ai/settings/privacy) : si tu cherches aussi dans tes notes personnelles, mieux vaut éviter.
 
 ## Ce que tu apprends reste, et se relie
 

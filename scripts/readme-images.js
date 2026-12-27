@@ -101,6 +101,10 @@ async function shots(lang, only) {
   // Notes and highlights of the previous run (example ones, written again below).
   fs.rmSync(path.join(vault, 'Note Bibbia'), { recursive: true, force: true });
   fs.rmSync(path.join(vault, '.obsidian', 'plugins', 'lampada', 'stato-desktop.json'), { force: true });
+  const [title, kind, body] = demo[lang].sheet;
+  const page = path.join(raw, 'sheet.html');
+  fs.writeFileSync(page, `<meta charset="utf-8"><title>${title}</title><style>@page { size: A5; margin: 15mm } body { font: 11pt/1.5 Georgia, serif; color: #222 } h1 { font-size: 21pt; margin: 0 } h2 { font-size: 12.5pt; color: #7a5236; margin: 1.1em 0 .2em } p, ol { margin: .2em 0 } table { border-collapse: collapse; width: 100%; margin-top: .4em } td, th { border: 1px solid #ccc; padding: 3px 7px; text-align: left }</style><small>${kind}</small><h1>${title}</h1>${body}`);
+  await run(CHROME, ['--headless=new', `--user-data-dir=${path.join(raw, 'chrome')}`, '--no-pdf-header-footer', `--print-to-pdf=${path.join(vault, `${title}.pdf`)}`, `file://${encodeURI(page)}`]);
   const o = await obsidian(vault, main);
   try {
     const errors = await o.run(`${HELPERS}
@@ -148,7 +152,8 @@ async function shots(lang, only) {
         const D = ${JSON.stringify(demo[lang])};
         closeAll();
         document.querySelectorAll('.menu').forEach((m) => m.remove());
-        app.workspace.getLeavesOfType('markdown').forEach((l) => l.detach());
+        // Panes left open by another shot, also in a previous run.
+        [...['markdown', 'pdf'].flatMap((x) => app.workspace.getLeavesOfType(x)), ...app.workspace.getLeavesOfType('lampada-app').slice(1)].forEach((l) => l.detach());
         app.workspace.leftSplit.collapse(); app.workspace.rightSplit.collapse();
         app.changeTheme('${s.dark ? 'obsidian' : 'moonstone'}');
         Object.assign(p.settings, { readingTheme: 'auto', pageMode: 'scroll', fontFamily: 'literata', fontSize: 19 }, ${JSON.stringify(s.settings || {})});
@@ -175,7 +180,7 @@ async function shots(lang, only) {
 }
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const PLATES = { hero: 690, bible: 560, verse: 976, refs: 800, word: 800, journey: 611, climb: 784, parallels: 678, ask: 670, 'tool-colours': 660, 'tool-preview': 660, 'tool-text': 660, 'tool-lines': 660, 'tool-refs': 660, 'tool-card': 660, notes: 560, meetings: 580, languages: 560, search: 800, scrabb: 580, places: 580, devices: 600 }; // heights in readme-images.html
+const PLATES = { hero: 690, bible: 560, verse: 976, refs: 800, word: 800, journey: 611, climb: 784, parallels: 678, ask: 670, 'tool-colours': 660, 'tool-preview': 660, 'tool-text': 660, 'tool-lines': 660, 'tool-refs': 660, 'tool-card': 660, notes: 560, windows: 660, meetings: 580, languages: 560, search: 800, scrabb: 580, places: 580, devices: 600 }; // heights in readme-images.html
 const run = promisify(execFile);
 
 /** The coloured frames with the shots inside → docs/<lang>/<name>.webp. */

@@ -213,6 +213,7 @@ The home page brings together what you need today: the Bible reading of the week
 Lampada is designed for the phone first.
 
 - **Tabs at the bottom** (Today, Bible, Library, SCRABB, Ask) and **App mode**, which hides Obsidian around Lampada.
+- **Several panes**: with App mode off, drag a tab to an edge of the window to keep the Bible, a publication, a note, or a PDF next to each other. On a computer, *Move to new window* in the menu of the tab puts it on another screen.
 - The study panel rises from the bottom like a **sheet you can drag**.
 - The bars hide while you scroll. A tap on the text switches to full screen.
 - 16 px text fields, so iOS does not zoom in while you write.
