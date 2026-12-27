@@ -3,7 +3,7 @@
   "name": "Lampada",
   "version": "0.30.0",
   "minAppVersion": "1.5.0",
-  "description": "Studio personale e preparazione alle adunanze: la Bibbia e le pubblicazioni collegate alle tue note, con pannello di studio, Citato in, programma della settimana, evidenziazioni, segnalibri, schede SCRABB e backup delle note.",
+  "description": "Studio della Bibbia per i Testimoni di Geova: Bibbia e pubblicazioni collegate alle tue note, adunanze della settimana, evidenziazioni, più lingue, schede di studio e backup delle note.",
   "author": "rubengrep",
   "isDesktopOnly": false,
   "authorUrl": "https://github.com/rubengrep"

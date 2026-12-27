@@ -6,6 +6,7 @@
     "build": "node scripts/build.js",
     "test": "node test/run-all.js",
     "screens": "node scripts/screens.js",
+    "images": "node scripts/readme-images.js",
     "release": "node scripts/release.js"
   }
 }

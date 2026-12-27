@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- The frames of the README images. Opened by readme-images.js with ?plate=…&lang=…&shots=<folder>. Colours: those of the
+     groups of Bible books in the app (styles.css, lmp-cat-…); the title font is Literata, the one of the reader. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1000px; overflow: hidden; position: relative; font-family: 'JWB Literata', serif; color: #fff; background: var(--c); }
+  .win { position: absolute; border-radius: 11px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 28px 60px rgba(8,12,24,.38), 0 6px 16px rgba(8,12,24,.22); }
+  .win img { display: block; width: 100%; }
+  .phone { position: absolute; border-radius: 34px; padding: 8px; background: #0d0f14; box-shadow: 0 26px 54px rgba(8,12,24,.45), 0 0 0 1px rgba(255,255,255,.14) inset; }
+  .phone img { display: block; width: 100%; border-radius: 27px; }
+  .fold { border-radius: 24px; } .fold img { border-radius: 17px; }
+  .hero { background: radial-gradient(620px 430px at 50% 250px, #ffd98a 0, #e6a94d 16%, rgba(170,112,60,.72) 38%, rgba(60,56,92,.35) 68%, transparent 100%), #17213d; text-align: center; }
+  .hero h1 { font-size: 92px; font-weight: 600; letter-spacing: -.035em; line-height: 1; padding-top: 54px; }
+  .hero p { font-size: 25px; line-height: 1.32; margin: 14px auto 0; max-width: 700px; text-wrap: balance; }
+</style>
+<body>
+<script>
+  const q = new URLSearchParams(location.search);
+  const L = q.get('lang') === 'en' ? 1 : 0;
+  const img = (n) => `<img src="file://${q.get('shots')}/${n}.png">`;
+  const at = (kind, n, css) => `<div class="${kind}" style="${css}">${img(n)}</div>`;
+  const win = (n, css) => at('win', n, css);
+  const phone = (n, css) => at('phone', n, css);
+  const PLATES = {
+    hero: [690, '#17213d', `<h1>${['Lampada', 'Lampada'][L]}</h1><p>${['La Traduzione del Nuovo Mondo, le pubblicazioni e le adunanze, insieme alle tue note.', 'The New World Translation, the publications, and the meetings, together with your notes.'][L]}</p>`
+      + win('bible', 'left:62px;top:282px;width:760px') + phone('phone-today', 'right:52px;top:330px;width:206px')],
+    bible: [560, '#3d6b8f', win('bible', 'left:60px;top:48px;width:880px')],
+    notes: [560, '#9a6b3c', win('note', 'left:60px;top:48px;width:880px')],
+    meetings: [580, '#2f7f86', win('week', 'left:48px;top:48px;width:760px') + phone('phone-article', 'right:48px;top:92px;width:236px')],
+    languages: [560, '#74578f', win('columns', 'left:60px;top:48px;width:880px')],
+    search: [560, '#4f7d5a', win('search', 'left:60px;top:48px;width:880px')],
+    scrabb: [580, '#8f4a52', win('graph', 'left:40px;top:44px;width:680px') + win('card', 'right:40px;top:176px;width:530px')],
+    places: [580, '#2c5a4c', win('timeline', 'left:40px;top:44px;width:640px') + win('map', 'right:40px;top:170px;width:600px')],
+    devices: [600, '#5d6487', phone('phone-bible', 'left:44px;top:60px;width:222px') + at('phone fold', 'pages', 'left:294px;top:84px;width:662px')],
+  };
+  const [h, c, html] = PLATES[q.get('plate')];
+  document.body.style.setProperty('--c', c);
+  document.body.style.height = `${h}px`;
+  if (q.get('plate') === 'hero') document.body.classList.add('hero');
+  document.body.insertAdjacentHTML('beforeend', html);
+</script>

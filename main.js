@@ -22718,6 +22718,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     const renderRbi = async () => {
       if (rbiDone) return;
       rbiDone = true;
+      if (!this.plugin.has("downloadReferenceBible") && await this.plugin.rbi8Verse(book.num, c, v).catch(() => null) === void 0) return;
       const refs = sections.find((x) => x.title === "Riferimenti");
       const known = new Set(refs ? [...refs.body.matchAll(/bible=(\d{8})/g)].map((m) => m[1]) : []);
       this.renderRbi8(content, book, c, v, token, known).catch((e) => console.warn("[lampada] Bibbia con riferimenti", e));

@@ -1,0 +1,157 @@
+// Example content for the README screenshots (readme-images.js): invented notes and study cards, dates of the usual
+// chronology. Nothing here comes from a real vault.
+const L = (it, en) => ({ it, en });
+const people = [
+  [L('Noè', 'Noah'), -2970, -2020, 'Patriarchi', 0, 'Gen 6:9'],
+  [L('Abraamo', 'Abraham'), -2018, -1843, 'Patriarchi', 0, 'Gen 12:1'],
+  [L('Sara', 'Sarah'), -2008, -1881, 'Patriarchi', 0, 'Gen 21:1'],
+  [L('Isacco', 'Isaac'), -1918, -1738, 'Patriarchi', 0, 'Gen 26:24'],
+  [L('Giacobbe', 'Jacob'), -1858, -1711, 'Patriarchi', 0, 'Gen 28:12'],
+  [L('Giuseppe', 'Joseph'), -1767, -1657, 'Patriarchi', 0, 'Gen 39:2'],
+  [L('Mosè', 'Moses'), -1593, -1473, 'Patriarchi', 0, L('Eso 3:10', 'Ex 3:10')],
+  [L('Davide', 'David'), -1107, -1037, 'Re (regno unito)', 0, L('1Sa 16:7', '1Sa 16:7')],
+  [L('Salomone', 'Solomon'), -1037, -998, 'Re (regno unito)', 0, L('1Re 3:9', '1Ki 3:9')],
+  [L('Ezechia', 'Hezekiah'), -746, -717, 'Re di Giuda', 0, L('2Re 18:5', '2Ki 18:5')],
+  [L('Giosia', 'Josiah'), -659, -629, 'Re di Giuda', 0, L('2Re 22:2', '2Ki 22:2')],
+  [L('Elia', 'Elijah'), -940, -905, 'Profeti', 1, L('1Re 18:21', '1Ki 18:21')],
+  [L('Isaia', 'Isaiah'), -778, -732, 'Profeti', 1, L('Isa 6:8', 'Isa 6:8')],
+  [L('Geremia', 'Jeremiah'), -647, -580, 'Profeti', 0, L('Ger 1:7', 'Jer 1:7')],
+  [L('Daniele', 'Daniel'), -618, -536, 'Profeti', 1, 'Da 6:10'],
+  [L('Gesù', 'Jesus'), -2, 33, 'Gesù e la congregazione', 0, L('Gv 14:6', 'Joh 14:6')],
+  [L('Pietro', 'Peter'), 1, 64, 'Gesù e la congregazione', 1, L('Mt 16:16', 'Mt 16:16')],
+  [L('Paolo', 'Paul'), 5, 65, 'Gesù e la congregazione', 1, L('Atti 9:15', 'Ac 9:15')],
+  [L('Timoteo', 'Timothy'), 30, 80, 'Gesù e la congregazione', 1, L('2Tim 1:5', '2Ti 1:5')],
+];
+const events = [
+  [L('Diluvio', 'Flood'), -2370, null, 'Noè'],
+  [L('Patto con Abraamo', 'Abrahamic covenant'), -1943, null, 'Abraamo'],
+  [L('Israele entra in Egitto', 'Israel enters Egypt'), -1728, null, 'Giacobbe,Giuseppe'],
+  [L('Esodo dall’Egitto', 'Exodus from Egypt'), -1513, null, 'Mosè'],
+  [L('Ingresso in Canaan', 'Entry into Canaan'), -1473, null, ''],
+  [L('Tempio di Salomone', 'Solomon’s temple'), -1034, -1027, 'Salomone'],
+  [L('Divisione del regno', 'Kingdom divided'), -997, null, ''],
+  [L('Caduta di Samaria', 'Fall of Samaria'), -740, null, ''],
+  [L('Distruzione di Gerusalemme', 'Destruction of Jerusalem'), -607, null, 'Geremia'],
+  [L('Ritorno da Babilonia', 'Return from Babylon'), -537, null, 'Daniele'],
+  [L('Battesimo di Gesù', 'Jesus’ baptism'), 29, null, 'Gesù'],
+  [L('Pentecoste', 'Pentecost'), 33, null, 'Pietro'],
+];
+const places = [
+  [L('Gerusalemme', 'Jerusalem'), 31.7767, 35.2345], [L('Betlemme', 'Bethlehem'), 31.7054, 35.2024], [L('Antiochia', 'Antioch'), 36.2021, 36.1606],
+  [L('Troas', 'Troas'), 39.7517, 26.1586], [L('Filippi', 'Philippi'), 41.0131, 24.2865], [L('Tessalonica', 'Thessalonica'), 40.6401, 22.9444],
+  [L('Berea', 'Beroea'), 40.5236, 22.2022], [L('Atene', 'Athens'), 37.9715, 23.7257], [L('Corinto', 'Corinth'), 37.906, 22.878],
+  [L('Efeso', 'Ephesus'), 37.9411, 27.3419], [L('Cesarea', 'Caesarea'), 32.5, 34.892], [L('Listra', 'Lystra'), 37.578, 32.4537],
+  [L('Derbe', 'Derbe'), 37.35, 33.3667], [L('Tarso', 'Tarsus'), 36.9177, 34.8957], [L('Roma', 'Rome'), 41.8919, 12.5113],
+];
+const principles = [
+  [L('Fidarsi di Geova', 'Trust in Jehovah'), L('Fede', 'Faith'), L('Prov 3:5, 6; Sal 37:5', 'Pr 3:5, 6; Ps 37:5'), 'Abraamo,Daniele,Giuseppe'],
+  [L('Perdonare di cuore', 'Forgive from the heart'), L('Amore', 'Love'), L('Col 3:13; Mt 18:21, 22', 'Col 3:13; Mt 18:21, 22'), 'Giuseppe,Gesù,Pietro'],
+  [L('Mettere il Regno al primo posto', 'Put the Kingdom first'), L('Fede', 'Faith'), L('Mt 6:33', 'Mt 6:33'), 'Gesù,Paolo,Timoteo'],
+  [L('Essere umili', 'Be humble'), L('Umiltà', 'Humility'), L('Prov 11:2; Giac 4:6', 'Pr 11:2; Jas 4:6'), 'Mosè,Davide,Gesù'],
+  [L('Parlare con coraggio', 'Speak with courage'), L('Coraggio', 'Courage'), L('Atti 4:29; Ger 1:8', 'Ac 4:29; Jer 1:8'), 'Geremia,Paolo,Elia,Pietro'],
+  [L('Pregare senza stancarsi', 'Keep on praying'), L('Fede', 'Faith'), L('1Te 5:17; Da 6:10', '1Th 5:17; Da 6:10'), 'Daniele,Ezechia,Gesù'],
+  [L('Consolare chi soffre', 'Comfort those who suffer'), L('Amore', 'Love'), L('2Co 1:3, 4', '2Co 1:3, 4'), 'Gesù,Paolo,Isaia'],
+];
+const themes = [L('Fede', 'Faith'), L('Amore', 'Love'), L('Umiltà', 'Humility'), L('Coraggio', 'Courage')];
+
+function filesOf(l) {
+  const out = {};
+  const x = (v) => (typeof v === 'string' ? v : v[l]);
+  const byIt = new Map([...people, ...events, ...places, ...principles].map((a) => [a[0].it, a[0][l]]));
+  const links = (names) => (names ? names.split(',').map((n) => `"[[${byIt.get(n)}]]"`).join(', ') : '');
+  const refs = (s) => x(s).split('; ').map((r) => `"${r}"`).join(', ');
+  const card = (folder, name, fm, body = '') => (out[`SCRABB/${folder}/${name}`] = `---\n${fm.filter(Boolean).join('\n')}\n---\n${body}\n`);
+  for (const [n, a, b, lane, ca, v] of people) card(L('Persone', 'People')[l], n[l], ['tipo: persona', `anno: ${a}`, `anno_fine: ${b}`, ca && 'approssimata: true', `corsia: "${lane}"`, `versetti: [${refs(v)}]`]);
+  for (const [n, a, b, who] of events) card(L('Eventi', 'Events')[l], n[l], [b ? 'tipo: periodo' : 'tipo: evento', `anno: ${a}`, b && `anno_fine: ${b}`, who && `persone: [${links(who)}]`]);
+  const trip = 'Antiochia,Derbe,Listra,Troas,Filippi,Tessalonica,Berea,Atene,Corinto,Efeso,Cesarea,Gerusalemme';
+  card(L('Eventi', 'Events')[l], L('Secondo viaggio di Paolo', 'Paul’s second journey')[l], ['tipo: periodo', 'anno: 49', 'anno_fine: 52', `persone: [${links('Paolo,Timoteo')}]`, `luoghi: [${links(trip)}]`, `percorso: [${trip.split(',').map((n) => `"${byIt.get(n)}${/Filippi|Efeso|Cesarea/.test(n) ? ' (nave)' : ''}"`).join(', ')}]`]);
+  for (const [n, lat, lon] of places) card(L('Luoghi', 'Places')[l], n[l], ['tipo: luogo', `coordinate: ${lat}, ${lon}`]);
+  for (const t of themes) card(L('Temi', 'Topics')[l], t[l], ['tipo: qualità']);
+  for (const [n, t, v, who] of principles)
+    card(L('Principi', 'Principles')[l], n[l], ['tipo: principio', `temi: ["[[${t[l]}]]"]`, `versetti: [${refs(v)}]`, `persone: [${links(who)}]`],
+      n.it === 'Perdonare di cuore'
+        ? L('## Il principio\n\nPerdonare non è dire che il torto non conta. È lasciar andare il risentimento, perché anche Geova lo fa con noi.\n\n## Come applicarlo oggi\n\n- Pregare per la persona, non solo del problema.\n- Ricordare Giuseppe: ha pianto con i fratelli, non ha presentato il conto.\n',
+            '## The principle\n\nForgiving is not saying that the wrong does not matter. It is letting go of resentment, because Jehovah does the same with us.\n\n## How to apply it today\n\n- Pray for the person, not only about the problem.\n- Remember Joseph: he wept with his brothers, he did not settle the score.\n')[l]
+        : '');
+  out[L('Appunti/Meno ansia, più fiducia', 'Notes/Less anxiety, more trust')[l]] = L(
+    'Gesù non dice «non pensarci». Dice **dove guardare**: gli uccelli, i fiori, il Padre.\n\n- Mt 6:26: valiamo più di loro.\n- Mt 6:33: prima il Regno, poi il resto.\n- 1Pt 5:7: gettare *tutta* l’ansia, non solo quella grande.\n\n> [!tip] Da provare\n> La sera, scrivere una cosa che Geova ha fatto per me oggi.\n\nCollegato a [[Fidarsi di Geova]] e [[Pregare senza stancarsi]].\n',
+    'Jesus does not say “don’t think about it.” He says **where to look**: the birds, the flowers, the Father.\n\n- Mt 6:26: we are worth more than they are.\n- Mt 6:33: first the Kingdom, then the rest.\n- 1Pe 5:7: throw *all* your anxiety, not just the big one.\n\n> [!tip] To try\n> In the evening, write down one thing Jehovah did for me today.\n\nLinked to [[Trust in Jehovah]] and [[Keep on praying]].\n')[l];
+  return out;
+}
+
+// Highlights and notes on Matthew 6; `par` instead of `b, c` = paragraph of the study article (DOC).
+const DOC = '2026601';
+const mt = (v, color, text, title, note) => ({ b: 40, c: 6, v, color, text, title, note });
+const par = (v, color, text) => ({ doc: DOC, v, color, text });
+const marks = {
+  it: [
+    mt(25, 'pink', 'smettete di essere ansiosi per la vostra vita', '', ''),
+    mt(26, 'green', 'Osservate attentamente gli uccelli del cielo', 'Osservare, non solo guardare', 'Gli uccelli lavorano tutto il giorno, ma non accumulano per paura del domani.'),
+    mt(26, 'blue', 'Voi non valete forse più di loro', 'Quanto valgo per Geova', 'Da rileggere quando mi sento di poco valore. Vedi anche Lu 12:7.'),
+    mt(28, 'green', 'Imparate dai gigli dei campi', '', ''),
+    mt(33, 'yellow', 'Continuate dunque a cercare prima il Regno', 'Prima, non «anche»', 'Il verbo indica un’azione che continua.\n\nQuesta settimana: studio personale **prima** di aprire il telefono.'),
+    mt(33, 'purple', 'vi saranno date in aggiunta', 'Una promessa', 'Geova non dice «forse». Esempio: la vedova di Zarefat, 1Re 17:14.'),
+    mt(34, 'orange', 'A ciascun giorno bastano i suoi problemi', '', ''),
+    par(11, 'yellow', 'possiamo controllare il modo in cui reagiamo'),
+    par(12, 'green', 'si concentra sulle cose positive'),
+    par(13, 'blue', 'spostiamo la nostra mente da quello che potremmo avere o non avere in futuro a quello che abbiamo già oggi'),
+    par(13, 'pink', 'allevia l’ansia'),
+  ],
+  en: [
+    mt(25, 'pink', 'Stop being anxious about your lives', '', ''),
+    mt(26, 'green', 'Observe intently the birds of heaven', 'Observe, not just look', 'Birds work all day long, but they do not hoard out of fear of tomorrow.'),
+    mt(26, 'blue', 'Are you not worth more than they are', 'What I am worth to Jehovah', 'Read again when I feel worthless. See also Lu 12:7.'),
+    mt(28, 'green', 'Take a lesson from the lilies of the field', '', ''),
+    mt(33, 'yellow', 'seeking first the Kingdom', 'First, not “also”', 'The verb means an action that goes on.\n\nThis week: personal study **before** I pick up my phone.'),
+    mt(33, 'purple', 'will be added to you', 'A promise', 'Jehovah does not say “maybe.” Example: the widow of Zarephath, 1Ki 17:14.'),
+    mt(34, 'orange', 'Each day has enough of its own troubles', '', ''),
+    par(11, 'yellow', 'we can control how we respond to them'),
+    par(12, 'green', 'tends to focus on the positive'),
+    par(13, 'blue', 'we shift our focus away from what we may or may not have tomorrow to what Jehovah has already given us'),
+    par(13, 'pink', 'eases anxiety'),
+  ],
+};
+// Answers of the study article: paragraph of the field → text.
+const answers = {
+  it: { 47: 'Perché vediamo solo quello che manca, e la gioia se ne va (Prov. 15:15).', 49: 'Chi ha «un cuore allegro» guarda quello che ha già: è sempre festa.', 51: 'Ringraziando spostiamo la mente da quello che temiamo a quello che Geova ha già fatto.' },
+  en: { 47: 'We see only what is missing, and joy slips away (Prov. 15:15).', 49: 'One with “a cheerful heart” looks at what he already has: it is a continual feast.', 51: 'When we give thanks, our mind moves from what we fear to what Jehovah has already done.' },
+};
+const trip = 'Antiochia,Derbe,Listra,Troas,Filippi,Tessalonica,Berea,Atene,Corinto,Efeso,Cesarea,Gerusalemme';
+const route = (l) => trip.split(',').map((n) => `${places.find((x) => x[0].it === n)[0][l]}${/Filippi|Efeso|Cesarea/.test(n) ? ' (nave)' : ''}`);
+const query = L('ansia preghiera pace', 'anxiety prayer peace');
+const root = "document.querySelector('.workspace-split.mod-root')";
+const wide = [1180, 760];
+const phone = [390, 800];
+const matthew = (v) => `await p.openReader({ book: 40, chapter: 6, verse: ${v} });`;
+const lines = "document.querySelector('.lmp-reader [data-v=\"33\"], .lmp-verse[data-verse=\"33\"]')?.scrollIntoView({ block: 'center' }); await wait(2000); p.views().forEach((v) => v.showSelectedNoteLinks?.());";
+const pane = (...tabs) => `p.ui.paneTabs = ${JSON.stringify(tabs)};`;
+const article = `await p.openLibraryDoc(p.library.byDocId.get('${DOC}'));`;
+const toPar = (n) => `${root}.querySelector('[data-pid="${n}"]')?.scrollIntoView({ block: 'start' });`;
+const scrabb = (state) => `await p.openScrabb({ focus: null, sel: null, study: null, map: null, ...${state} });`;
+
+module.exports = {
+  day: '2026, 11, 26, 9',
+  pubs: [['w', '202608'], ['w', '202609'], ['w', '202610'], ['w', '202611'], ['mwb', '202611'], ['es26', ''], ['lff', ''], ['cl', ''], ['jy', '']],
+  it: { codes: ['I', 'E'], files: filesOf('it'), marks: marks.it, answers: answers.it, doc: DOC, route: route('it'), query: query.it, cards: { forgive: 'Perdonare di cuore', paul: 'Paolo', trip: 'Secondo viaggio di Paolo', joseph: 'Giuseppe', note: 'Appunti/Meno ansia, più fiducia.md' } },
+  en: { codes: ['E', 'S'], files: filesOf('en'), marks: marks.en, answers: answers.en, doc: DOC, route: route('en'), query: query.en, cards: { forgive: 'Forgive from the heart', paul: 'Paul', trip: 'Paul’s second journey', joseph: 'Joseph', note: 'Notes/Less anxiety, more trust.md' } },
+  // size of the window; run = opens the screen; after = last touches.
+  shots: {
+    bible: { size: wide, run: pane('Note') + matthew(33), after: lines, wait: 2500 },
+    today: { size: wide, run: 'await p.openToday();' },
+    week: { size: [1180, 620], run: "await p.openLibraryAt({ mode: 'week' });" },
+    article: { size: wide, run: article, after: toPar(46), wait: 2500 },
+    columns: { size: wide, run: `p.ui.libPar2 = D.codes[1]; p.ui.libPar2Mode = 'cols'; ${article}`, after: toPar(46), wait: 3000 },
+    lines: { size: wide, run: `p.ui.libPar2 = D.codes[1]; p.ui.libPar2Mode = 'lines'; ${article}`, after: toPar(11), wait: 3000 },
+    search: { size: wide, run: "p.openSearch(); await wait(500); const i = document.querySelector('.lmp-search-input'); i.value = D.query; i.dispatchEvent(new Event('input'));", wait: 4000 },
+    map: { size: [1180, 900], run: scrabb("{ tab: 'cartine', map: '#geo', route: D.route }"), after: `${root}.querySelector('.leaflet-control-zoom-out')?.click(); await wait(5000);`, wait: 3500 },
+    timeline: { size: wide, run: scrabb("{ tab: 'cronologia' }"), after: `${root}.querySelector('[aria-label="Mostra tutto"], [aria-label="Show all"]')?.click(); await wait(800);`, wait: 1500 },
+    graph: { size: wide, run: scrabb("{ tab: 'mappa', depth: 9, focus: p.scrabb.byName(D.cards.forgive).path }"), wait: 3500 },
+    card: { size: wide, run: scrabb("{ tab: 'principi', list: 'principio', study: p.scrabb.byName(D.cards.forgive).path }"), wait: 2000 },
+    // On a real phone the lines between words and notes are not drawn.
+    'phone-bible': { size: phone, dark: true, run: 'p.ui.autoLinks = false; ' + pane('Note') + matthew(33), after: "p.ui.autoLinks = true; await wait(500); [...document.querySelectorAll('.lmp-verse[data-v=\"33\"]')].forEach((e) => e.scrollIntoView({ block: 'start' })); await wait(100); p.views().forEach((v) => { v.mainEl.scrollTop -= 60; }); p.ui.autoLinks = false; await wait(700); p.views().forEach((v) => v.clearNoteLinks()); p.ui.autoLinks = true;", wait: 2500 },
+    'phone-today': { size: phone, run: 'await p.openToday();' },
+    'phone-article': { size: phone, run: article, settings: { readingTheme: 'sepia' }, after: toPar(46), wait: 2500 },
+    pages: { size: [1180, 820], run: 'await p.openReader({ book: 23, chapter: 40 });', settings: { pageMode: 'spread', readingTheme: 'paper' }, wait: 2500 },
+    note: { size: [1500, 860], app: false, run: matthew(26) + "p.views().forEach((v) => v.paneVisible && v.togglePane()); const f = app.vault.getAbstractFileByPath(D.cards.note); const leaf = app.workspace.getLeaf('split', 'vertical'); await leaf.openFile(f, { active: true });", wait: 2500 },
+  },
+};

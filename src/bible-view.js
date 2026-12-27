@@ -2082,6 +2082,8 @@ class BibleView extends ItemView {
     const renderRbi = async () => {
       if (rbiDone) return;
       rbiDone = true;
+      // Neither data nor an extension that provides it: no section, so no empty tab either.
+      if (!this.plugin.has('downloadReferenceBible') && (await this.plugin.rbi8Verse(book.num, c, v).catch(() => null)) === undefined) return;
       const refs = sections.find((x) => x.title === 'Riferimenti');
       const known = new Set(refs ? [...refs.body.matchAll(/bible=(\d{8})/g)].map((m) => m[1]) : []);
       this.renderRbi8(content, book, c, v, token, known).catch((e) => console.warn('[lampada] Bibbia con riferimenti', e));

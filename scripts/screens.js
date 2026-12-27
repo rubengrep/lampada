@@ -38,7 +38,7 @@ const CARDS = {
   'Libri/Genesi (scheda)': 'tipo: libro\npersone: ["[[Giuseppe]]"]',
 };
 
-/** An Obsidian of its own on that vault: { run(code), close() }. */
+/** An Obsidian of its own on that vault: { run(code), send(method, params), close() }. Used by readme-images.js too. */
 async function obsidian(vault, main) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lampada-screens-'));
   const dir = path.join(vault, '.obsidian', 'plugins', 'lampada');
@@ -88,7 +88,7 @@ async function obsidian(vault, main) {
       document.querySelectorAll('.modal-container .modal-close-button').forEach((b) => b.click());
       return path;`);
     if (real !== vault) throw new Error(`Wrong vault: ${real}`);
-    return { run, close };
+    return { run, send, close };
   } catch (e) {
     await close();
     throw e;
@@ -152,7 +152,8 @@ function only(a, b) {
   return a.filter((x) => (left.get(x) ? (left.set(x, left.get(x) - 1), false) : true));
 }
 
-(async () => {
+if (require.main !== module) module.exports = { obsidian, cache };
+else (async () => {
   const now = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
   const before = execFileSync('git', ['show', `${ref}:main.js`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
   await prepare(before);
