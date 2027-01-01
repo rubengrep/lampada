@@ -5,7 +5,7 @@ import { LibraryChatView } from './library-chat.js';
 import { TodayView } from './today.js';
 import { ScrabbView } from './scrabb-view.js';
 import { t, tLabel } from './i18n.js';
-import { AREAS, PlacesModal, nativeChrome, setBarsHidden } from './ui.js';
+import { AREAS, PlacesModal, keyOf, nativeChrome, setBarsHidden } from './ui.js';
 
 /* ------------------------------------------------------------------ */
 /* Lampada: a single view with Bible, Library, SCRABB and Ask          */
@@ -14,7 +14,7 @@ import { AREAS, PlacesModal, nativeChrome, setBarsHidden } from './ui.js';
 const APP_VIEW_TYPE = 'lampada-app';
 const SECTIONS = { home: TodayView, bible: BibleView, lib: LibraryView, scrabb: ScrabbView, chat: LibraryChatView };
 // Section keys (registered with viewKeys): the shell passes them to the visible one.
-const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape'];
+const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape', 'Mod+F'];
 
 /**
  * The sections are the usual views (BibleView, LibraryView…), created in here and not as Obsidian tabs:
@@ -84,7 +84,7 @@ class LampadaView extends ItemView {
     this.buildTabbar(root);
     this.scope = new Scope(this.app.scope);
     for (const key of KEYS) {
-      this.scope.register([], key, (evt, ctx) => {
+      this.scope.register(...keyOf(key), (evt, ctx) => {
         const h = ((this.current() || {}).keyHandlers || []).find(([k]) => k === key);
         return h ? h[1](evt, ctx) : true;
       });

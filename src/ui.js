@@ -10,6 +10,8 @@ import { langRoot } from './constants.js';
 
 /** Obsidian 1.16 on phones with the native interface: header, bar and menu belong to iOS/Android (class on the body). */
 const nativeChrome = () => Platform.isPhone && document.body.hasClass('has-native-chrome');
+/** A section whose buttons are in Obsidian's native bar. `ownBar` on the shell: an extension draws the bar itself, so nothing is there. */
+const nativeShell = (v) => !!v.inShell && !v.inShell.ownBar && nativeChrome();
 
 
 /**
@@ -121,6 +123,9 @@ const AREAS = [
   ['chat', 'messages-square', 'Chiedi', (p) => p.openLibraryChat()],
 ];
 
+/** 'Mod+F' → [['Mod'], 'F'], as Obsidian's Scope wants it. */
+const keyOf = (k) => [k.split('+').slice(0, -1), k.split('+').pop()];
+
 /**
  * Keys of a view ([key, function]…). On its own it has its own Scope; inside the shell it is the shell that passes them to it
  * when the section is visible.
@@ -129,7 +134,7 @@ function viewKeys(view, keys) {
   view.keyHandlers = keys;
   if (view.inShell) return;
   view.scope = new Scope(view.app.scope);
-  for (const [k, fn] of keys) view.scope.register([], k, fn);
+  for (const [k, fn] of keys) view.scope.register(...keyOf(k), fn);
 }
 
 /** App mode button (hides Obsidian's interface around the shell). */
@@ -204,7 +209,7 @@ class PlacesModal extends Modal {
 }
 
 /** "Citato in": the publications that cite the verse, grouped by type (Bible and library). */
-async function renderCitedIn(plugin, el, md, sourcePath, comp) {
+async function renderCitedIn(plugin, el, md, sourcePath, comp, inGuide = new Set()) {
   const app = plugin.app;
   const pubs = await plugin.bible.docPublications();
   const cats = plugin.bible.docCats || new Map();
@@ -246,6 +251,11 @@ async function renderCitedIn(plugin, el, md, sourcePath, comp) {
       // Which publication it comes from (if the group has more than one): "Torre di Guardia · 1° marzo 2010", "Gesù: la via…"
       const many = new Set(items.map((x) => x.pub)).size > 1;
       if (many) lis.forEach((li, i) => items[i] && items[i].pub && li.prepend(createDiv({ cls: 'lmp-cite-src', text: items[i].pub })));
+      lis.forEach((li, i) => {
+        if (!items[i] || !inGuide.has(items[i].file)) return;
+        const mark = li.createSpan({ cls: 'lmp-in-guide', attr: { 'aria-label': t('Also in the Research Guide') } });
+        setIcon(mark, 'compass');
+      });
       if (lis.length > SHOW + 3) {
         lis.slice(SHOW).forEach((li) => li.hide());
         const b = body.createEl('button', { cls: 'lmp-small-btn lmp-show-more', text: t('Show all ({n})', { n: lis.length }) });
@@ -395,8 +405,11 @@ const hasBibleIn = (plugin, code) => hasInLang(plugin, code, ['nwtsty', 'nwt']);
 /** "Other languages…" item: choose(code). */
 const moreLangsItem = (plugin, menu, choose) => {
   menu.addSeparator();
-  menu.addItem((it) => it.setTitle(t('Other languages…')).setIcon('languages').onClick(() => new LanguageModal(plugin, choose).open()));
+  menu.addItem((it) => it.setTitle(t('Other languages and favorites…')).setIcon('languages').onClick(() => new LanguageModal(plugin, choose).open()));
 };
+
+/** Line between the starred languages, which come first, and the others. */
+const afterFavs = (plugin, menu, i) => i && i === (plugin.settings.favLangs || []).length && menu.addSeparator();
 
 /**
  * Publication language: a small "IT" button that opens a menu with the languages. Each language is a separate library
@@ -424,9 +437,10 @@ async function pubLangItems(plugin, menu) {
   const cur = plugin.settings.bibleLang || 'I';
   const langs = pubLangs(plugin.settings);
   const ready = await Promise.all(langs.map(([code]) => (code === cur ? true : hasBibleIn(plugin, code))));
-  langs.forEach(([code, name], i) =>
-    menu.addItem((it) => it.setTitle(ready[i] ? name : t('{language} · not downloaded', { language: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)))
-  );
+  langs.forEach(([code, name], i) => {
+    afterFavs(plugin, menu, i);
+    menu.addItem((it) => it.setTitle(ready[i] ? name : t('{language} · not downloaded', { language: name })).setChecked(code === cur).onClick(() => plugin.setPubLang(code)));
+  });
   moreLangsItem(plugin, menu, (code) => plugin.setPubLang(code));
 }
 
@@ -443,6 +457,7 @@ function zoomableImage(target) {
  * of an image in the page. The file name that Obsidian puts as alt does not count.
  */
 function imageTexts(img) {
+  if (img.closest('.lmp-print')) return { caption: '', alt: '' }; // a page of the printed edition: nothing to describe
   let caption = '', alt = '';
   const fig = img.closest('figure');
   if (fig) {
@@ -671,4 +686,4 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   grow();
 }
 
-export { nativeChrome, pubLangItems, noteForm, imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, moreLangsItem, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };
+export { nativeChrome, nativeShell, pubLangItems, noteForm, imageTexts, openImageViewer, zoomableImage, AREAS, hasBibleIn, hasInLang, langName, afterFavs, moreLangsItem, pubLangButton, citedPars, fillCitePreview, CitePreviewModal, addAppToggle, keyOf, viewKeys, renderCitedIn, renderNoteCites, autoHideBars, hasSelection, paneResizer, setBarsHidden, bookmarkKey, addViewSwitch, addGoToAction, PlacesModal };

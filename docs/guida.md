@@ -181,7 +181,7 @@ Se aggiungi file in `.lampada/` a mano o con un importatore, usa il comando *Ric
 
 Per chi serve in un gruppo o in una congregazione di un'altra lingua, o va alle adunanze in una lingua che non è la sua. L'interfaccia è in italiano, inglese, spagnolo, francese, portoghese (Brasile) e tedesco. Le pubblicazioni possono essere in una qualsiasi delle 218 lingue con la Bibbia in EPUB su jw.org.
 
-- **Una biblioteca per lingua**: il pulsantino «IT» in cima a Oggi, alla Bibbia e alla Biblioteca passa a un'altra lingua e apre la stessa pagina; da lì scarichi anche una pubblicazione o la Bibbia in quella lingua. «Altre lingue…» apre l'elenco completo, con la ricerca.
+- **Una biblioteca per lingua**: il pulsantino «IT» in cima a Oggi, alla Bibbia e alla Biblioteca passa a un'altra lingua e apre la stessa pagina; da lì scarichi anche una pubblicazione o la Bibbia in quella lingua. «Altre lingue e preferite…» apre l'elenco completo, con la ricerca: tocca la stella accanto a una lingua e resta in cima a tutti i menu.
 - **Lingue affiancate**: se una pubblicazione c'è in almeno due lingue, il pulsante a due colonne in cima al documento mostra lo stesso testo anche nell'altra lingua, in tre modi:
   - **in colonne**: ogni paragrafo accanto al suo; sul telefono e a pagine la traduzione va sotto;
   - **sotto ogni paragrafo**;

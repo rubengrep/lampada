@@ -91,3 +91,64 @@ const reader = new IndexReader(out.meta, out.pars, async (k) => out.shards.get(k
   console.error(e);
   process.exit(1);
 });
+
+// Typing mistakes, all the words before some of them, words close together.
+(async () => {
+  const { closeness, distance, findVerses, citedCodes, noteParts, matcher } = loadPlugin(process.argv[2])._test;
+  assert.strictEqual(distance('peron', 'perdon', 1), 1);
+  assert.strictEqual(distance('gerusalmeme', 'gerusalemme', 2), 1); // two letters swapped
+  assert.strictEqual(distance('abc', 'xyzabc', 2), 3);
+  const x = new IndexBuilder();
+  x.addDoc('a', 'La pazienza di Giobbe durante la prova dolorosa ^p1\n\nGiobbe Giobbe Giobbe parlava con gli amici ^p2');
+  const o = x.finish();
+  const r = new IndexReader(o.meta, o.pars, async (k) => o.shards.get(k) || null);
+  const found = await r.search('pazenza di Giobbe');
+  assert.strictEqual(found[0].pid, 1);
+  assert.deepStrictEqual(found.fixed, [['pazenza', 'pazienz']]);
+  assert.strictEqual((await r.search('pazienza Giobbe')).fixed, undefined);
+  // With the whole words the ending counts too: "peronare" is "perdonare", not "persona" (more common, same distance in the stem).
+  const y = new IndexBuilder();
+  y.addDoc('p', Array.from({ length: 9 }, (_, i) => `Una persona parlava con altre persone vicine ^p${i + 1}`).join('\n\n'));
+  y.addDoc('q', Array.from({ length: 3 }, (_, i) => `Bisogna perdonare le offese ricevute ^p${i + 1}`).join('\n\n'));
+  const oy = y.finish();
+  const ry = new IndexReader(oy.meta, oy.pars, async (k) => oy.shards.get(k) || null, async () => oy.vocab);
+  const fy = await ry.search('peronare');
+  assert.strictEqual(fy[0].doc, 'q');
+  assert.deepStrictEqual(fy.fixed, [['peronare', 'perdonare']]);
+  assert.strictEqual(closeness('il buon samaritano aiuta', ['buon', 'samaritan']), 1);
+  assert.ok(closeness('buon giorno disse mentre incontrava quel famoso samaritano', ['buon', 'samaritan']) < 0.5);
+  assert.strictEqual(closeness('solo samaritano', ['buon', 'samaritan']), 0);
+
+  const v = ['dio ha tanto amato il mondo', 'perdonate le offese', 'nabucodonosor fece un sogno', 'l\'amore copre i peccati'].map((n, i) => ({ n, i }));
+  const at = (q) => findVerses(v, q).hits.map((e) => e.i);
+  assert.deepStrictEqual(at('tanto amato'), [0]);
+  assert.deepStrictEqual(at('nabuccodonosor'), [2]);
+  assert.deepStrictEqual(findVerses(v, 'nabuccodonosor').fixed, [['nabuccodonosor', 'nabucodonosor']]);
+  assert.deepStrictEqual(at('perdonare offesa'), [1]); // other forms
+  assert.deepStrictEqual(at('"amato tanto"'), []); // in quotes: as it is
+  assert.deepStrictEqual(at('zzzzzz'), []);
+  assert.deepStrictEqual([...citedCodes('[a](jwlibrary:///finder?bible=18002011) [b](jwlibrary:///finder?bible=18002012-18002013) bible=18002011')], [18002011, 18002012, 18002013]);
+
+  const parts = noteParts('---\ntags: ["Geova-Amore"]\n---\n> [!quote] Titolo\n> testo\n\n### Prima nota\n<!-- jwl:X -->\nparla del coraggio\n\n### Seconda\nparla di fede', '1 Giovanni 4-10');
+  assert.deepStrictEqual(parts.map((p) => [p.line, p.title]), [[3, ''], [6, 'Prima nota'], [10, 'Seconda']]);
+  assert.ok(!parts[1].text.includes('jwl'));
+  // the place a note is about: paragraph of a publication, or verse of the file
+  const own = noteParts('---\npubblicazione: "wcg"\n---\n# wcg\n\n### Sara\n<!-- jwl:X -->\n**Un articolo** · [¶4 in JW Library](jwlibrary:///finder?docid=1102025903&par=4)\n\nfede', 'wcg');
+  assert.deepStrictEqual([own[1].doc, own[1].par, own[1].text], ['1102025903', 4, 'fede']);
+  assert.ok(own[1].n.includes('un articolo'));
+  assert.strictEqual(noteParts('---\ncodice: "26010011"\n---\n### Ruote\ntesto', 'Ezechiele 10-11')[0].code, '26010011');
+  const hit = (q) => parts.filter((p) => matcher(q, 'it').test(p.n)).map((p) => p.title);
+  assert.deepStrictEqual(hit('coraggioso'), ['Prima nota']);
+  assert.deepStrictEqual(hit('coraggi'), ['Prima nota']);
+  assert.deepStrictEqual(hit('geova amore').length, 3); // tags
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
+
+{
+  const { findVerses } = loadPlugin(process.argv[2])._test;
+  const v = ['non dimenticare amore', 'amore di dio'].map((n, i) => ({ n, i }));
+  assert.deepStrictEqual(findVerses(v, 'di amore').hits.map((e) => e.i), [1]);
+  assert.deepStrictEqual(findVerses(v, 'amore di').hits.map((e) => e.i), [0, 1]); // still being typed
+}

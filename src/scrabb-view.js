@@ -1,6 +1,6 @@
 // SCRABB: the view, its tabs, the card on the right and the study lists. The other tabs are in scrabb-timeline.js, scrabb-maps.js, scrabb-geo.js and scrabb-graph.js.
-import { debounce, ItemView, Notice, Platform, setIcon } from 'obsidian';
-import { renderMd } from './file.js';
+import { debounce, ItemView, Menu, Notice, Platform, setIcon } from 'obsidian';
+import { fileAt, readFile, renderMd } from './file.js';
 import { compare, t, tLabel } from './i18n.js';
 import { issueLabel } from './library-data.js';
 import { routeFromList } from './maps-geo.js';
@@ -9,11 +9,23 @@ import { fillPar, fillVerses } from './quotes.js';
 import { SCRABB_ALL_LISTS, SCRABB_BIBLE_LISTS, SCRABB_FIELD_FOR, SCRABB_INTRO, SCRABB_STUDY_LISTS, SCRABB_TEACHERS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_USABLE, SCRABB_VIEW_TYPE, scrabbBody, scrabbDate, scrabbFmtDate, scrabbFold, scrabbList, scrabbListOf, scrabbListTypes, scrabbUsageText, scrabbYear } from './scrabb-data.js';
 import { GEO, geoMethods, renderToday, stopLabels } from './scrabb-geo.js';
 import { graphMethods } from './scrabb-graph.js';
+import { insightFor } from './scrabb-insight.js';
 import { mapsMethods } from './scrabb-maps.js';
 import { ScrabbEditModal, ScrabbNewModal, ScrabbPickModal } from './scrabb-modals.js';
 import { timelineMethods } from './scrabb-timeline.js';
 import { cleanSnippet } from './text.js';
+import { focusOfCard, renderTimeBar } from './time-bar.js';
 import { addGoToAction, addViewSwitch, autoHideBars, setBarsHidden } from './ui.js';
+
+const SCRABB_BIBLE = ['persona', 'evento', 'periodo', 'luogo', 'libro'];
+const TEACH_FEW = 6; // models shown before "Show all"
+
+/** "746–716 a.E.V. · 29 anni di regno": the field "data" without the year already said. */
+function cardDate(e) {
+  const date = scrabbDate(e);
+  const more = e.anno != null && e.data ? String(e.data).split(' · ').filter((x) => +(x.match(/\d+/) || [])[0] !== Math.abs(e.anno)).join(' · ') : '';
+  return [date, more].filter(Boolean).join(' · ');
+}
 
 class ScrabbView extends ItemView {
   constructor(leaf, plugin) {
@@ -228,8 +240,8 @@ class ScrabbView extends ItemView {
     setIcon(type.createSpan(), SCRABB_TYPES[e.tipo].icon);
     type.createSpan({ text: [tLabel(SCRABB_TYPES[e.tipo].label), e.corsia ? tLabel(e.corsia) : e.categoria].filter(Boolean).join(' · ') });
     head.createDiv({ cls: 'scrabb-card-title', text: e.name });
-    const date = scrabbDate(e);
-    if (date || (e.data && e.anno != null)) head.createDiv({ cls: 'scrabb-card-date', text: [date, e.anno != null ? e.data : null].filter(Boolean).join(' · ') });
+    const date = cardDate(e);
+    if (date) head.createDiv({ cls: 'scrabb-card-date', text: date });
 
     const acts = el.createDiv('scrabb-card-actions');
     const act = (icon, label, fn) => {
@@ -275,9 +287,11 @@ class ScrabbView extends ItemView {
     if (body) {
       const md = el.createDiv('scrabb-md markdown-rendered');
       await renderMd(this.app, body, md, e.path, this);
-    } else if (!opts.hideEmpty) {
-      el.createDiv({ cls: 'scrabb-empty', text: t('This card is still empty. Open the note to add your notes.') });
     }
+    const insight = await this.renderInsight(el, e, isCurrent);
+    if (!isCurrent()) return;
+    if (!body && !insight && !opts.hideEmpty) el.createDiv({ cls: 'scrabb-empty', text: t('This card is still empty. Open the note to add your notes.') });
+    this.renderCardTime(el, e);
 
     if (e.tipo === 'luogo') {
       const maps = (await loadMaps(this.plugin).catch(() => [])).filter((m) => this.placeOnMap(e, m));
@@ -362,7 +376,15 @@ class ScrabbView extends ItemView {
         const list = related.filter((r) => r.tipo === tp);
         if (!list.length) continue;
         const sec = this.sec(el, tLabel(SCRABB_TYPES[tp].plural), list.length);
-        for (const x of list) await this.renderTeachCard(sec, x, usage);
+        const few = list.length > TEACH_FEW + 2 ? list.slice(0, TEACH_FEW) : list;
+        for (const x of few) await this.renderTeachCard(sec, x, usage, e);
+        if (few.length < list.length) {
+          const more = sec.createEl('button', { cls: 'lmp-small-btn', text: t('Show all ({n})', { n: list.length }) });
+          more.addEventListener('click', async () => {
+            more.remove();
+            for (const x of list.slice(TEACH_FEW)) await this.renderTeachCard(sec, x, usage, e);
+          });
+        }
       }
     } else {
       const teachings = related.filter((r) => SCRABB_TEACHINGS.includes(r.tipo));
@@ -422,6 +444,45 @@ class ScrabbView extends ItemView {
     }
   }
 
+  /** From Insight, for the card of a person, place or event: how the article begins and its topics. true = shown. */
+  async renderInsight(el, e, isCurrent) {
+    if (!e.perspicacia || !SCRABB_BIBLE.includes(e.tipo)) return false;
+    const box = el.createDiv(); // keeps the place while the article is read
+    const d = await this.plugin.insightDoc(e);
+    const f = d && fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+    const found = f && insightFor(await readFile(this.app, f).catch(() => ''), e);
+    if (!found || !isCurrent()) return false;
+    const sec = this.sec(box, t('Insight'));
+    if (found.meaning) sec.createDiv({ cls: 'scrabb-insight-meaning', text: found.meaning });
+    const open = (el, par) => {
+      el.setAttrs({ role: 'button', tabindex: '0' });
+      el.addEventListener('click', () => this.plugin.openLibraryDoc(d, par));
+      el.addEventListener('keydown', (evt) => evt.key === 'Enter' && this.plugin.openLibraryDoc(d, par));
+    };
+    const intro = sec.createDiv('scrabb-insight-text');
+    await fillPar(this.plugin, intro, d, found.par, { max: 480 });
+    open(intro, found.par);
+    if (found.topics.length) {
+      const list = sec.createDiv('scrabb-insight-topics');
+      for (const x of found.topics) open(list.createDiv({ cls: 'scrabb-insight-topic', text: x.title }), x.par);
+    }
+    return true;
+  }
+
+  /** Timeline around the card, or around the dated card linked to it (a model, a place). Not beside the whole timeline. */
+  renderCardTime(el, e) {
+    if (this.state.tab === 'cronologia' || !(SCRABB_BIBLE.includes(e.tipo) || ['modello', 'esperienza'].includes(e.tipo))) return;
+    const linked = this.index.related(e.path).filter((x) => this.index.isStrong(e.path, x.path));
+    const focus = focusOfCard(e, linked);
+    if (!focus) return;
+    renderTimeBar(this.sec(el, t('Timeline##bar')).createDiv('lmp-tbar'), this.index.all(), {
+      focus,
+      inText: new Set([e, ...linked].map((x) => x.path)),
+      openCard: (path) => path !== e.path && this.select(path, true),
+      openTimeline: (path) => this.openTab('cronologia', path),
+    });
+  }
+
   sec(parent, title, count) {
     const s = parent.createDiv('scrabb-sec');
     const h = s.createDiv('scrabb-sec-title');
@@ -443,18 +504,25 @@ class ScrabbView extends ItemView {
     }
   }
 
+  /** "To imitate" or "To avoid", if the model says it. */
+  outcome(parent, x) {
+    const good = x.esito === 'da imitare';
+    if (good || x.esito === 'da evitare') parent.createSpan({ cls: `scrabb-outcome${good ? ' is-good' : ''}`, text: good ? t('To imitate') : t('To avoid') });
+  }
+
   /** Box of a model or an illustration under a principle. */
-  async renderTeachCard(parent, x, usage) {
+  async renderTeachCard(parent, x, usage, from) {
     const card = parent.createDiv({ cls: `scrabb-example scrabb-t-${x.tipo}`, attr: { 'data-path': x.path } });
     if (x.path === this.state.sel) card.addClass('is-selected');
     const h = card.createDiv('scrabb-example-head');
     setIcon(h.createSpan('scrabb-example-icon'), SCRABB_TYPES[x.tipo].icon);
     h.createSpan({ cls: 'scrabb-example-title', text: x.name });
+    this.outcome(h, x);
     if (SCRABB_USABLE.includes(x.tipo)) {
       const used = (usage || this.index.usageMap()).get(x.path) || [];
       h.createSpan({ cls: 'scrabb-usage', text: scrabbUsageText(used) });
     }
-    const people = this.index.related(x.path, ['persona', 'luogo', 'evento', 'periodo']);
+    const people = this.index.related(x.path, ['persona', 'luogo', 'evento', 'periodo']).filter((p) => p !== from);
     if (people.length || x.refs.length) {
       const meta = card.createDiv('scrabb-example-meta');
       for (const p of people.slice(0, 5)) this.chip(meta, p);
@@ -583,6 +651,16 @@ class ScrabbView extends ItemView {
       intro.createEl('p', { text: tLabel(SCRABB_INTRO[list] || SCRABB_INTRO.principio) });
       return;
     }
+    // On a narrow screen the open card takes the place of the list; this button goes back to it.
+    wrap.addClass('has-study');
+    const back = detail.createEl('button', { cls: 'scrabb-btn scrabb-study-back' });
+    setIcon(back.createSpan(), 'chevron-left');
+    back.createSpan({ text: tLabel(SCRABB_TYPES[list].plural) });
+    back.addEventListener('click', () => {
+      this.state.study = null;
+      this.saveState();
+      this.render();
+    });
     this.renderStudyDetail(detail, e);
   }
 
@@ -590,9 +668,12 @@ class ScrabbView extends ItemView {
     const head = el.createDiv(`scrabb-study-head scrabb-t-${e.tipo}`);
     const type = head.createDiv('scrabb-card-type');
     setIcon(type.createSpan(), SCRABB_TYPES[e.tipo].icon);
-    type.createSpan({ text: [tLabel(SCRABB_TYPES[e.tipo].label), e.categoria].filter(Boolean).join(' · ') });
+    type.createSpan({ text: [tLabel(SCRABB_TYPES[e.tipo].label), e.corsia ? tLabel(e.corsia) : e.categoria].filter(Boolean).join(' · ') });
+    this.outcome(type, e);
     const title = head.createEl('h2', { text: e.name });
     title.addEventListener('click', (evt) => this.openFile(e, evt));
+    const date = cardDate(e);
+    if (date) head.createDiv({ cls: 'scrabb-card-date', text: date });
     if (e.domanda) head.createDiv({ cls: 'scrabb-domanda', text: e.domanda });
     const acts = head.createDiv('scrabb-card-actions');
     const btn = (icon, label, fn, cta) => {
@@ -602,11 +683,16 @@ class ScrabbView extends ItemView {
       b.addEventListener('click', fn);
     };
     const isTeacher = SCRABB_TEACHERS.includes(e.tipo) || e.tipo === 'situazione';
-    if (!isTeacher) {
-      btn(SCRABB_TYPES.modello.icon, t('Add example'), () => new ScrabbNewModal(this.plugin, { tipo: 'modello', links: [e.name] }, (f) => this.select(f.path)).open(), true);
-      btn(SCRABB_TYPES.illustrazione.icon, t('Add illustration'), () => new ScrabbNewModal(this.plugin, { tipo: 'illustrazione', links: [e.name] }, (f) => this.select(f.path)).open(), true);
-      btn(SCRABB_TYPES.esperienza.icon, t('Add experience'), () => new ScrabbNewModal(this.plugin, { tipo: 'esperienza', links: [e.name] }, (f) => this.select(f.path)).open());
-    }
+    const adds = [['modello', t('Add example')], ['illustrazione', t('Add illustration')], ['esperienza', t('Add experience')]];
+    const add = (tipo) => new ScrabbNewModal(this.plugin, { tipo, links: [e.name] }, (f) => this.select(f.path)).open();
+    if (SCRABB_BIBLE.includes(e.tipo)) {
+      // People, places, events: they are mostly read; one button for the three things to add.
+      btn('plus', t('Add…'), (evt) => {
+        const menu = new Menu();
+        for (const [tipo, label] of adds) menu.addItem((i) => i.setTitle(label).setIcon(SCRABB_TYPES[tipo].icon).onClick(() => add(tipo)));
+        menu.showAtMouseEvent(evt);
+      }, true);
+    } else if (!isTeacher) for (const [tipo, label] of adds) btn(SCRABB_TYPES[tipo].icon, label, () => add(tipo), tipo !== 'esperienza');
     btn('file-text', t('Open note'), (evt) => this.openFile(e, evt));
     btn('waypoints', t('Map'), () => this.openTab('mappa', e.path));
     if (e.anno != null) btn('calendar-range', t('Timeline'), () => this.openTab('cronologia', e.path));
@@ -614,7 +700,7 @@ class ScrabbView extends ItemView {
     if (e.perspicacia) btn('library-big', t('Insight'), () => this.plugin.openPerspicacia(e));
     const body = el.createDiv('scrabb-study-body');
     await this.renderEntityBody(body, e, null, { token: 'study' });
-    if (!isTeacher && !this.index.related(e.path, SCRABB_TEACHERS).length) {
+    if (!isTeacher && !SCRABB_BIBLE.includes(e.tipo) && !this.index.related(e.path, SCRABB_TEACHERS).length) {
       body.createDiv({ cls: 'scrabb-empty', text: t('No examples or illustrations yet. Add a Bible account to imitate, or a comparison that helps explain the idea.') });
     }
   }

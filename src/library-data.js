@@ -129,6 +129,14 @@ function dayTextIn(md, day, month) {
   return i < 0 ? null : dayBlock(lines, i);
 }
 
+/** Verses of the line with the Memorial Bible reading ("…, 9 nisan: John 12:12-19; …"), null for any other line. */
+function memorialCodes(line) {
+  const codes = [...line.matchAll(/bible=(\d{8})(?:-(\d{8}))?/g)].map((m) => [m[1], m[2] || m[1]]);
+  const words = line.replace(/\[[^\]]*\]\([^)]*\)/g, '').normalize('NFD').replace(/\p{M}/gu, '');
+  // The comment of the day may also speak of Nisan, but it is much longer.
+  return codes.length && words.length < 220 && /nisa/i.test(words) ? codes : null;
+}
+
 /** The day whose heading is on line i. */
 function dayBlock(lines, i) {
   let end = lines.findIndex((l, j) => j > i && /^#{1,2}\s/.test(l));
@@ -176,16 +184,37 @@ class LibraryData {
       const r = dayTextIn(await mdOf(d), date.getDate(), month);
       if (r) return { ...r, d };
     }
-    // Month written in another form, or a language the device doesn't know: the days are one heading each, all in order.
+    // Month written in another form, or a language the device doesn't know.
+    const days = await this.textDays(pub, +year);
+    const nth = Math.round((Date.UTC(+year, date.getMonth(), date.getDate()) - Date.UTC(+year, 0, 1)) / 864e5);
+    const r = days && dayBlock(days[nth][1], days[nth][2]);
+    return r ? { ...r, d: days[nth][0] } : null;
+  }
+
+  /** Days of the year's booklet, one heading each, all in order: [[document, its lines, line of the heading]]. null = not all there. */
+  async textDays(pub, year) {
     const days = [];
     for (const d of [...pub.docs].sort((a, b) => a.id - b.id)) {
-      const lines = (await mdOf(d)).split('\n');
+      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+      const lines = (f ? await readFile(this.app, f) : '').split('\n');
       lines.forEach((l, i) => /^##\s.*\p{Nd}/u.test(l) && days.push([d, lines, i]));
     }
-    const nth = Math.round((Date.UTC(+year, date.getMonth(), date.getDate()) - Date.UTC(+year, 0, 1)) / 864e5);
-    const total = Math.round((Date.UTC(+year + 1, 0, 1) - Date.UTC(+year, 0, 1)) / 864e5);
-    const r = days.length === total && dayBlock(days[nth][1], days[nth][2]);
-    return r ? { ...r, d: days[nth][0] } : null;
+    return days.length === Math.round((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 864e5) ? days : null;
+  }
+
+  /** Memorial Bible reading in the year's booklet: [{ date: "2026-03-29", codes: [["43012012", "43012019"]] }]. undefined = no booklet. */
+  async memorialReading(year) {
+    await this.ensureLoaded();
+    const pub = this.bySym.get(`es${String(year).slice(2)}`) || [...this.bySym.values()].find((p) => /^es\d*$/i.test(p.symbol) && String(p.title).includes(String(year)));
+    if (!pub) return undefined;
+    const out = [];
+    ((await this.textDays(pub, year)) || []).forEach(([, lines, i], n) => {
+      for (let j = i + 1; j < lines.length && !/^#{1,2}\s/.test(lines[j]); j++) {
+        const codes = memorialCodes(lines[j]);
+        if (codes) out.push({ date: isoDate(new Date(year, 0, 1 + n)), codes });
+      }
+    });
+    return out;
   }
 
   /** Watchtower study article by week: Monday → library document. */
@@ -430,7 +459,7 @@ class LibraryData {
         continue;
       }
       for (const d of Object.values(idx.docs)) if (d?.rel) files.add(d.rel);
-      for (const b of Object.values(idx.books || {})) for (const r of [b.rel, b.versesFile]) if (r) files.add(r);
+      for (const b of Object.values(idx.books || {})) for (const r of [b.rel, b.versesFile, b.readingsFile]) if (r) files.add(r);
       for (const v of Object.values(idx.verses || {})) if (v?.chapter) files.add(v.chapter);
       const extra = idx.files || [];
       for (const r of Array.isArray(extra) ? extra : Object.values(extra).flat()) if (typeof r === 'string') files.add(r);
@@ -768,4 +797,14 @@ function epubLink(epub, doc, link) {
   return out.length ? { t: link.textContent, ex: out } : null;
 }
 
-export { dayTextIn, LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, hasOwnDocs, docParagraphText, docParList, citedParsIn, jwFinderUrl, jwPubUrl, issueYears, mergeIssues, yearOfGroup, isoDate, mondayOf, weekFromNumbers, monthStart, studyWeeks, weekStartFromLabel, weekLabel, parseMeetingHtml };
+/**
+ * Pages of the printed edition embedded in a document (1102025901_I_seg_01.svg, 1102016801_I_sub.svg), often repeated:
+ * { body without them, files in order and once each, hasText: something else to read besides the titles }.
+ */
+function printPages(body) {
+  const files = new Set();
+  const rest = body.replace(/^[ \t]*!\[\[(?:[^\]|]*\/)?(\d+_[A-Z]+_(?:seg_\d+|sub)\.svg)(?:\|[^\]]*)?\]\][ \t]*(?:\n|$)/gm, (_, f) => (files.add(f), ''));
+  return { body: rest, files: [...files], hasText: rest.split('\n').some((l) => l.trim() && !/^#{1,6}\s/.test(l) && !/^\*\*[^*]+\*\*\s*(<span.*)?$/.test(l.trim())) };
+}
+
+export { memorialCodes, dayTextIn, printPages, LIB_VIEW_TYPE, LIB_CATEGORIES, CITE_CATEGORIES, CITE_PERIODICALS, DOC_LABEL_RE, findDocLabel, MONTHS, issueLabel, pageAt, pubRef, LibraryData, hasOwnDocs, docParagraphText, docParList, citedParsIn, jwFinderUrl, jwPubUrl, issueYears, mergeIssues, yearOfGroup, isoDate, mondayOf, weekFromNumbers, monthStart, studyWeeks, weekStartFromLabel, weekLabel, parseMeetingHtml };

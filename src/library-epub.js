@@ -1,7 +1,7 @@
 import { Modal, Notice, Platform, setIcon } from 'obsidian';
 import { decode, epubInfo, jwLink, mb, noRuby, q, slugify } from './bible-epub.js';
 import { jwDownload, rangeSource } from './jw-download.js';
-import { issueLabel, LIB_CATEGORIES, studyWeeks } from './library-data.js';
+import { hasOwnDocs, issueLabel, LIB_CATEGORIES, studyWeeks } from './library-data.js';
 import { MONTH_NAMES, monthIndex } from './content-languages.js';
 import { t } from './i18n.js';
 import { epubExtras } from './epub-extra.js';
@@ -358,17 +358,17 @@ async function importEpub(plugin, src, meta = {}, progress = () => {}) {
  * Downloads the EPUBs found with the API (one "Download from jw.org" confirmation for all) and imports them.
  * On the phone, above 40 MB, it reads only the entries it needs.
  */
-async function importInfos(plugin, infos, progress) {
+async function importInfos(plugin, infos, progress, auto = false) {
   const out = [];
   await jwDownload(plugin.app, infos, async (info, buf, say) => {
     const p = (t) => (say(t), progress(t));
     const src = buf || rangeSource(info.url, info.size);
     out.push(await importEpub(plugin, src, { symbol: info.pub, issue: /^\d{6,8}$/.test(info.issue || '') ? info.issue : '', title: info.title, category: info.category }, p));
-  });
+  }, { auto });
   return out;
 }
 
-const importInfo = async (plugin, info, progress) => (await importInfos(plugin, [info], progress))[0];
+const importInfo = async (plugin, info, progress, auto) => (await importInfos(plugin, [info], progress, auto))[0];
 
 const siteLang = (plugin) => plugin.settings.bibleLang || 'I';
 
@@ -411,6 +411,67 @@ async function newIssues(plugin, progress = () => {}) {
     return out;
   }
   return (await importInfos(plugin, list.map((x) => ({ ...x.info, label: x.title })), progress)).filter((r) => !r.skipped);
+}
+
+/**
+ * Several issues one after the other (a whole year): only the first asks for confirmation, one that fails doesn't stop the
+ * others. list: [{ symbol, issue, title }]; stopped() is read before each one. → { done, failed: [{ title, why }], cancelled }
+ */
+async function downloadList(plugin, list, say = () => {}, stopped = () => false) {
+  const out = { done: 0, failed: [], cancelled: false };
+  for (const [i, x] of list.entries()) {
+    if (stopped()) break;
+    const head = t('{n} of {total}: {title}', { n: i + 1, total: list.length, title: x.title });
+    say(head);
+    try {
+      await plugin.library.ensureLoaded();
+      // downloaded meanwhile (another tab, another device)
+      const p = plugin.library.pubs.find((q) => q.symbol.toLowerCase() === x.symbol.toLowerCase());
+      const docs = x.issue ? p?.issues?.find((k) => String(k.key).startsWith(x.issue))?.docs : p?.docs;
+      if (docs && hasOwnDocs(docs)) continue;
+      if (await plugin.downloadPub(x.symbol, x.issue || '', (m) => say(`${head}\n${m}`), '', out.done > 0)) out.done++;
+      else out.failed.push({ title: x.title, why: t('not available') });
+    } catch (e) {
+      if (e && e.cancelled) {
+        out.cancelled = true;
+        break;
+      }
+      console.warn('[lampada] download', x.symbol, x.issue, e);
+      out.failed.push({ title: x.title, why: (e && e.message) || String(e) });
+    }
+  }
+  return out;
+}
+
+let queue = Promise.resolve(); // one list at a time: a second year waits for the first
+
+/** downloadList with a notice that stays (progress, Stop) and the outcome at the end; onDone after the last one. */
+function runDownloadList(plugin, title, list, onDone = () => {}) {
+  let stop = false;
+  const n = new Notice('', 0);
+  const el = n.noticeEl;
+  el.empty();
+  const text = el.createDiv({ cls: 'lmp-dl-list', text: t('{title}: waiting…', { title }) });
+  const btn = el.createEl('button', { text: t('Stop') });
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation(); // a tap on the notice would close it
+    stop = true;
+    btn.disabled = true;
+    btn.setText(t('Stopping after this one…'));
+  });
+  queue = queue.then(async () => {
+    const r = await downloadList(plugin, list, (m) => text.setText(`${title}\n${m}`), () => stop);
+    n.hide();
+    if (r.done || !r.cancelled) {
+      const bad = r.failed.length ? `\n${t('Not downloaded')}: ${r.failed.map((f) => `${f.title} (${f.why})`).join(', ')}` : '';
+      new Notice(`${title}: ${r.done === 1 ? t('1 downloaded') : t('{n} downloaded', { n: r.done })}${bad}`, bad ? 15000 : 6000);
+    }
+    await onDone(r);
+  }).catch((e) => {
+    n.hide();
+    new Notice(errText(e));
+  });
+  return queue;
 }
 
 /** After an import: reloads and opens the publication (the issue, for periodicals). */
@@ -599,4 +660,4 @@ class EpubImportModal extends Modal {
   }
 }
 
-export { EpubImportModal, convertPubEpub, findNewIssues, importEpub, importInfo, newIssues, parseSymbol, refRange, runNewIssues };
+export { EpubImportModal, convertPubEpub, downloadList, runDownloadList, findNewIssues, importEpub, importInfo, newIssues, parseSymbol, refRange, runNewIssues };

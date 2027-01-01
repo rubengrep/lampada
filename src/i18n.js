@@ -75,8 +75,8 @@ const JW_LANGS = Object.fromEntries(LANGUAGES.map(([code, iso]) => [code, iso]))
 const BY_CODE = new Map(LANGUAGES.map((l) => [l[0], l]));
 // Always in the menus; any other one is added when it is chosen (settings.moreLangs).
 const MAIN_LANGS = ['I', 'E', 'S', 'F', 'T', 'X'];
-/** Publication languages for the menus: [[code, name]]. */
-const pubLangs = (settings) => [...new Set([...MAIN_LANGS, ...((settings && settings.moreLangs) || []), (settings && settings.bibleLang) || 'I'])].map((c) => [c, langName(c)]);
+/** Publication languages for the menus, the starred ones first: [[code, name]]. */
+const pubLangs = (settings) => [...new Set([...((settings && settings.favLangs) || []), ...MAIN_LANGS, ...((settings && settings.moreLangs) || []), (settings && settings.bibleLang) || 'I'])].map((c) => [c, langName(c)]);
 /** Name of a publication language, in that language: "Français". */
 const langName = (code) => {
   const n = BY_CODE.get(code)?.[2] || code;

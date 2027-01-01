@@ -70,7 +70,7 @@ const SCRABB_BODY = {
 };
 
 // Timeline lanes, from top to bottom.
-const SCRABB_LANES = ['Eventi', 'Patriarchi', 'Re (regno unito)', 'Re di Giuda', 'Re d’Israele', 'Profeti', 'Gesù e la congregazione', 'Personaggi', 'Altro'];
+const SCRABB_LANES = ['Potenze mondiali', 'Sovrani delle potenze', 'Eventi', 'Patriarchi', 'Re (regno unito)', 'Re di Giuda', 'Re d’Israele', 'Profeti', 'Gesù e la congregazione', 'Personaggi', 'Altro'];
 
 const SCRABB_ERAS = [
   ['Creazione', -4026], ['Diluvio', -2370], ['Patriarchi', -1900], ['Esodo', -1513], ['Giudici', -1300],
@@ -239,6 +239,7 @@ class ScrabbIndex {
         corsia: fm.corsia ? String(fm.corsia) : null,
         categoria: fm.categoria ? String(fm.categoria) : null,
         ordine: scrabbNum(fm.ordine),
+        esito: fm.esito ? String(fm.esito) : null,
         domanda: fm.domanda ? String(fm.domanda) : null,
         versetti: scrabbList(fm.versetti).map(String),
         fonti: scrabbSources(fm.fonti),

@@ -1,7 +1,7 @@
 // Ideas for the comment: quick prompts, source cap, model response → ideas with the sources.
 const assert = require('assert');
 const { loadPlugin, obsidian } = require('./fake-obsidian');
-const { BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, parseOutline } = loadPlugin(process.argv[2])._test;
+const { BibleView, LibraryView, SourceList, askAboutSources, splitCited, guideOrder, guidePars, guideVerse, leadText, parseGuide, parsePresets, suggestComments, parseOutline } = loadPlugin(process.argv[2])._test;
 
 // Book outline: points of the list with the first Bible link; bare numbers are the chapters (Sommario).
 const schema = parseOutline(['---', 'title: x', '---', '# SOMMARIO', '-   [3](jwlibrary:///finder?bible=43003001-43003036) ^p11', '',
@@ -134,3 +134,20 @@ obsidian.requestUrl = async (o) => {
   assert.deepStrictEqual(guidePars(doc, 'w93 15/5 pp. 15-17', 21), [21]);
   assert.deepStrictEqual(guidePars(doc, 'w93 par. 9', 0), []);
 }
+
+// Research Guide of a verse: only its references; with many, the widest first and one type after the other.
+const page = ['---', 'title: x', '---', '[3:14](jwlibrary:///finder?bible=01003014) ^p1', '[[a|A]] ^p2', '_w20 1/1 p. 3_ ^p3', '[3:15-17](jwlibrary:///finder?bible=01003015-01003017) ^p4',
+  '[[it_seme_1#^p7|Seme]] ^p5', '_it-2 “Seme” parr. 6-33_ ^p6', '[Fuori](https://x.y/z) ^p7', '[3:18](jwlibrary:///finder?bible=01003018) ^p8', '[[b|B]] ^p9'].join('\n');
+assert.deepStrictEqual(guideVerse(page, '01003016').map((x) => [x.title, x.par, x.cite]), [['Seme', 7, 'it-2 “Seme” parr. 6-33'], ['Fuori', undefined, undefined]]);
+assert.deepStrictEqual(guideVerse(page, '01003019'), []);
+const g8 = [['i1', 'it par. 5', 3], ['i2', 'it parr. 6-33', 3], ['w1', 'w07 p. 3', 3], ['w2', 'w20 pp. 14-19', 0], ['w3', 'w22 pp. 2-6', 0], ['l1', 'cl cap. 19', 0], ['l2', 'kr parr. 6-8', 3], ['l3', 're p. 2', 1]].map(([file, cite, par]) => ({ file, cite, par }));
+const cat = (x) => ({ i: 'perspicacia', w: 'torre-di-guardia', l: 'libri' })[x.file[0]];
+const ord = guideOrder(g8, cat, (x) => (x.file[0] === 'w' ? x.cite.slice(1, 3) : ''));
+assert.deepStrictEqual(ord.map((x) => x.file), ['i2', 'w3', 'l1', 'w2', 'i1', 'w1', 'l3', 'l2']);
+assert.deepStrictEqual(ord.filter((x) => x.broad).map((x) => x.file), ['i2', 'w3', 'l1', 'w2']);
+assert.deepStrictEqual(guideOrder(g8.slice(0, 3), cat, () => '').map((x) => x.file), ['i1', 'i2', 'w1'], 'few: the order of the Guide');
+// Insight has no paragraph numbers: they are counted from the one in the link.
+const long = (n) => `${'parola '.repeat(12)}^p${n}`;
+const it = ['# SEME', 'Breve ^p1', long(3), long(4), '## Titolo ^p5', long(6), long(7)].join('\n');
+assert.deepStrictEqual(guidePars(it, 'it-2 “Seme” parr. 2-3', 4), [4, 6]);
+assert.deepStrictEqual(guidePars(it, 'it-1 “Aschenaz” n. 1 parr. 1-2', 0), [3, 4]);

@@ -1,8 +1,10 @@
-import { Plugin, MarkdownView, Notice, TFile, setIcon, debounce, Platform, normalizePath } from 'obsidian';
+import { routeMacLinks } from './mac-links.js';
+import { ItemView, Plugin, MarkdownView, Notice, TFile, setIcon, debounce, Platform, normalizePath } from 'obsidian';
 import { fillVerses } from './quotes.js';
 import { BibleData } from './bible-data.js';
 import { BibleDownloadModal, epubInfo } from './bible-epub.js';
 import { EpubImportModal, findNewIssues, importInfo, runNewIssues } from './library-epub.js';
+import { findInPage } from './find-bar.js';
 import { GotoModal, NoteRefsModal, RefSuggest, SearchModal } from './bible-modals.js';
 import { BibleView } from './bible-view.js';
 import { LIB_VIEW_TYPE, LibraryData, hasOwnDocs } from './library-data.js';
@@ -19,7 +21,7 @@ import { MAIN_LANGS, contentLang, isRtl, pubLangs, setLang, t } from './i18n.js'
 const DEVICE_KEY = 'lampada-lettura';
 const DEVICE_SETTINGS = ['fontFamily', 'fontSize', 'lineHeight', 'margins', 'justify', 'pageMode', 'readingTheme', 'paneWidth', 'readerLocation', 'seenVersion'];
 const DEVICE_UI_KEY = 'lampada-ui-dispositivo';
-const DEVICE_UI = ['appMode', 'recent'];
+const DEVICE_UI = ['appMode', 'recent', 'searches'];
 const without = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
 
 /**
@@ -46,12 +48,13 @@ import { NoteIndex } from './note-index.js';
 import { MEASURES, READING_THEMES } from './reading.js';
 import { JwlExportModal } from './jwl-export.js';
 import { formatIssue, jwlTag, langOfMeps, safeFileName, unzipEntries } from './jwl-formats.js';
+import { ReadingPlans } from './reading-plans.js';
 import { JwlImportModal, JwlImporter } from './jwl-import.js';
 import { SCRABB_ALL_LISTS, SCRABB_TEACHINGS, SCRABB_TYPES, SCRABB_VIEW_TYPE, ScrabbIndex, scrabbBody, scrabbFold, scrabbListOf } from './scrabb-data.js';
 import { ScrabbNewModal, ScrabbPickModal, ScrabbSuggest } from './scrabb-modals.js';
 import { ScrabbView } from './scrabb-view.js';
 import { categoryOf, cleanSnippet, codesFromJwUrl, formatNoteBlock, jwLibraryUrl, newGuid, parseCode, parseNoteFile, refFromCodes, sleep, stripFrontmatter, verseCode } from './text.js';
-import { PlacesModal, bookmarkKey, imageTexts, nativeChrome, openImageViewer, zoomableImage } from './ui.js';
+import { PlacesModal, bookmarkKey, imageTexts, nativeChrome, openImageViewer, pubLangItems, zoomableImage } from './ui.js';
 import { NewsModal, newsAfterUpdate, newsBetween } from './whats-new.js';
 import { autoUpdateWebViewer, updateWebViewerNow } from './web.js';
 import CHANGELOG from '../CHANGELOG.md';
@@ -64,6 +67,11 @@ class LampadaPlugin extends Plugin {
   async onload() {
     // Extensions: data and action providers (see "API per estensioni" in CLAUDE.md).
     this.providers = [];
+    if (Platform.isMacOS && Platform.isDesktopApp) {
+      const route = (win) => this.register(routeMacLinks(win, window.require('child_process').execFile));
+      route(window);
+      this.registerEvent(this.app.workspace.on('window-open', (_, win) => route(win)));
+    }
     await this.loadAll();
     await this.detectBaseLang();
     await this.moveDerivedData();
@@ -82,6 +90,7 @@ class LampadaPlugin extends Plugin {
     this.userDataReady = this.loadUserData().catch((e) => console.warn('[lampada] evidenziazioni non caricate', e));
     this.registerView(VIEW_TYPE, (leaf) => new BibleView(leaf, this));
     this.library = new LibraryData(this);
+    this.readingPlans = new ReadingPlans(this);
     this.registerView(LIB_VIEW_TYPE, (leaf) => new LibraryView(leaf, this));
     // Single view: Bible, Library, SCRABB and Ask inside one shell, with a single history.
     this.registerView(APP_VIEW_TYPE, (leaf) => new LampadaView(leaf, this));
@@ -209,6 +218,15 @@ class LampadaPlugin extends Plugin {
       id: 'goto',
       name: t('Go to reference…'),
       callback: () => new GotoModal(this, (ref) => this.openReader(ref)).open(),
+    });
+    this.addCommand({
+      id: 'find-in-page',
+      name: t('Find in this page'),
+      checkCallback: (checking) => {
+        const v = this.pageView();
+        if (v && !checking) findInPage(v);
+        return !!v;
+      },
     });
     this.addCommand({ id: 'search', name: t('Search or ask (Bible, publications, paragraphs, SCRABB, notes, AI)…'), callback: () => this.openSearch() });
     const viewCmd = (id, name, fn) =>
@@ -453,6 +471,13 @@ class LampadaPlugin extends Plugin {
       if (v) out.push(v);
     }
     return out;
+  }
+
+  /** The chapter or document in front, or null. */
+  pageView() {
+    const v = this.app.workspace.getActiveViewOfType(ItemView);
+    const s = v && v.sections && v.current ? v.current() : v;
+    return s && s.pager && s.pager.o.content() ? s : null;
   }
 
   /** The active Bible: a Bible tab, or the shell when it is showing the Bible. */
@@ -1098,7 +1123,7 @@ class LampadaPlugin extends Plugin {
     if (code === pubLang(this.settings)) return;
     this.settings.bibleLang = code;
     // It stays in the menus also when another one is chosen.
-    this.settings.moreLangs = pubLangs(this.settings).map(([c]) => c).slice(MAIN_LANGS.length);
+    this.settings.moreLangs = [...new Set([...(this.settings.moreLangs || []), code])].filter((c) => !MAIN_LANGS.includes(c));
     await this.saveAll(false);
     await this.ensureDataDir();
     this.bible.reset(false);
@@ -1291,10 +1316,16 @@ class LampadaPlugin extends Plugin {
   }
 
   /** Insight article of a card: in the library (with highlights and notes), otherwise the file. */
-  async openPerspicacia(e) {
+  /** The Insight article of a card, if it is in the library. */
+  async insightDoc(e) {
     const f = linkDest(this.app, e.perspicacia, e.path);
     await this.library.ensureLoaded().catch(() => null);
-    const d = this.library.byFile && this.library.byFile.get(f ? f.basename : String(e.perspicacia).split('/').pop());
+    return (this.library.byFile && this.library.byFile.get(f ? f.basename : String(e.perspicacia).split('/').pop())) || null;
+  }
+
+  async openPerspicacia(e) {
+    const f = linkDest(this.app, e.perspicacia, e.path);
+    const d = await this.insightDoc(e);
     if (d) return this.openLibraryDoc(d);
     if (f && f.disk) return this.openFileRaw(f, 'tab');
     if (f) this.mainAreaLeaf().openFile(f, { active: true });
@@ -1319,12 +1350,12 @@ class LampadaPlugin extends Plugin {
 
   /**
    * Downloads a publication or an issue: first in the preferred format, then in the others (EPUB from jw.org with confirmation,
-   * the others from the extension, downloadPub hook). { symbol, issue, title, skipped? } or null if in none; errors go up.
+   * the others from the extension, downloadPub hook). auto = already confirmed (the issues of a year after the first). { symbol, issue, title, skipped? } or null if in none; errors go up.
    */
-  async downloadPub(symbol, issue = '', progress = () => {}, category = '') {
+  async downloadPub(symbol, issue = '', progress = () => {}, category = '', auto = false) {
     const pref = this.downloadFormat();
     for (const format of [pref, ...this.downloadFormats().map((f) => f.id).filter((id) => id !== pref)]) {
-      const r = format === 'epub' ? await this.importFromJw(symbol, issue, progress, category) : await this.ask('downloadPub', { symbol, issue, format }, progress);
+      const r = format === 'epub' ? await this.importFromJw(symbol, issue, progress, category, auto) : await this.ask('downloadPub', { symbol, issue, format, auto }, progress);
       if (!r) continue;
       if (format !== 'epub') await this.refresh();
       return r;
@@ -1367,10 +1398,10 @@ class LampadaPlugin extends Plugin {
    * library is re-read. null = not available in EPUB; { skipped: true } = already there from another source. Cancelled: error with cancelled.
    * category: id of a library category (e.g. "volantini") for a new publication; ignored if it does not exist.
    */
-  async importFromJw(pub, issue = '', progress = () => {}, category = '') {
+  async importFromJw(pub, issue = '', progress = () => {}, category = '', auto = false) {
     const info = await epubInfo(this.settings.bibleLang || 'I', pub, issue || '');
     if (!info) return null;
-    const r = await importInfo(this, { ...info, category }, progress);
+    const r = await importInfo(this, { ...info, category }, progress, auto);
     await this.refresh();
     return r;
   }
@@ -1411,6 +1442,30 @@ class LampadaPlugin extends Plugin {
     const leaf = this.app.workspace.getLeaf('tab');
     await leaf.setViewState({ type: LIB_VIEW_TYPE, active: true, state });
     await this.app.workspace.revealLeaf(leaf);
+  }
+
+  /** Languages of the publications, for a menu drawn by an extension. */
+  langMenuItems(menu) {
+    return pubLangItems(this, menu);
+  }
+
+  /** Document at the paragraph of the note, with the note in the pane. */
+  async openDocNote(d, par) {
+    const done = await this.shellGo('lib', async (v) => {
+      await v.navigate({ mode: 'doc', sym: d.pub.symbol, doc: d.id, par: par ?? undefined });
+      if (par != null) v.openParPane(par);
+      else v.openNotesPane();
+    });
+    if (!done) await this.openLibraryDoc(d, par);
+  }
+
+  /** Chapter at the verse of the note, with the note in the pane. */
+  async openVerseNote(ref) {
+    const done = await this.shellGo('bible', async (v) => {
+      await v.navigate(ref);
+      v.openNotesOf(ref.verse);
+    });
+    if (!done) await this.openReader(ref);
   }
 
   async openLibraryDoc(d, par) {
@@ -1640,6 +1695,8 @@ class LampadaPlugin extends Plugin {
           tags,
           ref: ref ? { book: ref.book, chapter: ref.chapter, verse: ref.verse } : null,
           where,
+          doc: (linkLine && /docid=(\d+)/.exec(linkLine)?.[1]) || null,
+          par: linkLine && /&par=(\d+)/.test(linkLine) ? +/&par=(\d+)/.exec(linkLine)[1] : null,
         });
       }
     }
@@ -1788,9 +1845,10 @@ class LampadaPlugin extends Plugin {
     const describe = (p) => {
       if (p.doc) {
         const d = lib.byDocId && lib.byDocId.get(String(p.doc));
-        return d && { icon: 'library-big', title: d.title, sub: d.pub.title, open: () => this.openLibraryDoc(d, p.par) };
+        return d && { cls: `cat-lib-${d.pub.category}`, icon: 'library-big', title: d.title, sub: d.pub.title, open: () => this.openLibraryDoc(d, p.par) };
       }
       return this.bible.byNum && this.bible.byNum.get(p.book) && {
+        cls: `cat-${categoryOf(p.book)}`,
         icon: 'book-open',
         title: this.bible.refLabel(p),
         sub: t('Bible'),
@@ -1804,7 +1862,7 @@ class LampadaPlugin extends Plugin {
       all.addEventListener('click', () => new PlacesModal(this, null, kind).open());
       const row = el.createDiv('lmp-strip');
       for (const [, x] of items) {
-        const chip = row.createEl('button', { cls: 'lmp-chip', attr: { 'aria-label': `${x.title} · ${x.sub}` } });
+        const chip = row.createEl('button', { cls: `lmp-chip ${x.cls}`, attr: { 'aria-label': `${x.title} · ${x.sub}` } });
         setIcon(chip.createSpan('lmp-chip-icon'), x.icon);
         chip.createSpan({ cls: 'lmp-chip-text', text: x.title });
         chip.addEventListener('click', () => x.open());

@@ -3,7 +3,7 @@ const assert = require('assert');
 const { loadPlugin } = require('./fake-obsidian');
 const exp = loadPlugin(process.argv[2]);
 const Plugin = exp.default || exp;
-const { dataDir, langRoot, BibleData } = exp._test;
+const { dataDir, langRoot, BibleData, i18n: { pubLangs } } = exp._test;
 
 const it = { rootFolder: '.lampada/markdown', bibleLang: 'I', symbol: 'nwtsty' };
 const en = { ...it, bibleLang: 'E' };
@@ -18,6 +18,11 @@ const oldEn = { ...en, baseLang: 'E' };
 assert.strictEqual(langRoot(oldEn), '.lampada/markdown', 'la biblioteca inglese di prima resta dov’era');
 assert.strictEqual(dataDir(oldEn), '.lampada/data');
 assert.strictEqual(langRoot(oldEn, 'I'), '.lampada/I/markdown');
+
+// Starred languages first, in the order they were chosen, none twice
+const codes = (s) => pubLangs(s).map(([c]) => c);
+assert.deepStrictEqual(codes({ ...it, favLangs: ['G', 'E'] }), ['G', 'E', 'I', 'S', 'F', 'T', 'X']);
+assert.deepStrictEqual(codes({ ...it, moreLangs: ['G'] }), ['I', 'E', 'S', 'F', 'T', 'X', 'G'], 'senza preferite: come prima');
 
 // Bible in use: one per language
 const bd = new BibleData({ settings: { ...en }, app: {} });

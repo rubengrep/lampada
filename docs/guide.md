@@ -181,7 +181,7 @@ If you add files to `.lampada/` by hand or with an importer, use the command *Re
 
 For those who serve in a group or congregation of another language, or attend meetings in a language that is not their own. The interface is in English, Italian, Spanish, French, Portuguese (Brazil), and German. The publications can be in any of the 218 languages with the Bible in EPUB on jw.org.
 
-- **One library per language**: the small language button at the top of Today, the Bible, and the Library switches to another language and opens the same page; from there you can also download a publication or the Bible in that language. “Other languages…” opens the full list, with search.
+- **One library per language**: the small language button at the top of Today, the Bible, and the Library switches to another language and opens the same page; from there you can also download a publication or the Bible in that language. “Other languages and favorites…” opens the full list, with search: tap the star next to a language and it stays at the top of every menu.
 - **Languages side by side**: if a publication is there in at least two languages, the two-column button at the top of the document shows the same text in the other language too, in three ways:
   - **in columns**: each paragraph next to its own; on a phone and by pages the translation goes below;
   - **below each paragraph**;

@@ -9,8 +9,8 @@ const termsUrl = () => `https://www.jw.org/${TERMS[lang()] || 'en/terms-of-use'}
 const CHUNK = 1e6;
 const mb = (n) => `${(n / 1e6).toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 
-/** On the phone, above 40 MB, not everything is downloaded: only the needed parts are read (Range requests). With `full` it is. */
-const partial = (info) => !info.full && Platform.isMobile && info.size > 40e6;
+/** On the phone, above 40 MB, not everything is downloaded: only the needed parts are read (Range requests). With `full` it is; `parts` = always only the parts. */
+const partial = (info) => !!info.parts || (!info.full && Platform.isMobile && info.size > 40e6);
 /** Name to display: the jw.org title may have tags (<em>…</em>). */
 const nameOf = (i) => String(i.label || i.title || i.pub || '').replace(/<[^>]*>/g, '');
 

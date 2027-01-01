@@ -2,7 +2,7 @@ import { Modal, Setting, normalizePath } from 'obsidian';
 // sql.js 1.10.3 (MIT licence): copied from cdnjs into vendor/, esbuild includes it as text and base64.
 import SQLJS_CODE from '../vendor/sql-wasm.txt';
 import SQLJS_WASM from '../vendor/sql-wasm.wasm';
-import { buildJwlPlan, formatIssue, jwlNoteBlock, safeFileName, unzipEntries } from './jwl-formats.js';
+import { buildJwlPlan, formatIssue, jwlNoteBlock, safeFileName, unzipEntries, langOfMeps } from './jwl-formats.js';
 import { formatNoteBlock, jwLibraryUrl, parseNoteFile, sleep, verseCode } from './text.js';
 import { t, tLabel } from './i18n.js';
 import { baseLang } from './constants.js';
@@ -54,6 +54,38 @@ function updateNotes(text, now, old) {
   }
   if (res.updated) res.text = lines.join('\n');
   return res;
+}
+
+/**
+ * Answers written here (own: key → { v, t… }) that were then changed in JW Library®: same rule as the notes. `now` and `old` are the
+ * answers of the new backup and of the previous one. Without this the older text written here would go back into the app at the next
+ * export. An answer missing in the backup stays. Changes own; returns how many were updated.
+ */
+function updateAnswers(own, now, old, t = Date.now()) {
+  let n = 0;
+  const is = (x, y) => (x || '').trim() === (y || '').trim();
+  for (const [key, a] of Object.entries(own)) {
+    const app = now.get(key);
+    if (app === undefined || is(app, a.v) || is(app, old.get(key))) continue;
+    const mine = !is(a.v, old.get(key)); // changed on both sides: both texts stay
+    if (mine && a.v.includes(app.trim())) continue;
+    own[key] = { ...a, v: mine ? `${a.v.trim()}\n\n${app.trim()}` : app, t };
+    n++;
+  }
+  return n;
+}
+
+/**
+ * Highlights exported from here that never reached JW Library® (the exported backup was not restored): missing from the new
+ * backup does not mean deleted in the app, they stay. `sent` = when they were exported; if one of a batch is in the backup, that
+ * batch and the earlier ones had arrived, and what is missing of them was really deleted. Exports made before `sent` existed
+ * (base.tracked missing) cannot be told apart: everything stays.
+ */
+function neverArrived(marks, ids, base) {
+  if (!base || base.device !== 'Obsidian') return [];
+  if (!base.tracked) return marks.filter((m) => m.src === 'jwl' && !ids.has(m.id));
+  const arrived = marks.reduce((t, m) => (m.sent && ids.has(m.id) ? Math.max(t, m.sent) : t), 0);
+  return marks.filter((m) => m.sent > arrived && !ids.has(m.id));
 }
 
 class JwlImporter {
@@ -137,11 +169,15 @@ class JwlImporter {
     const byGuid = (p) => new Map([...p.bibleNotes, ...p.pubNotes].map((n) => [n.guid, n]));
     const a = this.app.vault.adapter;
     let old = new Map();
+    let oldAnswers = new Map();
     if (await a.exists(this.plugin.jwlBasePath)) {
       const entries = await unzipEntries(await a.readBinary(this.plugin.jwlBasePath));
       const db = entries[Object.keys(entries).find((n) => n.endsWith('.db'))];
-      old = byGuid(buildJwlPlan(SQL, db, { validCode: () => false, hasDoc: () => false }));
+      const was = buildJwlPlan(SQL, db, { validCode: () => false, hasDoc: () => false });
+      old = byGuid(was);
+      oldAnswers = was.answers;
     }
+    res.answers = updateAnswers(this.plugin.answers || {}, plan.answers, oldAnswers);
     const now = byGuid(plan);
     const folder = `${normalizePath(this.plugin.settings.notesFolder)}/`;
     for (const f of this.app.vault.getMarkdownFiles().filter((x) => x.path.startsWith(folder))) {
@@ -191,6 +227,7 @@ class JwlImporter {
     await this.ensureFolder(this.baseFolder);
     const basePath = this.plugin.jwlBasePath;
     await this.app.vault.adapter.writeBinary(basePath, buffer);
+    const previous = this.plugin.jwlBase;
     this.plugin.jwlBase = {
       path: basePath,
       name: fileName || manifest.name || 'backup.jwlibrary',
@@ -199,14 +236,26 @@ class JwlImporter {
       importedAt: new Date().toISOString(),
     };
     this.plugin.tagNames = null;
+    if (this.plugin.has('backupIn')) {
+      const db = new SQL.Database(entries[dbName]);
+      try {
+        res.more = await this.plugin.ask('backupIn', db, (meps) => langOfMeps(meps, ''));
+      } finally {
+        db.close();
+      }
+    }
 
     if (opts.highlights) {
       // The backup's highlights replace those imported before; those created here and not yet exported remain.
       const incoming = [...plan.marks, ...plan.docMarks];
       const ids = new Set(incoming.map((m) => m.id));
+      const now = Date.now();
+      for (const m of neverArrived(this.plugin.marks, plan.markIds, previous)) {
+        Object.assign(m, { src: 'local', mod: true, t: now });
+        delete m.sent;
+      }
       const local = this.plugin.marks.filter((m) => m.src === 'local' && !ids.has(m.id));
       const localSet = new Set(local);
-      const now = Date.now();
       // Highlights of the old backup that are no longer there must be remembered as deleted (also on the other devices).
       for (const m of this.plugin.marks) if (!localSet.has(m) && !ids.has(m.id)) this.plugin.markTomb[m.id] = now;
       for (const m of incoming) m.t = now;
@@ -274,10 +323,14 @@ class JwlImporter {
       const titles = await this.loadDocTitles();
       const folder = normalizePath(`${this.plugin.settings.notesFolder}/JW Library`);
       const byFile = new Map();
+      // JW Library® can write the same symbol in capitals or not: "s-34" goes in the file "S-34.md" already there (on many disks it is the same file).
+      const paths = new Map(this.app.vault.getMarkdownFiles().filter((f) => f.path.startsWith(`${folder}/`)).map((f) => [f.path.toLowerCase(), f.path]));
       for (const n of plan.pubNotes) {
         const issue = formatIssue(n.issue);
         const name = safeFileName(`${n.sym || 'pubblicazione'}${issue ? ` ${issue}` : ''}`);
-        const path = `${folder}/${name}.md`;
+        const wanted = `${folder}/${name}.md`;
+        const path = paths.get(wanted.toLowerCase()) || wanted;
+        paths.set(wanted.toLowerCase(), path);
         if (!byFile.has(path)) byFile.set(path, { sym: n.sym, issue, notes: [] });
         byFile.get(path).notes.push(n);
       }
@@ -363,6 +416,8 @@ class JwlImportModal extends Modal {
         ul.createEl('li', { text: t('{n} bookmarks', { n: res.bookmarks }) });
         ul.createEl('li', { text: t('{n} publication notes ({files} files)', { n: res.pubNotes, files: res.pubFiles }) });
         if (res.updated) ul.createEl('li', { text: t('{n} notes updated with the changes made in JW Library®', { n: res.updated }) });
+        if (res.more) ul.createEl('li', { text: res.more });
+        if (res.answers) ul.createEl('li', { text: t('{n} answers updated with the changes made in JW Library®', { n: res.answers }) });
         if (res.both) ul.createEl('li', { text: t('{n} notes changed both here and in JW Library®: both texts kept', { n: res.both }) });
         if (res.skipped) ul.createEl('li', { text: t('{n} notes already there, skipped', { n: res.skipped }) });
         for (const v of this.plugin.views()) if (v.state.mode === 'reader') v.decorateVerses();
@@ -379,4 +434,4 @@ class JwlImportModal extends Modal {
   }
 }
 
-export { updateNotes, wholeNote, JwlImporter, JwlImportModal };
+export { updateNotes, updateAnswers, neverArrived, wholeNote, JwlImporter, JwlImportModal };

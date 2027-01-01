@@ -2,7 +2,9 @@ import { ItemView, Notice, setIcon } from 'obsidian';
 import { renderBibleDownload } from './bible-epub.js';
 import { renderWeekCard } from './library-view.js';
 import { contentLang, formatDate, t } from './i18n.js';
-import { refFromCodes } from './text.js';
+import { renderReadingPlans } from './reading-plans-view.js';
+import { fileSrc } from './file.js';
+import { categoryOf, refFromCodes } from './text.js';
 import { addViewSwitch, pubLangButton } from './ui.js';
 
 /* ------------------------------------------------------------------ */
@@ -82,11 +84,19 @@ class TodayView extends ItemView {
     if (!el) return;
     el.empty();
     const wrap = el.createDiv('lmp-today');
+    // Space for the extensions, above everything (hidden while empty).
+    const top = wrap.createDiv('lmp-today-top');
+    if (p.has('homeTop')) p.ask('homeTop', top).catch((e) => console.error('[lampada] homeTop', e));
     const now = new Date();
     const day = formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' });
     // The date and, on the same line, the publication language (as in the Bible and Library home pages).
     const head = wrap.createDiv('lmp-today-head');
     head.createDiv({ cls: 'lmp-today-date', text: day.charAt(0).toUpperCase() + day.slice(1) });
+    // Search or ask: the same window as "Search everywhere", which also offers to ask the library.
+    const search = head.createEl('button', { cls: 'lmp-today-search' });
+    setIcon(search.createSpan('lmp-today-search-icon'), 'search');
+    search.createSpan({ text: t('Search or ask: a verse, a title, a topic, a question…') });
+    search.addEventListener('click', () => p.openSearch());
     pubLangButton(p, head);
     // On first launch there is no Bible: the panel to download it, at the top.
     const dl = wrap.createDiv();
@@ -95,43 +105,42 @@ class TodayView extends ItemView {
       renderBibleDownload(p, dl, { onDone: () => p.openReader({ book: 1, chapter: 1 }) });
     });
 
-    // Two columns when there is room (Duo open, computer): on the left Resume, Daily text and Search, on the right the
-    // week, bookmarks and recent. When narrow, one column, in the same order: first what is used most.
+    // Two columns when there is room (Duo open, computer): on the left the daily text and Resume, on the right the
+    // week, the reading programs, bookmarks and recent. When narrow, one column, in the same order: first what is used most.
     const cols = wrap.createDiv('lmp-today-cols');
     const colA = cols.createDiv('lmp-today-col');
     const colB = cols.createDiv('lmp-today-col');
+
+    this.renderDayText(colA.createDiv());
 
     // Resume: where you had got to in the Bible and in the last publication.
     const cont = [];
     const last = p.last;
     if (last && last.book && p.bible.byNum && p.bible.byNum.get(last.book)) {
-      cont.push({ icon: 'book-open', kind: t('Bible'), title: p.bible.refLabel({ book: last.book, chapter: last.chapter }), open: () => p.openReader({ book: last.book, chapter: last.chapter, verse: last.verse }) });
+      const b = p.bible.byNum.get(last.book);
+      cont.push({ cls: `cat-${categoryOf(last.book)}`, abbr: b.abbr, kind: t('Bible'), title: p.bible.refLabel({ book: last.book, chapter: last.chapter }), open: () => p.openReader({ book: last.book, chapter: last.chapter, verse: last.verse }) });
     }
     const ll = p.ui.libLast;
     const d = ll && ll.mode === 'doc' && p.library.byDocId && p.library.byDocId.get(String(ll.doc));
-    if (d) cont.push({ icon: 'library-big', kind: d.pub.title, title: d.title, open: () => p.openLibraryDoc(d) });
+    if (d) cont.push({ cls: `cat-lib-${d.pub.category}`, cover: p.library.pubCover(d.pub), kind: d.pub.title, title: d.title, open: () => p.openLibraryDoc(d) });
     if (cont.length) {
       colA.createEl('h4', { cls: 'lmp-section-title', text: t('Resume') });
       const row = colA.createDiv('lmp-today-continue');
       for (const c of cont) {
-        const b = row.createEl('button', { cls: 'lmp-today-card' });
-        setIcon(b.createSpan('lmp-today-card-icon'), c.icon);
+        const b = row.createEl('button', { cls: `lmp-today-card ${c.cls}` });
+        // a small book: the abbreviation in the color of its group, or the cover
+        const art = b.createSpan('lmp-today-card-icon');
+        if (c.abbr) art.setText(c.abbr);
+        else if (c.cover) art.createEl('img', { attr: { src: fileSrc(this.app, c.cover), alt: '' } });
+        else setIcon(art, 'library-big');
         const tx = b.createSpan('lmp-today-card-text');
         tx.createSpan({ cls: 'lmp-today-card-kind', text: c.kind });
         tx.createSpan({ cls: 'lmp-today-card-title', text: c.title });
         b.addEventListener('click', c.open);
       }
     }
-
-    this.renderDayText(colA.createDiv());
-
-    // Search or ask: the same window as "Search everywhere", which also offers to ask the library.
-    const search = colA.createEl('button', { cls: 'lmp-today-search' });
-    setIcon(search.createSpan('lmp-today-search-icon'), 'search');
-    search.createSpan({ text: t('Search or ask: a verse, a title, a topic, a question…') });
-    search.addEventListener('click', () => p.openSearch());
-
     renderWeekCard(p, colB, (st) => p.openLibraryAt(st));
+    renderReadingPlans(p, colB.createDiv()).catch((e) => console.error('[lampada] reading programs', e));
 
     p.renderPlaces(colB.createDiv(), null, true);
     // At startup Bible and library load later: on the first pass book names, «Resume», the Watchtower are missing.

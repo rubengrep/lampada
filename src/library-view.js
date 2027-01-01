@@ -1,8 +1,8 @@
 import { ItemView, Component, Menu, Modal, Notice, setIcon, debounce, normalizePath, Platform, requestUrl } from 'obsidian';
 import { fillPar, fillVerses } from './quotes.js';
-import { LIB_VIEW_TYPE, findDocLabel, hasOwnDocs, issueYears, jwFinderUrl, jwPubUrl, isoDate, issueLabel, mergeIssues, mondayOf, pageAt, pubRef, weekLabel, yearOfGroup } from './library-data.js';
+import { LIB_VIEW_TYPE, findDocLabel, hasOwnDocs, issueYears, jwFinderUrl, jwPubUrl, isoDate, issueLabel, mergeIssues, mondayOf, pageAt, printPages, pubRef, weekLabel, yearOfGroup } from './library-data.js';
 import { downloadBible, epubInfo, renderBibleDownload } from './bible-epub.js';
-import { EpubImportModal } from './library-epub.js';
+import { EpubImportModal, runDownloadList } from './library-epub.js';
 import { CopyMarksModal } from './highlight-languages.js';
 import { HIGHLIGHTS, langRoot, paneLabel, pubLang } from './constants.js';
 import { mdText, paragraphsOf } from './search.js';
@@ -14,7 +14,9 @@ import { ScrabbNewModal, ScrabbPickModal, linkVerseToScrabb } from './scrabb-mod
 import { alignSentences, codesFromJwUrl, nameKey, norm, noteFreeText, parseCode, parseNoteFile, parseRefLinks, refFromCodes, splitJwTokens, splitSentences, stripFrontmatter } from './text.js';
 import { Pager, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition } from './reading.js';
 import { SourceList, addScriptureSources, aiMenu, showAnswerRework, renderAskBox, renderRbi8Verse, showAiSuggestions, verseAiCtx } from './study.js';
-import { CitePreviewModal, PlacesModal, addGoToAction, nativeChrome, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, moreLangsItem, paneResizer, pubLangButton, pubLangItems, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
+import { findInPage } from './find-bar.js';
+import { ShareModal, docUrl } from './share.js';
+import { CitePreviewModal, PlacesModal, addGoToAction, nativeShell, noteForm, addViewSwitch, autoHideBars, citedPars, hasBibleIn, hasInLang, langName, afterFavs, moreLangsItem, paneResizer, pubLangButton, pubLangItems, renderCitedIn, renderNoteCites, setBarsHidden, viewKeys } from './ui.js';
 
 /** The block without the translated interlinear sentences (.lmp-par2-line): to copy, quote, ask the AI. */
 const ownBlock = (b) => {
@@ -157,6 +159,18 @@ export function interline(block, other) {
   return true;
 }
 
+/** The image is a single color (seen on a small copy). */
+function isPlain(img) {
+  try {
+    const c = createEl('canvas', { attr: { width: 12, height: 16 } }).getContext('2d');
+    c.drawImage(img, 0, 0, 12, 16);
+    const px = c.getImageData(0, 0, 12, 16).data;
+    return px.every((v, i) => Math.abs(v - px[i % 4]) < 10);
+  } catch {
+    return false; // the image cannot be read: it stays as it is
+  }
+}
+
 class LibraryView extends ItemView {
   constructor(leaf, plugin) {
     super(leaf);
@@ -238,7 +252,8 @@ class LibraryView extends ItemView {
     ro.observe(this.bodyEl);
     this.register(() => ro.disconnect());
     viewKeys(this, [
-      ['Escape', () => (this.paneMode ? (this.closeLibPane(), false) : true)],
+      ['Escape', () => (this.findBar ? (this.findBar.close(), false) : this.paneMode ? (this.closeLibPane(), false) : true)],
+      ['Mod+F', () => !findInPage(this)],
       ['ArrowLeft', () => pageKey(this.pager, -1)],
       ['ArrowRight', () => pageKey(this.pager, 1)],
     ]);
@@ -255,6 +270,8 @@ class LibraryView extends ItemView {
     this.prevBtn = btn('chevron-left', t('Previous document'), () => this.stepDoc(-1));
     this.nextBtn = btn('chevron-right', t('Next document'), () => this.stepDoc(1));
     btn('search', t('Search everywhere'), () => this.plugin.openSearch());
+    this.findBtn = btn('text-search', t('Find in this page'), () => findInPage(this));
+    this.findBtn.addClass('lmp-desktop-only');
     btn('history', t('Recently opened'), () => new PlacesModal(this.plugin, null, 'recent').open());
     btn('bookmark', t('Bookmarks'), () => new PlacesModal(this.plugin, this.herePlace(), 'bookmarks').open());
     btn('type', t('Text appearance'), () => new ReadingModal(this.plugin).open());
@@ -283,7 +300,6 @@ class LibraryView extends ItemView {
   }
 
   async onClose() {
-    this.closeVideo();
     setBarsHidden(this, false);
     this.contentEl.empty();
   }
@@ -296,7 +312,7 @@ class LibraryView extends ItemView {
   /** Document opened without a specific paragraph: where you had got to reading (also on another device). */
   async resumeDoc(token) {
     const pos = (await this.plugin.readPositions().catch(() => ({ docs: {} }))).docs[this.state.doc];
-    const block = pos && pos.par > 1 && token === this.renderToken && this.docBlock(+pos.par);
+    const block = pos && pos.par > 1 && token === this.renderToken && !this.docWrap?.hasClass('is-print') && this.docBlock(+pos.par);
     if (block) this.pager.reveal(block, 'start');
   }
 
@@ -361,8 +377,8 @@ class LibraryView extends ItemView {
     if (token !== this.renderToken) return;
     if (opts.push !== false && this.state.mode) this.pushHistory();
     this.state = { mode: target.mode || 'home', sym: target.sym, issue: target.issue, doc: target.doc, letter: target.letter, week: target.week, cat: target.cat, url: target.url, title: target.title };
+    if (target.par != null) this.printSym = null; // a paragraph is in the text
     this.hideParOffer();
-    if (this.videoPlayer && this.videoPlayer.doc !== this.state.doc) this.closeVideo();
     this.pubRefEl.setText('');
     this.paneMode = null;
     this.panePar = null;
@@ -408,6 +424,7 @@ class LibraryView extends ItemView {
     this.backBtn.toggleClass('is-disabled', !this.canGoBack());
     const inDoc = m === 'doc';
     this.prevBtn.style.display = inDoc ? '' : 'none';
+    this.findBtn.style.display = inDoc ? '' : 'none';
     this.nextBtn.style.display = inDoc ? '' : 'none';
     this.plugin.ui.libLast = { ...this.state };
     this.plugin.requestSave();
@@ -486,7 +503,8 @@ class LibraryView extends ItemView {
     for (const cat of this.lib.categories(catalog)) {
       const row = cats.createEl('button', { cls: `lmp-lib-cat cat-lib-${cat.id}` });
       const covers = row.createDiv('lmp-lib-cat-covers');
-      for (const p of cat.pubs.slice(0, 3)) {
+      // those with a real cover first
+      for (const p of [...cat.pubs].sort((a, b) => !!this.lib.pubCover(b) - !!this.lib.pubCover(a)).slice(0, 3)) {
         const art = covers.createDiv('lmp-lib-cat-cover');
         const cover = this.lib.pubCover(p);
         if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), loading: 'lazy', alt: '' } });
@@ -499,10 +517,11 @@ class LibraryView extends ItemView {
       setIcon(row.createSpan('lmp-lib-cat-go'), 'chevron-right');
       row.addEventListener('click', () => this.navigate(one ? { mode: 'pub', sym: one.symbol } : { mode: 'cat', cat: cat.id }));
     }
+    this.plugin.ask('libraryHome', cats).catch((e) => console.warn('[lampada] library home', e));
     const tools = sections.createDiv('lmp-lib-tools');
     // Downloading has one place only, the Download window (also the extensions' actions and pages); with the native
     // interface the button is in Obsidian's bar (railActions)
-    if (!(this.inShell && nativeChrome())) tools.createEl('button', { cls: 'lmp-small-btn', text: t('Download publications…') }).addEventListener('click', () => new EpubImportModal(this.plugin).open());
+    if (!nativeShell(this)) tools.createEl('button', { cls: 'lmp-small-btn', text: t('Download publications…') }).addEventListener('click', () => new EpubImportModal(this.plugin).open());
     if (this.plugin.has('downloadCovers')) {
       const more = tools.createEl('button', { cls: 'lmp-small-btn', text: t('Find missing covers') });
       more.addEventListener('click', async () => {
@@ -562,9 +581,10 @@ class LibraryView extends ItemView {
     if (!this.state.url || !this.plugin.has('libraryPage')) return this.renderHome();
     const wrap = this.mainEl.createDiv('lmp-lib-page');
     const ctx = {
-      go: (url, title) => this.navigate({ mode: 'ext', url, title }),
+      go: (url, title, opts) => this.navigate({ mode: 'ext', url, title }, opts),
       reload: () => this.navigate({ ...this.state }, { push: false }),
       current: () => token === this.renderToken,
+      at: () => this.state.url,
     };
     try {
       await this.plugin.ask('libraryPage', this.state.url, wrap, ctx);
@@ -657,6 +677,7 @@ class LibraryView extends ItemView {
         filled = true;
         const drawIssues = (items) => {
           body.empty();
+          const bar = body.createDiv('lmp-lib-tools lmp-lib-year-tools');
           const grid = body.createDiv('lmp-lib-grid lmp-lib-grid-issues');
           const nameOf = (o) => (o.p || pubs.find((p) => p.symbol.toLowerCase() === o.x.symbol.toLowerCase()) || { title: o.x.symbol }).title.replace(/\s*\(?\d{4}\)?$/, '');
           const many = new Set(items.map((o) => (o.p || o.x).symbol.toLowerCase())).size > 1; // e.g. study edition and public edition
@@ -664,6 +685,8 @@ class LibraryView extends ItemView {
             if (o.iss) this.issueTile(grid, o.p, o.iss, many ? nameOf(o) : t('{n} articles', { n: o.iss.docs.length }));
             else this.remoteTile(grid, { ...o.x, title: o.x.issue ? issueLabel(o.x.issue) : o.x.title || o.x.symbol, meta: many ? nameOf(o) : '' }, cat.id);
           }
+          const missing = items.filter((o) => o.x).map((o) => ({ symbol: o.x.symbol, issue: o.x.issue || '', title: [many || !o.x.issue ? (o.x.issue ? nameOf(o) : o.x.title || o.x.symbol) : '', o.x.issue ? issueLabel(o.x.issue) : ''].filter(Boolean).join(', '), edition: nameOf(o) }));
+          if (missing.length > 1) this.yearDownload(bar, `${tLabel(cat.label)} ${title}`, title, missing);
         };
         drawIssues(mergeIssues(have, []));
         if (!sources.length) return;
@@ -693,6 +716,36 @@ class LibraryView extends ItemView {
     };
     for (const y of list) fold(y.year, y.year || t('Other'), y.have, y.groups);
     for (const g of others) fold(g.title, g.title, [], [g]);
+  }
+
+  /** Button that downloads what is missing of a year; with several editions (e.g. study and public) a menu lets you choose one. */
+  yearDownload(bar, title, year, missing) {
+    const b = bar.createEl('button', { cls: 'lmp-small-btn', attr: { 'aria-label': `${t('Download all ({n})', { n: missing.length })} · ${title}` } });
+    setIcon(b.createSpan('lmp-btn-icon'), 'download');
+    b.createSpan({ text: t('Download all ({n})', { n: missing.length }) });
+    const page = { ...this.state };
+    const run = (list, name) => {
+      b.disabled = true;
+      // the page shows the new covers, if it is still this one
+      runDownloadList(this.plugin, name, list, async () => {
+        await this.lib.ensureLoaded();
+        b.disabled = false;
+        if (this.containerEl.isConnected && this.state.mode === 'cat' && this.state.cat === page.cat) this.navigate(page, { push: false });
+      });
+    };
+    const editions = [...new Set(missing.map((x) => x.edition))];
+    b.addEventListener('click', () => {
+      if (editions.length < 2) return run(missing, title);
+      const menu = new Menu();
+      menu.addItem((i) => i.setTitle(t('Download all ({n})', { n: missing.length })).setIcon('download').onClick(() => run(missing, title)));
+      menu.addSeparator();
+      for (const e of editions) {
+        const list = missing.filter((x) => x.edition === e);
+        menu.addItem((i) => i.setTitle(`${e} (${list.length})`).setIcon('download').onClick(() => run(list, `${e} ${year}`)));
+      }
+      const r = b.getBoundingClientRect();
+      menu.showAtPosition({ x: r.left, y: r.bottom });
+    });
   }
 
   /** What is not in the library yet: download it, read it without saving it (readPub hook) or open it on the website. */
@@ -1004,8 +1057,14 @@ class LibraryView extends ItemView {
     const tile = grid.createDiv({ cls: `lmp-lib-tile cat-lib-${p.category}` });
     const cover = this.lib.pubCover(p);
     const art = tile.createDiv('lmp-lib-cover');
-    if (cover) art.createEl('img', { attr: { src: fileSrc(this.app, cover), loading: 'lazy', alt: '' } });
-    else this.fakeCover(art, p);
+    if (cover) {
+      const img = art.createEl('img', { attr: { crossorigin: 'anonymous', loading: 'lazy', alt: '' } });
+      // some covers are one plain color, without a title: it is written on them
+      img.addEventListener('load', () => { if (isPlain(img)) art.createDiv({ cls: 'lmp-lib-plain-title', text: p.title }); }, { once: true });
+      // where the address does not allow reading the pixels, the plain image
+      img.addEventListener('error', () => { img.removeAttribute('crossorigin'); img.src = fileSrc(this.app, cover); }, { once: true });
+      img.src = fileSrc(this.app, cover);
+    } else this.fakeCover(art, p);
     tile.createDiv({ cls: 'lmp-lib-tile-title', text: p.title });
     tile.createDiv({ cls: 'lmp-lib-tile-meta', text: p.issues ? t('{n} issues', { n: p.issues.length }) : p.docs.length === 1 ? t('1 document') : t('{n} documents', { n: p.docs.length }) });
     tile.addEventListener('click', () => this.navigate({ mode: 'pub', sym: p.symbol }));
@@ -1049,6 +1108,7 @@ class LibraryView extends ItemView {
   /* ---------------- publication ---------------- */
 
   pubHeader(wrap, p, docs, subtitle, issue = '') {
+    wrap.addClass(`cat-lib-${p.category}`); // the numbers of the list too take its color
     const head = wrap.createDiv({ cls: `lmp-lib-head cat-lib-${p.category}` });
     const cover = p.cover || this.lib.coverOf(docs) || this.lib.symCovers.get(p.symbol);
     const art = head.createDiv('lmp-lib-cover lmp-lib-cover-big');
@@ -1093,6 +1153,11 @@ class LibraryView extends ItemView {
 
   /** Obsidian's "More options" with the native interface (shell.js onPaneMenu). */
   fillMenu(menu) {
+    const st = this.state;
+    const d = this.currentDoc();
+    const p = !d && st.sym && this.lib.pubOf(st.sym, st.issue);
+    const s = this.plugin.settings;
+    if (d || p) menu.addItem((i) => i.setTitle(t('Share…')).setIcon('share-2').onClick(() => (d ? new ShareModal(this.app, d.title, docUrl(s, d.id)) : new ShareModal(this.app, this.getDisplayText(), jwPubUrl(s, p.symbol, st.issue || ''))).open()));
     menu.addItem((i) => i.setTitle(t('Text appearance…')).setIcon('type').onClick(() => new ReadingModal(this.plugin).open()));
   }
 
@@ -1142,6 +1207,7 @@ class LibraryView extends ItemView {
     const langs = pubLangs(this.plugin.settings);
     const [have, bibles] = await Promise.all([this.pubLangsOf(p), Promise.all(langs.map(([code]) => hasBibleIn(this.plugin, code)))]);
     langs.forEach(([code, name], i) => {
+      afterFavs(this.plugin, menu, i);
       menu.addItem((it) => {
         if (code === cur) return it.setTitle(name).setChecked(true);
         if (have.includes(code)) return it.setTitle(name).onClick(() => this.openInLang(code, p, issue, d));
@@ -1357,7 +1423,7 @@ class LibraryView extends ItemView {
       b.addEventListener('click', (evt) => {
         const menu = new Menu();
         // with the native interface copying the highlights is in the bar's Language button
-        this.par2Items(menu, d, file, have, !(this.inShell && nativeChrome()));
+        this.par2Items(menu, d, file, have, !nativeShell(this));
         menu.showAtMouseEvent(evt);
       });
     });
@@ -1379,6 +1445,10 @@ class LibraryView extends ItemView {
       // paragraph codes (^p12): they are not read, but they mark the paragraph for highlights
       .replace(/[ \t]+\^p(\d+)[ \t]*$/gm, ' <span class="lmp-pid lmp-pid-$1"></span>')
       .replace(/[ \t]+\^[\w-]+[ \t]*$/gm, '');
+    // Pages of the printed edition (drawings of the whole page, sheet music): not among the text, but behind their button.
+    const pages = printPages(body);
+    body = pages.body;
+    if (pages.files.length) this.printButton(d, wrap, top, pages.files, file, !pages.hasText);
     const label = findDocLabel(body);
     if (label) {
       const lines = body.split('\n');
@@ -1436,6 +1506,38 @@ class LibraryView extends ItemView {
     navBtn(sib[i - 1], 'chevron-left', false);
     navBtn(sib[i + 1], 'chevron-right', true);
     if (!(this.inShell && this.inShell.preloading)) this.plugin.addRecent({ doc: d.id });
+  }
+
+  /** «Printed edition» button: switches between text and printed pages. The choice holds for the publication while the view is open. */
+  printButton(d, wrap, top, files, file, only) {
+    const b = top.createEl('button', { cls: 'lmp-lang-btn lmp-print-btn' });
+    setIcon(b.createSpan('lmp-lang-btn-icon'), 'book-open');
+    b.createSpan({ text: t('Printed edition') });
+    let box = null, scroll = 0;
+    const set = (on) => {
+      wrap.toggleClass('is-print', on);
+      b.toggleClass('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+      if (!on || box) return;
+      box = createDiv('lmp-lib-doc-body lmp-print');
+      top.after(box);
+      renderMd(this.app, files.map((f) => `![[${f}]]`).join('\n\n'), box, file.path, this.comp).then(() => {
+        for (const img of box.querySelectorAll('img')) {
+          img.alt = t('Printed edition');
+          img.addEventListener('load', () => this.pager.layout(null), { once: true });
+        }
+      });
+    };
+    b.addEventListener('click', () => {
+      const on = !wrap.hasClass('is-print');
+      const was = this.mainEl.scrollTop;
+      this.printSym = on ? d.pub.symbol : null;
+      set(on);
+      this.pager.layout(null);
+      this.mainEl.scrollTop = on ? 0 : scroll;
+      scroll = was;
+    });
+    set(only || this.printSym === d.pub.symbol);
   }
 
   /**
@@ -2069,92 +2171,6 @@ class LibraryView extends ItemView {
     return mid ? (this.docNotes || []).find((x) => x.mark && x.mark.id === mid && x.pid != null) : null;
   }
 
-  /* ---------- transcript videos ---------- */
-
-  /** Small player above the text, with the jw.org video (from the note's «Guarda il video» link), from `seconds`. */
-  async playVideoAt(seconds) {
-    const d = this.lib.byDocId.get(this.state.doc);
-    if (!d) return;
-    const href = (this.docWrap && this.docWrap.querySelector('a[href*="lank="]')?.getAttribute('href')) || '';
-    const lank = decodeURIComponent((/[?&]lank=([^&#]+)/.exec(href) || [])[1] || d.id);
-    const lang = (/[?&]wtlocale=([^&#]+)/.exec(href) || [])[1] || 'I';
-    let p = this.videoPlayer;
-    if (!p || p.lank !== lank) {
-      this.closeVideo();
-      const box = this.bodyEl.createDiv('lmp-video');
-      const bar = box.createDiv('lmp-video-bar');
-      bar.createSpan({ cls: 'lmp-video-title', text: d.title });
-      const quality = bar.createEl('button', { cls: 'lmp-video-q', attr: { 'aria-label': t('Video quality') } });
-      const full = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Full screen') } });
-      setIcon(full, 'maximize');
-      const x = bar.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('Close') } });
-      setIcon(x, 'x');
-      x.addEventListener('click', () => this.closeVideo());
-      const video = box.createEl('video', { attr: { controls: '', playsinline: '', preload: 'metadata' } });
-      full.addEventListener('click', () => {
-        // iPhone: only full-screen video (webkitEnterFullscreen); elsewhere the standard one
-        if (video.requestFullscreen && !(Platform.isIosApp && video.webkitEnterFullscreen)) video.requestFullscreen().catch(() => {});
-        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-      });
-      p = this.videoPlayer = { lank, doc: this.state.doc, box, video, quality, files: [] };
-      try {
-        const r = await requestUrl({ url: `https://b.jw-cdn.org/apis/mediator/v1/media-items/${encodeURIComponent(lang)}/${encodeURIComponent(lank)}?clientType=www` });
-        p.files = ((r.json && r.json.media && r.json.media[0] && r.json.media[0].files) || []).filter((f) => f.progressiveDownloadURL).sort((a, b) => a.frameHeight - b.frameHeight);
-        if (!p.files.length) throw new Error(t('video not found'));
-      } catch (e) {
-        if (this.videoPlayer === p) this.closeVideo();
-        new Notice(t('Can’t open the video ({msg}). If you’re offline, try again when you’re connected.', { msg: e.message || e }));
-        return;
-      }
-      if (this.videoPlayer !== p) return;
-      quality.addEventListener('click', (evt) => {
-        const menu = new Menu();
-        for (const f of p.files)
-          menu.addItem((it) => it.setTitle(f.label).setChecked(f === p.file).onClick(() => {
-            this.plugin.ui.videoQuality = f.label;
-            this.plugin.requestSave();
-            this.setVideoFile(p, f);
-          }));
-        menu.showAtMouseEvent(evt);
-      });
-      // the quality chosen last time; otherwise on the phone the lightest one that looks good, on the computer up to 720p
-      const max = Platform.isPhone ? 360 : 720;
-      this.setVideoFile(p, p.files.find((f) => f.label === this.plugin.ui.videoQuality) || p.files.filter((f) => f.frameHeight <= max).pop() || p.files[0]);
-    }
-    const v = p.video;
-    const go = () => {
-      v.currentTime = seconds;
-      v.play().catch(() => {});
-    };
-    if (v.readyState >= 1) go();
-    else v.addEventListener('loadedmetadata', go, { once: true });
-  }
-
-  /** Changes the quality: resumes from the same point (and keeps playing, if it was). */
-  setVideoFile(p, f) {
-    const v = p.video;
-    const at = v.currentTime;
-    const going = p.file && !v.paused;
-    p.file = f;
-    p.quality.setText(f.label);
-    v.src = f.progressiveDownloadURL;
-    if (!at) return;
-    v.addEventListener('loadedmetadata', () => {
-      v.currentTime = at;
-      if (going) v.play().catch(() => {});
-    }, { once: true });
-  }
-
-  closeVideo() {
-    const p = this.videoPlayer;
-    if (!p) return;
-    this.videoPlayer = null;
-    p.video.pause();
-    p.video.removeAttribute('src');
-    p.video.load();
-    p.box.remove();
-  }
-
   /* ---------- library side panel ---------- */
 
   /** Tap on a paragraph with the panel closed: the paragraph stays highlighted and for a few seconds the study panel icon appears. */
@@ -2328,6 +2344,7 @@ class LibraryView extends ItemView {
       new Notice(t('Paragraph copied'));
     });
     tool('smartphone', 'JW Library®', () => window.open(`jwlibrary:///finder?docid=${d.id}&par=${pid}`));
+    tool('share-2', t('Share…'), () => new ShareModal(this.app, d.title, docUrl(this.plugin.settings, d.id, pid)).open());
     tool('lightbulb', t('Ideas'), (evt) => this.aiOnParagraph(evt, pid));
     pane.appendChild(content);
     // Free questions to the AI about this paragraph (only with the OpenRouter key): the conversation is kept per paragraph.
@@ -2908,10 +2925,6 @@ class LibraryView extends ItemView {
     if (!a) {
       const sel = window.getSelection();
       if (this.state.mode !== 'doc') return;
-      // Minutes in video transcripts (`03:21`): the video starts from there.
-      const code = this.docWrap && this.docWrap.hasClass('is-video') && target.closest('code');
-      const ts = code && /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(code.textContent.trim());
-      if (ts) return this.playVideoAt(+(ts[1] || 0) * 3600 + +ts[2] * 60 + +ts[3]);
       // Double tap on a paragraph (on the phone): opens the panel right away, or closes it if already on that paragraph. On the computer double click remains
       // for selecting a word.
       const tapped = this.docWrap && target.closest('[data-pid]');
@@ -3019,7 +3032,7 @@ function renderWeekCard(plugin, parent, go) {
     head.addEventListener('click', () => go({ mode: 'week' }));
     const rows = card.createDiv('lmp-week-rows');
     const row = (icon, label, value, fn, done) => {
-      const r = rows.createEl('button', { cls: `lmp-week-row${done ? ' is-done' : ''}` });
+      const r = rows.createEl('button', { cls: `lmp-week-row is-${icon}${done ? ' is-done' : ''}` });
       setIcon(r.createSpan('lmp-week-row-icon'), done ? 'check-circle-2' : icon);
       r.createSpan({ cls: 'lmp-week-row-label', text: label });
       r.createSpan({ cls: 'lmp-week-row-value', text: value });

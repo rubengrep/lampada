@@ -1,5 +1,30 @@
 # Novità
 
+## 0.33.0 — 2027-01-01
+
+### Novità
+- **Programmi di lettura della Bibbia**: in Oggi trovi la lettura del giorno. Puoi scegliere tutta la Bibbia in un anno, una sua parte, la lettura per l’adunanza, quella per la Commemorazione o la vita di Gesù in ordine. Puoi anche creare un programma tuo, con i libri, i giorni e il ritmo che vuoi. Non vuoi una quantità fissa? Scegli «Quanto voglio»: leggi pochi versetti o più capitoli e Lampada tiene il segno, anche a metà capitolo.
+- **Lingue preferite**: in «Altre lingue e preferite…» tocca la stella accanto a una lingua e resta in cima ai menu.
+- **Linea del tempo**: accanto al capitolo e nelle schede SCRABB vedi chi viveva e che cosa succedeva in quel periodo, con le potenze mondiali e i loro sovrani.
+- **Trova nella pagina**: cerca una parola nel capitolo o nell’articolo aperto (⌘F o Ctrl+F).
+- **Condividi**: manda il link di un versetto o di un articolo, oppure mostra il suo codice QR.
+- **Scarica tutti**: scarica in una volta i numeri di un anno che ti mancano.
+- **Dizionario**: se una parola non è spiegata nelle pubblicazioni, puoi cercarla nel Wikizionario. La parola viene inviata solo quando tocchi.
+- **Giapponese**: puoi mostrare la pronuncia sopra il testo della Bibbia. Se l’hai già scaricata, riscaricala.
+
+### Miglioramenti
+- **Nuovo aspetto**: Oggi si apre con la scrittura del giorno, i libri della Bibbia hanno colori più decisi e la Biblioteca ha scaffali colorati con le copertine. Ogni pubblicazione si apre con il colore della sua categoria.
+- **Ricerca**: corregge gli errori di battitura e mette prima i risultati in cui le parole sono vicine. Puoi cercare solo nella Bibbia, nelle pubblicazioni o in «Il mio studio» (note, etichette e risposte), cambiare l’ordine e ritrovare le ricerche recenti. Per l’ordine «Più citati» aggiorna l’indice in Chiedi.
+- **Guida alle ricerche**: se ce l’hai in biblioteca, sotto il versetto vedi subito i riferimenti più utili, con il testo dei paragrafi.
+- **Schede SCRABB**: le persone, i luoghi e gli avvenimenti mostrano l’inizio dell’articolo di Perspicacia e i suoi argomenti, se ce l’hai in biblioteca. I modelli dicono se sono da imitare o da evitare.
+- **Edizione stampata**: se una pubblicazione contiene le pagine stampate o gli spartiti, li apri con un pulsante e non sono più in mezzo al testo.
+
+### Correzioni
+- **Mac**: i link a JW Library® funzionano anche con la nuova versione dell’app.
+- **Backup**: una risposta modificata in JW Library® si aggiorna anche qui. Se l’hai cambiata da tutte e due le parti, restano tutti e due i testi.
+- **Backup**: le evidenziazioni esportate ma mai arrivate in JW Library® non spariscono più quando importi un nuovo backup.
+- La linea tra una parola e la sua nota non resta più disegnata quando cambi pagina.
+
 ## 0.32.1 — 2026-12-28
 
 ### Novità

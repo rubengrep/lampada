@@ -1,4 +1,4 @@
-// Takes the screenshots of the README again: npm run images [-- it|en] [name…]
+// Takes the screenshots of the README again: npm run images [-- name…] (English only, for every README)
 // Never touches the real vault: example notes and highlights, publications downloaded from jw.org by Lampada itself, in
 // ~/.cache/lampada-screens/readme-<lang> (delete the folder to redo it). No covers or pictures of the publications in the shots.
 // The coloured frames are HTML (readme-images.html) drawn by Chrome; output: docs/<lang>/*.webp (needs cwebp).
@@ -120,6 +120,7 @@ async function shots(lang, only) {
       window.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [now()])); } static now() { return now(); } };
       p.settings.seenVersion = p.manifest.version;
       p.checkNewIssues = async () => [];
+      p.library.pubCover = () => null; // no covers of the publications in the shots
       await p.library.ensureLoaded(); await p.bible.ensureLoaded();
       if (p.bible.bibles.length > 1 && p.library.bySym.get('nwtsty')) await p.setBible('nwtsty').catch(() => null);
       const errors = [];
@@ -203,7 +204,7 @@ async function frames(lang) {
   const only = args.filter((a) => !langs.includes(a));
   const frameOnly = only.includes('frames'); // only the frames, with the shots already taken
   // allSettled: an error in one language must not leave the other's Obsidian open.
-  const done = await Promise.allSettled((langs.length ? langs : ['it', 'en']).map(async (l) => {
+  const done = await Promise.allSettled((langs.length ? langs : ['en']).map(async (l) => {
     if (!frameOnly) await shots(l, only);
     await frames(l);
   }));

@@ -137,6 +137,9 @@ function mdText(md) {
     .replace(/\*\*|__/g, '');
 }
 
+/** Lowercase, without accents. */
+const plainWords = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u00b7\u02b9]/g, '');
+
 /** Text → normalized words (lowercase, without accents or stop words, stemmed). `lang`: ISO code. */
 function terms(text, lang = 'it') {
   if (!/^(it|en|es)$/.test(lang)) return [...anyTerms(text, lang)];
@@ -201,6 +204,7 @@ class IndexBuilder {
     this.pars = [];
     this.post = new Map();
     this.totalLen = 0;
+    this.vocab = new Map(); // whole words, to correct typing mistakes (the index keeps only the stems)
   }
 
   /** `plain`: your own note, split into paragraphs with notePars (publications have ^pN). */
@@ -208,7 +212,8 @@ class IndexBuilder {
     const d = this.docs.length;
     let added = 0;
     for (const p of plain ? notePars(body) : paragraphsOf(body)) {
-      const ts = terms(mdText(p.md), this.lang);
+      const text = mdText(p.md);
+      const ts = terms(text, this.lang);
       if (ts.length < MIN_TERMS) continue;
       const n = this.pars.length / 3;
       this.pars.push(d, p.pid, Math.min(ts.length, 65535));
@@ -226,6 +231,7 @@ class IndexBuilder {
         }
         l.a[l.n++] = n * 16 + Math.min(c, 15);
       }
+      for (const [w] of plainWords(text).matchAll(/[a-z]{4,}/g)) this.vocab.set(w, (this.vocab.get(w) || 0) + 1);
       added++;
     }
     if (added) this.docs.push(key);
@@ -248,7 +254,9 @@ class IndexBuilder {
     }
     // Without `lang` (earlier indexes) = Italian.
     const meta = { v: 1, lang: this.lang, count, avgLen: count ? this.totalLen / count : 0, docs: this.docs, shards: [...shards.keys()].sort(), ...extra };
-    return { meta, pars: new Uint32Array(this.pars).buffer, shards };
+    // Words seen only once or twice are often mistakes themselves.
+    const vocab = Object.fromEntries([...this.vocab].filter(([, n]) => n > 2));
+    return { meta, pars: new Uint32Array(this.pars).buffer, shards, vocab };
   }
 }
 
@@ -288,7 +296,9 @@ function decodeShard(buf) {
  * that start that way. → [{ doc (document key), pid, score }], at most `perDoc` paragraphs per document.
  */
 class IndexReader {
-  constructor(meta, parsBuf, loadShard) {
+  /** `loadVocab` → { whole word: how many times } or null (indexes made before: the stems are compared). */
+  constructor(meta, parsBuf, loadShard, loadVocab = async () => null) {
+    this.loadVocab = loadVocab;
     this.meta = meta;
     this.pars = new Uint32Array(parsBuf);
     this.loadShard = loadShard;
@@ -303,44 +313,92 @@ class IndexReader {
     return this.cache.get(k);
   }
 
-  /** Search words → lists to sum (a word with * can count for several lists). */
-  async lists(query) {
-    const out = [];
-    for (const raw of String(query).split(/\s+/)) {
-      const prefix = raw.endsWith('*');
-      for (const t of terms(raw.replace(/\*$/, ''), this.meta.lang || 'it')) {
-        const sh = await this.shard(shardKey(t));
-        if (!prefix) {
-          if (sh.has(t)) out.push(sh.get(t));
-          continue;
-        }
-        const p = String(raw).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '');
-        const base = p.length >= 3 ? p : t;
-        for (const [w, l] of sh) if (w.startsWith(base) || w === t) out.push(l);
-      }
-    }
-    return out;
+  /** Lists of one word (with * all those that start that way). */
+  async listsOf(t, raw) {
+    const sh = await this.shard(shardKey(t));
+    if (!raw.endsWith('*')) return sh.has(t) ? [sh.get(t)] : [];
+    const p = raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+    const base = p.length >= 3 ? p : t;
+    return [...sh].filter(([w]) => w.startsWith(base) || w === t).map(([, l]) => l);
   }
 
+  /**
+   * A word that is nowhere (typing mistake) → the closest one as [stem, word], or null.
+   * ponytail: only among those with the same first two letters; then the rest of the alphabet with the same initial.
+   */
+  async near(t, min, raw) {
+    if (!/^[a-z]{4}/.test(t)) return null;
+    this.vocab ||= this.loadVocab().then((v) => v && Object.entries(v));
+    const vocab = await this.vocab;
+    if (vocab) {
+      const word = plainWords(raw).replace(/^.*['’]/, '').replace(/[^a-z]/g, ''); // "dell'amroe" → "amroe"
+      const w = nearest(word, vocab.filter(([x, n]) => x !== word && n >= min && x[0] === word[0]));
+      const s = w && terms(w, this.meta.lang || 'it')[0];
+      return s && s !== t ? [s, w] : null;
+    }
+    const pick = (maps) => nearest(t, maps.flatMap((m) => [...m].filter(([w, l]) => w !== t && l.length >= min).map(([w, l]) => [w, l.length])));
+    const first = pick([await this.shard(shardKey(t))]);
+    if (first) return [first, first];
+    const any = pick(await Promise.all(this.meta.shards.filter((k) => k[0] === t[0] && k.length === 2).map((k) => this.shard(k))));
+    return any && [any, any];
+  }
+
+  /** Search words → [{ t (word of the index), lists }]; `fixed` = [[typed, used instead]]. */
+  async words(query) {
+    const out = [];
+    const fixed = [];
+    for (const raw of String(query).split(/\s+/)) {
+      for (const t of terms(raw.replace(/\*$/, ''), this.meta.lang || 'it')) {
+        if (out.some((x) => x.t === t)) continue;
+        let lists = await this.listsOf(t, raw);
+        let used = t;
+        const count = lists.reduce((n, l) => n + l.length, 0);
+        // Nowhere, or in very few paragraphs while a very common word is almost the same ("peronare", "Perón").
+        if (count < 10 && !raw.endsWith('*')) {
+          const n = await this.near(t, count ? 100 * count : 1, raw);
+          if (!n) {
+            out.push({ t, lists });
+            continue;
+          }
+          lists = [...lists, ...(await this.listsOf(n[0], ''))];
+          used = n[0];
+          fixed.push([raw.replace(/[^\p{L}\p{M}\p{N}'’]/gu, ''), n[1]]);
+        }
+        out.push({ t: used, lists });
+      }
+    }
+    return { words: out, fixed };
+  }
+
+  /** Found paragraphs; the array also has `words` (words of the index searched) and `fixed` if there are any. */
   async search(query, { limit = 8, perDoc = 2, docFilter } = {}) {
     const N = this.meta.count;
-    const lists = await this.lists(query);
-    if (!lists.length || !N) return [];
+    const { words, fixed } = await this.words(query);
+    if (!N || !words.some((w) => w.lists.length)) return [];
     const k1 = 1.2;
     const b = 0.75;
     const avg = this.meta.avgLen || 1;
     const scores = new Map();
-    for (const l of lists) {
-      const idf = Math.log(1 + (N - l.length + 0.5) / (l.length + 0.5));
-      for (let i = 0; i < l.length; i++) {
-        const p = Math.floor(l[i] / 16);
-        const tf = l[i] % 16;
-        const len = this.pars[p * 3 + 2];
-        const s = (idf * tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * len) / avg));
-        scores.set(p, (scores.get(p) || 0) + s);
+    const seen = new Map(); // how many of the words are in the paragraph
+    words.forEach(({ lists }, i) => {
+      const here = lists.length > 1 ? new Set() : null;
+      for (const l of lists) {
+        const idf = Math.log(1 + (N - l.length + 0.5) / (l.length + 0.5));
+        for (let j = 0; j < l.length; j++) {
+          const p = Math.floor(l[j] / 16);
+          const tf = l[j] % 16;
+          const len = this.pars[p * 3 + 2];
+          scores.set(p, (scores.get(p) || 0) + (idf * tf * (k1 + 1)) / (tf + k1 * (1 - b + (b * len) / avg)));
+          if (here) {
+            if (here.has(p)) continue;
+            here.add(p);
+          }
+          seen.set(p, (seen.get(p) || 0) + 1);
+        }
       }
-    }
-    const ranked = [...scores].sort((x, y) => y[1] - x[1]);
+    });
+    // A paragraph with all the words comes before one that repeats only some of them.
+    const ranked = [...scores].map(([p, s]) => [p, s * (0.4 + (0.6 * seen.get(p)) / words.length)]).sort((x, y) => y[1] - x[1]);
     const out = [];
     const perDocCount = new Map();
     for (const [p, score] of ranked) {
@@ -352,8 +410,121 @@ class IndexReader {
       out.push({ doc, pid: this.pars[p * 3 + 1], score });
       if (out.length >= limit) break;
     }
+    if (fixed.length) out.fixed = fixed;
+    out.words = words.map((w) => w.t);
     return out;
   }
 }
 
-export { IndexBuilder, IndexReader, decodeShard, encodeShard, mdText, notePars, paragraphsOf, stem, terms };
+/** Letters to change, add, remove or swap to go from a to b; more than `max` → max + 1. */
+function distance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let before = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1];
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (same ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    if (Math.min(...row) > max) return max + 1;
+    before = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/** The word of `list` ([word, how many times]) most similar to w: one mistake, two in long words; the most common wins. */
+function nearest(w, list) {
+  let best = null;
+  let bd = w.length >= 8 ? 2 : 1;
+  let bn = 0;
+  for (const [x, n] of list) {
+    const d = distance(w, x, bd);
+    if (d > bd || (d === bd && n <= bn)) continue;
+    best = x;
+    bd = d;
+    bn = n;
+  }
+  return best;
+}
+
+/** How close together the searched words are in a text: 1 = one next to the other, 0 = fewer than two are there. */
+function closeness(text, words, lang = 'it') {
+  const want = new Set(words);
+  const at = [];
+  terms(text, lang).forEach((t, i) => want.has(t) && at.push([i, t]));
+  const kinds = new Set(at.map((x) => x[1])).size;
+  if (kinds < 2) return 0;
+  const count = new Map();
+  let best = Infinity;
+  for (let l = 0, r = 0; r < at.length; r++) {
+    count.set(at[r][1], (count.get(at[r][1]) || 0) + 1);
+    while (count.size === kinds) {
+      best = Math.min(best, at[r][0] - at[l][0] + 1);
+      const c = count.get(at[l][1]) - 1;
+      if (c) count.set(at[l][1], c);
+      else count.delete(at[l][1]);
+      l++;
+    }
+  }
+  return ((kinds / best) * kinds) / want.size;
+}
+
+/** Word at the beginning of a word (`whole`: the whole word), in a normalized text. */
+const wordStart = (w, whole) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${whole ? '(?![\\p{L}\\p{N}])' : ''}`, 'gu');
+
+/**
+ * Verses with the words of q (normalized, as `n` in the entries). First exactly as written; if there are none, with the
+ * mistakes corrected; then other forms of the words, and with three or more words one may be missing.
+ * → { hits, words (pieces to highlight, strings or RegExp), fixed: [[typed, used]] }
+ */
+function findVerses(entries, q, lang = 'it') {
+  const quoted = /^".*"$/.test(q);
+  let words = quoted ? [q.slice(1, -1)] : q.split(/\s+/).map((w) => w.replace(/\*$/, '')).filter(Boolean);
+  // "di" is not in "dimenticare": short words are whole (the last one, still being typed, at the beginning of a word).
+  const pieces = (ws) => ws.map((w, i) => (!quoted && /^[a-z]{1,3}$/.test(w) ? wordStart(w, i < ws.length - 1) : w));
+  const all = (ws) => {
+    const ps = pieces(ws);
+    return entries.filter((e) => ps.every((p) => (typeof p === 'string' ? e.n.includes(p) : e.n.search(p) >= 0)));
+  };
+  let hits = all(words);
+  if (hits.length || quoted || !words.length) return { hits, words: pieces(words), fixed: [] };
+  if (!entries.vocab) {
+    entries.vocab = new Map();
+    for (const e of entries) for (const [w] of e.n.matchAll(/[\p{L}\p{N}]+/gu)) entries.vocab.set(w, (entries.vocab.get(w) || 0) + 1);
+  }
+  const fixed = [];
+  words = words.map((w) => {
+    if (w.length < 4 || /\d/.test(w) || entries.some((e) => e.n.includes(w))) return w;
+    // another form of the word is there ("perdonavano" → "perdona"): not a mistake
+    const [root] = terms(w, lang);
+    if (root && root.length >= 4 && [...entries.vocab.keys()].some((x) => x.startsWith(root))) return w;
+    const x = nearest(w, entries.vocab);
+    if (x) fixed.push([w, x]);
+    return x || w;
+  });
+  hits = fixed.length ? all(words) : [];
+  if (hits.length) return { hits, words: pieces(words), fixed };
+  const roots = [...new Set(words.flatMap((w) => terms(w, lang)))];
+  if (!roots.length) return { hits, words, fixed };
+  const need = roots.length > 2 ? roots.length - 1 : roots.length;
+  const res = roots.map((r) => wordStart(r));
+  hits = entries
+    .map((e) => [e, res.filter((r) => e.n.search(r) >= 0).length])
+    .filter((x) => x[1] >= need)
+    .sort((a, b) => b[1] - a[1])
+    .map((x) => x[0]);
+  return { hits, words: res, fixed };
+}
+
+/** Bible codes (BBCCCVVV) cited in a note, each once; of a range at most ten verses. */
+function citedCodes(body) {
+  const out = new Set();
+  for (const [, a, b] of String(body).matchAll(/bible=(\d{7,8})(?:-(\d{7,8}))?/g))
+    for (let c = +a, end = Math.min(b ? +b : +a, +a + 9); c <= end; c++) out.add(c);
+  return out;
+}
+
+export { IndexBuilder, IndexReader, citedCodes, closeness, decodeShard, distance, encodeShard, findVerses, mdText, nearest, notePars, paragraphsOf, stem, terms, wordStart };

@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { loadPlugin } = require('./fake-obsidian');
-const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, updateNotes, writeBookmarks, writeTags, langOfMeps, mepsOf } = loadPlugin(process.argv[2])._test;
+const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJwlBlocks, sameNoteTitle, updateNotes, updateAnswers, neverArrived, findLocation, backupFiles, writeBookmarks, writeTags, langOfMeps, mepsOf } = loadPlugin(process.argv[2])._test;
 
 // Long title: on import it is cut to 160 characters; if the cut ends with a space, on export
 // the whole title from the backup must remain (before it was replaced by the cut one).
@@ -50,6 +50,35 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
   assert.deepStrictEqual(run(note('uno', 1, { title: 'Mio' }), note('due', 2, { title: 'Suo' }), old), ['Mio', 'due\n\n*Titolo in JW Library®:* Suo', ['a'], 1, 1]);
   assert.deepStrictEqual(run(note('due', 2), old, note('due', 2)), ['T', 'due', ['a'], 0, 0], 'an older backup does not bring the old text back');
   assert.strictEqual(updateNotes(file(old), map(note('due\n# titolo\ntre', 2)), map(old)).updated, 0, 'text with headings: not touched');
+}
+
+// Answers: the same rule.
+{
+  const run = (here, now, old) => {
+    const own = { 'd|tt1': { doc: 'd', tag: 'tt1', v: here, t: 1 } };
+    const map = (v) => new Map(v === undefined ? [] : [['d|tt1', v]]);
+    const n = updateAnswers(own, map(now), map(old), 9);
+    return [own['d|tt1'].v, n, own['d|tt1'].t];
+  };
+  assert.deepStrictEqual(run('uno', 'due', 'uno'), ['due', 1, 9], 'changed in the app');
+  assert.deepStrictEqual(run('mio', 'uno', 'uno'), ['mio', 0, 1], 'changed here');
+  assert.deepStrictEqual(run('mio', 'due', 'uno'), ['mio\n\ndue', 1, 9], 'changed on both sides');
+  assert.deepStrictEqual(run('mio\n\ndue', 'due', 'uno'), ['mio\n\ndue', 0, 1], 'the same backup again changes nothing');
+  assert.deepStrictEqual(run('mio', undefined, 'uno'), ['mio', 0, 1], 'missing in the backup: stays');
+  assert.deepStrictEqual(run('', 'uno', 'uno'), ['', 0, 1], 'deleted here');
+}
+
+// Exported but never restored in the app: the highlights stay; restored and then deleted there: they go.
+{
+  const m = (id, sent, src = 'jwl') => ({ id, src, ...(sent ? { sent } : {}) });
+  const run = (list, ids, base) => neverArrived(list, new Set(ids), base).map((x) => x.id);
+  const ours = { device: 'Obsidian', tracked: true };
+  const list = [m('app'), m('a', 1), m('b', 1), m('c', 2)];
+  assert.deepStrictEqual(run(list, ['app'], ours), ['a', 'b', 'c'], 'never restored');
+  assert.deepStrictEqual(run(list, ['app', 'a'], ours), ['c'], 'first export restored (b deleted there), second one not');
+  assert.deepStrictEqual(run(list, ['app', 'a', 'c'], ours), [], 'both restored');
+  assert.deepStrictEqual(run(list, [], { device: 'iPad' }), [], 'the base comes from the app: missing = deleted there');
+  assert.deepStrictEqual(run([m('x'), m('y')], ['y'], { device: 'Obsidian' }), ['x'], 'export of an earlier version: nothing is lost');
 }
 
 (async () => {
@@ -120,6 +149,27 @@ const { unzipEntries, zipFiles, buildJwlPlan, JwlImporter, jwlNoteBlock, parseJw
       [[10, 'Discorso pubblico', 4], [11, 'Discorso pubblico', 5], [11, 'Fede e opere', 0]]);
     const [blk] = parseJwlBlocks(jwlNoteBlock({ title: 'T', content: 'testo #dentro', tags: ['a', 'b-c'], modified: '2026-01-02', guid: 'ABCDEF12-3456' }));
     assert.deepStrictEqual([blk.tags, blk.content], [['a', 'b-c'], 'testo #dentro']);
+  }
+  // JW Library® 26.12: one row per location, whatever the case of the symbol, and NULL counts as a value (its IX_Location_Key index).
+  {
+    const d = new SQL.Database();
+    d.run(`CREATE TABLE Location (LocationId INTEGER PRIMARY KEY, BookNumber, ChapterNumber, DocumentId, IssueTagNumber NOT NULL DEFAULT 0, KeySymbol, MepsLanguage, Type NOT NULL, Title);
+      CREATE UNIQUE INDEX IX_Location_Key ON Location (COALESCE(KeySymbol, '') COLLATE NOCASE, COALESCE(MepsLanguage, ''), COALESCE(DocumentId, ''), COALESCE(BookNumber, ''), COALESCE(ChapterNumber, ''), IssueTagNumber, Type);
+      CREATE TABLE Bookmark (BookmarkId INTEGER PRIMARY KEY, LocationId, PublicationLocationId, Slot, Title, Snippet, BlockType, BlockIdentifier);
+      INSERT INTO Location VALUES (1, NULL, NULL, NULL, 0, 'S-34', 4, 1, NULL), (2, NULL, NULL, 77, 0, 's-34', 4, 0, NULL), (3, NULL, NULL, 78, 0, 'x', NULL, 0, NULL), (4, NULL, NULL, NULL, 0, 'x', NULL, 1, NULL);`);
+    assert.strictEqual(findLocation(d, { Type: 0, DocumentId: 77, KeySymbol: 'S-34', IssueTagNumber: 0, MepsLanguage: 4 }), 2);
+    assert.strictEqual(findLocation(d, { Type: 0, DocumentId: 78, MepsLanguage: null }), 3);
+    assert.strictEqual(findLocation(d, { Type: 0, DocumentId: 79 }), null);
+    const place = async (b) => ({ loc: b.doc === '77' ? 2 : 3, title: 'T' });
+    assert.strictEqual((await writeBookmarks(d, [{ doc: '77' }, { doc: '78' }], new Set(), place)).added, 2);
+    assert.deepStrictEqual(d.exec('SELECT PublicationLocationId FROM Bookmark ORDER BY 1')[0].values, [[1], [4]]);
+  }
+  // The other files stay in the exported archive; manifest and database are the new ones, once each.
+  {
+    const u8 = new Uint8Array([1]);
+    const out = backupFiles({ 'manifest.json': u8, 'userData.db': u8, 'default_thumbnail.png': u8, 'foto.jpg': u8, 'dir/': u8 }, 'userData.db', { version: 2 }, new Uint8Array([2]));
+    assert.deepStrictEqual(out.map((f) => f.name), ['manifest.json', 'userData.db', 'default_thumbnail.png', 'foto.jpg']);
+    assert.deepStrictEqual([JSON.parse(new TextDecoder().decode(out[0].data)).version, out[1].data[0]], [2, 2]);
   }
   const vault = path.join(__dirname, '..', '..', '..', '..');
   const backup = process.env.JWL_BACKUP || [path.join(vault, 'Note Bibbia'), path.join(vault, 'JWSTUDY', 'Note Bibbia')]

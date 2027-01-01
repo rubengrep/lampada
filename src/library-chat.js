@@ -3,9 +3,9 @@ import { dataDir } from './constants.js';
 import { fileAt, readFile } from './file.js';
 import { contentLang, lang, t, tLabel } from './i18n.js';
 import { CONTENTS_TITLES } from './content-languages.js';
-import { IndexBuilder, IndexReader, notePars } from './search.js';
+import { IndexBuilder, IndexReader, citedCodes, closeness, notePars } from './search.js';
 import { SourceList, addScriptureSources, openRouter, plain, renderAskBox, withUserStyle } from './study.js';
-import { extractBlock, sleep, stripFrontmatter } from './text.js';
+import { extractBlock, norm, sleep, stripFrontmatter } from './text.js';
 import { addViewSwitch } from './ui.js';
 
 /* ------------------------------------------------------------------ */
@@ -59,7 +59,7 @@ class LibrarySearch {
     if (this.reader && st.mtime === this.mtime) return this.reader;
     const meta = JSON.parse(await a.read(`${this.folder}/meta.json`));
     const pars = await a.readBinary(`${this.folder}/pars.bin`);
-    this.reader = new IndexReader(meta, pars, (k) => a.readBinary(`${this.folder}/s-${k}.bin`).catch(() => null));
+    this.reader = new IndexReader(meta, pars, (k) => a.readBinary(`${this.folder}/s-${k}.bin`).catch(() => null), () => a.read(`${this.folder}/words.json`).then(JSON.parse, () => null));
     this.mtime = st.mtime;
     return this.reader;
   }
@@ -69,10 +69,15 @@ class LibrarySearch {
     const docs = await this.docs();
     // Stop words and roots of the content language; kept in meta.lang (it changes → the index must be rebuilt).
     const b = new IndexBuilder(contentLang(this.plugin.settings));
+    const cited = {}; // verse code → how many documents cite it ("Most cited" in the search)
     for (let i = 0; i < docs.length; i++) {
       const d = docs[i];
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-      if (f) b.addDoc(d.file, stripFrontmatter(await readFile(this.app, f)));
+      if (f) {
+        const body = stripFrontmatter(await readFile(this.app, f));
+        b.addDoc(d.file, body);
+        for (const c of citedCodes(body)) cited[c] = (cited[c] || 0) + 1;
+      }
       if (i % 300 === 0) {
         progress(t('Reading the publications: {i}/{n}…', { i, n: docs.length }));
         await sleep(0);
@@ -94,18 +99,31 @@ class LibrarySearch {
     await a.mkdir(this.folder);
     for (const [k, buf] of out.shards) await a.writeBinary(`${this.folder}/s-${k}.bin`, buf);
     await a.writeBinary(`${this.folder}/pars.bin`, out.pars);
+    await a.write(`${this.folder}/words.json`, JSON.stringify(out.vocab));
+    await a.write(`${this.folder}/cited.json`, JSON.stringify(cited));
     // meta.json last: as long as it is missing, there is no index.
     await a.write(`${this.folder}/meta.json`, JSON.stringify(out.meta));
     this.reader = null;
     return out.meta;
   }
 
+  /** How many documents cite each verse: { code: n }; null with an index made before this file existed. */
+  async cited() {
+    if (!(await this.open())) return null;
+    if (this.citedAt !== this.mtime) {
+      this.citedMap = await this.app.vault.adapter.read(`${this.folder}/cited.json`).then(JSON.parse, () => null);
+      this.citedAt = this.mtime;
+    }
+    return this.citedMap;
+  }
+
   /**
    * Paragraphs that contain the words, closest first: [{ d (library document, or null for a note), file,
    * pid, text, pub, title, target (to open) }]. `symbol` limits to one publication (w, g, it…; "note" = only your
-   * notes). Without index → null.
+   * notes), `newest` = the most recent first, "in quotes" = exactly those words. Without index → null.
+   * The array has `fixed` = [[typed, used instead]] if a word was corrected, `more` if there are others.
    */
-  async find(words, { symbol, limit = 6 } = {}) {
+  async find(words, { symbol, limit = 6, newest = false } = {}) {
     const reader = await this.open();
     if (!reader) return null;
     const lib = this.plugin.library;
@@ -113,23 +131,41 @@ class LibrarySearch {
     const sym = String(symbol || '').trim().toLowerCase();
     const isNote = (key) => key.includes('/');
     const docFilter = !sym ? null : sym === 'note' ? isNote : (key) => (lib.byFile.get(key)?.pub.symbol || '').toLowerCase() === sym;
-    const hits = await reader.search(words, { limit, docFilter });
+    const phrase = /^\s*["“«](.+)["”»]\s*$/.exec(words)?.[1];
+    // The index doesn't know where the words are: the best ones are read and put in order again.
+    const hits = await reader.search(words, { limit: Math.max(limit * 2, phrase || newest ? 80 : 30), docFilter });
     const pubs = await this.plugin.bible.docPublications().catch(() => new Map());
+    const bodies = new Map();
+    const read = async (d, key) => {
+      if (!bodies.has(key)) {
+        const f = fileAt(this.app, d ? `${d.pub.prefix}${d.rel}` : key);
+        bodies.set(key, f ? { f, body: await readFile(this.app, f) } : null);
+      }
+      return bodies.get(key);
+    };
+    const squash = (s) => norm(s).replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
     const out = [];
     for (const h of hits) {
       const d = isNote(h.doc) ? null : lib.byFile.get(h.doc);
-      const f = fileAt(this.app, d ? `${d.pub.prefix}${d.rel}` : h.doc);
-      if (!f) continue;
-      const body = await readFile(this.app, f);
-      if (d) {
-        const md = extractBlock(body, `p${h.pid}`);
-        if (md) out.push({ d, file: f, pid: h.pid, text: plain(md), pub: pubs.get(d.file) || d.pub.title, title: d.title, target: { cite: d.file, par: h.pid } });
-      } else {
-        const p = notePars(body).find((x) => x.pid === h.pid);
-        if (p) out.push({ d: null, file: f, pid: h.pid, text: plain(p.md), pub: t('My note'), title: f.basename, target: { note: f.path, line: h.pid } });
-      }
+      const got = await read(d, h.doc);
+      if (!got) continue;
+      const md = d ? extractBlock(got.body, `p${h.pid}`) : notePars(got.body).find((x) => x.pid === h.pid)?.md;
+      if (!md) continue;
+      const text = plain(md);
+      if (phrase && !squash(text).includes(squash(phrase))) continue;
+      // Lines of an index or lists of references: many links and little text.
+      const links = [...md.matchAll(/\[\[[^\]|]*\|?([^\]]*)\]\]|\[([^\]]*)\]\(/g)].reduce((n, m) => n + (m[1] || m[2] || '').length, 0);
+      // Headings and captions say less than a paragraph (titles have their own group).
+      const score = h.score * (1 + closeness(text, hits.words, reader.meta.lang)) * (links > text.length / 2 ? 0.5 : 1) * (text.length < 90 ? 0.6 : 1);
+      const x = { file: got.f, pid: h.pid, text, score };
+      if (d) Object.assign(x, { d, pub: pubs.get(d.file) || d.pub.title, title: d.title, date: this.plugin.bible.docDates?.get(d.file)?.key || String(d.pub.year || ''), target: { cite: d.file, par: h.pid } });
+      else Object.assign(x, { d: null, pub: t('My note'), title: got.f.basename, date: '', target: { note: got.f.path, line: h.pid } });
+      out.push(x);
     }
-    return out;
+    out.sort((a, b) => b.score - a.score);
+    const best = out.slice(0, newest ? Math.max(limit, 40) : limit);
+    if (newest) best.sort((a, b) => b.date.localeCompare(a.date));
+    return Object.assign(best.slice(0, limit), { more: out.length > limit, ...(hits.fixed && { fixed: hits.fixed }) });
   }
 
   /** Like find, but the paragraphs become sources of `list` (for the AI). → source identifiers. */

@@ -2728,6 +2728,35 @@ __export(main_exports, {
 });
 module.exports = __toCommonJS(main_exports);
 
+// src/mac-links.js
+var APP_ID = "org.jw.jwlibrary";
+function finderWebUrl(url) {
+  const m = /^jwlibrary:\/{0,3}finder\?([^\s]+)$/.exec(String(url || ""));
+  return m ? `https://www.jw.org/finder?${m[1]}` : null;
+}
+function routeMacLinks(win, execFile) {
+  const open = win.open;
+  const send = (web) => execFile("/usr/bin/open", ["-b", APP_ID, web], (e) => e && open.call(win, web));
+  const routed = function(url, ...rest) {
+    const web = finderWebUrl(url);
+    if (!web) return open.call(win, url, ...rest);
+    send(web);
+    return null;
+  };
+  const click = (evt) => {
+    const web = !evt.defaultPrevented && finderWebUrl(evt.target?.closest?.('a[href^="jwlibrary:"]')?.getAttribute("href"));
+    if (!web) return;
+    evt.preventDefault();
+    send(web);
+  };
+  win.open = routed;
+  win.addEventListener("click", click);
+  return () => {
+    if (win.open === routed) win.open = open;
+    win.removeEventListener("click", click);
+  };
+}
+
 // src/note-index.js
 var import_obsidian3 = require("obsidian");
 
@@ -2787,6 +2816,7 @@ var de_default = {
   "{n} sources left out because too long": "{n} Quellen weggelassen, weil zu lang",
   "{n} notes": "{n} Notizen",
   "{n} notes updated with the changes made in JW Library\xAE": "{n} Notizen mit den \xC4nderungen aus JW Library\xAE aktualisiert",
+  "{n} answers updated with the changes made in JW Library\xAE": "{n} Antworten mit den \xC4nderungen aus JW Library\xAE aktualisiert",
   "{n} notes changed both here and in JW Library\xAE: both texts kept": "{n} Notizen hier und in JW Library\xAE ge\xE4ndert: beide Texte behalten",
   "{n} notes already there, skipped": "{n} schon vorhandene Notizen \xFCbersprungen",
   "{n} Bible notes ({files} files)": "{n} Notizen zur Bibel ({files} Dateien)",
@@ -2864,6 +2894,7 @@ var de_default = {
   "Under each paragraph": "Unter jedem Absatz",
   "Interlinear, sentence by sentence": "Interlinear, Satz f\xFCr Satz",
   "Show another language alongside": "Weitere Sprache daneben anzeigen",
+  "Printed edition": "Gedruckte Ausgabe",
   "This language only": "Nur diese Sprache",
   "Alongside: {language}": "Daneben: {language}",
   "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Wenn du ihn \xE4nderst, werden die Links zur Karteikarte in anderen Notizen angepasst (falls das Aktualisieren von Links in Obsidian eingeschaltet ist).",
@@ -3024,10 +3055,6 @@ var de_default = {
   "Close": "Schlie\xDFen",
   "See earlier updates": "Fr\xFChere Updates ansehen",
   "p.": "S.",
-  "video not found": "Video nicht gefunden",
-  "Video quality": "Videoqualit\xE4t",
-  "Full screen": "Vollbild",
-  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Das Video l\xE4sst sich nicht \xF6ffnen ({msg}). Falls du offline bist, versuch es noch einmal, sobald du verbunden bist.",
   "Close the suggestions": "Ideen schlie\xDFen",
   "Cited in": "Angef\xFChrt in",
   "Click on a Bible reference": "Klick auf eine Bibelstelle",
@@ -3447,6 +3474,8 @@ var de_default = {
   "Reference Bible: {e}": "Rbi8: {e}",
   "Kings (united kingdom)": "K\xF6nige (vereintes K\xF6nigreich)",
   "Kings of Israel": "K\xF6nige von Israel",
+  "World powers": "Weltm\xE4chte",
+  "Rulers of the powers": "Herrscher der Weltm\xE4chte",
   "Kings of Judah": "K\xF6nige von Juda",
   "Divided kingdom": "Geteiltes K\xF6nigreich",
   "United kingdom": "Vereintes K\xF6nigreich",
@@ -3795,6 +3824,7 @@ var de_default = {
   "Tap to put it back in the route": "Tippen, um den Ort wieder in die Route aufzunehmen",
   "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "Im Bericht: {n} Stationen, {km} km Luftlinie; etwa {days} Tage zu Fu\xDF.",
   "Research Guide": "Studienleitfaden",
+  "Also in the Research Guide": "Auch im Studienleitfaden",
   "All maps": "Alle Karten",
   "Open the article": "Artikel \xF6ffnen",
   "Tap the map where \u201C{name}\u201D is.": "Tippe auf der Karte dorthin, wo \u201E{name}\u201C liegt.",
@@ -3852,8 +3882,119 @@ var de_default = {
   "Read without downloading": "Lesen ohne Herunterladen",
   "Read only: not saved, it disappears when you close Obsidian.": "Nur zum Lesen: wird nicht gespeichert und verschwindet, wenn du Obsidian schlie\xDFt.",
   "\u201C{sym}\u201D is ready to read.": "\u201E{sym}\u201C kann jetzt gelesen werden.",
-  "Other languages\u2026": "Andere Sprachen \u2026",
-  "Search among {n} languages\u2026": "{n} Sprachen durchsuchen \u2026"
+  "Other languages and favorites\u2026": "Andere Sprachen und Favoriten \u2026",
+  "Add {language} to favorites": "{language} zu den Favoriten hinzuf\xFCgen",
+  "Remove {language} from favorites": "{language} aus den Favoriten entfernen",
+  "Search among {n} languages\u2026": "{n} Sprachen durchsuchen \u2026",
+  "Open the card": "Karte \xF6ffnen",
+  "Open the whole timeline": "Ganze Zeitleiste \xF6ffnen",
+  "Timeline##bar": "Zeitstrahl",
+  "To imitate": "Zum Nachahmen",
+  "To avoid": "Zu vermeiden",
+  "Add\u2026": "Hinzuf\xFCgen\u2026",
+  "The whole Bible in a year": "Die ganze Bibel in einem Jahr",
+  "The jw.org schedule: 364 readings, one a day": "Der Plan von jw.org: 364 Abschnitte, einer pro Tag",
+  "God\u2019s dealings with Israel": "Gott und das Volk Israel",
+  "The readings marked in red in the schedule: a historical overview": "Die im Plan rot markierten Abschnitte: ein geschichtlicher \xDCberblick",
+  "The Christian congregation": "Die Christenversammlung",
+  "The readings marked in blue in the schedule: how it developed": "Die im Plan blau markierten Abschnitte: wie sie sich entwickelte",
+  "One part of the Bible": "Ein Teil der Bibel",
+  "One of the parts of the schedule: the prophets, Paul\u2019s letters\u2026": "Ein Abschnitt des Plans: die Propheten, die Briefe des Paulus \u2026",
+  "The reading for the meeting": "Die Bibellesung f\xFCr die Zusammenkunft",
+  "This week\u2019s chapters, spread over the days up to Sunday": "Die Kapitel der Woche, verteilt auf die Tage bis Sonntag",
+  "Memorial Bible reading": "Bibellesen zum Ged\xE4chtnismahl",
+  "The passages of the days before the Memorial, on their dates": "Die Passagen rund um das Ged\xE4chtnismahl, jede an ihrem Tag",
+  "Jesus\u2019 life in order": "Das Leben Jesu der Reihe nach",
+  "The events of the four Gospels in the order they happened (Appendix A7)": "Die Ereignisse der vier Evangelien in zeitlicher Reihenfolge (Anhang A7)",
+  "Finish by a date": "Bis zu einem Datum",
+  "Choose what to read and by when: Lampada divides it over the days": "W\xE4hle, was du bis wann lesen willst: Lampada teilt es auf die Tage auf",
+  "A program of your own": "Ein eigener Plan",
+  "The books and chapters you want, in your order, at your pace": "Die B\xFCcher und Kapitel, die du willst, in deiner Reihenfolge und deinem Tempo",
+  "The schedule on jw.org can\u2019t be read.": "Der Plan von jw.org kann nicht gelesen werden.",
+  "Appendix A7 isn\u2019t in the Bible of this language.": "Anhang A7 fehlt in der Bibel dieser Sprache.",
+  "The schedule comes from jw.org (less than 1 MB).": "Der Plan kommt von jw.org (weniger als 1 MB).",
+  "The order of the events is in Appendix A7 of the Bible, on jw.org.": "Die Reihenfolge der Ereignisse steht in Anhang A7 der Bibel auf jw.org.",
+  "This week\u2019s schedule isn\u2019t here yet.": "Das Programm dieser Woche ist noch nicht da.",
+  "Open the week": "Woche \xF6ffnen",
+  "The dates are in the {year} daily text booklet.": "Die Daten stehen in der Tagestext-Brosch\xFCre {year}.",
+  "Read a little of the Bible every day: choose a program, or make your own.": "Lies jeden Tag ein wenig in der Bibel: W\xE4hle einen Plan oder mach dir einen eigenen.",
+  "Choose a program": "Plan ausw\xE4hlen",
+  "Add a reading program": "Leseplan hinzuf\xFCgen",
+  "See the whole program": "Ganzen Plan ansehen",
+  "Edit\u2026": "Bearbeiten \u2026",
+  "{done} of {total}": "{done} von {total}",
+  "ends on {date}": "endet am {date}",
+  "You\u2019ve read it all.": "Du hast alles gelesen.",
+  "Start again": "Von vorn beginnen",
+  "The date has passed: change it from the menu, or go on at your own pace.": "Das Datum ist vorbei: \xC4ndere es im Men\xFC oder lies in deinem Tempo weiter.",
+  "Next reading: {date}": "N\xE4chster Abschnitt: {date}",
+  "No reading planned for today.": "F\xFCr heute ist nichts geplant.",
+  "Done for today": "F\xFCr heute fertig",
+  "Read: {what}": "Gelesen: {what}",
+  "From the organization": "Von der Organisation",
+  "Other ways to read": "Andere Arten zu lesen",
+  "{n} readings": "{n} Abschnitte",
+  "New program": "Neuer Leseplan",
+  "Edit the program": "Plan bearbeiten",
+  "What to read": "Was du liest",
+  "Books and chapters in the order you want, separated by semicolons. For example: {example}": "B\xFCcher und Kapitel in beliebiger Reihenfolge, durch Semikolon getrennt. Zum Beispiel: {example}",
+  "Pace": "Tempo",
+  "As much as I like": "So viel ich m\xF6chte",
+  "No daily amount: read a few verses or several chapters, Lampada keeps your place": "Ohne feste Menge: lies ein paar Verse oder mehrere Kapitel, Lampada merkt sich die Stelle",
+  "Chapters finished today: {n}": "Heute beendete Kapitel: {n}",
+  "Continue from {place}": "Weiter ab {place}",
+  "Start from {place}": "Beginnen mit {place}",
+  "Your place moves by itself as you read. To set it exactly, tap a verse and choose \u201CI\u2019ve read up to here\u201D.": "Das Lesezeichen wandert beim Lesen von selbst mit. Um es genau zu setzen, tippe auf einen Vers und w\xE4hle \u201EBis hierher gelesen\u201C.",
+  "I\u2019ve read up to here": "Bis hierher gelesen",
+  "Next time you continue from {place}": "N\xE4chstes Mal geht es weiter ab {place}",
+  "Continue from": "Weiter ab",
+  "The chapter or verse where you are. Empty: from the beginning.": "Das Kapitel oder der Vers, bei dem du bist. Leer: von Anfang an.",
+  "{place} isn\u2019t in what you chose to read.": "{place} geh\xF6rt nicht zu dem, was du lesen m\xF6chtest.",
+  "So many a day": "Feste Menge pro Tag",
+  "Finish by": "Fertig bis",
+  "Chapters a day": "Kapitel pro Tag",
+  "Readings a day": "Abschnitte pro Tag",
+  "Days": "Tage",
+  "The days you read": "Die Tage, an denen du liest",
+  "Start": "Starten",
+  "I don\u2019t understand: {what}": "Nicht verstanden: {what}",
+  "Write at least one book or chapter.": "Schreib mindestens ein Buch oder Kapitel.",
+  "Choose a date from today on.": "W\xE4hle ein Datum ab heute.",
+  "At least one a day.": "Mindestens eins pro Tag.",
+  "Chapters to read: {n}": "Noch zu lesende Kapitel: {n}",
+  "Readings to go: {n}": "Noch offene Abschnitte: {n}",
+  "{n} a day": "{n} pro Tag",
+  "I\u2019ve already read everything before this": "Alles davor habe ich schon gelesen",
+  "Remove this program?": "Diesen Plan entfernen?",
+  "\u201C{name}\u201D and what you\u2019ve ticked in it will be removed from all your devices.": "\u201E{name}\u201C und deine H\xE4kchen darin werden von allen deinen Ger\xE4ten entfernt.",
+  "Download all ({n})": "Alle herunterladen ({n})",
+  "{n} of {total}: {title}": "{n} von {total}: {title}",
+  "{title}: waiting\u2026": "{title}: wartet\u2026",
+  "Stop": "Stopp",
+  "Stopping after this one\u2026": "Stoppt nach dieser Ausgabe\u2026",
+  "not available": "nicht verf\xFCgbar",
+  "Where to search": "Wo suchen",
+  "My study": "Mein Studium",
+  "Order: {order}. Tap to change": "Reihenfolge: {order}. Zum \xC4ndern tippen",
+  "Results for: {words}": "Ergebnisse f\xFCr: {words}",
+  "Recent searches": "Letzte Suchen",
+  "Bible order": "Reihenfolge der Bibel",
+  "Most cited": "Am h\xE4ufigsten zitiert",
+  "Most relevant": "Relevanteste",
+  "Most recent": "Neueste",
+  "More results": "Weitere Ergebnisse",
+  "My answer": "Meine Antwort",
+  "Find in this page": "Auf dieser Seite suchen",
+  "Find \u201C{text}\u201D in this page": "\u201E{text}\u201C auf dieser Seite suchen",
+  "Previous result": "Vorheriges Ergebnis",
+  "Next result": "N\xE4chstes Ergebnis",
+  "No results": "Keine Ergebnisse",
+  "Share\u2026": "Teilen\u2026",
+  "QR code of the link": "QR-Code des Links",
+  "Point a phone\u2019s camera at it to open the link.": "Mit der Handykamera erfassen, um den Link zu \xF6ffnen.",
+  "Search \u201C{text}\u201D on jw.org": "\u201E{text}\u201C auf jw.org suchen",
+  "Look up \u201C{word}\u201D in the dictionary": "\u201E{word}\u201C im W\xF6rterbuch nachschlagen",
+  "Pronunciation above the text": "Aussprache \xFCber dem Text"
 };
 
 // src/lang/es.js
@@ -3889,6 +4030,7 @@ var es_default = {
   "{n} sources left out because too long": "{n} fuentes excluidas por ser demasiado largas",
   "{n} notes": "{n} notas",
   "{n} notes updated with the changes made in JW Library\xAE": "{n} notas actualizadas con los cambios hechos en JW Library\xAE",
+  "{n} answers updated with the changes made in JW Library\xAE": "{n} respuestas actualizadas con los cambios hechos en JW Library\xAE",
   "{n} notes changed both here and in JW Library\xAE: both texts kept": "{n} notas cambiadas aqu\xED y tambi\xE9n en JW Library\xAE: se conservan los dos textos",
   "{n} notes already there, skipped": "{n} notas que ya estaban, omitidas",
   "{n} Bible notes ({files} files)": "{n} notas de la Biblia ({files} archivos)",
@@ -3966,6 +4108,7 @@ var es_default = {
   "Under each paragraph": "Debajo de cada p\xE1rrafo",
   "Interlinear, sentence by sentence": "Interlineal, frase por frase",
   "Show another language alongside": "Poner otro idioma al lado",
+  "Printed edition": "Edici\xF3n impresa",
   "This language only": "Solo este idioma",
   "Alongside: {language}": "Al lado: {language}",
   "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Al cambiarlo, los enlaces a la ficha en las dem\xE1s notas se actualizan (si Obsidian tiene activada la actualizaci\xF3n de enlaces).",
@@ -4126,10 +4269,6 @@ var es_default = {
   "Close": "Cerrar",
   "See earlier updates": "Ver las actualizaciones anteriores",
   "p.": "p\xE1g.",
-  "video not found": "video no encontrado",
-  "Video quality": "Calidad del video",
-  "Full screen": "Pantalla completa",
-  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "No puedo abrir el video ({msg}). Si no tienes conexi\xF3n, int\xE9ntalo cuando la tengas.",
   "Close the suggestions": "Cerrar las ideas",
   "Cited in": "Citado en",
   "Click on a Bible reference": "Clic en una referencia b\xEDblica",
@@ -4549,6 +4688,8 @@ var es_default = {
   "Reference Bible: {e}": "Rbi8: {e}",
   "Kings (united kingdom)": "Reyes (reino unido)",
   "Kings of Israel": "Reyes de Israel",
+  "World powers": "Potencias mundiales",
+  "Rulers of the powers": "Gobernantes de las potencias",
   "Kings of Judah": "Reyes de Jud\xE1",
   "Divided kingdom": "Reinos divididos",
   "United kingdom": "Reino unido",
@@ -4897,6 +5038,7 @@ var es_default = {
   "Tap to put it back in the route": "Toca para volver a ponerlo en el recorrido",
   "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "En el relato: {n} etapas, {km} km en l\xEDnea recta; a pie, unos {days} d\xEDas.",
   "Research Guide": "Gu\xEDa de estudio",
+  "Also in the Research Guide": "Tambi\xE9n en la Gu\xEDa de estudio",
   "All maps": "Todos los mapas",
   "Open the article": "Abrir el art\xEDculo",
   "Tap the map where \u201C{name}\u201D is.": "Toca el mapa donde est\xE1 \xAB{name}\xBB.",
@@ -4954,8 +5096,119 @@ var es_default = {
   "Read without downloading": "Leer sin descargar",
   "Read only: not saved, it disappears when you close Obsidian.": "Solo lectura: no se guarda, al cerrar Obsidian desaparece.",
   "\u201C{sym}\u201D is ready to read.": "\xAB{sym}\xBB est\xE1 lista para leer.",
-  "Other languages\u2026": "Otros idiomas\u2026",
-  "Search among {n} languages\u2026": "Buscar entre {n} idiomas\u2026"
+  "Other languages and favorites\u2026": "Otros idiomas y favoritos\u2026",
+  "Add {language} to favorites": "A\xF1adir {language} a favoritos",
+  "Remove {language} from favorites": "Quitar {language} de favoritos",
+  "Search among {n} languages\u2026": "Buscar entre {n} idiomas\u2026",
+  "Open the card": "Abrir la ficha",
+  "Open the whole timeline": "Abrir toda la cronolog\xEDa",
+  "Timeline##bar": "L\xEDnea del tiempo",
+  "To imitate": "Para imitar",
+  "To avoid": "Para evitar",
+  "Add\u2026": "A\xF1adir\u2026",
+  "The whole Bible in a year": "Toda la Biblia en un a\xF1o",
+  "The jw.org schedule: 364 readings, one a day": "El programa de jw.org: 364 lecturas, una al d\xEDa",
+  "God\u2019s dealings with Israel": "Dios y la naci\xF3n de Israel",
+  "The readings marked in red in the schedule: a historical overview": "Las lecturas marcadas en rojo en el programa: una visi\xF3n hist\xF3rica",
+  "The Christian congregation": "La congregaci\xF3n cristiana",
+  "The readings marked in blue in the schedule: how it developed": "Las lecturas marcadas en azul en el programa: c\xF3mo se desarroll\xF3",
+  "One part of the Bible": "Una parte de la Biblia",
+  "One of the parts of the schedule: the prophets, Paul\u2019s letters\u2026": "Una de las secciones del programa: los profetas, las cartas de Pablo\u2026",
+  "The reading for the meeting": "La lectura para la reuni\xF3n",
+  "This week\u2019s chapters, spread over the days up to Sunday": "Los cap\xEDtulos de la semana, repartidos hasta el domingo",
+  "Memorial Bible reading": "Lectura para la Conmemoraci\xF3n",
+  "The passages of the days before the Memorial, on their dates": "Los pasajes de los d\xEDas de la Conmemoraci\xF3n, cada uno en su fecha",
+  "Jesus\u2019 life in order": "La vida de Jes\xFAs en orden",
+  "The events of the four Gospels in the order they happened (Appendix A7)": "Los sucesos de los cuatro Evangelios en el orden en que ocurrieron (Ap\xE9ndice A7)",
+  "Finish by a date": "Terminar en una fecha",
+  "Choose what to read and by when: Lampada divides it over the days": "Elige qu\xE9 leer y para cu\xE1ndo: Lampada lo reparte entre los d\xEDas",
+  "A program of your own": "Un programa propio",
+  "The books and chapters you want, in your order, at your pace": "Los libros y cap\xEDtulos que quieras, en tu orden y a tu ritmo",
+  "The schedule on jw.org can\u2019t be read.": "No se puede leer el programa de jw.org.",
+  "Appendix A7 isn\u2019t in the Bible of this language.": "El Ap\xE9ndice A7 no est\xE1 en la Biblia de este idioma.",
+  "The schedule comes from jw.org (less than 1 MB).": "El programa se descarga de jw.org (menos de 1 MB).",
+  "The order of the events is in Appendix A7 of the Bible, on jw.org.": "El orden de los sucesos est\xE1 en el Ap\xE9ndice A7 de la Biblia, en jw.org.",
+  "This week\u2019s schedule isn\u2019t here yet.": "El programa de esta semana a\xFAn no est\xE1 aqu\xED.",
+  "Open the week": "Abrir la semana",
+  "The dates are in the {year} daily text booklet.": "Las fechas est\xE1n en el folleto del texto diario de {year}.",
+  "Read a little of the Bible every day: choose a program, or make your own.": "Lee un poco de la Biblia cada d\xEDa: elige un programa o crea el tuyo.",
+  "Choose a program": "Elegir un programa",
+  "Add a reading program": "A\xF1adir un programa de lectura",
+  "See the whole program": "Ver todo el programa",
+  "Edit\u2026": "Editar\u2026",
+  "{done} of {total}": "{done} de {total}",
+  "ends on {date}": "termina el {date}",
+  "You\u2019ve read it all.": "Lo has le\xEDdo todo.",
+  "Start again": "Empezar de nuevo",
+  "The date has passed: change it from the menu, or go on at your own pace.": "La fecha ya pas\xF3: c\xE1mbiala desde el men\xFA o sigue a tu ritmo.",
+  "Next reading: {date}": "Pr\xF3xima lectura: {date}",
+  "No reading planned for today.": "Hoy no hay lectura prevista.",
+  "Done for today": "Listo por hoy",
+  "Read: {what}": "Le\xEDdo: {what}",
+  "From the organization": "De la organizaci\xF3n",
+  "Other ways to read": "Otras formas de leer",
+  "{n} readings": "{n} lecturas",
+  "New program": "Nuevo programa",
+  "Edit the program": "Editar el programa",
+  "What to read": "Qu\xE9 leer",
+  "Books and chapters in the order you want, separated by semicolons. For example: {example}": "Libros y cap\xEDtulos en el orden que quieras, separados por punto y coma. Por ejemplo: {example}",
+  "Pace": "Ritmo",
+  "As much as I like": "Lo que quiera",
+  "No daily amount: read a few verses or several chapters, Lampada keeps your place": "Sin cantidad fija: lee unos vers\xEDculos o varios cap\xEDtulos, Lampada guarda por d\xF3nde vas",
+  "Chapters finished today: {n}": "Cap\xEDtulos terminados hoy: {n}",
+  "Continue from {place}": "Continuar desde {place}",
+  "Start from {place}": "Empezar por {place}",
+  "Your place moves by itself as you read. To set it exactly, tap a verse and choose \u201CI\u2019ve read up to here\u201D.": "La marca avanza sola mientras lees. Para ponerla en un punto exacto, toca un vers\xEDculo y elige \xABHe le\xEDdo hasta aqu\xED\xBB.",
+  "I\u2019ve read up to here": "He le\xEDdo hasta aqu\xED",
+  "Next time you continue from {place}": "La pr\xF3xima vez contin\xFAas desde {place}",
+  "Continue from": "Continuar desde",
+  "The chapter or verse where you are. Empty: from the beginning.": "El cap\xEDtulo o el vers\xEDculo por el que vas. Vac\xEDo: desde el principio.",
+  "{place} isn\u2019t in what you chose to read.": "{place} no est\xE1 en lo que elegiste leer.",
+  "So many a day": "Una cantidad al d\xEDa",
+  "Finish by": "Terminar el",
+  "Chapters a day": "Cap\xEDtulos al d\xEDa",
+  "Readings a day": "Lecturas al d\xEDa",
+  "Days": "D\xEDas",
+  "The days you read": "Los d\xEDas en que lees",
+  "Start": "Empezar",
+  "I don\u2019t understand: {what}": "No entiendo: {what}",
+  "Write at least one book or chapter.": "Escribe al menos un libro o un cap\xEDtulo.",
+  "Choose a date from today on.": "Elige una fecha a partir de hoy.",
+  "At least one a day.": "Al menos uno al d\xEDa.",
+  "Chapters to read: {n}": "Cap\xEDtulos por leer: {n}",
+  "Readings to go: {n}": "Lecturas pendientes: {n}",
+  "{n} a day": "{n} al d\xEDa",
+  "I\u2019ve already read everything before this": "Ya he le\xEDdo todo lo anterior",
+  "Remove this program?": "\xBFQuitar este programa?",
+  "\u201C{name}\u201D and what you\u2019ve ticked in it will be removed from all your devices.": "\xAB{name}\xBB y lo que has marcado se quitar\xE1n de todos tus dispositivos.",
+  "Download all ({n})": "Descargar todos ({n})",
+  "{n} of {total}: {title}": "{n} de {total}: {title}",
+  "{title}: waiting\u2026": "{title}: en espera\u2026",
+  "Stop": "Detener",
+  "Stopping after this one\u2026": "Se detendr\xE1 despu\xE9s de este\u2026",
+  "not available": "no disponible",
+  "Where to search": "D\xF3nde buscar",
+  "My study": "Mi estudio",
+  "Order: {order}. Tap to change": "Orden: {order}. Toca para cambiar",
+  "Results for: {words}": "Resultados de: {words}",
+  "Recent searches": "B\xFAsquedas recientes",
+  "Bible order": "Orden de la Biblia",
+  "Most cited": "M\xE1s citados",
+  "Most relevant": "M\xE1s relevantes",
+  "Most recent": "M\xE1s recientes",
+  "More results": "M\xE1s resultados",
+  "My answer": "Mi respuesta",
+  "Find in this page": "Buscar en esta p\xE1gina",
+  "Find \u201C{text}\u201D in this page": "Buscar \xAB{text}\xBB en esta p\xE1gina",
+  "Previous result": "Resultado anterior",
+  "Next result": "Resultado siguiente",
+  "No results": "Sin resultados",
+  "Share\u2026": "Compartir\u2026",
+  "QR code of the link": "C\xF3digo QR del enlace",
+  "Point a phone\u2019s camera at it to open the link.": "Enf\xF3calo con la c\xE1mara de un tel\xE9fono para abrir el enlace.",
+  "Search \u201C{text}\u201D on jw.org": "Buscar \xAB{text}\xBB en jw.org",
+  "Look up \u201C{word}\u201D in the dictionary": "Buscar \xAB{word}\xBB en el diccionario",
+  "Pronunciation above the text": "Pronunciaci\xF3n sobre el texto"
 };
 
 // src/lang/fr.js
@@ -4991,6 +5244,7 @@ var fr_default = {
   "{n} sources left out because too long": "{n} sources laiss\xE9es de c\xF4t\xE9 car trop longues",
   "{n} notes": "{n} notes",
   "{n} notes updated with the changes made in JW Library\xAE": "{n} notes mises \xE0 jour avec les modifications faites dans JW Library\xAE",
+  "{n} answers updated with the changes made in JW Library\xAE": "{n} r\xE9ponses mises \xE0 jour avec les modifications faites dans JW Library\xAE",
   "{n} notes changed both here and in JW Library\xAE: both texts kept": "{n} notes modifi\xE9es ici et dans JW Library\xAE : les deux textes sont conserv\xE9s",
   "{n} notes already there, skipped": "{n} notes d\xE9j\xE0 pr\xE9sentes, ignor\xE9es",
   "{n} Bible notes ({files} files)": "{n} notes de la Bible ({files} fichiers)",
@@ -5068,6 +5322,7 @@ var fr_default = {
   "Under each paragraph": "Sous chaque paragraphe",
   "Interlinear, sentence by sentence": "Interlin\xE9aire, phrase par phrase",
   "Show another language alongside": "Afficher une autre langue \xE0 c\xF4t\xE9",
+  "Printed edition": "\xC9dition imprim\xE9e",
   "This language only": "Cette langue uniquement",
   "Alongside: {language}": "\xC0 c\xF4t\xE9\xA0: {language}",
   "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Si tu le changes, les liens vers la fiche dans les autres notes sont mis \xE0 jour (si la mise \xE0 jour des liens est activ\xE9e dans Obsidian).",
@@ -5228,10 +5483,6 @@ var fr_default = {
   "Close": "Fermer",
   "See earlier updates": "Voir les mises \xE0 jour pr\xE9c\xE9dentes",
   "p.": "p.",
-  "video not found": "vid\xE9o introuvable",
-  "Video quality": "Qualit\xE9 vid\xE9o",
-  "Full screen": "Plein \xE9cran",
-  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Impossible d\u2019ouvrir la vid\xE9o ({msg}). Si tu es hors ligne, r\xE9essaie une fois connect\xE9 \xE0 Internet.",
   "Close the suggestions": "Fermer les id\xE9es",
   "Cited in": "Cit\xE9 dans",
   "Click on a Bible reference": "Clic sur une r\xE9f\xE9rence biblique",
@@ -5651,6 +5902,8 @@ var fr_default = {
   "Reference Bible: {e}": "Rbi8\xA0: {e}",
   "Kings (united kingdom)": "Rois (royaume unifi\xE9)",
   "Kings of Israel": "Rois d\u2019Isra\xEBl",
+  "World powers": "Puissances mondiales",
+  "Rulers of the powers": "Souverains des puissances",
   "Kings of Judah": "Rois de Juda",
   "Divided kingdom": "Royaume divis\xE9",
   "United kingdom": "Royaume unifi\xE9",
@@ -5999,6 +6252,7 @@ var fr_default = {
   "Tap to put it back in the route": "Touche pour le remettre dans l\u2019itin\xE9raire",
   "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "Dans le r\xE9cit\xA0: {n} \xE9tapes, {km}\xA0km \xE0 vol d\u2019oiseau\xA0; environ {days} jours \xE0 pied.",
   "Research Guide": "Guide de recherche",
+  "Also in the Research Guide": "Aussi dans le Guide de recherche",
   "All maps": "Toutes les cartes",
   "Open the article": "Ouvrir l\u2019article",
   "Tap the map where \u201C{name}\u201D is.": "Touche la carte \xE0 l\u2019endroit o\xF9 se trouve \xAB\xA0{name}\xA0\xBB.",
@@ -6056,8 +6310,119 @@ var fr_default = {
   "Read without downloading": "Lire sans t\xE9l\xE9charger",
   "Read only: not saved, it disappears when you close Obsidian.": "Lecture seule\xA0: rien n\u2019est enregistr\xE9, tout dispara\xEEt quand tu fermes Obsidian.",
   "\u201C{sym}\u201D is ready to read.": "\xAB\xA0{sym}\xA0\xBB est pr\xEAt \xE0 lire.",
-  "Other languages\u2026": "Autres langues\u2026",
-  "Search among {n} languages\u2026": "Chercher parmi {n} langues\u2026"
+  "Other languages and favorites\u2026": "Autres langues et favoris\u2026",
+  "Add {language} to favorites": "Ajouter {language} aux favoris",
+  "Remove {language} from favorites": "Retirer {language} des favoris",
+  "Search among {n} languages\u2026": "Chercher parmi {n} langues\u2026",
+  "Open the card": "Ouvrir la fiche",
+  "Open the whole timeline": "Ouvrir toute la chronologie",
+  "Timeline##bar": "Frise chronologique",
+  "To imitate": "\xC0 imiter",
+  "To avoid": "\xC0 \xE9viter",
+  "Add\u2026": "Ajouter\u2026",
+  "The whole Bible in a year": "Toute la Bible en un an",
+  "The jw.org schedule: 364 readings, one a day": "Le programme de jw.org : 364 lectures, une par jour",
+  "God\u2019s dealings with Israel": "Dieu et la nation d\u2019Isra\xEBl",
+  "The readings marked in red in the schedule: a historical overview": "Les lectures marqu\xE9es en rouge dans le programme : un aper\xE7u historique",
+  "The Christian congregation": "La congr\xE9gation chr\xE9tienne",
+  "The readings marked in blue in the schedule: how it developed": "Les lectures marqu\xE9es en bleu dans le programme : comment elle s\u2019est d\xE9velopp\xE9e",
+  "One part of the Bible": "Une partie de la Bible",
+  "One of the parts of the schedule: the prophets, Paul\u2019s letters\u2026": "Une des sections du programme : les proph\xE8tes, les lettres de Paul\u2026",
+  "The reading for the meeting": "La lecture pour la r\xE9union",
+  "This week\u2019s chapters, spread over the days up to Sunday": "Les chapitres de la semaine, r\xE9partis jusqu\u2019au dimanche",
+  "Memorial Bible reading": "Lecture pour le M\xE9morial",
+  "The passages of the days before the Memorial, on their dates": "Les passages des jours du M\xE9morial, chacun \xE0 sa date",
+  "Jesus\u2019 life in order": "La vie de J\xE9sus dans l\u2019ordre",
+  "The events of the four Gospels in the order they happened (Appendix A7)": "Les \xE9v\xE8nements des quatre \xC9vangiles dans l\u2019ordre o\xF9 ils se sont produits (Appendice A7)",
+  "Finish by a date": "Finir \xE0 une date",
+  "Choose what to read and by when: Lampada divides it over the days": "Choisis quoi lire et pour quand : Lampada le r\xE9partit sur les jours",
+  "A program of your own": "Un programme \xE0 toi",
+  "The books and chapters you want, in your order, at your pace": "Les livres et chapitres que tu veux, dans ton ordre et \xE0 ton rythme",
+  "The schedule on jw.org can\u2019t be read.": "Impossible de lire le programme de jw.org.",
+  "Appendix A7 isn\u2019t in the Bible of this language.": "L\u2019Appendice A7 n\u2019est pas dans la Bible de cette langue.",
+  "The schedule comes from jw.org (less than 1 MB).": "Le programme vient de jw.org (moins de 1 Mo).",
+  "The order of the events is in Appendix A7 of the Bible, on jw.org.": "L\u2019ordre des \xE9v\xE8nements est dans l\u2019Appendice A7 de la Bible, sur jw.org.",
+  "This week\u2019s schedule isn\u2019t here yet.": "Le programme de cette semaine n\u2019est pas encore l\xE0.",
+  "Open the week": "Ouvrir la semaine",
+  "The dates are in the {year} daily text booklet.": "Les dates sont dans la brochure du texte du jour {year}.",
+  "Read a little of the Bible every day: choose a program, or make your own.": "Lis un peu la Bible chaque jour : choisis un programme ou cr\xE9e le tien.",
+  "Choose a program": "Choisir un programme",
+  "Add a reading program": "Ajouter un programme de lecture",
+  "See the whole program": "Voir tout le programme",
+  "Edit\u2026": "Modifier\u2026",
+  "{done} of {total}": "{done} sur {total}",
+  "ends on {date}": "se termine le {date}",
+  "You\u2019ve read it all.": "Tu as tout lu.",
+  "Start again": "Recommencer",
+  "The date has passed: change it from the menu, or go on at your own pace.": "La date est pass\xE9e : change-la dans le menu ou continue \xE0 ton rythme.",
+  "Next reading: {date}": "Prochaine lecture : {date}",
+  "No reading planned for today.": "Aucune lecture pr\xE9vue aujourd\u2019hui.",
+  "Done for today": "Fini pour aujourd\u2019hui",
+  "Read: {what}": "Lu : {what}",
+  "From the organization": "De l\u2019organisation",
+  "Other ways to read": "Autres fa\xE7ons de lire",
+  "{n} readings": "{n} lectures",
+  "New program": "Nouveau programme",
+  "Edit the program": "Modifier le programme",
+  "What to read": "Quoi lire",
+  "Books and chapters in the order you want, separated by semicolons. For example: {example}": "Livres et chapitres dans l\u2019ordre que tu veux, s\xE9par\xE9s par des points-virgules. Par exemple : {example}",
+  "Pace": "Rythme",
+  "As much as I like": "Autant que je veux",
+  "No daily amount: read a few verses or several chapters, Lampada keeps your place": "Sans quantit\xE9 fixe : lis quelques versets ou plusieurs chapitres, Lampada garde ta place",
+  "Chapters finished today: {n}": "Chapitres termin\xE9s aujourd\u2019hui : {n}",
+  "Continue from {place}": "Continuer \xE0 partir de {place}",
+  "Start from {place}": "Commencer par {place}",
+  "Your place moves by itself as you read. To set it exactly, tap a verse and choose \u201CI\u2019ve read up to here\u201D.": "Le rep\xE8re avance tout seul pendant la lecture. Pour le placer pr\xE9cis\xE9ment, touche un verset et choisis \xAB J\u2019ai lu jusqu\u2019ici \xBB.",
+  "I\u2019ve read up to here": "J\u2019ai lu jusqu\u2019ici",
+  "Next time you continue from {place}": "La prochaine fois, tu continues \xE0 partir de {place}",
+  "Continue from": "Continuer \xE0 partir de",
+  "The chapter or verse where you are. Empty: from the beginning.": "Le chapitre ou le verset o\xF9 tu en es. Vide : depuis le d\xE9but.",
+  "{place} isn\u2019t in what you chose to read.": "{place} ne fait pas partie de ce que tu as choisi de lire.",
+  "So many a day": "Une quantit\xE9 par jour",
+  "Finish by": "Finir le",
+  "Chapters a day": "Chapitres par jour",
+  "Readings a day": "Lectures par jour",
+  "Days": "Jours",
+  "The days you read": "Les jours o\xF9 tu lis",
+  "Start": "Commencer",
+  "I don\u2019t understand: {what}": "Je ne comprends pas : {what}",
+  "Write at least one book or chapter.": "\xC9cris au moins un livre ou un chapitre.",
+  "Choose a date from today on.": "Choisis une date \xE0 partir d\u2019aujourd\u2019hui.",
+  "At least one a day.": "Au moins un par jour.",
+  "Chapters to read: {n}": "Chapitres \xE0 lire : {n}",
+  "Readings to go: {n}": "Lectures restantes : {n}",
+  "{n} a day": "{n} par jour",
+  "I\u2019ve already read everything before this": "J\u2019ai d\xE9j\xE0 lu tout ce qui pr\xE9c\xE8de",
+  "Remove this program?": "Retirer ce programme ?",
+  "\u201C{name}\u201D and what you\u2019ve ticked in it will be removed from all your devices.": "\xAB {name} \xBB et ce que tu y as coch\xE9 seront retir\xE9s de tous tes appareils.",
+  "Download all ({n})": "Tout t\xE9l\xE9charger ({n})",
+  "{n} of {total}: {title}": "{n} sur {total} : {title}",
+  "{title}: waiting\u2026": "{title} : en attente\u2026",
+  "Stop": "Arr\xEAter",
+  "Stopping after this one\u2026": "Arr\xEAt apr\xE8s celui-ci\u2026",
+  "not available": "non disponible",
+  "Where to search": "O\xF9 chercher",
+  "My study": "Mon \xE9tude",
+  "Order: {order}. Tap to change": "Ordre : {order}. Touchez pour changer",
+  "Results for: {words}": "R\xE9sultats pour : {words}",
+  "Recent searches": "Recherches r\xE9centes",
+  "Bible order": "Ordre de la Bible",
+  "Most cited": "Les plus cit\xE9s",
+  "Most relevant": "Les plus pertinents",
+  "Most recent": "Les plus r\xE9cents",
+  "More results": "Plus de r\xE9sultats",
+  "My answer": "Ma r\xE9ponse",
+  "Find in this page": "Rechercher dans la page",
+  "Find \u201C{text}\u201D in this page": "Rechercher \xAB {text} \xBB dans la page",
+  "Previous result": "R\xE9sultat pr\xE9c\xE9dent",
+  "Next result": "R\xE9sultat suivant",
+  "No results": "Aucun r\xE9sultat",
+  "Share\u2026": "Partager\u2026",
+  "QR code of the link": "Code QR du lien",
+  "Point a phone\u2019s camera at it to open the link.": "Visez-le avec l\u2019appareil photo d\u2019un t\xE9l\xE9phone pour ouvrir le lien.",
+  "Search \u201C{text}\u201D on jw.org": "Rechercher \xAB {text} \xBB sur jw.org",
+  "Look up \u201C{word}\u201D in the dictionary": "Chercher \xAB {word} \xBB dans le dictionnaire",
+  "Pronunciation above the text": "Prononciation au-dessus du texte"
 };
 
 // src/lang/it.js
@@ -6094,6 +6459,7 @@ La ricerca trova anche paragrafi delle note personali dell'utente (fonti \xAB\u2
   "{n} sources left out because too long": "{n} fonti escluse perch\xE9 troppo lunghe",
   "{n} notes": "{n} note",
   "{n} notes updated with the changes made in JW Library\xAE": "{n} note aggiornate con le modifiche fatte in JW Library\xAE",
+  "{n} answers updated with the changes made in JW Library\xAE": "{n} risposte aggiornate con le modifiche fatte in JW Library\xAE",
   "{n} notes changed both here and in JW Library\xAE: both texts kept": "{n} note cambiate sia qui sia in JW Library\xAE: tenuti tutti e due i testi",
   "{n} notes already there, skipped": "{n} note gi\xE0 presenti, saltate",
   "{n} Bible notes ({files} files)": "{n} note sulla Bibbia ({files} file)",
@@ -6179,6 +6545,7 @@ Poi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, gra
   "Under each paragraph": "Sotto ogni paragrafo",
   "Interlinear, sentence by sentence": "Interlineare, frase per frase",
   "Show another language alongside": "Affianca un\u2019altra lingua",
+  "Printed edition": "Edizione stampata",
   "This language only": "Solo questa lingua",
   "Alongside: {language}": "Affianca: {language}",
   "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Cambiandolo, i link alla scheda nelle altre note si aggiornano (se in Obsidian \xE8 attivo l\u2019aggiornamento dei link).",
@@ -6339,10 +6706,6 @@ Poi rispondi in italiano semplice e chiaro, in testo normale (niente titoli, gra
   "Close": "Chiudi",
   "See earlier updates": "Vedi gli aggiornamenti precedenti",
   "p.": "pag.",
-  "video not found": "video non trovato",
-  "Video quality": "Qualit\xE0 del video",
-  "Full screen": "Schermo intero",
-  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "Non riesco ad aprire il video ({msg}). Se sei offline, riprova quando sei connesso.",
   "Close the suggestions": "Chiudi gli spunti",
   "Cited in": "Citato in",
   "Click on a Bible reference": "Clic su un riferimento biblico",
@@ -6768,6 +7131,8 @@ Rispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":[
   "Reference Bible: {e}": "Rbi8: {e}",
   "Kings (united kingdom)": "Re (regno unito)",
   "Kings of Israel": "Re d\u2019Israele",
+  "World powers": "Potenze mondiali",
+  "Rulers of the powers": "Sovrani delle potenze",
   "Kings of Judah": "Re di Giuda",
   "Divided kingdom": "Regni divisi",
   "United kingdom": "Regno unito",
@@ -7115,7 +7480,8 @@ Rispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":[
   "Tap to remove it from the route": "Tocca per toglierlo dal percorso",
   "Tap to put it back in the route": "Tocca per rimetterlo nel percorso",
   "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "Nel racconto: {n} tappe, {km} km in linea d\u2019aria; a piedi circa {days} giorni.",
-  "Research Guide": "Guida per le ricerche",
+  "Research Guide": "Guida alle ricerche",
+  "Also in the Research Guide": "Anche nella Guida alle ricerche",
   "All maps": "Tutte le cartine",
   "Open the article": "Apri l\u2019articolo",
   "Tap the map where \u201C{name}\u201D is.": "Tocca la cartina dove si trova \xAB{name}\xBB.",
@@ -7173,8 +7539,119 @@ Rispondi solo con JSON, senza altro testo: {"commenti":[{"testo":"...","fonti":[
   "Read without downloading": "Leggi senza scaricare",
   "Read only: not saved, it disappears when you close Obsidian.": "Solo lettura: non \xE8 salvata, chiudendo Obsidian sparisce.",
   "\u201C{sym}\u201D is ready to read.": "\xAB{sym}\xBB \xE8 pronta da leggere.",
-  "Other languages\u2026": "Altre lingue\u2026",
-  "Search among {n} languages\u2026": "Cerca tra {n} lingue\u2026"
+  "Other languages and favorites\u2026": "Altre lingue e preferite\u2026",
+  "Add {language} to favorites": "Aggiungi {language} alle preferite",
+  "Remove {language} from favorites": "Togli {language} dalle preferite",
+  "Search among {n} languages\u2026": "Cerca tra {n} lingue\u2026",
+  "Open the card": "Apri la scheda",
+  "Open the whole timeline": "Apri tutta la cronologia",
+  "Timeline##bar": "Linea del tempo",
+  "To imitate": "Da imitare",
+  "To avoid": "Da evitare",
+  "Add\u2026": "Aggiungi\u2026",
+  "The whole Bible in a year": "Tutta la Bibbia in un anno",
+  "The jw.org schedule: 364 readings, one a day": "Il programma di jw.org: 364 letture, una al giorno",
+  "God\u2019s dealings with Israel": "Dio e la nazione d\u2019Israele",
+  "The readings marked in red in the schedule: a historical overview": "Le letture segnate in rosso nel programma: una panoramica storica",
+  "The Christian congregation": "La congregazione cristiana",
+  "The readings marked in blue in the schedule: how it developed": "Le letture segnate in blu nel programma: come si svilupp\xF2",
+  "One part of the Bible": "Una parte della Bibbia",
+  "One of the parts of the schedule: the prophets, Paul\u2019s letters\u2026": "Una delle sezioni del programma: i profeti, le lettere di Paolo\u2026",
+  "The reading for the meeting": "La lettura per l\u2019adunanza",
+  "This week\u2019s chapters, spread over the days up to Sunday": "I capitoli della settimana, divisi nei giorni fino a domenica",
+  "Memorial Bible reading": "Lettura per la Commemorazione",
+  "The passages of the days before the Memorial, on their dates": "I brani dei giorni della Commemorazione, ciascuno nella sua data",
+  "Jesus\u2019 life in order": "La vita di Ges\xF9 in ordine",
+  "The events of the four Gospels in the order they happened (Appendix A7)": "Gli avvenimenti dei quattro Vangeli nell\u2019ordine in cui accaddero (Appendice A7)",
+  "Finish by a date": "Entro una data",
+  "Choose what to read and by when: Lampada divides it over the days": "Scegli che cosa leggere ed entro quando: Lampada lo divide nei giorni",
+  "A program of your own": "Un programma tuo",
+  "The books and chapters you want, in your order, at your pace": "I libri e i capitoli che vuoi, nel tuo ordine e con il tuo ritmo",
+  "The schedule on jw.org can\u2019t be read.": "Non riesco a leggere il programma di jw.org.",
+  "Appendix A7 isn\u2019t in the Bible of this language.": "L\u2019Appendice A7 non c\u2019\xE8 nella Bibbia di questa lingua.",
+  "The schedule comes from jw.org (less than 1 MB).": "Il programma si scarica da jw.org (meno di 1 MB).",
+  "The order of the events is in Appendix A7 of the Bible, on jw.org.": "L\u2019ordine degli avvenimenti \xE8 nell\u2019Appendice A7 della Bibbia, su jw.org.",
+  "This week\u2019s schedule isn\u2019t here yet.": "Il programma di questa settimana non c\u2019\xE8 ancora.",
+  "Open the week": "Apri la settimana",
+  "The dates are in the {year} daily text booklet.": "Le date sono nell\u2019opuscolo della scrittura del giorno {year}.",
+  "Read a little of the Bible every day: choose a program, or make your own.": "Leggi un po\u2019 della Bibbia ogni giorno: scegli un programma o creane uno tuo.",
+  "Choose a program": "Scegli un programma",
+  "Add a reading program": "Aggiungi un programma di lettura",
+  "See the whole program": "Vedi tutto il programma",
+  "Edit\u2026": "Modifica\u2026",
+  "{done} of {total}": "{done} di {total}",
+  "ends on {date}": "fine: {date}",
+  "You\u2019ve read it all.": "Hai letto tutto.",
+  "Start again": "Ricomincia",
+  "The date has passed: change it from the menu, or go on at your own pace.": "La data \xE8 passata: cambiala dal menu oppure continua con il tuo ritmo.",
+  "Next reading: {date}": "Prossima lettura: {date}",
+  "No reading planned for today.": "Oggi non \xE8 previsto nulla.",
+  "Done for today": "Per oggi hai finito",
+  "Read: {what}": "Letto: {what}",
+  "From the organization": "Dall\u2019organizzazione",
+  "Other ways to read": "Altri modi di leggere",
+  "{n} readings": "{n} letture",
+  "New program": "Nuovo programma",
+  "Edit the program": "Modifica il programma",
+  "What to read": "Che cosa leggere",
+  "Books and chapters in the order you want, separated by semicolons. For example: {example}": "Libri e capitoli nell\u2019ordine che vuoi, separati da punto e virgola. Per esempio: {example}",
+  "Pace": "Ritmo",
+  "As much as I like": "Quanto voglio",
+  "No daily amount: read a few verses or several chapters, Lampada keeps your place": "Senza una quantit\xE0 fissa: leggi pochi versetti o pi\xF9 capitoli, Lampada tiene il segno",
+  "Chapters finished today: {n}": "Capitoli finiti oggi: {n}",
+  "Continue from {place}": "Continua da {place}",
+  "Start from {place}": "Inizia da {place}",
+  "Your place moves by itself as you read. To set it exactly, tap a verse and choose \u201CI\u2019ve read up to here\u201D.": "Il segno avanza da solo mentre leggi. Per metterlo in un punto preciso, tocca un versetto e scegli \xABHo letto fino a qui\xBB.",
+  "I\u2019ve read up to here": "Ho letto fino a qui",
+  "Next time you continue from {place}": "La prossima volta continui da {place}",
+  "Continue from": "Continua da",
+  "The chapter or verse where you are. Empty: from the beginning.": "Il capitolo o il versetto a cui sei arrivato. Vuoto: dall\u2019inizio.",
+  "{place} isn\u2019t in what you chose to read.": "{place} non fa parte di quello che hai scelto di leggere.",
+  "So many a day": "Un tanto al giorno",
+  "Finish by": "Finire entro il",
+  "Chapters a day": "Capitoli al giorno",
+  "Readings a day": "Letture al giorno",
+  "Days": "Giorni",
+  "The days you read": "I giorni in cui leggi",
+  "Start": "Inizia",
+  "I don\u2019t understand: {what}": "Non capisco: {what}",
+  "Write at least one book or chapter.": "Scrivi almeno un libro o un capitolo.",
+  "Choose a date from today on.": "Scegli una data da oggi in poi.",
+  "At least one a day.": "Almeno uno al giorno.",
+  "Chapters to read: {n}": "Capitoli da leggere: {n}",
+  "Readings to go: {n}": "Letture da fare: {n}",
+  "{n} a day": "{n} al giorno",
+  "I\u2019ve already read everything before this": "Ho gi\xE0 letto tutto fino a qui",
+  "Remove this program?": "Togliere questo programma?",
+  "\u201C{name}\u201D and what you\u2019ve ticked in it will be removed from all your devices.": "\xAB{name}\xBB e le letture segnate verranno tolte da tutti i tuoi dispositivi.",
+  "Download all ({n})": "Scarica tutti ({n})",
+  "{n} of {total}: {title}": "{n} di {total}: {title}",
+  "{title}: waiting\u2026": "{title}: in attesa\u2026",
+  "Stop": "Ferma",
+  "Stopping after this one\u2026": "Mi fermo dopo questo\u2026",
+  "not available": "non disponibile",
+  "Where to search": "Dove cercare",
+  "My study": "Il mio studio",
+  "Order: {order}. Tap to change": "Ordine: {order}. Tocca per cambiare",
+  "Results for: {words}": "Risultati per: {words}",
+  "Recent searches": "Ricerche recenti",
+  "Bible order": "Ordine della Bibbia",
+  "Most cited": "Pi\xF9 citati",
+  "Most relevant": "Pi\xF9 pertinenti",
+  "Most recent": "Pi\xF9 recenti",
+  "More results": "Altri risultati",
+  "My answer": "La mia risposta",
+  "Find in this page": "Trova nella pagina",
+  "Find \u201C{text}\u201D in this page": "Trova \xAB{text}\xBB in questa pagina",
+  "Previous result": "Risultato precedente",
+  "Next result": "Risultato successivo",
+  "No results": "Nessun risultato",
+  "Share\u2026": "Condividi\u2026",
+  "QR code of the link": "Codice QR del link",
+  "Point a phone\u2019s camera at it to open the link.": "Inquadralo con la fotocamera di un telefono per aprire il link.",
+  "Search \u201C{text}\u201D on jw.org": "Cerca \xAB{text}\xBB su jw.org",
+  "Look up \u201C{word}\u201D in the dictionary": "Cerca \xAB{word}\xBB nel dizionario",
+  "Pronunciation above the text": "Pronuncia sopra il testo"
 };
 
 // src/lang/pt.js
@@ -7210,6 +7687,7 @@ var pt_default = {
   "{n} sources left out because too long": "{n} fontes deixadas de fora por serem longas demais",
   "{n} notes": "{n} anota\xE7\xF5es",
   "{n} notes updated with the changes made in JW Library\xAE": "{n} anota\xE7\xF5es atualizadas com as mudan\xE7as feitas no JW Library\xAE",
+  "{n} answers updated with the changes made in JW Library\xAE": "{n} respostas atualizadas com as mudan\xE7as feitas no JW Library\xAE",
   "{n} notes changed both here and in JW Library\xAE: both texts kept": "{n} anota\xE7\xF5es alteradas aqui e tamb\xE9m no JW Library\xAE: os dois textos foram mantidos",
   "{n} notes already there, skipped": "{n} anota\xE7\xF5es que j\xE1 existiam, ignoradas",
   "{n} Bible notes ({files} files)": "{n} anota\xE7\xF5es da B\xEDblia ({files} arquivos)",
@@ -7287,6 +7765,7 @@ var pt_default = {
   "Under each paragraph": "Abaixo de cada par\xE1grafo",
   "Interlinear, sentence by sentence": "Interlinear, frase por frase",
   "Show another language alongside": "Mostrar outro idioma ao lado",
+  "Printed edition": "Edi\xE7\xE3o impressa",
   "This language only": "S\xF3 este idioma",
   "Alongside: {language}": "Ao lado: {language}",
   "If you change it, links to the card in other notes are updated (when link updating is on in Obsidian).": "Se voc\xEA mudar o nome, os links para a ficha nas outras notas s\xE3o atualizados (quando a atualiza\xE7\xE3o de links est\xE1 ativada no Obsidian).",
@@ -7447,10 +7926,6 @@ var pt_default = {
   "Close": "Fechar",
   "See earlier updates": "Ver atualiza\xE7\xF5es anteriores",
   "p.": "p\xE1g.",
-  "video not found": "v\xEDdeo n\xE3o encontrado",
-  "Video quality": "Qualidade do v\xEDdeo",
-  "Full screen": "Tela cheia",
-  "Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.": "N\xE3o foi poss\xEDvel abrir o v\xEDdeo ({msg}). Se voc\xEA est\xE1 sem internet, tente de novo quando tiver conex\xE3o.",
   "Close the suggestions": "Fechar as sugest\xF5es",
   "Cited in": "Citado em",
   "Click on a Bible reference": "Clicar em uma refer\xEAncia b\xEDblica",
@@ -7870,6 +8345,8 @@ var pt_default = {
   "Reference Bible: {e}": "Rbi8: {e}",
   "Kings (united kingdom)": "Reis (reino unido)",
   "Kings of Israel": "Reis de Israel",
+  "World powers": "Pot\xEAncias mundiais",
+  "Rulers of the powers": "Governantes das pot\xEAncias",
   "Kings of Judah": "Reis de Jud\xE1",
   "Divided kingdom": "Reino dividido",
   "United kingdom": "Reino unido",
@@ -8218,6 +8695,7 @@ var pt_default = {
   "Tap to put it back in the route": "Toque para coloc\xE1-lo de volta no trajeto",
   "In the account: {n} stops, {km} km as the crow flies; about {days} days on foot.": "No relato: {n} paradas, {km} km em linha reta; cerca de {days} dias a p\xE9.",
   "Research Guide": "Guia de Pesquisa",
+  "Also in the Research Guide": "Tamb\xE9m no Guia de Pesquisa",
   "All maps": "Todos os mapas",
   "Open the article": "Abrir o artigo",
   "Tap the map where \u201C{name}\u201D is.": "Toque no mapa onde fica \u201C{name}\u201D.",
@@ -8275,8 +8753,119 @@ var pt_default = {
   "Read without downloading": "Ler sem baixar",
   "Read only: not saved, it disappears when you close Obsidian.": "S\xF3 leitura: n\xE3o \xE9 salva e desaparece quando voc\xEA fecha o Obsidian.",
   "\u201C{sym}\u201D is ready to read.": "\u201C{sym}\u201D est\xE1 pronta para ler.",
-  "Other languages\u2026": "Outros idiomas\u2026",
-  "Search among {n} languages\u2026": "Pesquisar entre {n} idiomas\u2026"
+  "Other languages and favorites\u2026": "Outros idiomas e favoritos\u2026",
+  "Add {language} to favorites": "Adicionar {language} aos favoritos",
+  "Remove {language} from favorites": "Remover {language} dos favoritos",
+  "Search among {n} languages\u2026": "Pesquisar entre {n} idiomas\u2026",
+  "Open the card": "Abrir a ficha",
+  "Open the whole timeline": "Abrir toda a cronologia",
+  "Timeline##bar": "Linha do tempo",
+  "To imitate": "Para imitar",
+  "To avoid": "Para evitar",
+  "Add\u2026": "Adicionar\u2026",
+  "The whole Bible in a year": "A B\xEDblia inteira em um ano",
+  "The jw.org schedule: 364 readings, one a day": "O programa do jw.org: 364 leituras, uma por dia",
+  "God\u2019s dealings with Israel": "Deus e a na\xE7\xE3o de Israel",
+  "The readings marked in red in the schedule: a historical overview": "As leituras marcadas em vermelho no programa: uma vis\xE3o hist\xF3rica",
+  "The Christian congregation": "A congrega\xE7\xE3o crist\xE3",
+  "The readings marked in blue in the schedule: how it developed": "As leituras marcadas em azul no programa: como ela se desenvolveu",
+  "One part of the Bible": "Uma parte da B\xEDblia",
+  "One of the parts of the schedule: the prophets, Paul\u2019s letters\u2026": "Uma das se\xE7\xF5es do programa: os profetas, as cartas de Paulo\u2026",
+  "The reading for the meeting": "A leitura para a reuni\xE3o",
+  "This week\u2019s chapters, spread over the days up to Sunday": "Os cap\xEDtulos da semana, divididos at\xE9 domingo",
+  "Memorial Bible reading": "Leitura para a Celebra\xE7\xE3o",
+  "The passages of the days before the Memorial, on their dates": "Os trechos dos dias da Celebra\xE7\xE3o, cada um na sua data",
+  "Jesus\u2019 life in order": "A vida de Jesus em ordem",
+  "The events of the four Gospels in the order they happened (Appendix A7)": "Os acontecimentos dos quatro Evangelhos na ordem em que ocorreram (Ap\xEAndice A7)",
+  "Finish by a date": "Terminar at\xE9 uma data",
+  "Choose what to read and by when: Lampada divides it over the days": "Escolha o que ler e at\xE9 quando: Lampada divide pelos dias",
+  "A program of your own": "Um programa seu",
+  "The books and chapters you want, in your order, at your pace": "Os livros e cap\xEDtulos que quiser, na sua ordem e no seu ritmo",
+  "The schedule on jw.org can\u2019t be read.": "N\xE3o foi poss\xEDvel ler o programa do jw.org.",
+  "Appendix A7 isn\u2019t in the Bible of this language.": "O Ap\xEAndice A7 n\xE3o est\xE1 na B\xEDblia deste idioma.",
+  "The schedule comes from jw.org (less than 1 MB).": "O programa vem do jw.org (menos de 1 MB).",
+  "The order of the events is in Appendix A7 of the Bible, on jw.org.": "A ordem dos acontecimentos est\xE1 no Ap\xEAndice A7 da B\xEDblia, no jw.org.",
+  "This week\u2019s schedule isn\u2019t here yet.": "O programa desta semana ainda n\xE3o est\xE1 aqui.",
+  "Open the week": "Abrir a semana",
+  "The dates are in the {year} daily text booklet.": "As datas est\xE3o na brochura do texto di\xE1rio de {year}.",
+  "Read a little of the Bible every day: choose a program, or make your own.": "Leia um pouco da B\xEDblia todos os dias: escolha um programa ou crie o seu.",
+  "Choose a program": "Escolher um programa",
+  "Add a reading program": "Adicionar um programa de leitura",
+  "See the whole program": "Ver o programa inteiro",
+  "Edit\u2026": "Editar\u2026",
+  "{done} of {total}": "{done} de {total}",
+  "ends on {date}": "termina em {date}",
+  "You\u2019ve read it all.": "Voc\xEA leu tudo.",
+  "Start again": "Come\xE7ar de novo",
+  "The date has passed: change it from the menu, or go on at your own pace.": "A data j\xE1 passou: mude-a no menu ou continue no seu ritmo.",
+  "Next reading: {date}": "Pr\xF3xima leitura: {date}",
+  "No reading planned for today.": "Nenhuma leitura prevista para hoje.",
+  "Done for today": "Conclu\xEDdo por hoje",
+  "Read: {what}": "Lido: {what}",
+  "From the organization": "Da organiza\xE7\xE3o",
+  "Other ways to read": "Outras formas de ler",
+  "{n} readings": "{n} leituras",
+  "New program": "Novo programa",
+  "Edit the program": "Editar o programa",
+  "What to read": "O que ler",
+  "Books and chapters in the order you want, separated by semicolons. For example: {example}": "Livros e cap\xEDtulos na ordem que quiser, separados por ponto e v\xEDrgula. Por exemplo: {example}",
+  "Pace": "Ritmo",
+  "As much as I like": "Quanto eu quiser",
+  "No daily amount: read a few verses or several chapters, Lampada keeps your place": "Sem quantidade fixa: leia alguns vers\xEDculos ou v\xE1rios cap\xEDtulos, a Lampada guarda onde voc\xEA parou",
+  "Chapters finished today: {n}": "Cap\xEDtulos terminados hoje: {n}",
+  "Continue from {place}": "Continuar de {place}",
+  "Start from {place}": "Come\xE7ar por {place}",
+  "Your place moves by itself as you read. To set it exactly, tap a verse and choose \u201CI\u2019ve read up to here\u201D.": "A marca avan\xE7a sozinha enquanto voc\xEA l\xEA. Para coloc\xE1-la num ponto exato, toque num vers\xEDculo e escolha \u201CLi at\xE9 aqui\u201D.",
+  "I\u2019ve read up to here": "Li at\xE9 aqui",
+  "Next time you continue from {place}": "Da pr\xF3xima vez voc\xEA continua de {place}",
+  "Continue from": "Continuar de",
+  "The chapter or verse where you are. Empty: from the beginning.": "O cap\xEDtulo ou vers\xEDculo em que voc\xEA est\xE1. Vazio: desde o in\xEDcio.",
+  "{place} isn\u2019t in what you chose to read.": "{place} n\xE3o est\xE1 no que voc\xEA escolheu ler.",
+  "So many a day": "Uma quantidade por dia",
+  "Finish by": "Terminar at\xE9",
+  "Chapters a day": "Cap\xEDtulos por dia",
+  "Readings a day": "Leituras por dia",
+  "Days": "Dias",
+  "The days you read": "Os dias em que voc\xEA l\xEA",
+  "Start": "Come\xE7ar",
+  "I don\u2019t understand: {what}": "N\xE3o entendi: {what}",
+  "Write at least one book or chapter.": "Escreva pelo menos um livro ou cap\xEDtulo.",
+  "Choose a date from today on.": "Escolha uma data a partir de hoje.",
+  "At least one a day.": "Pelo menos um por dia.",
+  "Chapters to read: {n}": "Cap\xEDtulos para ler: {n}",
+  "Readings to go: {n}": "Leituras restantes: {n}",
+  "{n} a day": "{n} por dia",
+  "I\u2019ve already read everything before this": "J\xE1 li tudo antes daqui",
+  "Remove this program?": "Remover este programa?",
+  "\u201C{name}\u201D and what you\u2019ve ticked in it will be removed from all your devices.": "\u201C{name}\u201D e o que voc\xEA marcou ser\xE3o removidos de todos os seus aparelhos.",
+  "Download all ({n})": "Baixar todos ({n})",
+  "{n} of {total}: {title}": "{n} de {total}: {title}",
+  "{title}: waiting\u2026": "{title}: aguardando\u2026",
+  "Stop": "Parar",
+  "Stopping after this one\u2026": "Vai parar depois deste\u2026",
+  "not available": "n\xE3o dispon\xEDvel",
+  "Where to search": "Onde pesquisar",
+  "My study": "Meu estudo",
+  "Order: {order}. Tap to change": "Ordem: {order}. Toque para mudar",
+  "Results for: {words}": "Resultados para: {words}",
+  "Recent searches": "Pesquisas recentes",
+  "Bible order": "Ordem da B\xEDblia",
+  "Most cited": "Mais citados",
+  "Most relevant": "Mais relevantes",
+  "Most recent": "Mais recentes",
+  "More results": "Mais resultados",
+  "My answer": "Minha resposta",
+  "Find in this page": "Localizar nesta p\xE1gina",
+  "Find \u201C{text}\u201D in this page": "Localizar \u201C{text}\u201D nesta p\xE1gina",
+  "Previous result": "Resultado anterior",
+  "Next result": "Pr\xF3ximo resultado",
+  "No results": "Nenhum resultado",
+  "Share\u2026": "Compartilhar\u2026",
+  "QR code of the link": "C\xF3digo QR do link",
+  "Point a phone\u2019s camera at it to open the link.": "Aponte a c\xE2mera de um celular para abrir o link.",
+  "Search \u201C{text}\u201D on jw.org": "Buscar \u201C{text}\u201D no jw.org",
+  "Look up \u201C{word}\u201D in the dictionary": "Procurar \u201C{word}\u201D no dicion\xE1rio",
+  "Pronunciation above the text": "Pron\xFAncia acima do texto"
 };
 
 // src/jw-languages.js
@@ -8548,7 +9137,7 @@ var formatDate = (d, opts) => intl(Intl.DateTimeFormat, opts).format(d);
 var JW_LANGS = Object.fromEntries(LANGUAGES.map(([code, iso]) => [code, iso]));
 var BY_CODE = new Map(LANGUAGES.map((l) => [l[0], l]));
 var MAIN_LANGS = ["I", "E", "S", "F", "T", "X"];
-var pubLangs = (settings) => [.../* @__PURE__ */ new Set([...MAIN_LANGS, ...settings && settings.moreLangs || [], settings && settings.bibleLang || "I"])].map((c) => [c, langName(c)]);
+var pubLangs = (settings) => [.../* @__PURE__ */ new Set([...settings && settings.favLangs || [], ...MAIN_LANGS, ...settings && settings.moreLangs || [], settings && settings.bibleLang || "I"])].map((c) => [c, langName(c)]);
 var langName = (code) => {
   const n = BY_CODE.get(code)?.[2] || code;
   return n[0].toUpperCase() + n.slice(1);
@@ -8579,6 +9168,8 @@ var DEFAULT_SETTINGS = {
   symbol: "nwtsty",
   // Language of the Bible downloaded from the EPUB (site code: I, E…).
   bibleLang: "I",
+  favLangs: [],
+  // starred publication languages (site codes), first in every menu
   moreLangs: [],
   // other publication languages chosen by the user (site codes), after the main ones
   // Interface language: 'auto' = that of Obsidian (see i18n.js).
@@ -8785,8 +9376,10 @@ var PANE_SECTIONS = [
   ["Note in calce", "Note in calce"],
   ["Riferimenti", "Riferimenti"],
   ["Bibbia con riferimenti", "Rbi8"],
+  ["Tempo", "Linea del tempo"],
   ["Nelle mie note", "Nelle mie note"],
   ["Media", "Media"],
+  ["Guida", "Guida alle ricerche"],
   ["Citato in", "Citato in"],
   ["Luoghi", "Luoghi del capitolo"],
   ["SCRABB", "SCRABB"]
@@ -8825,9 +9418,9 @@ function verseCode(b, c, v) {
 function stripFrontmatter(text) {
   text = text.replace(/\r\n/g, "\n");
   if (!text.startsWith("---")) return text;
-  const end = text.indexOf("\n---", 3);
-  if (end === -1) return text;
-  const nl = text.indexOf("\n", end + 4);
+  const end2 = text.indexOf("\n---", 3);
+  if (end2 === -1) return text;
+  const nl = text.indexOf("\n", end2 + 4);
   return nl === -1 ? "" : text.slice(nl + 1);
 }
 function splitParagraphs(text) {
@@ -8957,7 +9550,7 @@ function parseVerseList(label) {
 }
 function compressVerses(list) {
   const sorted = [...list].sort((a, b) => a - b);
-  const parts = [];
+  const parts2 = [];
   let start = sorted[0];
   let prev = sorted[0];
   for (let i = 1; i <= sorted.length; i++) {
@@ -8966,10 +9559,10 @@ function compressVerses(list) {
       prev = v;
       continue;
     }
-    parts.push(start === prev ? `${start}` : prev === start + 1 ? `${start}, ${prev}` : `${start}-${prev}`);
+    parts2.push(start === prev ? `${start}` : prev === start + 1 ? `${start}, ${prev}` : `${start}-${prev}`);
     start = prev = v;
   }
-  return parts.join(", ");
+  return parts2.join(", ");
 }
 function extractBlock(text, id) {
   const esc = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -9040,17 +9633,17 @@ function jwTokenCount(text) {
   return (String(text).match(JW_TOKEN_RE) || []).length;
 }
 function splitJwTokens(text) {
-  const parts = [];
+  const parts2 = [];
   const re = new RegExp(JW_TOKEN_RE.source, "gu");
   let last = 0;
   let m;
   while (m = re.exec(text)) {
-    if (m.index > last) parts.push({ w: false, s: text.slice(last, m.index) });
-    parts.push({ w: true, s: m[0] });
+    if (m.index > last) parts2.push({ w: false, s: text.slice(last, m.index) });
+    parts2.push({ w: true, s: m[0] });
     last = re.lastIndex;
   }
-  if (last < text.length) parts.push({ w: false, s: text.slice(last) });
-  return parts;
+  if (last < text.length) parts2.push({ w: false, s: text.slice(last) });
+  return parts2;
 }
 function newGuid() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
@@ -9148,17 +9741,17 @@ function sentenceEnds(text) {
 function splitSentences(text) {
   const out = [];
   let start = 0;
-  for (const end of [...sentenceEnds(text), text.length]) {
-    const lead = out.length ? /^\s*\([^()]*\)/.exec(text.slice(start, end)) : null;
+  for (const end2 of [...sentenceEnds(text), text.length]) {
+    const lead = out.length ? /^\s*\([^()]*\)/.exec(text.slice(start, end2)) : null;
     if (lead) {
       const prev = out[out.length - 1];
       start += lead[0].length;
       prev.end = start;
       prev.s = text.slice(prev.start, start).trim();
     }
-    const s = text.slice(start, end).trim();
-    if (s) out.push({ s, start, end });
-    start = end;
+    const s = text.slice(start, end2).trim();
+    if (s) out.push({ s, start, end: end2 });
+    start = end2;
   }
   return out;
 }
@@ -9324,13 +9917,13 @@ var IMAGE = /^(png|jpe?g|gif|webp|svg|avif)$/;
 async function renderMd(app, md, el, sourcePath, comp) {
   await import_obsidian.MarkdownRenderer.render(app, md, el, sourcePath, comp);
   if (!byPath.size && !temp.size) return;
-  for (const span of el.querySelectorAll(".internal-embed[src]")) {
-    if (span.querySelector("img")) continue;
-    const f = linkDest(app, span.getAttribute("src").split("#")[0], sourcePath);
+  for (const span2 of el.querySelectorAll(".internal-embed[src]")) {
+    if (span2.querySelector("img")) continue;
+    const f = linkDest(app, span2.getAttribute("src").split("#")[0], sourcePath);
     if (!f || !f.disk || !IMAGE.test(f.extension)) continue;
-    span.empty();
-    span.addClass("image-embed", "is-loaded");
-    span.createEl("img", { attr: { src: fileSrc(app, f), alt: span.getAttribute("alt") || "", loading: "lazy" } });
+    span2.empty();
+    span2.addClass("image-embed", "is-loaded");
+    span2.createEl("img", { attr: { src: fileSrc(app, f), alt: span2.getAttribute("alt") || "", loading: "lazy" } });
   }
 }
 async function writeBinary(app, path, data) {
@@ -9344,6 +9937,7 @@ async function writeBinary(app, path, data) {
 // src/content-languages.js
 var SHEETS = {
   it: {
+    insight: { prophet: "profeta", place: "citt\xE0 cittadina villaggio localit\xE0 luogo monte regione valle fiume torrente paese territorio deserto isola bassopiano pianura porto distretto provincia impero capitale accampamento sorgente" },
     months: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
     dates: "dm",
     contents: "Indice",
@@ -9355,6 +9949,7 @@ var SHEETS = {
     maps: { index: "Indice delle cartine", names: "Indice dei nomi", places: "Luoghi indicati sulla cartina", caption: "CARTINA:", see: "Vedi" }
   },
   en: {
+    insight: { prophet: "prophet", place: "city town village site location place mountain region valley river land territory wilderness island plain port district province empire capital encampment spring country" },
     months: ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"],
     dates: "md",
     contents: "Table of Contents",
@@ -9484,6 +10079,7 @@ var SHEETS = {
     }
   },
   es: {
+    insight: { prophet: "profeta", place: "ciudad pueblo aldea localidad lugar monte monta\xF1a regi\xF3n valle r\xEDo pa\xEDs territorio desierto isla llanura puerto distrito provincia imperio capital manantial" },
     months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
     dates: "dm",
     contents: "\xCDndice",
@@ -9622,6 +10218,7 @@ var SHEETS = {
     }
   },
   fr: {
+    insight: { prophet: "proph\xE8te", place: "ville village localit\xE9 lieu mont montagne r\xE9gion vall\xE9e fleuve pays territoire d\xE9sert \xEEle plaine port district province empire capitale source" },
     months: ["janvier", "f\xE9vrier", "mars", "avril", "mai", "juin", "juillet", "ao\xFBt", "septembre", "octobre", "novembre", "d\xE9cembre"],
     dates: "dm",
     contents: "Sommaire",
@@ -9739,6 +10336,7 @@ var SHEETS = {
     }
   },
   pt: {
+    insight: { prophet: "profeta", place: "cidade povoado aldeia localidade lugar monte regi\xE3o vale rio pa\xEDs territ\xF3rio deserto ilha plan\xEDcie porto distrito prov\xEDncia imp\xE9rio capital" },
     months: ["janeiro", "fevereiro", "mar\xE7o", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
     dates: "dm",
     contents: "Artigos",
@@ -9859,6 +10457,7 @@ var SHEETS = {
     }
   },
   de: {
+    insight: { prophet: "prophet", place: "stadt ort dorf berg gebiet tal fluss land w\xFCste insel ebene hafen provinz reich hauptstadt lagerplatz quelle" },
     months: ["januar", "februar", "m\xE4rz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"],
     dates: "dm",
     contents: "Inhaltsverzeichnis",
@@ -9983,6 +10582,8 @@ var ANSWER_WORDS = new Set(all.flatMap((s) => s.answer));
 var isAnswer = (text) => ANSWER_WORDS.has(text.toLowerCase());
 var learnAnswers = (words3) => (words3 || []).forEach((w) => ANSWER_WORDS.add(w.toLowerCase()));
 var BOOK_INFO = Object.assign({}, ...all.map((s) => s.bookInfo));
+var INSIGHT_PROPHETS = [...new Set(all.map((s) => s.insight.prophet))];
+var INSIGHT_PLACES = [...new Set(all.flatMap((s) => s.insight.place.split(" ")))];
 var PAR_ABBR = "(?:\\bp(?:arr?|ars|\xE1rrs?)\\.|\\bAbs\\.|\xA7\xA7?)";
 var mapWords = (k) => all.flatMap((s) => s.maps[k]);
 
@@ -10062,10 +10663,10 @@ function mapImages(md) {
     const img = /^!\[\[([^\]|]+\.(?:jpe?g|png|webp|gif))/i.exec(l.trim());
     if (!img) return;
     for (const c of lines.slice(i + 1, i + 4)) {
-      const plain3 = c.replace(/\*\*/g, "").replace(/\s*\^p\d+\s*$/, "").trim();
-      if (!plain3) continue;
-      const head = heads.find((h) => fold(plain3).startsWith(h));
-      if (head) out.push({ img: img[1].trim(), title: plain3.slice(head.length).trim() });
+      const plain4 = c.replace(/\*\*/g, "").replace(/\s*\^p\d+\s*$/, "").trim();
+      if (!plain4) continue;
+      const head = heads.find((h) => fold(plain4).startsWith(h));
+      if (head) out.push({ img: img[1].trim(), title: plain4.slice(head.length).trim() });
       break;
     }
   });
@@ -10178,12 +10779,12 @@ function labelTexts(labels) {
   const out = [];
   const list = (labels || []).map(([s, x, y, w, h]) => ({ s: String(s), x, y, w, h }));
   for (const l of list) {
-    const parts = l.s.split(/\s*[•·+®°*|]\s*/).filter((p) => /\p{L}{2}/u.test(p));
+    const parts2 = l.s.split(/\s*[•·+®°*|]\s*/).filter((p) => /\p{L}{2}/u.test(p));
     let from = 0;
-    for (const p of parts) {
+    for (const p of parts2) {
       const i = l.s.indexOf(p, from);
       from = i + p.length;
-      out.push({ s: loose(p), x: parts.length > 1 ? l.x - l.w / 2 + l.w * (i + p.length / 2) / l.s.length : l.x, y: l.y });
+      out.push({ s: loose(p), x: parts2.length > 1 ? l.x - l.w / 2 + l.w * (i + p.length / 2) / l.s.length : l.x, y: l.y });
     }
     const below = list.find((o) => o !== l && o.y > l.y && o.y - l.y < 2.4 * Math.max(l.h, o.h) && Math.abs(o.x - l.x) < (l.w + o.w) / 4);
     if (below) out.push({ s: loose(`${l.s} ${below.s}`), x: (l.x + below.x) / 2, y: (l.y + below.y) / 2, two: true });
@@ -10607,7 +11208,7 @@ var SCRABB_BODY = {
   situazione: "## Principi da considerare\n\n\n## Le mie riflessioni\n\n",
   esperienza: "## L\u2019esperienza\n\n\n## Cosa insegna\n\n\n## Come raccontarla\n\n"
 };
-var SCRABB_LANES = ["Eventi", "Patriarchi", "Re (regno unito)", "Re di Giuda", "Re d\u2019Israele", "Profeti", "Ges\xF9 e la congregazione", "Personaggi", "Altro"];
+var SCRABB_LANES = ["Potenze mondiali", "Sovrani delle potenze", "Eventi", "Patriarchi", "Re (regno unito)", "Re di Giuda", "Re d\u2019Israele", "Profeti", "Ges\xF9 e la congregazione", "Personaggi", "Altro"];
 var SCRABB_ERAS = [
   ["Creazione", -4026],
   ["Diluvio", -2370],
@@ -10695,8 +11296,8 @@ function scrabbSafeName(s) {
 }
 function scrabbBody(text) {
   const body = text.replace(/^---\n[\s\S]*?\n---\n?/, "");
-  const parts = body.split(/^(?=#{1,6} )/m);
-  return parts.filter((p) => p.replace(/^#{1,6} .*$/m, "").trim()).join("").trim();
+  const parts2 = body.split(/^(?=#{1,6} )/m);
+  return parts2.filter((p) => p.replace(/^#{1,6} .*$/m, "").trim()).join("").trim();
 }
 var ScrabbIndex = class {
   constructor(plugin) {
@@ -10758,6 +11359,7 @@ var ScrabbIndex = class {
         corsia: fm.corsia ? String(fm.corsia) : null,
         categoria: fm.categoria ? String(fm.categoria) : null,
         ordine: scrabbNum(fm.ordine),
+        esito: fm.esito ? String(fm.esito) : null,
         domanda: fm.domanda ? String(fm.domanda) : null,
         versetti: scrabbList(fm.versetti).map(String),
         fonti: scrabbSources(fm.fonti),
@@ -11141,7 +11743,7 @@ var NoteIndex = class {
 };
 
 // src/plugin.js
-var import_obsidian31 = require("obsidian");
+var import_obsidian36 = require("obsidian");
 
 // src/quotes.js
 var import_obsidian4 = require("obsidian");
@@ -11159,8 +11761,8 @@ function markedParts(text, marks, v) {
   }
   return out;
 }
-function appendParts(el, parts, room) {
-  for (const { s, c } of parts) {
+function appendParts(el, parts2, room) {
+  for (const { s, c } of parts2) {
     if (room <= 0) break;
     const text = s.length > room ? `${s.slice(0, room).trimEnd()}\u2026` : s;
     if (c) el.createSpan({ cls: "lmp-hl", text, attr: { "data-hl": c } });
@@ -11344,10 +11946,15 @@ function dayTextIn(md, day, month) {
   const i = lines.findIndex((l) => /^##\s/.test(l) && l.toLowerCase().includes(month) && num.test(l.slice(3)));
   return i < 0 ? null : dayBlock(lines, i);
 }
+function memorialCodes(line) {
+  const codes = [...line.matchAll(/bible=(\d{8})(?:-(\d{8}))?/g)].map((m) => [m[1], m[2] || m[1]]);
+  const words3 = line.replace(/\[[^\]]*\]\([^)]*\)/g, "").normalize("NFD").replace(/\p{M}/gu, "");
+  return codes.length && words3.length < 220 && /nisa/i.test(words3) ? codes : null;
+}
 function dayBlock(lines, i) {
-  let end = lines.findIndex((l, j) => j > i && /^#{1,2}\s/.test(l));
-  if (end < 0) end = lines.length;
-  const block = lines.slice(i + 1, end).map((l) => l.trim()).filter((l) => l && !/^\[\^[^\]]+\]:/.test(l));
+  let end2 = lines.findIndex((l, j) => j > i && /^#{1,2}\s/.test(l));
+  if (end2 < 0) end2 = lines.length;
+  const block = lines.slice(i + 1, end2).map((l) => l.trim()).filter((l) => l && !/^\[\^[^\]]+\]:/.test(l));
   if (!block.length) return null;
   const clean = (l) => cleanSnippet(l.replace(/\s*\^p\d+$/, "").replace(/\[\^[^\]]+\]/g, ""));
   const codes = /bible=(\d{8})(?:-(\d{8}))?/.exec(block[0]);
@@ -11361,8 +11968,8 @@ function dayBlock(lines, i) {
 }
 var hasOwnDocs = (docs) => docs.some((d) => !d.extract);
 var issueOf = (d) => {
-  const parts = d.rel.split("/");
-  return parts.length >= 4 && /^\d{6,8}$/.test(parts[parts.length - 2]) ? parts[parts.length - 2] : "";
+  const parts2 = d.rel.split("/");
+  return parts2.length >= 4 && /^\d{6,8}$/.test(parts2[parts2.length - 2]) ? parts2[parts2.length - 2] : "";
 };
 var LibraryData = class {
   /**
@@ -11384,15 +11991,34 @@ var LibraryData = class {
       const r2 = dayTextIn(await mdOf(d), date.getDate(), month);
       if (r2) return { ...r2, d };
     }
+    const days2 = await this.textDays(pub, +year);
+    const nth = Math.round((Date.UTC(+year, date.getMonth(), date.getDate()) - Date.UTC(+year, 0, 1)) / 864e5);
+    const r = days2 && dayBlock(days2[nth][1], days2[nth][2]);
+    return r ? { ...r, d: days2[nth][0] } : null;
+  }
+  /** Days of the year's booklet, one heading each, all in order: [[document, its lines, line of the heading]]. null = not all there. */
+  async textDays(pub, year) {
     const days2 = [];
     for (const d of [...pub.docs].sort((a, b) => a.id - b.id)) {
-      const lines = (await mdOf(d)).split("\n");
+      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+      const lines = (f ? await readFile(this.app, f) : "").split("\n");
       lines.forEach((l, i) => /^##\s.*\p{Nd}/u.test(l) && days2.push([d, lines, i]));
     }
-    const nth = Math.round((Date.UTC(+year, date.getMonth(), date.getDate()) - Date.UTC(+year, 0, 1)) / 864e5);
-    const total = Math.round((Date.UTC(+year + 1, 0, 1) - Date.UTC(+year, 0, 1)) / 864e5);
-    const r = days2.length === total && dayBlock(days2[nth][1], days2[nth][2]);
-    return r ? { ...r, d: days2[nth][0] } : null;
+    return days2.length === Math.round((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 864e5) ? days2 : null;
+  }
+  /** Memorial Bible reading in the year's booklet: [{ date: "2026-03-29", codes: [["43012012", "43012019"]] }]. undefined = no booklet. */
+  async memorialReading(year) {
+    await this.ensureLoaded();
+    const pub = this.bySym.get(`es${String(year).slice(2)}`) || [...this.bySym.values()].find((p) => /^es\d*$/i.test(p.symbol) && String(p.title).includes(String(year)));
+    if (!pub) return void 0;
+    const out = [];
+    (await this.textDays(pub, year) || []).forEach(([, lines, i], n) => {
+      for (let j = i + 1; j < lines.length && !/^#{1,2}\s/.test(lines[j]); j++) {
+        const codes = memorialCodes(lines[j]);
+        if (codes) out.push({ date: isoDate(new Date(year, 0, 1 + n)), codes });
+      }
+    });
+    return out;
   }
   /** Watchtower study article by week: Monday → library document. */
   async studyArticles() {
@@ -11609,7 +12235,7 @@ var LibraryData = class {
         continue;
       }
       for (const d of Object.values(idx.docs)) if (d?.rel) files.add(d.rel);
-      for (const b of Object.values(idx.books || {})) for (const r of [b.rel, b.versesFile]) if (r) files.add(r);
+      for (const b of Object.values(idx.books || {})) for (const r of [b.rel, b.versesFile, b.readingsFile]) if (r) files.add(r);
       for (const v of Object.values(idx.verses || {})) if (v?.chapter) files.add(v.chapter);
       const extra = idx.files || [];
       for (const r of Array.isArray(extra) ? extra : Object.values(extra).flat()) if (typeof r === "string") files.add(r);
@@ -11862,6 +12488,11 @@ function epubLink(epub, doc, link) {
   }
   return out.length ? { t: link.textContent, ex: out } : null;
 }
+function printPages(body) {
+  const files = /* @__PURE__ */ new Set();
+  const rest = body.replace(/^[ \t]*!\[\[(?:[^\]|]*\/)?(\d+_[A-Z]+_(?:seg_\d+|sub)\.svg)(?:\|[^\]]*)?\]\][ \t]*(?:\n|$)/gm, (_, f) => (files.add(f), ""));
+  return { body: rest, files: [...files], hasText: rest.split("\n").some((l) => l.trim() && !/^#{1,6}\s/.test(l) && !/^\*\*[^*]+\*\*\s*(<span.*)?$/.test(l.trim())) };
+}
 
 // src/bible-data.js
 var exactKey = (s) => String(s).toLowerCase().normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
@@ -12019,7 +12650,9 @@ var BibleData = class {
       abbr: (!this.italian && b.abbr ? b.abbr.replace(/\.$/, "") : BOOK_ABBR[+num - 1]) || b.title,
       chapterName: b.chapterName || "",
       dir: b.rel ? b.rel.split("/").slice(0, -1).join("/") : `${this.folder}/${b.slug || b.file}`,
-      versesFile: b.versesFile || null
+      versesFile: b.versesFile || null,
+      readingsFile: b.readingsFile || null
+      // pronunciation of the characters (Japanese)
     })).sort((a, b) => a.num - b.num);
     this.byNum = new Map(this.books.map((b) => [b.num, b]));
     this.bySlug = new Map(this.books.map((b) => [b.slug, b]));
@@ -12086,6 +12719,13 @@ var BibleData = class {
     }
     this.outlines.set(book.num, items);
     return items;
+  }
+  /** Pronunciation of a chapter: [characters, reading, …] in the order of the text. */
+  async chapterReadings(book, ch) {
+    this.readings ?? (this.readings = /* @__PURE__ */ new Map());
+    const path = `${this.prefix}${book.readingsFile}`;
+    if (!this.readings.has(path)) this.readings.clear(), this.readings.set(path, await this.plugin.readJson(path));
+    return this.readings.get(path)?.[ch] || [];
   }
   async getChapter(bookNum, ch) {
     const key = `${bookNum}:${ch}`;
@@ -12306,13 +12946,13 @@ var BibleData = class {
    * starts with that letter, has the others in that order and has that verse. null if there is more than one.
    */
   guessReference(name, chapter, verse) {
-    const [, n, letters] = /^(\d?)(.*)$/u.exec(nameKey(name));
-    if (letters.length < 2 || letters.length > 3) return null;
+    const [, n, letters2] = /^(\d?)(.*)$/u.exec(nameKey(name));
+    if (letters2.length < 2 || letters2.length > 3) return null;
     const hits = this.books.filter((b) => {
       const [, bn, title] = /^(\d?)(.*)$/u.exec(nameKey(b.title));
-      if (bn !== n || title[0] !== letters[0] || !this.validCodes.has(verseCode(b.num, chapter, verse))) return false;
+      if (bn !== n || title[0] !== letters2[0] || !this.validCodes.has(verseCode(b.num, chapter, verse))) return false;
       let at = -1;
-      return [...letters].every((c) => (at = title.indexOf(c, at + 1)) >= 0);
+      return [...letters2].every((c) => (at = title.indexOf(c, at + 1)) >= 0);
     });
     return hits.length === 1 ? { book: hits[0].num, chapter, verse } : null;
   }
@@ -12343,11 +12983,11 @@ var BibleData = class {
   }
   versesOf(ref) {
     if (!ref.verse) return [];
-    let end = ref.verse;
-    if (ref.verseEnd) end = ref.verseEnd;
-    else if (ref.endChapter) end = this.chapterMax.get(ref.book * 1e3 + ref.chapter) || ref.verse;
+    let end2 = ref.verse;
+    if (ref.verseEnd) end2 = ref.verseEnd;
+    else if (ref.endChapter) end2 = this.chapterMax.get(ref.book * 1e3 + ref.chapter) || ref.verse;
     const out = [];
-    for (let v = ref.verse; v <= end && out.length < 60; v++) out.push(v);
+    for (let v = ref.verse; v <= end2 && out.length < 60; v++) out.push(v);
     return out;
   }
   buildPlainRegex() {
@@ -12411,8 +13051,8 @@ var BibleData = class {
           const own = this.exact.get(exactKey(orig.slice(m.index, m.index + m[1].length)));
           const book = own || info.book;
           if (info.short) {
-            const letters = orig.slice(m.index, m.index + m[1].length).replace(/^\d\s*/, "");
-            if (!letters || letters[0] !== letters[0].toUpperCase()) continue;
+            const letters2 = orig.slice(m.index, m.index + m[1].length).replace(/^\d\s*/, "");
+            if (!letters2 || letters2[0] !== letters2[0].toUpperCase()) continue;
           }
           const chapter = +m[2];
           const versesText = (m[3] + m[4]).replace(/\s+/g, " ").replace(/\s?([-–,])\s?/g, (s, p) => p === "," ? ", " : "-").trim();
@@ -12468,7 +13108,7 @@ var TERMS = { it: "it/condizioni-uso", es: "es/condiciones-de-uso", fr: "fr/cond
 var termsUrl = () => `https://www.jw.org/${TERMS[lang()] || "en/terms-of-use"}/`;
 var CHUNK = 1e6;
 var mb = (n) => `${(n / 1e6).toLocaleString(lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
-var partial = (info) => !info.full && import_obsidian6.Platform.isMobile && info.size > 4e7;
+var partial = (info) => !!info.parts || !info.full && import_obsidian6.Platform.isMobile && info.size > 4e7;
 var nameOf = (i) => String(i.label || i.title || i.pub || "").replace(/<[^>]*>/g, "");
 async function fetchWithProgress(url, size, onBytes) {
   if (!size) return (await (0, import_obsidian6.requestUrl)({ url })).arrayBuffer;
@@ -12500,10 +13140,10 @@ var rangeSource = (url, size, onBytes = () => {
   return {
     size,
     read: async (from, to) => {
-      const end = Math.min(to, size);
-      const out = new Uint8Array(end - from);
-      for (let s = from; s < end; s += CHUNK) {
-        const e = Math.min(end, s + CHUNK);
+      const end2 = Math.min(to, size);
+      const out = new Uint8Array(end2 - from);
+      for (let s = from; s < end2; s += CHUNK) {
+        const e = Math.min(end2, s + CHUNK);
         out.set(await piece(s, e), s - from);
         onBytes(done += e - s);
       }
@@ -12728,7 +13368,12 @@ function buildJwlPlan(SQL, dbBytes, ctx) {
       if (!(r.title || "").trim() && !(r.content || "").trim()) continue;
       pubNotes.push({ ...r, par: r.par || r.markPar || null, mark: r.mark || "", tags: tagsByNote.get(r.id) || [] });
     }
-    return { marks, docMarks, bookmarks, bibleNotes, pubNotes };
+    const answers = /* @__PURE__ */ new Map();
+    if (rows("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'InputField'").length) {
+      for (const r of rows("SELECT l.DocumentId AS d, f.TextTag AS t, f.Value AS v FROM InputField f JOIN Location l ON l.LocationId = f.LocationId WHERE l.DocumentId IS NOT NULL")) answers.set(`${r.d}|${r.t}`, r.v || "");
+    }
+    const markIds = new Set(rows("SELECT UserMarkGuid AS g FROM UserMark").map((r) => r.g));
+    return { marks, docMarks, bookmarks, bibleNotes, pubNotes, answers, markIds };
   } finally {
     db.close();
   }
@@ -12754,6 +13399,14 @@ var decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === "
 var slugify = (s) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[’'/]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 var jwLink = (a, b) => `jwlibrary:///finder?bible=${a}${b && b !== a ? `-${b}` : ""}`;
 var noRuby = (html) => html.replace(/<r[pt]\b[^>]*>[\s\S]*?<\/r[pt]>/g, "");
+function readingsOf(html) {
+  const out = [];
+  const text = (s) => decode(s.replace(/<[^>]*>/g, ""));
+  for (const [, x] of html.matchAll(/<ruby\b[^>]*>([\s\S]*?)<\/ruby>/g)) {
+    for (const [, base, rt] of x.replace(/<rp\b[^>]*>[\s\S]*?<\/rp>/g, "").matchAll(/([\s\S]*?)<rt\b[^>]*>([\s\S]*?)<\/rt>/g)) if (text(base) && text(rt)) out.push(text(base), text(rt));
+  }
+  return out;
+}
 var q = (s) => JSON.stringify(String(s));
 function inlineMd(html, st) {
   html = noRuby(html);
@@ -12788,9 +13441,9 @@ function inlineMd(html, st) {
       const nums = (link.text.split(":").pop().match(/\d+/g) || []).map(Number);
       if (code) {
         const last = pairs.length > 1 ? verseCode(+code.slice(0, 2), +pairs[pairs.length - 1][1], +pairs[pairs.length - 1][2]) : "";
-        const end = last > code ? last : nums.length > 1 && nums[nums.length - 1] > +code.slice(5) ? code.slice(0, 5) + String(nums[nums.length - 1]).padStart(3, "0") : "";
+        const end2 = last > code ? last : nums.length > 1 && nums[nums.length - 1] > +code.slice(5) ? code.slice(0, 5) + String(nums[nums.length - 1]).padStart(3, "0") : "";
         const [, pre, txt, post] = /^(\s*)([\s\S]*?)(\s*)$/.exec(link.text);
-        out += `${pre}[${txt}](${jwLink(code, end)})${post}`;
+        out += `${pre}[${txt}](${jwLink(code, end2)})${post}`;
       } else out += link.text;
       link = null;
     }
@@ -12859,6 +13512,8 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = "", lang
       return "";
     });
     body = body.replace(/<div class="groupFootnote">[\s\S]*$/, "");
+    const readings = readingsOf(body);
+    if (readings.length) (b.readings ?? (b.readings = {}))[c.ch] = readings;
     const paras = [];
     for (const m of body.matchAll(/<(h[1-6]|p)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
       let t2 = inlineMd(m[3], st).replace(/^[ \t]+|[ \t]+$/g, "");
@@ -12903,7 +13558,9 @@ ${b.chapters.map((ch) => `[[${b.slug}_${ch}|${ch}]]`).join(" ")}
 `);
     const versesFile = `${b.dir}/${b.slug}.versi.json`;
     out.set(versesFile, JSON.stringify({ version: 1, symbol, book: b.num, slug: b.slug, verses: b.verses }));
-    index.books[b.num] = { file: b.slug, rel, title: b.title, slug: b.slug, abbr: b.abbr, chapters: b.chapters, versesFile, ...b.chapterName ? { chapterName: b.chapterName } : {} };
+    const readingsFile = b.readings && `${b.dir}/${b.slug}.readings.json`;
+    if (readingsFile) out.set(readingsFile, JSON.stringify(b.readings));
+    index.books[b.num] = { file: b.slug, rel, title: b.title, slug: b.slug, abbr: b.abbr, chapters: b.chapters, versesFile, ...b.chapterName ? { chapterName: b.chapterName } : {}, ...readingsFile ? { readingsFile } : {} };
   }
   out.set(`index/${symbol}.json`, JSON.stringify(index));
   return out;
@@ -12970,7 +13627,7 @@ function renderBibleDownload(plugin, el, opts = {}) {
   const fill = (value) => {
     sel.empty();
     for (const [k, n] of pubLangs({ ...plugin.settings, bibleLang: value })) sel.createEl("option", { value: k, text: n });
-    sel.createEl("option", { value: "", text: t("Other languages\u2026") });
+    sel.createEl("option", { value: "", text: t("Other languages and favorites\u2026") });
     sel.value = value;
   };
   let chosen = plugin.settings.bibleLang || "I";
@@ -13017,14 +13674,40 @@ function renderBibleDownload(plugin, el, opts = {}) {
 var LanguageModal = class extends import_obsidian7.FuzzySuggestModal {
   constructor(plugin, onChoose) {
     super(plugin.app);
+    this.plugin = plugin;
     this.onChoose = onChoose;
     this.setPlaceholder(t("Search among {n} languages\u2026", { n: LANGUAGES.length }));
   }
   getItems() {
-    return LANGUAGES.map(([code, , , english]) => ({ code, name: langName(code), here: langNameHere(code), english })).sort((a, b) => compare(a.here, b.here));
+    return LANGUAGES.map(([code, , , english]) => ({ code, name: langName(code), here: langNameHere(code), english })).sort((a, b) => this.isFav(b.code) - this.isFav(a.code) || compare(a.here, b.here));
   }
   getItemText({ name, here, english }) {
     return [.../* @__PURE__ */ new Set([here, name, english])].join(" \xB7 ");
+  }
+  isFav(code) {
+    return (this.plugin.settings.favLangs || []).includes(code);
+  }
+  renderSuggestion(match, el) {
+    super.renderSuggestion(match, el);
+    const { code, here } = match.item;
+    el.addClass("lmp-lang-row");
+    const star = el.createEl("button", { cls: "clickable-icon lmp-lang-star", attr: { type: "button" } });
+    (0, import_obsidian7.setIcon)(star, "star");
+    const show = () => {
+      star.toggleClass("is-on", this.isFav(code));
+      star.setAttribute("aria-pressed", String(this.isFav(code)));
+      star.setAttribute("aria-label", this.isFav(code) ? t("Remove {language} from favorites", { language: here }) : t("Add {language} to favorites", { language: here }));
+    };
+    show();
+    star.addEventListener("click", (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      const s = this.plugin.settings;
+      const favs = s.favLangs || [];
+      s.favLangs = this.isFav(code) ? favs.filter((c) => c !== code) : [...favs, code];
+      show();
+      this.plugin.saveAll(false);
+    });
   }
   onChooseItem(l) {
     this.onChoose(l.code);
@@ -13146,12 +13829,12 @@ function refRange(bible, text) {
   };
   const start = verseCode(r.book, r.chapter, r.verse || 1);
   const x = /(\d+)(?::(\d+))?\s*$/.exec(m[4]);
-  let end = "";
-  if (x && r.verse && x[2]) end = verseCode(r.book, +x[1], +x[2]);
-  else if (x && r.verse) end = verseCode(r.book, r.chapter, +x[1]);
-  else if (x && !m[3]) end = verseCode(r.book, +x[1], last(+x[1]));
-  else if (!r.verse) end = verseCode(r.book, r.chapter, last(r.chapter));
-  return [start, end > start ? end : ""];
+  let end2 = "";
+  if (x && r.verse && x[2]) end2 = verseCode(r.book, +x[1], +x[2]);
+  else if (x && r.verse) end2 = verseCode(r.book, r.chapter, +x[1]);
+  else if (x && !m[3]) end2 = verseCode(r.book, +x[1], last(+x[1]));
+  else if (!r.verse) end2 = verseCode(r.book, r.chapter, last(r.chapter));
+  return [start, end2 > start ? end2 : ""];
 }
 function linkMd(link, st) {
   let [, pre, txt, post] = /^(\s*)([\s\S]*?)(\s*)$/.exec(link.text);
@@ -13293,10 +13976,10 @@ async function convertPubEpub(src, opts = {}) {
   }
   const toc = Object.entries(texts).find(([n]) => /(^|\/)toc\.xhtml$/.test(n));
   const tocTitle = new Map(toc ? [...toc[1].matchAll(/<a\b[^>]*href="(\d+)\.xhtml"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => [m[1], decode(m[2].replace(/<[^>]*>/g, "")).trim()]) : []);
-  const docs = [...partsOf].map(([id, parts]) => {
-    const html = parts[0].html;
+  const docs = [...partsOf].map(([id, parts2]) => {
+    const html = parts2[0].html;
     const own = decode((/<title>([^<]*)<\/title>/.exec(html) || [])[1] || id).trim();
-    return { id, parts, title: (parts.length > 1 && tocTitle.get(id) || own).replace(/\p{Cf}/gu, ""), cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || "" };
+    return { id, parts: parts2, title: (parts2.length > 1 && tocTitle.get(id) || own).replace(/\p{Cf}/gu, ""), cls: (/<body\b[^>]*class="([^"]*)"/.exec(html) || [])[1] || "" };
   });
   if (!docs.length) throw new Error(t("The EPUB has no documents to import."));
   const fromName = /^([a-z0-9-]+)_[a-z]+(?:_(\d{6,8}))?\.epub$/i.exec(opts.fileName || "") || [];
@@ -13407,16 +14090,16 @@ async function importEpub(plugin, src, meta = {}, progress = () => {
   res.category = lib && lib.bySym.get(res.symbol)?.category || CATEGORY[res.symbol] || asked || "libri";
   return { ...res, ...await saveEpub(plugin, res, src, progress) };
 }
-async function importInfos(plugin, infos, progress) {
+async function importInfos(plugin, infos, progress, auto = false) {
   const out = [];
   await jwDownload(plugin.app, infos, async (info, buf, say) => {
     const p = (t2) => (say(t2), progress(t2));
     const src = buf || rangeSource(info.url, info.size);
     out.push(await importEpub(plugin, src, { symbol: info.pub, issue: /^\d{6,8}$/.test(info.issue || "") ? info.issue : "", title: info.title, category: info.category }, p));
-  });
+  }, { auto });
   return out;
 }
-var importInfo = async (plugin, info, progress) => (await importInfos(plugin, [info], progress))[0];
+var importInfo = async (plugin, info, progress, auto) => (await importInfos(plugin, [info], progress, auto))[0];
 var siteLang = (plugin) => plugin.settings.bibleLang || "I";
 async function findNewIssues(plugin, progress = () => {
 }) {
@@ -13452,6 +14135,63 @@ async function newIssues(plugin, progress = () => {
     return out;
   }
   return (await importInfos(plugin, list.map((x) => ({ ...x.info, label: x.title })), progress)).filter((r) => !r.skipped);
+}
+async function downloadList(plugin, list, say = () => {
+}, stopped = () => false) {
+  const out = { done: 0, failed: [], cancelled: false };
+  for (const [i, x] of list.entries()) {
+    if (stopped()) break;
+    const head = t("{n} of {total}: {title}", { n: i + 1, total: list.length, title: x.title });
+    say(head);
+    try {
+      await plugin.library.ensureLoaded();
+      const p = plugin.library.pubs.find((q2) => q2.symbol.toLowerCase() === x.symbol.toLowerCase());
+      const docs = x.issue ? p?.issues?.find((k) => String(k.key).startsWith(x.issue))?.docs : p?.docs;
+      if (docs && hasOwnDocs(docs)) continue;
+      if (await plugin.downloadPub(x.symbol, x.issue || "", (m) => say(`${head}
+${m}`), "", out.done > 0)) out.done++;
+      else out.failed.push({ title: x.title, why: t("not available") });
+    } catch (e) {
+      if (e && e.cancelled) {
+        out.cancelled = true;
+        break;
+      }
+      console.warn("[lampada] download", x.symbol, x.issue, e);
+      out.failed.push({ title: x.title, why: e && e.message || String(e) });
+    }
+  }
+  return out;
+}
+var queue = Promise.resolve();
+function runDownloadList(plugin, title, list, onDone = () => {
+}) {
+  let stop = false;
+  const n = new import_obsidian8.Notice("", 0);
+  const el = n.noticeEl;
+  el.empty();
+  const text = el.createDiv({ cls: "lmp-dl-list", text: t("{title}: waiting\u2026", { title }) });
+  const btn = el.createEl("button", { text: t("Stop") });
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    stop = true;
+    btn.disabled = true;
+    btn.setText(t("Stopping after this one\u2026"));
+  });
+  queue = queue.then(async () => {
+    const r = await downloadList(plugin, list, (m) => text.setText(`${title}
+${m}`), () => stop);
+    n.hide();
+    if (r.done || !r.cancelled) {
+      const bad = r.failed.length ? `
+${t("Not downloaded")}: ${r.failed.map((f) => `${f.title} (${f.why})`).join(", ")}` : "";
+      new import_obsidian8.Notice(`${title}: ${r.done === 1 ? t("1 downloaded") : t("{n} downloaded", { n: r.done })}${bad}`, bad ? 15e3 : 6e3);
+    }
+    await onDone(r);
+  }).catch((e) => {
+    n.hide();
+    new import_obsidian8.Notice(errText(e));
+  });
+  return queue;
 }
 async function openImported(plugin, r) {
   await plugin.refresh();
@@ -13616,9 +14356,827 @@ var EpubImportModal = class extends import_obsidian8.Modal {
   }
 };
 
-// src/bible-modals.js
+// src/find-bar.js
 var import_obsidian9 = require("obsidian");
-var GotoModal = class extends import_obsidian9.SuggestModal {
+var SKIP = ".lmp-num, .lmp-fn, .lmp-ref-mark, .lmp-note-mark, button, textarea, svg";
+var BLOCK = ".lmp-verse, [data-pid], p, li, h1, h2, h3, h4, h5, h6, td, figcaption, blockquote";
+function letters(text) {
+  let n = "";
+  const at = [];
+  let k = 0;
+  for (const c of text) {
+    const x = c === "\xA0" ? " " : c === "\u2019" ? "'" : norm(c);
+    for (let i = 0; i < x.length; i++) at.push(k);
+    n += x;
+    k += c.length;
+  }
+  return { n, at };
+}
+function findRanges(root, q2) {
+  const want = letters(q2.trim().replace(/\s+/g, " ")).n;
+  if (!want) return [];
+  const doc = root.ownerDocument;
+  const walk = doc.createTreeWalker(root, 4, { acceptNode: (x) => x.parentElement.closest(SKIP) ? 2 : 1 });
+  const parts2 = [];
+  let all2 = "";
+  let last = null;
+  for (let x = walk.nextNode(); x; x = walk.nextNode()) {
+    const block = x.parentElement.closest(BLOCK);
+    if (block !== last && all2) all2 += "\n";
+    last = block;
+    const l = letters(x.data);
+    parts2.push({ x, from: all2.length, at: l.at });
+    all2 += l.n;
+  }
+  const out = [];
+  const place = (i) => {
+    let lo = 0;
+    let hi = parts2.length - 1;
+    while (lo < hi) {
+      const m = lo + hi + 1 >> 1;
+      if (parts2[m].from <= i) lo = m;
+      else hi = m - 1;
+    }
+    return [parts2[lo].x, parts2[lo].at[i - parts2[lo].from]];
+  };
+  for (let i = all2.indexOf(want); i !== -1; i = all2.indexOf(want, i + want.length)) {
+    const r = doc.createRange();
+    r.setStart(...place(i));
+    const [x, end2] = place(i + want.length - 1);
+    r.setEnd(x, end2 + (x.data.codePointAt(end2) > 65535 ? 2 : 1));
+    if (r.getClientRects().length) out.push(r);
+  }
+  return out;
+}
+var FindBar = class {
+  constructor(view2) {
+    this.view = view2;
+    this.ranges = [];
+    this.at = 0;
+    const el = this.el = view2.bodyEl.createDiv({ cls: "lmp-find", attr: { role: "search" } });
+    this.input = el.createEl("input", { type: "search", attr: { placeholder: t("Find in this page"), "aria-label": t("Find in this page") } });
+    this.count = el.createSpan({ cls: "lmp-find-count", attr: { role: "status" } });
+    const btn = (icon, label, fn) => {
+      const b = el.createEl("button", { cls: "clickable-icon", attr: { "aria-label": label } });
+      (0, import_obsidian9.setIcon)(b, icon);
+      b.addEventListener("click", fn);
+    };
+    btn("chevron-up", t("Previous result"), () => this.step(-1));
+    btn("chevron-down", t("Next result"), () => this.step(1));
+    btn("x", t("Close"), () => this.close());
+    const later = (0, import_obsidian9.debounce)(() => this.run(), 150, true);
+    this.input.addEventListener("input", later);
+    this.input.addEventListener("keydown", (e) => {
+      if (e.isComposing) return;
+      if (e.key === "Enter") this.step(e.shiftKey ? -1 : 1);
+      else if (e.key === "Escape") this.close();
+      else return void e.stopPropagation();
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    this.observer = new MutationObserver((0, import_obsidian9.debounce)(() => this.run(false), 300, true));
+    this.observer.observe(view2.mainEl, { childList: true, subtree: true });
+    view2.register(() => this.close());
+  }
+  open(text) {
+    if (text) this.input.value = text;
+    this.input.focus();
+    this.input.select();
+    this.run();
+  }
+  paint() {
+    const w = this.el.ownerDocument.defaultView;
+    if (!w || !w.CSS || !w.CSS.highlights || !w.Highlight) return;
+    w.CSS.highlights.delete("lmp-find");
+    w.CSS.highlights.delete("lmp-find-now");
+    if (!this.ranges.length) return;
+    w.CSS.highlights.set("lmp-find", new w.Highlight(...this.ranges));
+    w.CSS.highlights.set("lmp-find-now", Object.assign(new w.Highlight(this.ranges[this.at]), { priority: 1 }));
+  }
+  run(move = true) {
+    if (!this.el.isConnected) return;
+    const root = this.view.pager.o.content();
+    this.ranges = root ? findRanges(root, this.input.value) : [];
+    this.at = 0;
+    if (move && root) {
+      const here = this.view.pager.anchorEl();
+      const i = here ? this.ranges.findIndex((r) => here.contains(r.startContainer) || here.compareDocumentPosition(r.startContainer) & 4) : 0;
+      this.at = Math.max(0, i);
+    }
+    this.show(move);
+  }
+  step(d) {
+    if (!this.ranges.length) return;
+    this.at = (this.at + d + this.ranges.length) % this.ranges.length;
+    this.show(true);
+  }
+  show(move) {
+    const n = this.ranges.length;
+    this.count.setText(this.input.value.trim() ? n ? `${this.at + 1}/${n}` : t("No results") : "");
+    this.paint();
+    if (move && n) this.view.pager.revealRange(this.ranges[this.at]);
+  }
+  close() {
+    if (!this.el.isConnected && !this.ranges.length) return;
+    this.observer.disconnect();
+    this.ranges = [];
+    this.paint();
+    this.el.remove();
+    if (this.view.findBar === this) this.view.findBar = null;
+  }
+};
+function findInPage(view2, text) {
+  if (!view2 || !view2.pager || !view2.pager.o.content()) return false;
+  if (!view2.findBar) view2.findBar = new FindBar(view2);
+  view2.findBar.open(text);
+  return true;
+}
+
+// src/bible-modals.js
+var import_obsidian10 = require("obsidian");
+
+// src/search.js
+var STOP = new Set(
+  `abbia abbiamo abbiano adesso agli alcuni alcune all alla alle allo allora altra altre altri altro anche ancora avere aveva avevano avete avuto
+  che chi cio come con contro cosa cosi cui dal dall dalla dalle dagli dallo degli dei del dell della delle dello dentro deve devono dopo dove
+  ecc era erano essa esse essere essi esso fra gli hanno in invece lei loro lui mai molto nei nel nell nella nelle nello negli noi non nostra
+  nostre nostri nostro occorre ogni oppure per perche pero piu poi possono puo qual quale quali quando quanto quella quelle quelli quello questa
+  queste questi questo sara sarebbe sei sia siamo siano sono sta stato stessa stesso suo sua sue suoi sul sull sulla sulle sullo sugli tale
+  tali tra tua tuo tue tuoi tutta tutte tutti tutto una uno vengono viene voi vostra vostro gia ciascuno qualcosa qualche nessuno quindi mentre
+  pure tanto tanti tanta tante cioe pag par vedi nota`.split(/\s+/)
+);
+var SUFFIXES = [
+  "amente",
+  "imente",
+  "mente",
+  "azioni",
+  "azione",
+  "izioni",
+  "izione",
+  "zioni",
+  "zione",
+  "menti",
+  "mento",
+  "avano",
+  "evano",
+  "ivano",
+  "iamo",
+  "ando",
+  "endo",
+  "are",
+  "ere",
+  "ire",
+  "ato",
+  "ata",
+  "ati",
+  "ate",
+  "ito",
+  "ita",
+  "iti",
+  "ite",
+  "uto",
+  "uta",
+  "uti",
+  "ute",
+  "ava",
+  "eva",
+  "iva",
+  "oso",
+  "osa",
+  "osi",
+  "ose"
+];
+var STOP_EN = new Set(
+  `the and for are but not you all any can had her was one our out has him his how its may new now old see two who did get let say she too
+  use about above after again against also been before being below between both could does doing down during each from further have having
+  here hers herself himself into itself just more most myself nor off once only other ours ourselves over own same should some such than that
+  their theirs them themselves then there these they this those through under until very were what when where which while whom why will with
+  would yet your yours yourself yourselves upon shall etc page par note`.split(/\s+/)
+);
+var SUFFIXES_EN = ["ations", "ation", "iness", "ness", "ments", "ment", "ingly", "ings", "ing", "edly", "ies", "ied", "ers", "er", "ed", "es", "y", "s"];
+function stemEn(w) {
+  for (const s of SUFFIXES_EN) if (w.length - s.length >= 3 && w.endsWith(s) && !(s === "y" && /[aeiou]y$/.test(w))) {
+    w = w.slice(0, -s.length);
+    break;
+  }
+  if (w.length >= 4 && w.endsWith("e")) w = w.slice(0, -1);
+  if (/([bdgmnpt])\1$/.test(w)) w = w.slice(0, -1);
+  return w;
+}
+var STOP_ES = new Set(
+  `las los una uno unos unas del que con por para como mas pero sus les nos sin sobre este esta estos estas ese esa esos esas eso esto aquel aquella aquellos
+  aquellas aquello muy tambien entre cuando donde quien quienes cual cuales porque pues aunque hasta desde todo toda todos todas otro otra otros otras
+  ser son fue fueron era eran sea sean sido siendo esta estan estaba estaban estar hay han has haya hayan habia habian haber hemos tiene tienen tenia
+  tener puede pueden poder debe deben hace hacen hacer asi aun solo cada tan tanto nada algo alguien algun alguna algunos algunas nadie ningun ninguna
+  mismo misma mismos mismas nuestro nuestra nuestros nuestras usted ustedes ellos ellas ella nosotros mis tus suyo suya entonces luego mientras durante
+  segun ante bajo hacia tras etc pag pags parr parrs vea vease nota`.split(/\s+/)
+);
+var SUFFIXES_ES = [
+  "amientos",
+  "amiento",
+  "imientos",
+  "imiento",
+  "aciones",
+  "acion",
+  "iciones",
+  "icion",
+  "amente",
+  "mente",
+  "idades",
+  "idad",
+  "aron",
+  "ieron",
+  "iendo",
+  "ando",
+  "aban",
+  "aba",
+  "amos",
+  "emos",
+  "imos",
+  "ados",
+  "adas",
+  "ado",
+  "ada",
+  "idos",
+  "idas",
+  "ido",
+  "ida",
+  "osos",
+  "osas",
+  "oso",
+  "osa",
+  "ar",
+  "er",
+  "ir",
+  "an"
+];
+var SHORT_ES = /* @__PURE__ */ new Set(["fe"]);
+function stemEs(w) {
+  for (const s of SUFFIXES_ES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
+  if (w.length >= 5) w = w.replace(/s$/, "");
+  if (w.length >= 4) w = w.replace(/[aeo]$/, "");
+  return w.replace(/z$/, "c");
+}
+var words = (s) => new Set(s.split(/\s+/));
+var LIGHT = {
+  fr: {
+    stop: words(`les des une que qui est pas pour dans par sur avec plus son ses sont nous vous ils elle elles leur leurs mais comme tout tous toute toutes cette ces
+      cet aux etait etaient etre avoir ete fait faire peut peuvent aussi bien quand meme notre nos votre vos mon mes ton tes lui eux sans sous entre donc car dont ou
+      ont avait avaient ainsi alors apres avant chaque quel quelle quels quelles quoi celui celle ceux celles cela ceci tres encore voir note page par paragraphe`),
+    ends: [
+      "issements",
+      "issement",
+      "ements",
+      "ement",
+      "ations",
+      "ation",
+      "itions",
+      "ition",
+      "issent",
+      "issait",
+      "aient",
+      "erent",
+      "irent",
+      "antes",
+      "ante",
+      "ants",
+      "ant",
+      "ions",
+      "ion",
+      "ait",
+      "ais",
+      "ent",
+      "ons",
+      "ees",
+      "ee",
+      "es",
+      "er",
+      "ir",
+      "ez",
+      "e",
+      "s"
+    ]
+  },
+  pt: {
+    stop: words(`que para com por uma uns umas dos das nos nas nao mais como mas seu sua seus suas ele ela eles elas isso isto esse essa esses essas este esta estes estas
+      aquele aquela foi foram era eram ser sao tem tinha ter esta estao estava muito tambem quando onde quem qual quais porque pois ate desde todo toda todos todas outro
+      outra outros outras nosso nossa nossos nossas voce voces meu minha meus minhas entao sobre entre sem sob cada pode podem deve devem fazer faz fez veja nota pagina`),
+    ends: [
+      "amentos",
+      "amento",
+      "imentos",
+      "imento",
+      "mente",
+      "acoes",
+      "acao",
+      "icoes",
+      "icao",
+      "idades",
+      "idade",
+      "aram",
+      "eram",
+      "iram",
+      "ando",
+      "endo",
+      "indo",
+      "avam",
+      "ava",
+      "amos",
+      "emos",
+      "imos",
+      "ados",
+      "adas",
+      "ado",
+      "ada",
+      "idos",
+      "idas",
+      "ido",
+      "ida",
+      "oes",
+      "ao",
+      "ar",
+      "er",
+      "ir",
+      "ou",
+      "am",
+      "em",
+      "os",
+      "as",
+      "es",
+      "o",
+      "a",
+      "e",
+      "s"
+    ]
+  },
+  de: {
+    stop: words(`der die das den dem des ein eine einer eines einem einen und oder aber nicht ist sind war waren sein hat haben hatte hatten wird werden wurde wurden kann
+      konnen konnte konnten mit von vom zum zur fur auf aus bei nach uber unter vor auch noch nur schon sehr wie was wer wenn weil dass als ich wir ihr sie uns unser
+      unsere unseren euch ihm ihn ihnen ihre ihren ihrem sich diese dieser dieses diesen diesem jeder jede jedes durch gegen ohne bis man mehr dann denn doch hier dort
+      also siehe seite absatz`),
+    ends: ["ungen", "ung", "heiten", "heit", "keiten", "keit", "lichen", "liche", "lich", "igen", "ige", "ten", "tes", "ter", "tem", "te", "ern", "em", "en", "er", "es", "et", "e", "n", "s", "t"]
+  }
+};
+var NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]+/gu;
+function* anyTerms(text, lang2) {
+  const { stop, ends } = LIGHT[lang2.split("-")[0]] || {};
+  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u00b7\u02b9\p{Cf}]/gu, "").normalize("NFC");
+  for (const [w] of s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
+    const joined = w.match(NO_SPACES);
+    if (joined) for (const x of joined) {
+      const c = [...x];
+      if (c.length === 1) yield x;
+      for (let i = 0; i + 1 < c.length; i++) yield c[i] + c[i + 1];
+    }
+    for (const x of joined ? w.replace(NO_SPACES, " ").split(" ") : [w]) {
+      const n = [...x].length;
+      if (n < (/^[a-z0-9]/.test(x) ? 3 : 2) || stop && stop.has(x)) continue;
+      if (/^\p{N}/u.test(x)) yield x;
+      else if (ends) {
+        const e = ends.find((y) => n - y.length >= 4 && x.endsWith(y));
+        yield e ? x.slice(0, -e.length) : x;
+      } else yield [...x].slice(0, n > 6 ? n - 2 : n > 4 ? n - 1 : n).join("");
+    }
+  }
+}
+function stem(w, lang2 = "it") {
+  if (/^\d/.test(w)) return w;
+  if (lang2 === "en") return stemEn(w);
+  if (lang2 === "es") return stemEs(w);
+  for (const s of SUFFIXES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
+  if (w.length >= 4 && /[aeiou]$/.test(w)) {
+    w = w.slice(0, -1);
+    if (/[aeiou]$/.test(w) && w.length >= 4) w = w.slice(0, -1);
+    if (/[cg]h$/.test(w)) w = w.slice(0, -1);
+  }
+  return w;
+}
+function mdText(md) {
+  return String(md || "").replace(/!\[\[[^\]]*\]\]/g, " ").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\s*\^p\d+[ \t]*$/gm, "").replace(/\\([\\`*_\[\]().!-])/g, "$1").replace(/\*\*|__/g, "");
+}
+var plainWords = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u00b7\u02b9]/g, "");
+function terms(text, lang2 = "it") {
+  if (!/^(it|en|es)$/.test(lang2)) return [...anyTerms(text, lang2)];
+  const stop = lang2 === "en" ? STOP_EN : lang2 === "es" ? STOP_ES : STOP;
+  const out = [];
+  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u00b7\u02b9]/g, "");
+  for (const m of s.matchAll(/[a-z0-9]+/g)) {
+    const w = m[0];
+    if (w.length < 3 && !(lang2 === "es" && SHORT_ES.has(w)) || stop.has(w)) continue;
+    out.push(stem(w, lang2));
+  }
+  return out;
+}
+function paragraphsOf(body) {
+  const out = [];
+  for (const chunk of String(body).split(/\n[ \t]*\n/)) {
+    const m = /\^p(\d+)[ \t]*$/.exec(chunk.trimEnd());
+    if (m) out.push({ pid: +m[1], md: chunk.trim() });
+  }
+  return out;
+}
+function notePars(body) {
+  const lines = String(body).split("\n");
+  let i = 0;
+  if (lines[0].trim() === "---") {
+    const end2 = lines.findIndex((l, j) => j > 0 && l.trim() === "---");
+    if (end2 > 0) i = end2 + 1;
+  }
+  const out = [];
+  let start = -1;
+  for (; i <= lines.length; i++) {
+    const blank = i === lines.length || !lines[i].trim();
+    if (!blank && start < 0) start = i;
+    else if (blank && start >= 0) {
+      out.push({ pid: start, md: lines.slice(start, i).join("\n") });
+      start = -1;
+    }
+  }
+  return out;
+}
+var shardKey = (t2) => /^[a-z0-9]{1,2}/.test(t2) ? t2.slice(0, 2).replace(/[^a-z0-9]/, "_") : `u${t2.codePointAt(0) % 64}`;
+var MIN_TERMS = 3;
+var IndexBuilder = class {
+  /** `lang`: language of the texts (stop words and stems); stays in the metadata and the search uses the same. */
+  constructor(lang2 = "it") {
+    this.lang = lang2;
+    this.docs = [];
+    this.pars = [];
+    this.post = /* @__PURE__ */ new Map();
+    this.totalLen = 0;
+    this.vocab = /* @__PURE__ */ new Map();
+  }
+  /** `plain`: your own note, split into paragraphs with notePars (publications have ^pN). */
+  addDoc(key, body, { plain: plain4 = false } = {}) {
+    const d = this.docs.length;
+    let added = 0;
+    for (const p of plain4 ? notePars(body) : paragraphsOf(body)) {
+      const text = mdText(p.md);
+      const ts = terms(text, this.lang);
+      if (ts.length < MIN_TERMS) continue;
+      const n = this.pars.length / 3;
+      this.pars.push(d, p.pid, Math.min(ts.length, 65535));
+      this.totalLen += ts.length;
+      const tf = /* @__PURE__ */ new Map();
+      for (const t2 of ts) tf.set(t2, (tf.get(t2) || 0) + 1);
+      for (const [t2, c] of tf) {
+        let l = this.post.get(t2);
+        if (!l) this.post.set(t2, l = { a: new Uint32Array(4), n: 0 });
+        else if (l.n === l.a.length) {
+          const a = new Uint32Array(l.n * 2);
+          a.set(l.a);
+          l.a = a;
+        }
+        l.a[l.n++] = n * 16 + Math.min(c, 15);
+      }
+      for (const [w] of plainWords(text).matchAll(/[a-z]{4,}/g)) this.vocab.set(w, (this.vocab.get(w) || 0) + 1);
+      added++;
+    }
+    if (added) this.docs.push(key);
+    return added;
+  }
+  /** → { meta, pars (ArrayBuffer), shards: Map(key → ArrayBuffer) } */
+  finish(extra = {}) {
+    const count = this.pars.length / 3;
+    const groups = /* @__PURE__ */ new Map();
+    for (const t2 of this.post.keys()) {
+      const k = shardKey(t2);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(t2);
+    }
+    const shards = /* @__PURE__ */ new Map();
+    for (const [k, list] of groups) {
+      shards.set(k, encodeShard(list.sort().map((t2) => [t2, this.post.get(t2).a.subarray(0, this.post.get(t2).n)])));
+      for (const t2 of list) this.post.delete(t2);
+    }
+    const meta = { v: 1, lang: this.lang, count, avgLen: count ? this.totalLen / count : 0, docs: this.docs, shards: [...shards.keys()].sort(), ...extra };
+    const vocab = Object.fromEntries([...this.vocab].filter(([, n]) => n > 2));
+    return { meta, pars: new Uint32Array(this.pars).buffer, shards, vocab };
+  }
+};
+function encodeShard(entries) {
+  const head = new TextEncoder().encode(JSON.stringify(entries.map(([t2, l]) => [t2, l.length])));
+  const pad2 = (4 - head.length % 4) % 4;
+  const total = entries.reduce((s, [, l]) => s + l.length, 0);
+  const buf = new ArrayBuffer(4 + head.length + pad2 + total * 4);
+  new DataView(buf).setUint32(0, head.length, true);
+  new Uint8Array(buf, 4, head.length).set(head);
+  const posts = new Uint32Array(buf, 4 + head.length + pad2, total);
+  let o = 0;
+  for (const [, l] of entries) {
+    posts.set(l, o);
+    o += l.length;
+  }
+  return buf;
+}
+function decodeShard(buf) {
+  const len = new DataView(buf).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
+  const start = 4 + len + (4 - len % 4) % 4;
+  const out = /* @__PURE__ */ new Map();
+  let o = 0;
+  for (const [t2, n] of head) {
+    out.set(t2, new Uint32Array(buf, start + o * 4, n));
+    o += n;
+  }
+  return out;
+}
+var IndexReader = class {
+  /** `loadVocab` → { whole word: how many times } or null (indexes made before: the stems are compared). */
+  constructor(meta, parsBuf, loadShard, loadVocab = async () => null) {
+    this.loadVocab = loadVocab;
+    this.meta = meta;
+    this.pars = new Uint32Array(parsBuf);
+    this.loadShard = loadShard;
+    this.cache = /* @__PURE__ */ new Map();
+  }
+  async shard(k) {
+    if (!this.cache.has(k)) {
+      if (this.cache.size > 40) this.cache.delete(this.cache.keys().next().value);
+      this.cache.set(k, this.meta.shards.includes(k) ? this.loadShard(k).then((b) => b ? decodeShard(b) : /* @__PURE__ */ new Map()) : Promise.resolve(/* @__PURE__ */ new Map()));
+    }
+    return this.cache.get(k);
+  }
+  /** Lists of one word (with * all those that start that way). */
+  async listsOf(t2, raw) {
+    const sh = await this.shard(shardKey(t2));
+    if (!raw.endsWith("*")) return sh.has(t2) ? [sh.get(t2)] : [];
+    const p = raw.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+    const base = p.length >= 3 ? p : t2;
+    return [...sh].filter(([w]) => w.startsWith(base) || w === t2).map(([, l]) => l);
+  }
+  /**
+   * A word that is nowhere (typing mistake) → the closest one as [stem, word], or null.
+   * ponytail: only among those with the same first two letters; then the rest of the alphabet with the same initial.
+   */
+  async near(t2, min, raw) {
+    if (!/^[a-z]{4}/.test(t2)) return null;
+    this.vocab || (this.vocab = this.loadVocab().then((v) => v && Object.entries(v)));
+    const vocab = await this.vocab;
+    if (vocab) {
+      const word = plainWords(raw).replace(/^.*['’]/, "").replace(/[^a-z]/g, "");
+      const w = nearest(word, vocab.filter(([x, n]) => x !== word && n >= min && x[0] === word[0]));
+      const s = w && terms(w, this.meta.lang || "it")[0];
+      return s && s !== t2 ? [s, w] : null;
+    }
+    const pick = (maps) => nearest(t2, maps.flatMap((m) => [...m].filter(([w, l]) => w !== t2 && l.length >= min).map(([w, l]) => [w, l.length])));
+    const first = pick([await this.shard(shardKey(t2))]);
+    if (first) return [first, first];
+    const any = pick(await Promise.all(this.meta.shards.filter((k) => k[0] === t2[0] && k.length === 2).map((k) => this.shard(k))));
+    return any && [any, any];
+  }
+  /** Search words → [{ t (word of the index), lists }]; `fixed` = [[typed, used instead]]. */
+  async words(query) {
+    const out = [];
+    const fixed = [];
+    for (const raw of String(query).split(/\s+/)) {
+      for (const t2 of terms(raw.replace(/\*$/, ""), this.meta.lang || "it")) {
+        if (out.some((x) => x.t === t2)) continue;
+        let lists = await this.listsOf(t2, raw);
+        let used = t2;
+        const count = lists.reduce((n, l) => n + l.length, 0);
+        if (count < 10 && !raw.endsWith("*")) {
+          const n = await this.near(t2, count ? 100 * count : 1, raw);
+          if (!n) {
+            out.push({ t: t2, lists });
+            continue;
+          }
+          lists = [...lists, ...await this.listsOf(n[0], "")];
+          used = n[0];
+          fixed.push([raw.replace(/[^\p{L}\p{M}\p{N}'’]/gu, ""), n[1]]);
+        }
+        out.push({ t: used, lists });
+      }
+    }
+    return { words: out, fixed };
+  }
+  /** Found paragraphs; the array also has `words` (words of the index searched) and `fixed` if there are any. */
+  async search(query, { limit = 8, perDoc = 2, docFilter } = {}) {
+    const N = this.meta.count;
+    const { words: words3, fixed } = await this.words(query);
+    if (!N || !words3.some((w) => w.lists.length)) return [];
+    const k1 = 1.2;
+    const b = 0.75;
+    const avg = this.meta.avgLen || 1;
+    const scores = /* @__PURE__ */ new Map();
+    const seen = /* @__PURE__ */ new Map();
+    words3.forEach(({ lists }, i) => {
+      const here = lists.length > 1 ? /* @__PURE__ */ new Set() : null;
+      for (const l of lists) {
+        const idf = Math.log(1 + (N - l.length + 0.5) / (l.length + 0.5));
+        for (let j = 0; j < l.length; j++) {
+          const p = Math.floor(l[j] / 16);
+          const tf = l[j] % 16;
+          const len = this.pars[p * 3 + 2];
+          scores.set(p, (scores.get(p) || 0) + idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len / avg)));
+          if (here) {
+            if (here.has(p)) continue;
+            here.add(p);
+          }
+          seen.set(p, (seen.get(p) || 0) + 1);
+        }
+      }
+    });
+    const ranked = [...scores].map(([p, s]) => [p, s * (0.4 + 0.6 * seen.get(p) / words3.length)]).sort((x, y) => y[1] - x[1]);
+    const out = [];
+    const perDocCount = /* @__PURE__ */ new Map();
+    for (const [p, score] of ranked) {
+      const doc = this.meta.docs[this.pars[p * 3]];
+      if (docFilter && !docFilter(doc)) continue;
+      const n = perDocCount.get(doc) || 0;
+      if (n >= perDoc) continue;
+      perDocCount.set(doc, n + 1);
+      out.push({ doc, pid: this.pars[p * 3 + 1], score });
+      if (out.length >= limit) break;
+    }
+    if (fixed.length) out.fixed = fixed;
+    out.words = words3.map((w) => w.t);
+    return out;
+  }
+};
+function distance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let before = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const same2 = a[i - 1] === b[j - 1];
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (same2 ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    if (Math.min(...row) > max) return max + 1;
+    before = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+function nearest(w, list) {
+  let best = null;
+  let bd = w.length >= 8 ? 2 : 1;
+  let bn = 0;
+  for (const [x, n] of list) {
+    const d = distance(w, x, bd);
+    if (d > bd || d === bd && n <= bn) continue;
+    best = x;
+    bd = d;
+    bn = n;
+  }
+  return best;
+}
+function closeness(text, words3, lang2 = "it") {
+  const want = new Set(words3);
+  const at = [];
+  terms(text, lang2).forEach((t2, i) => want.has(t2) && at.push([i, t2]));
+  const kinds2 = new Set(at.map((x) => x[1])).size;
+  if (kinds2 < 2) return 0;
+  const count = /* @__PURE__ */ new Map();
+  let best = Infinity;
+  for (let l = 0, r = 0; r < at.length; r++) {
+    count.set(at[r][1], (count.get(at[r][1]) || 0) + 1);
+    while (count.size === kinds2) {
+      best = Math.min(best, at[r][0] - at[l][0] + 1);
+      const c = count.get(at[l][1]) - 1;
+      if (c) count.set(at[l][1], c);
+      else count.delete(at[l][1]);
+      l++;
+    }
+  }
+  return kinds2 / best * kinds2 / want.size;
+}
+var wordStart = (w, whole) => new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${whole ? "(?![\\p{L}\\p{N}])" : ""}`, "gu");
+function findVerses(entries, q2, lang2 = "it") {
+  const quoted = /^".*"$/.test(q2);
+  let words3 = quoted ? [q2.slice(1, -1)] : q2.split(/\s+/).map((w) => w.replace(/\*$/, "")).filter(Boolean);
+  const pieces = (ws) => ws.map((w, i) => !quoted && /^[a-z]{1,3}$/.test(w) ? wordStart(w, i < ws.length - 1) : w);
+  const all2 = (ws) => {
+    const ps = pieces(ws);
+    return entries.filter((e) => ps.every((p) => typeof p === "string" ? e.n.includes(p) : e.n.search(p) >= 0));
+  };
+  let hits = all2(words3);
+  if (hits.length || quoted || !words3.length) return { hits, words: pieces(words3), fixed: [] };
+  if (!entries.vocab) {
+    entries.vocab = /* @__PURE__ */ new Map();
+    for (const e of entries) for (const [w] of e.n.matchAll(/[\p{L}\p{N}]+/gu)) entries.vocab.set(w, (entries.vocab.get(w) || 0) + 1);
+  }
+  const fixed = [];
+  words3 = words3.map((w) => {
+    if (w.length < 4 || /\d/.test(w) || entries.some((e) => e.n.includes(w))) return w;
+    const [root] = terms(w, lang2);
+    if (root && root.length >= 4 && [...entries.vocab.keys()].some((x2) => x2.startsWith(root))) return w;
+    const x = nearest(w, entries.vocab);
+    if (x) fixed.push([w, x]);
+    return x || w;
+  });
+  hits = fixed.length ? all2(words3) : [];
+  if (hits.length) return { hits, words: pieces(words3), fixed };
+  const roots = [...new Set(words3.flatMap((w) => terms(w, lang2)))];
+  if (!roots.length) return { hits, words: words3, fixed };
+  const need = roots.length > 2 ? roots.length - 1 : roots.length;
+  const res = roots.map((r) => wordStart(r));
+  hits = entries.map((e) => [e, res.filter((r) => e.n.search(r) >= 0).length]).filter((x) => x[1] >= need).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+  return { hits, words: res, fixed };
+}
+function citedCodes(body) {
+  const out = /* @__PURE__ */ new Set();
+  for (const [, a, b] of String(body).matchAll(/bible=(\d{7,8})(?:-(\d{7,8}))?/g))
+    for (let c = +a, end2 = Math.min(b ? +b : +a, +a + 9); c <= end2; c++) out.add(c);
+  return out;
+}
+
+// src/my-search.js
+var DOC_LINE = /^\*\*.*jwlibrary:\/\/\/finder\?docid=(\d+)(?:&par=(\d+))?.*$/m;
+function noteParts(body, name) {
+  const lines = String(body).split("\n");
+  const out = [];
+  let start = 0;
+  let tags = "";
+  let code = "";
+  if (lines[0].trim() === "---") {
+    const end2 = lines.findIndex((l, j) => j > 0 && l.trim() === "---");
+    if (end2 > 0) {
+      const head = lines.slice(1, end2);
+      code = /^codice:\s*["']?(\d{8})\b/m.exec(head.join("\n"))?.[1] || "";
+      const at = head.findIndex((l) => /^tags\s*:/i.test(l));
+      if (at >= 0) {
+        let to = at + 1;
+        while (to < head.length && /^\s*-\s/.test(head[to])) to++;
+        tags = head.slice(at, to).join(" ").replace(/^tags\s*:/i, "");
+      }
+      start = end2 + 1;
+    }
+  }
+  const add = (from2, to) => {
+    const h = /^#{1,6}\s+(.*)/.exec(lines[from2] || "");
+    const raw = lines.slice(h ? from2 + 1 : from2, to).join("\n");
+    const where = DOC_LINE.exec(raw);
+    const text = mdText(raw.replace(DOC_LINE, "").replace(/<!--[\s\S]*?-->/g, "").replace(/^>\s?(\[!\w+\]\S*)?/gm, "")).replace(/\s+/g, " ").trim();
+    const title = h ? mdText(h[1]).trim() : "";
+    if (text || title || !out.length) out.push({ line: from2, title, text, n: norm(`${name} ${title} ${where ? mdText(where[0]) : ""} ${text} ${tags}`), ...where ? { doc: where[1], par: where[2] ? +where[2] : null } : code ? { code } : {} });
+  };
+  let from = start;
+  for (let i = start + 1; i < lines.length; i++) if (/^#{1,6}\s/.test(lines[i])) add(from, i), from = i;
+  add(from, lines.length);
+  return out;
+}
+function matcher(query, lang2) {
+  const q2 = norm(query).trim();
+  const phrase = /^["“«](.+)["”»]$/.exec(q2)?.[1];
+  const roots = phrase ? [phrase] : q2.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean).flatMap((w) => terms(w, lang2));
+  const res = roots.map((r) => wordStart(r));
+  return { res, test: (n) => res.length > 0 && res.every((r) => n.search(r) >= 0) };
+}
+async function searchMine(plugin, query) {
+  const { res, test } = matcher(query, contentLang(plugin.settings));
+  if (!res.length) return [];
+  const { vault } = plugin.app;
+  const cache2 = plugin.mySearch || (plugin.mySearch = /* @__PURE__ */ new Map());
+  const folder = String(plugin.settings.notesFolder || "").replace(/^\/+|\/+$/g, "");
+  const files = folder ? vault.getMarkdownFiles().filter((f) => f.path.startsWith(`${folder}/`) && !f.path.includes(".sync-conflict-")) : [];
+  const out = [];
+  const lib = plugin.library;
+  await lib.ensureLoaded().catch(() => null);
+  const pubName = (d) => `${d.pub.title}${d.issue && d.issue !== "altro" ? ` \xB7 ${issueLabel(d.issue)}` : ""}`;
+  for (const f of files.sort((a, b) => b.stat.mtime - a.stat.mtime)) {
+    let c = cache2.get(f.path);
+    if (!c || c.mtime !== f.stat.mtime) cache2.set(f.path, c = { mtime: f.stat.mtime, parts: noteParts(await vault.cachedRead(f), f.basename) });
+    for (const p of c.parts) {
+      if (!test(p.n)) continue;
+      const d = p.doc && lib.byDocId && lib.byDocId.get(p.doc);
+      const open = d ? () => plugin.openDocNote(d, p.par) : p.code ? () => plugin.openVerseNote(parseCode(p.code)) : () => plugin.openNoteAt(f, p.line);
+      out.push({ title: p.title || (d ? d.title : f.basename), sub: d ? pubName(d) : p.title ? f.basename : "", text: around(p.text, res), words: res, open });
+    }
+  }
+  for (const a of Object.values(plugin.answers || {})) {
+    if (!a.v || !test(norm(a.v))) continue;
+    const d = lib.byDocId && lib.byDocId.get(String(a.doc));
+    if (!d) continue;
+    out.push({
+      title: d.title,
+      sub: `${t("My answer")} \xB7 ${pubName(d)}`,
+      text: around(a.v.replace(/\s+/g, " "), res),
+      words: res,
+      open: async () => {
+        const fields = await plugin.docAnswerFields(d).catch(() => null) || {};
+        const pid = Object.keys(fields).find((k) => [].concat(fields[k]).includes(a.tag));
+        plugin.openLibraryDoc(d, pid ? +pid : void 0);
+      }
+    });
+  }
+  return out;
+}
+function around(text, res) {
+  const n = norm(text);
+  if (n.length !== text.length) return text;
+  const at = Math.min(...res.map((r) => n.search(r)).filter((i) => i >= 0), Infinity);
+  if (!Number.isFinite(at) || at < 120) return text;
+  return `\u2026${text.slice(text.indexOf(" ", at - 80) + 1)}`;
+}
+
+// src/bible-modals.js
+var SEARCH_PAGE = { it: "cerca", fr: "rechercher", de: "suche", pt: "busca" };
+var onlineSearchUrl = (code, q2) => `https://www.jw.org/${SEARCH_PAGE[code] ? `${code}/${SEARCH_PAGE[code]}` : "en/search"}/?q=${encodeURIComponent(q2)}`;
+var GotoModal = class extends import_obsidian10.SuggestModal {
   constructor(plugin, onChoose) {
     super(plugin.app);
     this.plugin = plugin;
@@ -13633,7 +15191,7 @@ var GotoModal = class extends import_obsidian9.SuggestModal {
   }
   async onOpen() {
     super.onOpen();
-    await this.bible.ensureLoaded().catch((e) => new import_obsidian9.Notice(e.message));
+    await this.bible.ensureLoaded().catch((e) => new import_obsidian10.Notice(e.message));
     this.inputEl.dispatchEvent(new Event("input"));
   }
   getSuggestions(query) {
@@ -13663,7 +15221,7 @@ var GotoModal = class extends import_obsidian9.SuggestModal {
     this.onChoose(item.ref);
   }
 };
-var SearchModal = class extends import_obsidian9.Modal {
+var SearchModal = class extends import_obsidian10.Modal {
   constructor(plugin, onPick) {
     super(plugin.app);
     this.plugin = plugin;
@@ -13671,21 +15229,30 @@ var SearchModal = class extends import_obsidian9.Modal {
     this.onPick = onPick;
   }
   async onOpen() {
+    this.page = this.plugin.pageView();
     this.modalEl.addClass("lmp-search-modal");
     this.titleEl.setText(t("Search or ask"));
     const input = this.contentEl.createEl("input", { type: "search", cls: "lmp-search-input", attr: { placeholder: t("A verse (john 3:16), a title, a topic\u2026 or a question") } });
-    this.statusEl = this.contentEl.createDiv("lmp-search-status");
+    this.inputEl = input;
+    this.tabsEl = this.contentEl.createDiv({ cls: "lmp-search-tabs", attr: { role: "group", "aria-label": t("Where to search") } });
+    this.more = this.plugin.providers.map((p) => p.searchTab?.()).find(Boolean);
+    for (const [kind, name] of [["", t("All")], ["bible", t("Bible")], ["pubs", t("Publications")], ...this.more ? [["more", this.more.name]] : [], ["study", t("My study")]]) {
+      const b = this.tabsEl.createEl("button", { text: name, attr: { "data-tab": kind } });
+      b.addEventListener("click", () => this.showKind(kind));
+    }
+    this.statusEl = this.contentEl.createDiv({ cls: "lmp-search-status", attr: { role: "status" } });
     this.resultsEl = this.contentEl.createDiv("lmp-search-results");
+    this.showKind("");
     input.focus();
     if (this.plugin.lastSearch) {
       input.value = this.plugin.lastSearch;
       input.select();
     }
-    const run = (0, import_obsidian9.debounce)(() => this.search(input.value), 250, true);
+    const run = (0, import_obsidian10.debounce)(() => this.search(input.value), 250, true);
     input.addEventListener("input", run);
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
-        const first = this.resultsEl.querySelector(".lmp-search-item");
+        const first = [...this.resultsEl.querySelectorAll(".lmp-search-item")].filter((x) => x.offsetParent).sort((a, b) => (a.dataset.kind === "page") - (b.dataset.kind === "page"))[0];
         if (first) first.click();
       }
     });
@@ -13694,98 +15261,266 @@ var SearchModal = class extends import_obsidian9.Modal {
       if (!this.bible.searchIndex) this.statusEl.setText(t("Preparing the search index\u2026"));
       this.index = await this.bible.getSearchIndex((done, total) => this.statusEl.setText(t("Preparing the index\u2026 {p}%", { p: Math.round(done / total * 100) })));
       this.statusEl.setText("");
-      if (input.value) this.search(input.value);
+      this.cited = await this.plugin.librarySearch?.cited().catch(() => null) || null;
+      this.search(input.value);
     } catch (e) {
       this.statusEl.setText(e.message);
     }
   }
+  /** All the results, or only those of one kind (each group and item has data-kind). */
+  showKind(kind) {
+    this.resultsEl.dataset.show = kind;
+    for (const b of this.tabsEl.children) {
+      b.toggleClass("is-active", b.dataset.tab === kind);
+      b.setAttribute("aria-pressed", String(b.dataset.tab === kind));
+    }
+  }
+  group(el, kind, text) {
+    return el.createDiv({ cls: "lmp-search-group", text, attr: { "data-kind": kind } });
+  }
+  item(el, kind, cls = "") {
+    return el.createDiv({ cls: `lmp-search-item ${cls}`.trim(), attr: { "data-kind": kind } });
+  }
+  /** Small button in a group's title: changes the order and searches again. */
+  sortButton(head, key, labels) {
+    const ui = this.plugin.ui;
+    const on = !!ui[key];
+    const b = head.createEl("button", { cls: "lmp-search-sort", text: labels[+on], attr: { "aria-label": t("Order: {order}. Tap to change", { order: labels[+on] }) } });
+    b.addEventListener("click", () => {
+      ui[key] = !on;
+      this.plugin.saveSettings();
+      this.search(this.inputEl.value);
+    });
+  }
+  /** "Results for “…”": a word was corrected. */
+  fixedLine(el, kind, fixed) {
+    if (fixed && fixed.length) el.createDiv({ cls: "lmp-search-more", text: t("Results for: {words}", { words: fixed.map(([a, b]) => `${b} (${a})`).join(", ") }), attr: { "data-kind": kind } });
+  }
+  /** The last searches, when the field is empty. */
+  recent() {
+    const list = this.plugin.ui.searches || [];
+    if (!list.length) return;
+    this.group(this.resultsEl, "recent", t("Recent searches"));
+    for (const q2 of list) {
+      const item = this.item(this.resultsEl, "recent", "is-other");
+      item.createDiv({ cls: "lmp-search-ref", text: q2 });
+      item.addEventListener("click", () => {
+        this.inputEl.value = q2;
+        this.search(q2);
+      });
+    }
+  }
+  /** A result was opened: the search is worth remembering. */
+  remember() {
+    const q2 = String(this.plugin.lastSearch || "").trim();
+    if (q2.length < 2) return;
+    const ui = this.plugin.ui;
+    ui.searches = [q2, ...(ui.searches || []).filter((x) => x.toLowerCase() !== q2.toLowerCase())].slice(0, 10);
+    this.plugin.saveSettings();
+  }
   search(query) {
     this.plugin.lastSearch = query;
+    this.parToken = (this.parToken || 0) + 1;
     this.resultsEl.empty();
     if (!this.index) return;
     const q2 = norm(query).trim();
     if (q2.length < 2) {
       this.statusEl.setText("");
+      if (!q2) this.recent();
       return;
     }
     const ref = this.bible.parseReference(query);
     if (ref && !ref.invalid && ref.chapter) {
-      const item = this.resultsEl.createDiv("lmp-search-item lmp-search-goto");
+      const item = this.item(this.resultsEl, "bible", "lmp-search-goto");
       item.createDiv({ cls: "lmp-search-ref", text: t("Go to {ref}", { ref: this.bible.refLabel(ref) }) });
       item.addEventListener("click", () => this.pick(ref));
+    }
+    if (this.page) {
+      const item = this.item(this.resultsEl, "page", "is-other");
+      item.createDiv({ cls: "lmp-search-ref", text: t("Find \u201C{text}\u201D in this page", { text: query.trim() }) });
+      item.addEventListener("click", () => {
+        this.done();
+        findInPage(this.page, query.trim());
+      });
     }
     const question = /\?\s*$/.test(query) || /^(perch[eé]|come|cosa|che cosa|chi|quando|dove|quale|quali|quanto|in che modo|cosa dice|cosa insegna|why|how|what|who|when|where|which)\b/i.test(query.trim()) || q2.split(/\s+/).length >= 5;
     if (question) this.askItem(query);
     this.searchOthers(q2);
+    this.searchNotes(query);
     this.searchParagraphs(query);
+    this.searchMore(query);
+    this.onlineItem(query);
     if (!question) this.askItem(query);
-    const phrase = /^".*"$/.test(q2) ? [q2.slice(1, -1)] : null;
-    const words3 = phrase || q2.split(/\s+/).filter(Boolean);
-    const results = [];
-    let count = 0;
-    for (const e of this.index) {
-      if (words3.every((w) => e.n.includes(w))) {
-        count++;
-        if (results.length < 300) results.push(e);
-      }
-    }
-    this.statusEl.setText(count ? t("{n} verses", { n: count }) + (count > results.length ? ` ${t("({n} shown)", { n: results.length })}` : "") : t("No verses"));
-    if (results.length) this.resultsEl.createDiv({ cls: "lmp-search-group", text: t("Verses") });
-    for (const e of results) {
-      const item = this.resultsEl.createDiv("lmp-search-item");
+    this.searchVerses(q2);
+  }
+  searchVerses(q2) {
+    const SHOW = 300;
+    let { hits, words: words3, fixed } = findVerses(this.index, q2, contentLang(this.plugin.settings));
+    const code = (e) => e.book * 1e6 + e.chapter * 1e3 + e.verse;
+    const top = this.cited && this.plugin.ui.searchTopVerses;
+    if (top) hits = [...hits].sort((a, b) => (this.cited[code(b)] || 0) - (this.cited[code(a)] || 0));
+    const shown = hits.slice(0, SHOW);
+    this.statusEl.setText(hits.length ? t("{n} verses", { n: hits.length }) + (hits.length > SHOW ? ` ${t("({n} shown)", { n: SHOW })}` : "") : t("No verses"));
+    if (!hits.length) return;
+    const head = this.group(this.resultsEl, "bible", t("Verses"));
+    if (this.cited && hits.length > 1) this.sortButton(head, "searchTopVerses", [t("Bible order"), t("Most cited")]);
+    this.fixedLine(this.resultsEl, "bible", fixed);
+    for (const e of shown) {
+      const item = this.item(this.resultsEl, "bible");
       item.createDiv({ cls: "lmp-search-ref", text: this.bible.refLabel(e) });
       this.renderHighlighted(item.createDiv("lmp-search-text"), e, words3);
       item.addEventListener("click", () => this.pick({ book: e.book, chapter: e.chapter, verse: e.verse }));
     }
   }
+  /** What you wrote: text and tags of the notes, answers in the publications. */
+  searchNotes(query) {
+    const box = this.resultsEl.createDiv();
+    const token = this.parToken;
+    const MAX = 8;
+    searchMine(this.plugin, query).then((found) => {
+      if (token !== this.parToken || !found.length) return;
+      this.group(box, "study", t("In my notes"));
+      const draw = (list) => {
+        for (const x of list) {
+          const item = this.item(box, "study", "is-other");
+          item.createDiv({ cls: "lmp-search-ref", text: x.sub ? `${x.title} \xB7 ${x.sub}` : x.title });
+          const text = x.text.length > 260 ? `${x.text.slice(0, 260)}\u2026` : x.text;
+          this.renderHighlighted(item.createDiv("lmp-search-text"), { text, n: norm(text) }, x.words);
+          item.addEventListener("click", () => {
+            this.done();
+            x.open();
+          });
+        }
+      };
+      draw(found.slice(0, MAX));
+      if (found.length > MAX) this.moreButton(box, "study", t("Show all ({n})", { n: found.length }), () => draw(found.slice(MAX, 200)));
+    }).catch((e) => console.warn("[lampada] ricerca nelle note non riuscita", e));
+  }
+  /** Results of an extension (`searchTab` hook). */
+  searchMore(query) {
+    if (!this.more) return;
+    const box = this.resultsEl.createDiv();
+    const token = this.parToken;
+    const MAX = 5;
+    this.more.find(query).then((found) => {
+      if (token !== this.parToken || !found.length) return;
+      this.group(box, "more", this.more.title);
+      const draw = (list) => {
+        for (const x of list) {
+          const item = this.item(box, "more", "is-other");
+          item.createDiv({ cls: "lmp-search-ref", text: x.title });
+          if (x.text) item.createDiv({ cls: "lmp-search-text", text: x.text });
+          item.addEventListener("click", () => {
+            this.done();
+            x.open();
+          });
+        }
+      };
+      draw(found.slice(0, MAX));
+      if (found.length > MAX) this.moreButton(box, "more", t("Show all ({n})", { n: found.length }), () => draw(found.slice(MAX)));
+    }).catch((e) => console.warn("[lampada] results of the extension", e));
+  }
+  /** The search of jw.org: only with a tap, the words are sent there. With an extension the results open here, otherwise in the browser. */
+  onlineItem(query) {
+    const q2 = query.trim();
+    const here = this.plugin.has("onlineSearch");
+    const item = this.item(this.resultsEl, "online", "is-other");
+    item.createDiv({ cls: "lmp-search-ref", text: t("Search \u201C{text}\u201D on jw.org", { text: q2 }) });
+    const box = this.resultsEl.createDiv();
+    item.addEventListener("click", async () => {
+      if (!here) {
+        this.done();
+        window.open(onlineSearchUrl(contentLang(this.plugin.settings), q2));
+        return;
+      }
+      const token = this.parToken;
+      box.empty();
+      const wait = box.createDiv({ cls: "lmp-search-more", text: t("Searching\u2026"), attr: { "data-kind": "online", role: "status" } });
+      try {
+        const found = await this.plugin.ask("onlineSearch", q2) || [];
+        if (token !== this.parToken) return;
+        wait.remove();
+        item.remove();
+        if (!found.length) box.createDiv({ cls: "lmp-search-more", text: t("No results"), attr: { "data-kind": "online" } });
+        for (const g of found) {
+          this.group(box, "online", g.title ? `jw.org \xB7 ${g.title}` : "jw.org");
+          for (const x of g.items) {
+            const el = this.item(box, "online", "is-other");
+            el.createDiv({ cls: "lmp-search-ref", text: x.title });
+            if (x.text) el.createDiv({ cls: "lmp-search-text", text: x.text });
+            el.addEventListener("click", () => {
+              this.done();
+              x.open();
+            });
+          }
+        }
+      } catch (e) {
+        if (token === this.parToken) wait.setText(t("Error: {msg}", { msg: e.message || e }));
+      }
+    });
+  }
+  moreButton(el, kind, text, run) {
+    const b = el.createEl("button", { cls: "lmp-search-all", text, attr: { "data-kind": kind } });
+    b.addEventListener("click", () => {
+      b.remove();
+      run();
+    });
+  }
+  done() {
+    this.remember();
+    this.close();
+  }
   /** "Ask the library": the AI searches the publications and answers with the sources. */
   askItem(query) {
-    const item = this.resultsEl.createDiv("lmp-search-item lmp-search-ask");
+    const item = this.item(this.resultsEl, "ask", "lmp-search-ask");
     item.createDiv({ cls: "lmp-search-ref", text: t("Ask the library") });
     item.createDiv({ cls: "lmp-search-text", text: `\xAB${query.trim()}\xBB \xB7 ${t("the AI searches the publications and answers with sources")}` });
     item.addEventListener("click", () => {
-      this.close();
+      this.done();
       this.plugin.askLibrary(query.trim());
     });
   }
   /** Paragraphs of the publications that talk about the topic (Ask word index), under the titles. */
-  searchParagraphs(query) {
+  searchParagraphs(query, limit = 8, box = this.resultsEl.createDiv()) {
     const ls = this.plugin.librarySearch;
     if (!ls || query.trim().length < 3) return;
-    const box = this.resultsEl.createDiv();
-    const token = this.parToken = (this.parToken || 0) + 1;
-    ls.find(query, { limit: 8 }).then((found) => {
+    const token = this.parToken;
+    ls.find(query, { limit, newest: !!this.plugin.ui.searchNewest }).then((found) => {
       if (token !== this.parToken || !found || !found.length) return;
-      box.createDiv({ cls: "lmp-search-group", text: found.some((x) => !x.d) ? t("Paragraphs from publications and notes") : t("Paragraphs from publications") });
+      box.empty();
+      const head = this.group(box, "pubs", found.some((x) => !x.d) ? t("Paragraphs from publications and notes") : t("Paragraphs from publications"));
+      this.sortButton(head, "searchNewest", [t("Most relevant"), t("Most recent")]);
+      this.fixedLine(box, "pubs", found.fixed);
       for (const x of found) {
-        const item = box.createDiv("lmp-search-item is-other");
+        const item = this.item(box, "pubs", "is-other");
         item.createDiv({ cls: "lmp-search-ref", text: `${x.title} \xB7 ${x.pub}` });
         item.createDiv({ cls: "lmp-search-text", text: x.text.length > 260 ? `${x.text.slice(0, 260)}\u2026` : x.text });
         item.addEventListener("click", () => {
-          this.close();
+          this.done();
           if (x.d) this.plugin.openLibraryDoc(x.d, x.pid);
           else this.plugin.openNoteAt(x.file, x.pid);
         });
       }
-    }).catch(() => null);
+      if (found.more && limit < 100) this.moreButton(box, "pubs", t("More results"), () => this.searchParagraphs(query, limit < 30 ? 30 : 100, box));
+    }).catch((e) => console.warn("[lampada] ricerca nelle pubblicazioni non riuscita", e));
   }
   /** Before the verses: publications, SCRABB cards and notes that have the search in the title (few per group). */
   searchOthers(q2) {
     const MAX = 6;
-    const group = (title, items, render) => {
+    const group = (kind, title, items, render) => {
       if (!items.length) return;
-      this.resultsEl.createDiv({ cls: "lmp-search-group", text: title });
+      this.group(this.resultsEl, kind, title);
       for (const x of items.slice(0, MAX)) {
-        const item = this.resultsEl.createDiv("lmp-search-item is-other");
+        const item = this.item(this.resultsEl, kind, "is-other");
         const [label, sub, open] = render(x);
         item.createDiv({ cls: "lmp-search-ref", text: label });
         if (sub) item.createDiv({ cls: "lmp-search-text", text: sub });
         item.addEventListener("click", () => {
-          this.close();
+          this.done();
           open();
         });
       }
-      if (items.length > MAX) this.resultsEl.createDiv({ cls: "lmp-search-more", text: t("and {n} more", { n: items.length - MAX }) });
+      if (items.length > MAX) this.resultsEl.createDiv({ cls: "lmp-search-more", text: t("and {n} more", { n: items.length - MAX }), attr: { "data-kind": kind } });
     };
     const p = this.plugin;
     const lib = p.library;
@@ -13796,16 +15531,17 @@ var SearchModal = class extends import_obsidian9.Modal {
         for (const d of pub.docs) if (hits.length < 60 && norm(d.title).includes(q2)) hits.push({ d });
       }
       group(
+        "pubs",
         t("Publications"),
         hits,
         (h) => h.pub ? [h.pub.title, t("Publication"), () => p.openLibraryAt({ mode: "pub", sym: h.pub.symbol })] : [h.d.title, h.d.pub.title, () => p.openLibraryDoc(h.d)]
       );
     } else lib.ensureLoaded().catch(() => null);
     if (p.scrabb && p.scrabb.ready) {
-      group(t("SCRABB cards"), p.scrabb.all().filter((e) => norm(e.name).includes(q2)), (e) => [e.name, tLabel(SCRABB_TYPES[e.tipo].label), () => p.showInScrabb(e.path)]);
+      group("study", t("SCRABB cards"), p.scrabb.all().filter((e) => norm(e.name).includes(q2)), (e) => [e.name, tLabel(SCRABB_TYPES[e.tipo].label), () => p.showInScrabb(e.path)]);
     }
-    const notes = this.app.vault.getMarkdownFiles().filter((f) => norm(f.basename).includes(q2) && !this.bible.refFromFile(f) && !(lib.byFile && lib.byFile.get(f.basename)) && !(p.scrabb && p.scrabb.get && p.scrabb.get(f.path))).sort((a, b) => b.stat.mtime - a.stat.mtime);
-    group(t("Notes"), notes, (f) => [f.basename, f.parent && f.parent.path !== "/" ? f.parent.path : "", () => this.app.workspace.getLeaf("tab").openFile(f)]);
+    const notes = this.app.vault.getMarkdownFiles().filter((f) => norm(f.basename).includes(q2) && !this.bible.refFromFile(f) && !(lib.byFile && lib.byFile.get(f.basename)) && !(p.scrabb && p.scrabb.get && p.scrabb.get(f.path)) && !this.app.metadataCache.getFileCache(f)?.frontmatter?.pubblicazione).sort((a, b) => b.stat.mtime - a.stat.mtime);
+    group("study", t("Notes"), notes, (f) => [f.basename, f.parent && f.parent.path !== "/" ? f.parent.path : "", () => this.app.workspace.getLeaf("tab").openFile(f)]);
   }
   renderHighlighted(el, entry, words3) {
     const { text, n } = entry;
@@ -13821,6 +15557,10 @@ var SearchModal = class extends import_obsidian9.Modal {
     }
     const marks = [];
     for (const w of words3) {
+      if (w instanceof RegExp) {
+        for (const m of n.matchAll(w)) marks.push([at[m.index], at[m.index + m[0].length] ?? text.length]);
+        continue;
+      }
       let i = n.indexOf(w);
       while (i !== -1) {
         marks.push([at[i], at[i + w.length] ?? text.length]);
@@ -13838,14 +15578,14 @@ var SearchModal = class extends import_obsidian9.Modal {
     el.appendText(text.slice(pos));
   }
   pick(ref) {
-    this.close();
+    this.done();
     this.onPick(ref);
   }
   onClose() {
     this.contentEl.empty();
   }
 };
-var RefSuggest = class extends import_obsidian9.EditorSuggest {
+var RefSuggest = class extends import_obsidian10.EditorSuggest {
   constructor(plugin) {
     super(plugin.app);
     this.plugin = plugin;
@@ -13901,28 +15641,28 @@ var RefSuggest = class extends import_obsidian9.EditorSuggest {
   selectSuggestion(item) {
     const ctx = this.context;
     if (!ctx) return;
-    const { editor, start, end } = ctx;
+    const { editor, start, end: end2 } = ctx;
     if (item.type === "book") {
       const text = `${this.plugin.settings.suggestTrigger}${item.book.abbr} `;
-      editor.replaceRange(text, start, end);
+      editor.replaceRange(text, start, end2);
       editor.setCursor({ line: start.line, ch: start.ch + text.length });
       return;
     }
     if (item.type === "open") {
-      editor.replaceRange("", start, end);
+      editor.replaceRange("", start, end2);
       this.plugin.openReader(item.ref);
       this.close();
       return;
     }
     const link = this.bible.formatLink(item.ref);
     const out = item.type === "quote" ? this.plugin.fillTemplate({ link, label: this.bible.refLabel(item.ref), text: item.text }) : link;
-    editor.replaceRange(out, start, end);
+    editor.replaceRange(out, start, end2);
     const lines = out.split("\n");
     editor.setCursor({ line: start.line + lines.length - 1, ch: (lines.length === 1 ? start.ch : 0) + lines[lines.length - 1].length });
     this.plugin.openAfterCite(item.ref, editor);
   }
 };
-var NoteRefsModal = class extends import_obsidian9.Modal {
+var NoteRefsModal = class extends import_obsidian10.Modal {
   constructor(plugin, file, hits) {
     super(plugin.app);
     this.plugin = plugin;
@@ -13960,18 +15700,251 @@ var NoteRefsModal = class extends import_obsidian9.Modal {
   }
 };
 
+// src/share.js
+var import_obsidian11 = require("obsidian");
+
+// src/qr.js
+var BLOCKS = [[10, 1, 16], [16, 1, 28], [26, 1, 44], [18, 2, 32], [24, 2, 43], [16, 4, 27], [18, 4, 31], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44]];
+var ALIGN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+var EXP = new Uint8Array(512);
+var LOG = new Uint8Array(256);
+for (let i = 0, x = 1; i < 255; i++) {
+  EXP[i] = EXP[i + 255] = x;
+  LOG[x] = i;
+  x = x << 1 ^ (x & 128 ? 285 : 0);
+}
+var mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+function correction(data, n) {
+  let gen = [1];
+  for (let i = 0; i < n; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    gen.forEach((g, k) => {
+      next[k] ^= g;
+      next[k + 1] ^= mul(g, EXP[i]);
+    });
+    gen = next;
+  }
+  const rest = [...data, ...new Array(n).fill(0)];
+  for (let i = 0; i < data.length; i++) {
+    const f = rest[i];
+    if (f) gen.forEach((g, k) => rest[i + k] ^= mul(g, f));
+  }
+  return rest.slice(data.length);
+}
+var MASKS = [
+  (r, c) => (r + c) % 2 === 0,
+  (r) => r % 2 === 0,
+  (r, c) => c % 3 === 0,
+  (r, c) => (r + c) % 3 === 0,
+  (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+  (r, c) => r * c % 2 + r * c % 3 === 0,
+  (r, c) => (r * c % 2 + r * c % 3) % 2 === 0,
+  (r, c) => ((r + c) % 2 + r * c % 3) % 2 === 0
+];
+function penalty(m) {
+  const n = m.length;
+  let p = 0;
+  let dark = 0;
+  for (const get of [(i, k) => m[i][k], (i, k) => m[k][i]]) {
+    for (let i = 0; i < n; i++) {
+      let line = "";
+      for (let k = 0; k < n; k++) line += get(i, k) ? "1" : "0";
+      for (const run of line.match(/0{5,}|1{5,}/g) || []) p += run.length - 2;
+      for (let k = 0; k + 11 <= n; k++) if (/^(10111010000|00001011101)$/.test(line.slice(k, k + 11))) p += 40;
+    }
+  }
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      dark += m[r][c] ? 1 : 0;
+      if (r && c && !!m[r][c] === !!m[r - 1][c] && !!m[r][c] === !!m[r][c - 1] && !!m[r][c] === !!m[r - 1][c - 1]) p += 3;
+    }
+  }
+  return p + Math.floor(Math.abs(dark * 20 / (n * n) - 10)) * 10;
+}
+function qrMatrix(text) {
+  const bytes = new TextEncoder().encode(text);
+  const room = ([, a2, x2, b2 = 0, y2 = 0]) => a2 * x2 + b2 * y2;
+  const v = BLOCKS.findIndex((b2, i) => bytes.length + (i < 9 ? 2 : 3) <= room(b2)) + 1;
+  if (!v) throw new Error("QR: text too long");
+  const spec = BLOCKS[v - 1];
+  const total = room(spec);
+  let bits = "0100" + bytes.length.toString(2).padStart(v < 10 ? 8 : 16, "0");
+  for (const b2 of bytes) bits += b2.toString(2).padStart(8, "0");
+  bits += "0".repeat(Math.min(4, total * 8 - bits.length));
+  bits += "0".repeat((8 - bits.length % 8) % 8);
+  const data = bits.match(/.{8}/g).map((b2) => parseInt(b2, 2));
+  for (let i = 0; data.length < total; i++) data.push(i % 2 ? 17 : 236);
+  const [ec, a, x, b = 0, y = 0] = spec;
+  const blocks = [];
+  for (let i = 0, at = 0; i < a + b; i++) {
+    const len = i < a ? x : y;
+    blocks.push(data.slice(at, at + len));
+    at += len;
+  }
+  const fix = blocks.map((d) => correction(d, ec));
+  const words3 = [];
+  for (let i = 0; i < Math.max(x, y); i++) for (const d of blocks) if (i < d.length) words3.push(d[i]);
+  for (let i = 0; i < ec; i++) for (const d of fix) words3.push(d[i]);
+  const stream = words3.map((w) => w.toString(2).padStart(8, "0")).join("");
+  const n = 17 + 4 * v;
+  const m = Array.from({ length: n }, () => new Array(n).fill(false));
+  const set = Array.from({ length: n }, () => new Array(n).fill(false));
+  const put = (r, c, on) => {
+    if (r < 0 || c < 0 || r >= n || c >= n) return;
+    m[r][c] = on;
+    set[r][c] = true;
+  };
+  for (const [r0, c0] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+    for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) put(r0 + r, c0 + c, r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r % 6 === 0 || c % 6 === 0 || r > 1 && r < 5 && c > 1 && c < 5));
+  }
+  for (const r0 of ALIGN[v - 1]) {
+    for (const c0 of ALIGN[v - 1]) {
+      if (set[r0][c0]) continue;
+      for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) put(r0 + r, c0 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+    }
+  }
+  for (let i = 8; i < n - 8; i++) {
+    if (!set[6][i]) put(6, i, i % 2 === 0);
+    if (!set[i][6]) put(i, 6, i % 2 === 0);
+  }
+  const format = (mask) => {
+    const d = mask;
+    let e = d << 10;
+    for (let i = 14; i >= 10; i--) if (e >> i & 1) e ^= 1335 << i - 10;
+    const f = (d << 10 | e) ^ 21522;
+    for (let i = 0; i < 15; i++) {
+      const on = !!(f >> i & 1);
+      put(i < 6 ? i : i < 8 ? i + 1 : n - 15 + i, 8, on);
+      put(8, i < 8 ? n - 1 - i : i < 9 ? 7 : 14 - i, on);
+    }
+    put(n - 8, 8, true);
+  };
+  format(0);
+  if (v >= 7) {
+    let e = v << 12;
+    for (let i = 17; i >= 12; i--) if (e >> i & 1) e ^= 7973 << i - 12;
+    const f = v << 12 | e;
+    for (let i = 0; i < 18; i++) {
+      const on = !!(f >> i & 1);
+      put(Math.floor(i / 3), n - 11 + i % 3, on);
+      put(n - 11 + i % 3, Math.floor(i / 3), on);
+    }
+  }
+  const path = [];
+  for (let c = n - 1, up = true; c > 0; c -= 2, up = !up) {
+    if (c === 6) c--;
+    for (let i = 0; i < n; i++) for (const k of [c, c - 1]) if (!set[up ? n - 1 - i : i][k]) path.push([up ? n - 1 - i : i, k]);
+  }
+  let best = null;
+  MASKS.forEach((mask, k) => {
+    path.forEach(([r, c], i) => m[r][c] = stream[i] === "1" !== mask(r, c));
+    format(k);
+    const p = penalty(m);
+    if (!best || p < best.p) best = { p, m: m.map((row) => [...row]) };
+  });
+  return best.m;
+}
+function qrPath(text) {
+  const m = qrMatrix(text);
+  let d = "";
+  m.forEach((row, r) => row.forEach((on, c) => on && (d += `M${c + 4} ${r + 4}h1v1h-1z`)));
+  return { size: m.length + 8, d };
+}
+
+// src/share.js
+var FINDER = "https://www.jw.org/finder";
+var NS = "http://www.w3.org/2000/svg";
+function bibleUrl(settings, { book, chapter, verse, to }) {
+  const a = verseCode(book, chapter, verse || 1);
+  const b = verse ? to || verse : 999;
+  return `${FINDER}?srcid=share&wtlocale=${pubLang(settings)}&prefer=lang&bible=${a}${b !== (verse || 1) ? `-${verseCode(book, chapter, b)}` : ""}&pub=nwt`;
+}
+var docUrl = (settings, doc, par) => `${FINDER}?srcid=share&wtlocale=${pubLang(settings)}&prefer=lang&docid=${doc}${par ? `&par=${par}` : ""}`;
+var ShareModal = class extends import_obsidian11.Modal {
+  constructor(app, title, url) {
+    super(app);
+    this.title = title;
+    this.url = url;
+  }
+  onOpen() {
+    const { contentEl, url, title } = this;
+    this.modalEl.addClass("lmp-share");
+    this.titleEl.setText(title);
+    const { size, d } = qrPath(url);
+    const box = contentEl.createDiv("lmp-share-qr");
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", t("QR code of the link"));
+    svg.setAttribute("shape-rendering", "crispEdges");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+    box.append(svg);
+    contentEl.createDiv({ cls: "lmp-share-hint", text: t("Point a phone\u2019s camera at it to open the link.") });
+    contentEl.createDiv({ cls: "lmp-share-url", text: url });
+    const row = contentEl.createDiv("lmp-share-row");
+    row.createEl("button", { cls: "mod-cta", text: t("Copy link") }).addEventListener("click", async () => {
+      await navigator.clipboard.writeText(url);
+      new import_obsidian11.Notice(t("Link copied"));
+      this.close();
+    });
+    if (navigator.share) row.createEl("button", { text: t("Share\u2026") }).addEventListener("click", () => navigator.share({ title, url }).catch((e) => e.name !== "AbortError" && new import_obsidian11.Notice(e.message)));
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+
+// src/readings.js
+var SKIP2 = ".lmp-num, .lmp-fn, .lmp-ref-mark, .lmp-chapter-title, button";
+function placeReadings(text, list) {
+  const out = [];
+  let pos = 0;
+  for (let i = 0; i + 1 < list.length; i += 2) {
+    const at = text.indexOf(list[i], pos);
+    if (at < 0 || at - pos > 400) continue;
+    out.push([at, at + list[i].length, list[i + 1]]);
+    pos = at + list[i].length;
+  }
+  return out;
+}
+function drawReadings(root, list) {
+  const walk = document.createTreeWalker(root, 4, { acceptNode: (x) => x.parentElement.closest(SKIP2) ? 2 : 1 });
+  const nodes = [];
+  let text = "";
+  for (let x = walk.nextNode(); x; x = walk.nextNode()) {
+    nodes.push([x, text.length]);
+    text += x.data;
+  }
+  const spots = placeReadings(text, list);
+  for (let n = nodes.length - 1, i = spots.length - 1; n >= 0; n--) {
+    const [x, from] = nodes[n];
+    for (; i >= 0 && spots[i][0] >= from; i--) {
+      const [a, b, reading] = spots[i];
+      const word = x.splitText(a - from);
+      if (b - a < word.length) word.splitText(b - a);
+      const s = createSpan({ cls: "lmp-reading", attr: { "data-reading": reading } });
+      word.replaceWith(s);
+      s.append(word);
+    }
+  }
+  root.addClass("has-readings");
+}
+
 // src/bible-view.js
-var import_obsidian19 = require("obsidian");
+var import_obsidian23 = require("obsidian");
 
 // src/library-view.js
-var import_obsidian15 = require("obsidian");
+var import_obsidian18 = require("obsidian");
 
 // src/highlight-languages.js
-var import_obsidian12 = require("obsidian");
+var import_obsidian14 = require("obsidian");
 
 // src/ui.js
-var import_obsidian10 = require("obsidian");
-var nativeChrome = () => import_obsidian10.Platform.isPhone && document.body.hasClass("has-native-chrome");
+var import_obsidian12 = require("obsidian");
+var nativeChrome = () => import_obsidian12.Platform.isPhone && document.body.hasClass("has-native-chrome");
+var nativeShell = (v) => !!v.inShell && !v.inShell.ownBar && nativeChrome();
 function paneResizer(view2) {
   const { bodyEl, paneEl, plugin } = view2;
   const apply = (w2) => w2 ? bodyEl.style.setProperty("--lmp-pane-w", `${w2}px`) : bodyEl.style.removeProperty("--lmp-pane-w");
@@ -14010,7 +15983,7 @@ var hasSelection = () => {
   return !!(s && !s.isCollapsed && s.toString().trim());
 };
 function autoHideBars(view2, scroller) {
-  if (!import_obsidian10.Platform.isMobile) return;
+  if (!import_obsidian12.Platform.isMobile) return;
   let touching = false;
   view2.registerDomEvent(scroller, "touchstart", () => touching = true, { passive: true });
   for (const ev of ["touchend", "touchcancel"]) view2.registerDomEvent(scroller, ev, () => touching = false, { passive: true });
@@ -14035,7 +16008,7 @@ function setBarsHidden(view2, hidden) {
   document.body.toggleClass("lmp-immersive", hidden);
   const nav = view2.app.mobileNavbar;
   try {
-    if (nav && import_obsidian10.Platform.isPhone) hidden ? nav.hideNavigation() : nav.restoreNavigation();
+    if (nav && import_obsidian12.Platform.isPhone) hidden ? nav.hideNavigation() : nav.restoreNavigation();
   } catch (e) {
   }
   if (y0 == null) return;
@@ -14055,15 +16028,16 @@ var AREAS = [
   ["scrabb", "waypoints", "SCRABB", (p) => p.openScrabb()],
   ["chat", "messages-square", "Chiedi", (p) => p.openLibraryChat()]
 ];
+var keyOf = (k) => [k.split("+").slice(0, -1), k.split("+").pop()];
 function viewKeys(view2, keys) {
   view2.keyHandlers = keys;
   if (view2.inShell) return;
-  view2.scope = new import_obsidian10.Scope(view2.app.scope);
-  for (const [k, fn] of keys) view2.scope.register([], k, fn);
+  view2.scope = new import_obsidian12.Scope(view2.app.scope);
+  for (const [k, fn] of keys) view2.scope.register(...keyOf(k), fn);
 }
 function addAppToggle(parent, plugin, cls = "lmp-tb-btn clickable-icon") {
   const b = parent.createEl("button", { cls: `${cls} lmp-app-toggle`, attr: { "aria-label": t("App mode (hides Obsidian)") } });
-  (0, import_obsidian10.setIcon)(b, plugin.ui.appMode ? "minimize-2" : "maximize-2");
+  (0, import_obsidian12.setIcon)(b, plugin.ui.appMode ? "minimize-2" : "maximize-2");
   b.toggleClass("is-active", !!plugin.ui.appMode);
   b.addEventListener("click", () => plugin.toggleAppMode());
   return b;
@@ -14075,7 +16049,7 @@ function addViewSwitch(tb, plugin, current, goHome, shell) {
     const text = tLabel(name);
     const on = id === current;
     const b = sw.createEl("button", { cls: `lmp-switch-btn${on ? " is-active" : ""}`, attr: { "aria-pressed": String(on), "aria-label": text } });
-    (0, import_obsidian10.setIcon)(b.createSpan("lmp-switch-icon"), icon);
+    (0, import_obsidian12.setIcon)(b.createSpan("lmp-switch-icon"), icon);
     b.createSpan({ cls: "lmp-switch-label", text });
     b.addEventListener("click", on ? goHome : () => open(plugin));
   }
@@ -14083,7 +16057,7 @@ function addViewSwitch(tb, plugin, current, goHome, shell) {
 }
 function addGoToAction(view2, current, goHome) {
   view2.addAction("compass", t("Go to\u2026"), (evt) => {
-    const menu = new import_obsidian10.Menu();
+    const menu = new import_obsidian12.Menu();
     for (const [id, icon, name, open] of AREAS) {
       const text = tLabel(name);
       menu.addItem((it) => it.setTitle(id === current ? `${text} \xB7 ${t("start")}` : text).setIcon(icon).setChecked(id === current).onClick(id === current ? goHome : () => open(view2.plugin)));
@@ -14091,7 +16065,7 @@ function addGoToAction(view2, current, goHome) {
     menu.showAtMouseEvent(evt);
   });
 }
-var PlacesModal = class extends import_obsidian10.Modal {
+var PlacesModal = class extends import_obsidian12.Modal {
   constructor(plugin, here, kind = "") {
     super(plugin.app);
     this.plugin = plugin;
@@ -14103,7 +16077,7 @@ var PlacesModal = class extends import_obsidian10.Modal {
     if (this.here && this.kind !== "recent") {
       const has = this.plugin.findBookmark(this.here.place);
       const b = this.contentEl.createEl("button", { cls: has ? "lmp-place-here" : "lmp-place-here mod-cta", text: `${has ? t("Remove the bookmark") : t("Add bookmark")}: ${this.here.label}` });
-      (0, import_obsidian10.setIcon)(b.createSpan({ cls: "lmp-place-here-icon", prepend: true }), has ? "bookmark-minus" : "bookmark-plus");
+      (0, import_obsidian12.setIcon)(b.createSpan({ cls: "lmp-place-here-icon", prepend: true }), has ? "bookmark-minus" : "bookmark-plus");
       b.addEventListener("click", () => {
         this.plugin.toggleBookmark(this.here.place);
         this.close();
@@ -14118,7 +16092,7 @@ var PlacesModal = class extends import_obsidian10.Modal {
     this.contentEl.empty();
   }
 };
-async function renderCitedIn(plugin, el, md, sourcePath, comp) {
+async function renderCitedIn(plugin, el, md, sourcePath, comp, inGuide = /* @__PURE__ */ new Set()) {
   const app = plugin.app;
   const pubs = await plugin.bible.docPublications();
   const cats = plugin.bible.docCats || /* @__PURE__ */ new Map();
@@ -14159,6 +16133,11 @@ async function renderCitedIn(plugin, el, md, sourcePath, comp) {
       const lis = [...body.querySelectorAll(":scope > ul > li")];
       const many = new Set(items.map((x) => x.pub)).size > 1;
       if (many) lis.forEach((li, i) => items[i] && items[i].pub && li.prepend(createDiv({ cls: "lmp-cite-src", text: items[i].pub })));
+      lis.forEach((li, i) => {
+        if (!items[i] || !inGuide.has(items[i].file)) return;
+        const mark = li.createSpan({ cls: "lmp-in-guide", attr: { "aria-label": t("Also in the Research Guide") } });
+        (0, import_obsidian12.setIcon)(mark, "compass");
+      });
       if (lis.length > SHOW + 3) {
         lis.slice(SHOW).forEach((li) => li.hide());
         const b = body.createEl("button", { cls: "lmp-small-btn lmp-show-more", text: t("Show all ({n})", { n: lis.length }) });
@@ -14176,9 +16155,9 @@ async function renderCitedIn(plugin, el, md, sourcePath, comp) {
     });
   }
 }
-function renderNoteCites(plugin, sec, cites, openAt) {
+function renderNoteCites(plugin, sec, cites2, openAt) {
   const byPath2 = /* @__PURE__ */ new Map();
-  for (const e of cites) {
+  for (const e of cites2) {
     if (!byPath2.has(e.path)) byPath2.set(e.path, []);
     if (!byPath2.get(e.path).some((x) => x.line === e.line)) byPath2.get(e.path).push(e);
   }
@@ -14191,7 +16170,7 @@ function renderNoteCites(plugin, sec, cites, openAt) {
       more.push(box);
     }
     const head = box.createDiv("lmp-cite-head");
-    (0, import_obsidian10.setIcon)(head.createSpan("lmp-cite-icon"), "file-text");
+    (0, import_obsidian12.setIcon)(head.createSpan("lmp-cite-icon"), "file-text");
     head.createSpan({ cls: "lmp-cite-name", text: file.basename });
     const folder = file.parent && file.parent.path !== "/" ? file.parent.path : "";
     if (folder) head.createSpan({ cls: "lmp-cite-folder", text: folder.split("/").pop() });
@@ -14229,7 +16208,7 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = "", close = 
   }
   if (cited.pars.length) pars = cited.pars;
   const all2 = await plugin.library.docPars(d);
-  const queue = [...pars, ...all2.slice(all2.indexOf(pars[pars.length - 1]) + 1).filter((p) => !pars.includes(p))];
+  const queue2 = [...pars, ...all2.slice(all2.indexOf(pars[pars.length - 1]) + 1).filter((p) => !pars.includes(p))];
   const list = el.createDiv("lmp-cite-pop-list");
   const row = async (p) => {
     const b = list.createDiv({ cls: "lmp-cite-pop-par", attr: { role: "button", tabindex: "0", "aria-label": t("Open at paragraph {n}", { n: p }) } });
@@ -14244,17 +16223,17 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = "", close = 
     return true;
   };
   const more = async (n) => {
-    while (n > 0 && queue.length) if (await row(queue.shift())) n--;
+    while (n > 0 && queue2.length) if (await row(queue2.shift())) n--;
   };
   await more(pars.length ? Math.min(pars.length, STEP) : STEP);
   if (!list.childElementCount) list.createDiv({ cls: "lmp-empty", text: t("Text not found.") });
-  if (queue.length) {
+  if (queue2.length) {
     const b = el.createEl("button", { cls: "lmp-small-btn lmp-cite-pop-next", text: t("Continue reading") });
     b.addEventListener("click", async () => {
       b.disabled = true;
       await more(STEP);
       b.disabled = false;
-      if (!queue.length) b.remove();
+      if (!queue2.length) b.remove();
       grown();
     });
   }
@@ -14265,7 +16244,7 @@ async function fillCitePreview(el, plugin, d, pars, open, { label = "", close = 
   });
   bar.createEl("button", { cls: "mod-cta", text: t("Open here") }).addEventListener("click", () => open(pars[0]));
 }
-var CitePreviewModal = class extends import_obsidian10.Modal {
+var CitePreviewModal = class extends import_obsidian12.Modal {
   constructor(plugin, d, pars, open, label = "") {
     super(plugin.app);
     Object.assign(this, { plugin, d, pars, go: open, label });
@@ -14283,7 +16262,7 @@ var CitePreviewModal = class extends import_obsidian10.Modal {
   }
 };
 async function hasInLang(plugin, code, names) {
-  const root = (0, import_obsidian10.normalizePath)(langRoot(plugin.settings, code));
+  const root = (0, import_obsidian12.normalizePath)(langRoot(plugin.settings, code));
   const pre = root && root !== "/" ? `${root}/index/` : "index/";
   const a = plugin.app.vault.adapter;
   return (await Promise.all(names.map((n) => a.exists(`${pre}${n}.json`)))).some(Boolean);
@@ -14291,19 +16270,20 @@ async function hasInLang(plugin, code, names) {
 var hasBibleIn = (plugin, code) => hasInLang(plugin, code, ["nwtsty", "nwt"]);
 var moreLangsItem = (plugin, menu, choose) => {
   menu.addSeparator();
-  menu.addItem((it) => it.setTitle(t("Other languages\u2026")).setIcon("languages").onClick(() => new LanguageModal(plugin, choose).open()));
+  menu.addItem((it) => it.setTitle(t("Other languages and favorites\u2026")).setIcon("languages").onClick(() => new LanguageModal(plugin, choose).open()));
 };
+var afterFavs = (plugin, menu, i) => i && i === (plugin.settings.favLangs || []).length && menu.addSeparator();
 function pubLangButton(plugin, parent, onClick) {
   const cur2 = plugin.settings.bibleLang || "I";
   const b = parent.createEl("button", { cls: "lmp-lang-btn", attr: { "aria-label": t("Publication language: {language}", { language: langName(cur2) }) } });
-  (0, import_obsidian10.setIcon)(b.createSpan("lmp-lang-btn-icon"), "languages");
+  (0, import_obsidian12.setIcon)(b.createSpan("lmp-lang-btn-icon"), "languages");
   b.createSpan({ text: (JW_LANGS[cur2] || cur2).toUpperCase() });
   if (onClick) {
     b.addEventListener("click", onClick);
     return b;
   }
   b.addEventListener("click", async (evt) => {
-    const menu = new import_obsidian10.Menu();
+    const menu = new import_obsidian12.Menu();
     await pubLangItems(plugin, menu);
     menu.showAtMouseEvent(evt);
   });
@@ -14313,9 +16293,10 @@ async function pubLangItems(plugin, menu) {
   const cur2 = plugin.settings.bibleLang || "I";
   const langs = pubLangs(plugin.settings);
   const ready = await Promise.all(langs.map(([code]) => code === cur2 ? true : hasBibleIn(plugin, code)));
-  langs.forEach(
-    ([code, name], i) => menu.addItem((it) => it.setTitle(ready[i] ? name : t("{language} \xB7 not downloaded", { language: name })).setChecked(code === cur2).onClick(() => plugin.setPubLang(code)))
-  );
+  langs.forEach(([code, name], i) => {
+    afterFavs(plugin, menu, i);
+    menu.addItem((it) => it.setTitle(ready[i] ? name : t("{language} \xB7 not downloaded", { language: name })).setChecked(code === cur2).onClick(() => plugin.setPubLang(code)));
+  });
   moreLangsItem(plugin, menu, (code) => plugin.setPubLang(code));
 }
 var ZOOMABLE = ".lmp-figure, .lmp-week-figure, .lmp-md, .lmp-lib-doc-body, .scrabb-md";
@@ -14325,6 +16306,7 @@ function zoomableImage(target) {
   return img.closest('.lmp-shell, .workspace-leaf-content[data-type^="lampada"], .lmp-hover-card, .modal') ? img : null;
 }
 function imageTexts(img) {
+  if (img.closest(".lmp-print")) return { caption: "", alt: "" };
   let caption = "", alt2 = "";
   const fig = img.closest("figure");
   if (fig) {
@@ -14350,7 +16332,7 @@ function openImageViewer(app, src, { caption = "", alt: alt2 = "" } = {}) {
     if (alt2) texts.createDiv({ cls: "lmp-imgview-alt", text: alt2, attr: { "data-label": t("Image description") } });
   }
   const closeBtn = bg.createEl("button", { cls: "lmp-imgview-close clickable-icon", attr: { "aria-label": t("Close") } });
-  (0, import_obsidian10.setIcon)(closeBtn, "x");
+  (0, import_obsidian12.setIcon)(closeBtn, "x");
   let s = 1, x = 0, y = 0;
   const apply = () => {
     img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
@@ -14366,7 +16348,7 @@ function openImageViewer(app, src, { caption = "", alt: alt2 = "" } = {}) {
     if (s === 1) x = y = 0;
     apply();
   };
-  const scope = new import_obsidian10.Scope(app.scope);
+  const scope = new import_obsidian12.Scope(app.scope);
   const close = () => {
     app.keymap.popScope(scope);
     bg.remove();
@@ -14510,7 +16492,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
         await onDelete(initial);
       } catch (e) {
         console.error("[lampada] eliminazione della nota non riuscita", e);
-        new import_obsidian10.Notice(t("Note not deleted: {error}", { error: e.message }));
+        new import_obsidian12.Notice(t("Note not deleted: {error}", { error: e.message }));
         del.disabled = false;
       }
     });
@@ -14524,7 +16506,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
   save.addEventListener("click", async () => {
     addTag();
     if (!title.value.trim() && !body.value.trim()) {
-      new import_obsidian10.Notice(t("Write a title or some text"));
+      new import_obsidian12.Notice(t("Write a title or some text"));
       return;
     }
     save.disabled = true;
@@ -14538,7 +16520,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
       });
     } catch (e) {
       console.error("[lampada] salvataggio della nota non riuscito", e);
-      new import_obsidian10.Notice(t("Note not saved: {error}", { error: e.message }));
+      new import_obsidian12.Notice(t("Note not saved: {error}", { error: e.message }));
       save.disabled = false;
     }
   });
@@ -14547,7 +16529,7 @@ async function noteForm(plugin, container, initial, { onSave, onCancel, onDelete
 }
 
 // src/study.js
-var import_obsidian11 = require("obsidian");
+var import_obsidian13 = require("obsidian");
 var fold2 = (s) => [...String(s)].map((c) => norm(c).replace(/[’‘`]/g, "'")[0] || c).join("");
 function wordKey(word) {
   const w = fold2(String(word).replace(/[·ʹ]/g, "")).replace(/[^\p{L}\p{M}' ]+/gu, " ").replace(/\s+/g, " ").trim();
@@ -14679,12 +16661,13 @@ function parseGuide(md) {
   }
   return { groups: groups.filter((g) => g.items.length) };
 }
+var bodyPars = (md) => [...stripFrontmatter(String(md)).matchAll(/^(?![#!>|]).{60,}\s\^p(\d+)\s*$/gm)].map((m) => +m[1]);
 function guidePars(md, cite, anchor) {
   const want = /* @__PURE__ */ new Set();
   const m = new RegExp(`${PAR_ABBR}\\s*([\\d,\\s-]+)`).exec(cite || "");
   for (const part of m ? m[1].split(",") : []) {
     const [a, b] = part.split("-").map((x) => parseInt(x, 10));
-    for (let n = a; n <= (b || a) && want.size < 8; n++) want.add(n);
+    for (let n = a; n <= (b || a) && want.size < 40; n++) want.add(n);
   }
   const out = [];
   if (want.size)
@@ -14692,8 +16675,66 @@ function guidePars(md, cite, anchor) {
       const p = /^(?:\*\*)?<sup>(\d+)<\/sup>.*\^p(\d+)\s*$/.exec(l);
       if (p && want.has(+p[1])) out.push(+p[2]);
     }
+  if (!out.length && want.size && (anchor || want.has(1))) {
+    const body = bodyPars(md);
+    const at = anchor ? body.indexOf(anchor) : 0;
+    const first = Math.min(...want);
+    let n = 0;
+    while (want.has(first + n)) n++;
+    if (at >= 0) out.push(...body.slice(at, at + n));
+  }
   if (!out.length && anchor) out.push(anchor);
   return out;
+}
+function guideVerse(md, code) {
+  const out = [];
+  let on = false;
+  let lines = [];
+  const close = () => {
+    if (on) out.push(...parseGuide(lines.join("\n")).groups.flatMap((g) => g.items));
+    lines = [];
+  };
+  for (const line of stripFrontmatter(md).split("\n")) {
+    const head = /^\[[^\]]+\]\((jwlibrary:[^)]+)\)\s*\^p\d+\s*$/.exec(line);
+    if (!head) {
+      if (on) lines.push(line);
+      continue;
+    }
+    close();
+    const [a, b] = codesFromJwUrl(head[1]) || [];
+    on = +code >= +a && +code <= +(b || a);
+  }
+  close();
+  return out;
+}
+var guideBookId = (book) => String(1200029009 + book);
+function guideSize({ cite, par }) {
+  const span2 = (list) => list.split(",").reduce((n, x) => {
+    const [a, b] = x.split("-").map((y) => parseInt(y, 10));
+    return n + (a ? Math.max((b || a) - a, 0) + 1 : 0);
+  }, 0);
+  const pars = new RegExp(`${PAR_ABBR}\\s*([\\d,\\s-]+)`).exec(cite || "");
+  if (pars) return span2(pars[1]);
+  const pages = /(\d+-\d+)$/.exec(cite || "");
+  return pages ? span2(pages[1]) * 5 : par ? 4 : 20;
+}
+var GUIDE_BROAD = 12;
+var GUIDE_FEW = 6;
+var GUIDE_FIRST = ["perspicacia", "torre-di-guardia", "libri", "opuscoli"];
+function guideOrder(items, catOf, dateOf) {
+  const all2 = items.map((x) => ({ ...x, cat: catOf(x), size: guideSize(x) })).map((x) => ({ ...x, broad: x.size >= GUIDE_BROAD }));
+  if (all2.length <= GUIDE_FEW) return all2;
+  const rank = (c) => GUIDE_FIRST.indexOf(c) + 1 || 99;
+  const cats = [...new Set(all2.map((x) => x.cat))].sort((a, b) => rank(a) - rank(b));
+  const by = cats.map((c) => all2.filter((x) => x.cat === c).sort((a, b) => b.broad - a.broad || String(dateOf(b) || "").localeCompare(String(dateOf(a) || "")) || b.size - a.size));
+  const top = [];
+  for (const broad of [true, false])
+    for (let i = 0; top.length < GUIDE_FEW && i < all2.length; i++)
+      for (const l of by) {
+        const x = l.filter((y) => y.broad === broad)[i];
+        if (x && top.length < GUIDE_FEW) top.push(x);
+      }
+  return [...top, ...by.flat().filter((x) => !top.includes(x))];
 }
 var GOSPELS = [40, 41, 42, 43];
 function parallelEvents(plugin) {
@@ -14707,7 +16748,7 @@ function parallelEvents(plugin) {
         if (/^ \s*$/.test(t2)) items.push({ cell: [] });
         else if (/^\[.*bible=/.test(t2.trim())) {
           const refs = [];
-          for (const m of t2.matchAll(/\(jwlibrary:[^)]*bible=(\d+)(?:-(\d+))?\)/g)) refs.push(refFromCodes(m[1], m[2]));
+          for (const m of t2.matchAll(/\(jwlibrary:[^)]*bible=(\d+)(?:-(\d+))?\)/g)) refs.push({ ...refFromCodes(m[1], m[2]), last: +(m[2] || m[1]).slice(5) });
           items.push({ cell: refs });
         } else if (t2.trim()) items.push({ text: t2.trim() });
       }
@@ -14743,7 +16784,7 @@ async function parallelsInChapter(plugin, book, chapter) {
   }
   return out;
 }
-var ParallelModal = class extends import_obsidian11.Modal {
+var ParallelModal = class extends import_obsidian13.Modal {
   constructor(plugin, event, currentBook) {
     super(plugin.app);
     this.plugin = plugin;
@@ -14793,7 +16834,7 @@ function textKey(s) {
 async function openRouter(plugin, body) {
   const key = (plugin.settings.openrouterKey || "").trim();
   if (!key) throw new Error(t("The OpenRouter key is missing: Settings \u2192 Lampada \u2192 AI."));
-  const res = await (0, import_obsidian11.requestUrl)({
+  const res = await (0, import_obsidian13.requestUrl)({
     url: "https://openrouter.ai/api/v1/chat/completions",
     method: "POST",
     contentType: "application/json",
@@ -15118,7 +17159,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Ask somet
       const copy = el.createEl("button", { cls: "lmp-small-btn lmp-ai-ask-copy", text: t("Copy") });
       copy.addEventListener("click", async () => {
         await navigator.clipboard.writeText(turn.a.replace(/\s*\[F\d+(?:\s*,\s*F\d+)*\]/g, ""));
-        new import_obsidian11.Notice(t("Answer copied"));
+        new import_obsidian13.Notice(t("Answer copied"));
       });
     }
     return el;
@@ -15138,9 +17179,9 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Ask somet
   };
   input.addEventListener("input", fit);
   const send = form.createEl("button", { cls: "clickable-icon lmp-ai-ask-send", attr: { "aria-label": t("Ask") } });
-  (0, import_obsidian11.setIcon)(send, "send");
+  (0, import_obsidian13.setIcon)(send, "send");
   const clear = form.createEl("button", { cls: "clickable-icon lmp-ai-ask-clear", attr: { "aria-label": t("New conversation") } });
-  (0, import_obsidian11.setIcon)(clear, "rotate-ccw");
+  (0, import_obsidian13.setIcon)(clear, "rotate-ccw");
   clear.addEventListener("click", () => {
     if (chat.busy) return;
     if (onClear) return onClear();
@@ -15190,7 +17231,7 @@ function renderAskBox(plugin, getCtx, chat, onSource, placeholder = t("Ask somet
   return box;
 }
 function aiMenu(plugin, evt, run, answer) {
-  const menu = new import_obsidian11.Menu();
+  const menu = new import_obsidian13.Menu();
   const presets = parsePresets(plugin.settings.aiPresets);
   const onAnswer = (p) => /\{risposta\}/i.test(p.prompt);
   const mine = answer && answer.text();
@@ -15205,7 +17246,7 @@ function aiMenu(plugin, evt, run, answer) {
   menu.addSeparator();
   const free = (p) => {
     if (!answer || !onAnswer(p)) return run(p);
-    if (!answer.text()) return new import_obsidian11.Notice(t("Write your answer in the field first."));
+    if (!answer.text()) return new import_obsidian13.Notice(t("Write your answer in the field first."));
     answer.run(p);
   };
   menu.addItem((i) => i.setTitle(t("Write your own request\u2026")).setIcon("pencil").onClick(() => new FreePromptModal(plugin, free).open()));
@@ -15249,7 +17290,7 @@ async function showAnswerRework(plugin, job, { btn, ta, place, reference }) {
   const head = box.createDiv("lmp-ai-head");
   const note = head.createDiv({ cls: "lmp-ai-note", text: `${job.name} \xB7 ${t("writing\u2026")}` });
   const close = head.createEl("button", { cls: "clickable-icon lmp-ai-close", attr: { "aria-label": t("Close") } });
-  (0, import_obsidian11.setIcon)(close, "x");
+  (0, import_obsidian13.setIcon)(close, "x");
   close.addEventListener("click", () => box.remove());
   place(box);
   try {
@@ -15270,7 +17311,7 @@ async function showAnswerRework(plugin, job, { btn, ta, place, reference }) {
 ${out}`));
     acts.createEl("button", { cls: "lmp-small-btn", text: t("Copy") }).addEventListener("click", async () => {
       await navigator.clipboard.writeText(out);
-      new import_obsidian11.Notice(t("Copied"));
+      new import_obsidian13.Notice(t("Copied"));
     });
   } catch (e) {
     note.setText(e.message || String(e));
@@ -15282,7 +17323,7 @@ ${out}`));
     }
   }
 }
-var FreePromptModal = class extends import_obsidian11.Modal {
+var FreePromptModal = class extends import_obsidian13.Modal {
   constructor(plugin, run) {
     super(plugin.app);
     this.plugin = plugin;
@@ -15323,7 +17364,7 @@ async function showAiSuggestions(plugin, preset, getCtx, { btn, ta, place, onSou
   const head = box.createDiv("lmp-ai-head");
   const note = head.createDiv({ cls: "lmp-ai-note", text: `${preset.name} \xB7 ${t("searching the sources\u2026")}` });
   const close = head.createEl("button", { cls: "clickable-icon lmp-ai-close", attr: { "aria-label": t("Close the suggestions") } });
-  (0, import_obsidian11.setIcon)(close, "x");
+  (0, import_obsidian13.setIcon)(close, "x");
   const drop = () => {
     box.remove();
     if (onClose) onClose(box);
@@ -15358,7 +17399,7 @@ ${c.testo}` : c.testo;
       const copy = acts.createEl("button", { cls: "lmp-small-btn", text: t("Copy") });
       copy.addEventListener("click", async () => {
         await navigator.clipboard.writeText(c.testo);
-        new import_obsidian11.Notice(t("Suggestion copied"));
+        new import_obsidian13.Notice(t("Suggestion copied"));
       });
     }
   } catch (e) {
@@ -15409,13 +17450,13 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known 
       b.disabled = true;
       try {
         await plugin.ask("downloadReferenceBible", (t2) => b.isConnected && b.setText(t2));
-        new import_obsidian11.Notice(t("Reference Bible ready"));
+        new import_obsidian13.Notice(t("Reference Bible ready"));
         refresh();
       } catch (err) {
         b.disabled = false;
         if (err.cancelled) return b.setText(t("Download (26 MB, only once)"));
         b.setText(t("Try downloading again"));
-        new import_obsidian11.Notice(t("Reference Bible: {e}", { e: err.message }));
+        new import_obsidian13.Notice(t("Reference Bible: {e}", { e: err.message }));
       }
     });
     return;
@@ -15469,7 +17510,7 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known 
 }
 
 // src/highlight-languages.js
-var wordsOf = (parts) => parts.filter((p) => p.w).map((p) => p.s);
+var wordsOf = (parts2) => parts2.filter((p) => p.w).map((p) => p.s);
 var fold3 = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 var END = /^[.?!…]$/;
 var CLOSE = /^[”’»)\]"']$/;
@@ -15540,11 +17581,11 @@ function findWords(words3, quote, near) {
     if (q2.every((x, k) => w[i + k] === x) && (!best || Math.abs(i - near) < Math.abs(best.s - near))) best = { s: i, e: i + q2.length - 1 };
   return q2.length ? best : null;
 }
-function marked(parts, items) {
-  const last = wordsOf(parts).length - 1;
+function marked(parts2, items) {
+  const last = wordsOf(parts2).length - 1;
   let n = 0;
   let out = "";
-  for (const p of parts) {
+  for (const p of parts2) {
     if (p.w) {
       for (const it of items) if (it.r.s === n) out += `\u27E6${it.id}\u27E7`;
     }
@@ -15613,7 +17654,7 @@ async function copyMarks(plugin, { marks, where, source, target }, to, useAi) {
   }
   return { added: out.size, skipped, approx };
 }
-var CopyMarksModal = class extends import_obsidian12.Modal {
+var CopyMarksModal = class extends import_obsidian14.Modal {
   constructor(plugin, ctx) {
     super(plugin.app);
     this.plugin = plugin;
@@ -15626,7 +17667,7 @@ var CopyMarksModal = class extends import_obsidian12.Modal {
     this.titleEl.setText(t("Copy highlights to another language"));
     el.createEl("p", { text: t("{n} highlights {where}. In the other language you\u2019ll find them with the same color, also in the JW Library\xAE backup.", { n: ctx.marks.length, where: ctx.label }) });
     let to = ctx.langs[0];
-    new import_obsidian12.Setting(el).setName(t("Language")).addDropdown((d) => {
+    new import_obsidian14.Setting(el).setName(t("Language")).addDropdown((d) => {
       for (const code of ctx.langs) d.addOption(code, langName(code));
       d.setValue(to).onChange((v) => to = v);
     });
@@ -15653,13 +17694,13 @@ var CopyMarksModal = class extends import_obsidian12.Modal {
       go.setText(ai ? t("The AI is matching the words\u2026") : t("Copying\u2026"));
       try {
         const r = await copyMarks(plugin, ctx, to, ai);
-        const parts = [t("Copied {n} highlights to {language}.", { n: r.added, language: langName(to) })];
-        if (r.skipped) parts.push(t("{n} were already there.", { n: r.skipped }));
-        if (r.approx) parts.push(t("{n} approximate (the AI didn\u2019t find the words).", { n: r.approx }));
-        new import_obsidian12.Notice(parts.join(" "), 6e3);
+        const parts2 = [t("Copied {n} highlights to {language}.", { n: r.added, language: langName(to) })];
+        if (r.skipped) parts2.push(t("{n} were already there.", { n: r.skipped }));
+        if (r.approx) parts2.push(t("{n} approximate (the AI didn\u2019t find the words).", { n: r.approx }));
+        new import_obsidian14.Notice(parts2.join(" "), 6e3);
         this.close();
       } catch (e) {
-        new import_obsidian12.Notice(e.message || String(e));
+        new import_obsidian14.Notice(e.message || String(e));
         go.disabled = false;
         go.setText(t("Copy"));
       }
@@ -15670,456 +17711,9 @@ var CopyMarksModal = class extends import_obsidian12.Modal {
   }
 };
 
-// src/search.js
-var STOP = new Set(
-  `abbia abbiamo abbiano adesso agli alcuni alcune all alla alle allo allora altra altre altri altro anche ancora avere aveva avevano avete avuto
-  che chi cio come con contro cosa cosi cui dal dall dalla dalle dagli dallo degli dei del dell della delle dello dentro deve devono dopo dove
-  ecc era erano essa esse essere essi esso fra gli hanno in invece lei loro lui mai molto nei nel nell nella nelle nello negli noi non nostra
-  nostre nostri nostro occorre ogni oppure per perche pero piu poi possono puo qual quale quali quando quanto quella quelle quelli quello questa
-  queste questi questo sara sarebbe sei sia siamo siano sono sta stato stessa stesso suo sua sue suoi sul sull sulla sulle sullo sugli tale
-  tali tra tua tuo tue tuoi tutta tutte tutti tutto una uno vengono viene voi vostra vostro gia ciascuno qualcosa qualche nessuno quindi mentre
-  pure tanto tanti tanta tante cioe pag par vedi nota`.split(/\s+/)
-);
-var SUFFIXES = [
-  "amente",
-  "imente",
-  "mente",
-  "azioni",
-  "azione",
-  "izioni",
-  "izione",
-  "zioni",
-  "zione",
-  "menti",
-  "mento",
-  "avano",
-  "evano",
-  "ivano",
-  "iamo",
-  "ando",
-  "endo",
-  "are",
-  "ere",
-  "ire",
-  "ato",
-  "ata",
-  "ati",
-  "ate",
-  "ito",
-  "ita",
-  "iti",
-  "ite",
-  "uto",
-  "uta",
-  "uti",
-  "ute",
-  "ava",
-  "eva",
-  "iva",
-  "oso",
-  "osa",
-  "osi",
-  "ose"
-];
-var STOP_EN = new Set(
-  `the and for are but not you all any can had her was one our out has him his how its may new now old see two who did get let say she too
-  use about above after again against also been before being below between both could does doing down during each from further have having
-  here hers herself himself into itself just more most myself nor off once only other ours ourselves over own same should some such than that
-  their theirs them themselves then there these they this those through under until very were what when where which while whom why will with
-  would yet your yours yourself yourselves upon shall etc page par note`.split(/\s+/)
-);
-var SUFFIXES_EN = ["ations", "ation", "iness", "ness", "ments", "ment", "ingly", "ings", "ing", "edly", "ies", "ied", "ers", "er", "ed", "es", "y", "s"];
-function stemEn(w) {
-  for (const s of SUFFIXES_EN) if (w.length - s.length >= 3 && w.endsWith(s) && !(s === "y" && /[aeiou]y$/.test(w))) {
-    w = w.slice(0, -s.length);
-    break;
-  }
-  if (w.length >= 4 && w.endsWith("e")) w = w.slice(0, -1);
-  if (/([bdgmnpt])\1$/.test(w)) w = w.slice(0, -1);
-  return w;
-}
-var STOP_ES = new Set(
-  `las los una uno unos unas del que con por para como mas pero sus les nos sin sobre este esta estos estas ese esa esos esas eso esto aquel aquella aquellos
-  aquellas aquello muy tambien entre cuando donde quien quienes cual cuales porque pues aunque hasta desde todo toda todos todas otro otra otros otras
-  ser son fue fueron era eran sea sean sido siendo esta estan estaba estaban estar hay han has haya hayan habia habian haber hemos tiene tienen tenia
-  tener puede pueden poder debe deben hace hacen hacer asi aun solo cada tan tanto nada algo alguien algun alguna algunos algunas nadie ningun ninguna
-  mismo misma mismos mismas nuestro nuestra nuestros nuestras usted ustedes ellos ellas ella nosotros mis tus suyo suya entonces luego mientras durante
-  segun ante bajo hacia tras etc pag pags parr parrs vea vease nota`.split(/\s+/)
-);
-var SUFFIXES_ES = [
-  "amientos",
-  "amiento",
-  "imientos",
-  "imiento",
-  "aciones",
-  "acion",
-  "iciones",
-  "icion",
-  "amente",
-  "mente",
-  "idades",
-  "idad",
-  "aron",
-  "ieron",
-  "iendo",
-  "ando",
-  "aban",
-  "aba",
-  "amos",
-  "emos",
-  "imos",
-  "ados",
-  "adas",
-  "ado",
-  "ada",
-  "idos",
-  "idas",
-  "ido",
-  "ida",
-  "osos",
-  "osas",
-  "oso",
-  "osa",
-  "ar",
-  "er",
-  "ir",
-  "an"
-];
-var SHORT_ES = /* @__PURE__ */ new Set(["fe"]);
-function stemEs(w) {
-  for (const s of SUFFIXES_ES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
-  if (w.length >= 5) w = w.replace(/s$/, "");
-  if (w.length >= 4) w = w.replace(/[aeo]$/, "");
-  return w.replace(/z$/, "c");
-}
-var words = (s) => new Set(s.split(/\s+/));
-var LIGHT = {
-  fr: {
-    stop: words(`les des une que qui est pas pour dans par sur avec plus son ses sont nous vous ils elle elles leur leurs mais comme tout tous toute toutes cette ces
-      cet aux etait etaient etre avoir ete fait faire peut peuvent aussi bien quand meme notre nos votre vos mon mes ton tes lui eux sans sous entre donc car dont ou
-      ont avait avaient ainsi alors apres avant chaque quel quelle quels quelles quoi celui celle ceux celles cela ceci tres encore voir note page par paragraphe`),
-    ends: [
-      "issements",
-      "issement",
-      "ements",
-      "ement",
-      "ations",
-      "ation",
-      "itions",
-      "ition",
-      "issent",
-      "issait",
-      "aient",
-      "erent",
-      "irent",
-      "antes",
-      "ante",
-      "ants",
-      "ant",
-      "ions",
-      "ion",
-      "ait",
-      "ais",
-      "ent",
-      "ons",
-      "ees",
-      "ee",
-      "es",
-      "er",
-      "ir",
-      "ez",
-      "e",
-      "s"
-    ]
-  },
-  pt: {
-    stop: words(`que para com por uma uns umas dos das nos nas nao mais como mas seu sua seus suas ele ela eles elas isso isto esse essa esses essas este esta estes estas
-      aquele aquela foi foram era eram ser sao tem tinha ter esta estao estava muito tambem quando onde quem qual quais porque pois ate desde todo toda todos todas outro
-      outra outros outras nosso nossa nossos nossas voce voces meu minha meus minhas entao sobre entre sem sob cada pode podem deve devem fazer faz fez veja nota pagina`),
-    ends: [
-      "amentos",
-      "amento",
-      "imentos",
-      "imento",
-      "mente",
-      "acoes",
-      "acao",
-      "icoes",
-      "icao",
-      "idades",
-      "idade",
-      "aram",
-      "eram",
-      "iram",
-      "ando",
-      "endo",
-      "indo",
-      "avam",
-      "ava",
-      "amos",
-      "emos",
-      "imos",
-      "ados",
-      "adas",
-      "ado",
-      "ada",
-      "idos",
-      "idas",
-      "ido",
-      "ida",
-      "oes",
-      "ao",
-      "ar",
-      "er",
-      "ir",
-      "ou",
-      "am",
-      "em",
-      "os",
-      "as",
-      "es",
-      "o",
-      "a",
-      "e",
-      "s"
-    ]
-  },
-  de: {
-    stop: words(`der die das den dem des ein eine einer eines einem einen und oder aber nicht ist sind war waren sein hat haben hatte hatten wird werden wurde wurden kann
-      konnen konnte konnten mit von vom zum zur fur auf aus bei nach uber unter vor auch noch nur schon sehr wie was wer wenn weil dass als ich wir ihr sie uns unser
-      unsere unseren euch ihm ihn ihnen ihre ihren ihrem sich diese dieser dieses diesen diesem jeder jede jedes durch gegen ohne bis man mehr dann denn doch hier dort
-      also siehe seite absatz`),
-    ends: ["ungen", "ung", "heiten", "heit", "keiten", "keit", "lichen", "liche", "lich", "igen", "ige", "ten", "tes", "ter", "tem", "te", "ern", "em", "en", "er", "es", "et", "e", "n", "s", "t"]
-  }
-};
-var NO_SPACES = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]+/gu;
-function* anyTerms(text, lang2) {
-  const { stop, ends } = LIGHT[lang2.split("-")[0]] || {};
-  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u00b7\u02b9\p{Cf}]/gu, "").normalize("NFC");
-  for (const [w] of s.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
-    const joined = w.match(NO_SPACES);
-    if (joined) for (const x of joined) {
-      const c = [...x];
-      if (c.length === 1) yield x;
-      for (let i = 0; i + 1 < c.length; i++) yield c[i] + c[i + 1];
-    }
-    for (const x of joined ? w.replace(NO_SPACES, " ").split(" ") : [w]) {
-      const n = [...x].length;
-      if (n < (/^[a-z0-9]/.test(x) ? 3 : 2) || stop && stop.has(x)) continue;
-      if (/^\p{N}/u.test(x)) yield x;
-      else if (ends) {
-        const e = ends.find((y) => n - y.length >= 4 && x.endsWith(y));
-        yield e ? x.slice(0, -e.length) : x;
-      } else yield [...x].slice(0, n > 6 ? n - 2 : n > 4 ? n - 1 : n).join("");
-    }
-  }
-}
-function stem(w, lang2 = "it") {
-  if (/^\d/.test(w)) return w;
-  if (lang2 === "en") return stemEn(w);
-  if (lang2 === "es") return stemEs(w);
-  for (const s of SUFFIXES) if (w.length - s.length >= 4 && w.endsWith(s)) return w.slice(0, -s.length);
-  if (w.length >= 4 && /[aeiou]$/.test(w)) {
-    w = w.slice(0, -1);
-    if (/[aeiou]$/.test(w) && w.length >= 4) w = w.slice(0, -1);
-    if (/[cg]h$/.test(w)) w = w.slice(0, -1);
-  }
-  return w;
-}
-function mdText(md) {
-  return String(md || "").replace(/!\[\[[^\]]*\]\]/g, " ").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, "$1").replace(/\[\[([^\]]*)\]\]/g, "$1").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/\s*\^p\d+[ \t]*$/gm, "").replace(/\\([\\`*_\[\]().!-])/g, "$1").replace(/\*\*|__/g, "");
-}
-function terms(text, lang2 = "it") {
-  if (!/^(it|en|es)$/.test(lang2)) return [...anyTerms(text, lang2)];
-  const stop = lang2 === "en" ? STOP_EN : lang2 === "es" ? STOP_ES : STOP;
-  const out = [];
-  const s = String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u00b7\u02b9]/g, "");
-  for (const m of s.matchAll(/[a-z0-9]+/g)) {
-    const w = m[0];
-    if (w.length < 3 && !(lang2 === "es" && SHORT_ES.has(w)) || stop.has(w)) continue;
-    out.push(stem(w, lang2));
-  }
-  return out;
-}
-function paragraphsOf(body) {
-  const out = [];
-  for (const chunk of String(body).split(/\n[ \t]*\n/)) {
-    const m = /\^p(\d+)[ \t]*$/.exec(chunk.trimEnd());
-    if (m) out.push({ pid: +m[1], md: chunk.trim() });
-  }
-  return out;
-}
-function notePars(body) {
-  const lines = String(body).split("\n");
-  let i = 0;
-  if (lines[0].trim() === "---") {
-    const end = lines.findIndex((l, j) => j > 0 && l.trim() === "---");
-    if (end > 0) i = end + 1;
-  }
-  const out = [];
-  let start = -1;
-  for (; i <= lines.length; i++) {
-    const blank = i === lines.length || !lines[i].trim();
-    if (!blank && start < 0) start = i;
-    else if (blank && start >= 0) {
-      out.push({ pid: start, md: lines.slice(start, i).join("\n") });
-      start = -1;
-    }
-  }
-  return out;
-}
-var shardKey = (t2) => /^[a-z0-9]{1,2}/.test(t2) ? t2.slice(0, 2).replace(/[^a-z0-9]/, "_") : `u${t2.codePointAt(0) % 64}`;
-var MIN_TERMS = 3;
-var IndexBuilder = class {
-  /** `lang`: language of the texts (stop words and stems); stays in the metadata and the search uses the same. */
-  constructor(lang2 = "it") {
-    this.lang = lang2;
-    this.docs = [];
-    this.pars = [];
-    this.post = /* @__PURE__ */ new Map();
-    this.totalLen = 0;
-  }
-  /** `plain`: your own note, split into paragraphs with notePars (publications have ^pN). */
-  addDoc(key, body, { plain: plain3 = false } = {}) {
-    const d = this.docs.length;
-    let added = 0;
-    for (const p of plain3 ? notePars(body) : paragraphsOf(body)) {
-      const ts = terms(mdText(p.md), this.lang);
-      if (ts.length < MIN_TERMS) continue;
-      const n = this.pars.length / 3;
-      this.pars.push(d, p.pid, Math.min(ts.length, 65535));
-      this.totalLen += ts.length;
-      const tf = /* @__PURE__ */ new Map();
-      for (const t2 of ts) tf.set(t2, (tf.get(t2) || 0) + 1);
-      for (const [t2, c] of tf) {
-        let l = this.post.get(t2);
-        if (!l) this.post.set(t2, l = { a: new Uint32Array(4), n: 0 });
-        else if (l.n === l.a.length) {
-          const a = new Uint32Array(l.n * 2);
-          a.set(l.a);
-          l.a = a;
-        }
-        l.a[l.n++] = n * 16 + Math.min(c, 15);
-      }
-      added++;
-    }
-    if (added) this.docs.push(key);
-    return added;
-  }
-  /** → { meta, pars (ArrayBuffer), shards: Map(key → ArrayBuffer) } */
-  finish(extra = {}) {
-    const count = this.pars.length / 3;
-    const groups = /* @__PURE__ */ new Map();
-    for (const t2 of this.post.keys()) {
-      const k = shardKey(t2);
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(t2);
-    }
-    const shards = /* @__PURE__ */ new Map();
-    for (const [k, list] of groups) {
-      shards.set(k, encodeShard(list.sort().map((t2) => [t2, this.post.get(t2).a.subarray(0, this.post.get(t2).n)])));
-      for (const t2 of list) this.post.delete(t2);
-    }
-    const meta = { v: 1, lang: this.lang, count, avgLen: count ? this.totalLen / count : 0, docs: this.docs, shards: [...shards.keys()].sort(), ...extra };
-    return { meta, pars: new Uint32Array(this.pars).buffer, shards };
-  }
-};
-function encodeShard(entries) {
-  const head = new TextEncoder().encode(JSON.stringify(entries.map(([t2, l]) => [t2, l.length])));
-  const pad2 = (4 - head.length % 4) % 4;
-  const total = entries.reduce((s, [, l]) => s + l.length, 0);
-  const buf = new ArrayBuffer(4 + head.length + pad2 + total * 4);
-  new DataView(buf).setUint32(0, head.length, true);
-  new Uint8Array(buf, 4, head.length).set(head);
-  const posts = new Uint32Array(buf, 4 + head.length + pad2, total);
-  let o = 0;
-  for (const [, l] of entries) {
-    posts.set(l, o);
-    o += l.length;
-  }
-  return buf;
-}
-function decodeShard(buf) {
-  const len = new DataView(buf).getUint32(0, true);
-  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
-  const start = 4 + len + (4 - len % 4) % 4;
-  const out = /* @__PURE__ */ new Map();
-  let o = 0;
-  for (const [t2, n] of head) {
-    out.set(t2, new Uint32Array(buf, start + o * 4, n));
-    o += n;
-  }
-  return out;
-}
-var IndexReader = class {
-  constructor(meta, parsBuf, loadShard) {
-    this.meta = meta;
-    this.pars = new Uint32Array(parsBuf);
-    this.loadShard = loadShard;
-    this.cache = /* @__PURE__ */ new Map();
-  }
-  async shard(k) {
-    if (!this.cache.has(k)) {
-      if (this.cache.size > 40) this.cache.delete(this.cache.keys().next().value);
-      this.cache.set(k, this.meta.shards.includes(k) ? this.loadShard(k).then((b) => b ? decodeShard(b) : /* @__PURE__ */ new Map()) : Promise.resolve(/* @__PURE__ */ new Map()));
-    }
-    return this.cache.get(k);
-  }
-  /** Search words → lists to sum (a word with * can count for several lists). */
-  async lists(query) {
-    const out = [];
-    for (const raw of String(query).split(/\s+/)) {
-      const prefix = raw.endsWith("*");
-      for (const t2 of terms(raw.replace(/\*$/, ""), this.meta.lang || "it")) {
-        const sh = await this.shard(shardKey(t2));
-        if (!prefix) {
-          if (sh.has(t2)) out.push(sh.get(t2));
-          continue;
-        }
-        const p = String(raw).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]/gu, "");
-        const base = p.length >= 3 ? p : t2;
-        for (const [w, l] of sh) if (w.startsWith(base) || w === t2) out.push(l);
-      }
-    }
-    return out;
-  }
-  async search(query, { limit = 8, perDoc = 2, docFilter } = {}) {
-    const N = this.meta.count;
-    const lists = await this.lists(query);
-    if (!lists.length || !N) return [];
-    const k1 = 1.2;
-    const b = 0.75;
-    const avg = this.meta.avgLen || 1;
-    const scores = /* @__PURE__ */ new Map();
-    for (const l of lists) {
-      const idf = Math.log(1 + (N - l.length + 0.5) / (l.length + 0.5));
-      for (let i = 0; i < l.length; i++) {
-        const p = Math.floor(l[i] / 16);
-        const tf = l[i] % 16;
-        const len = this.pars[p * 3 + 2];
-        const s = idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len / avg));
-        scores.set(p, (scores.get(p) || 0) + s);
-      }
-    }
-    const ranked = [...scores].sort((x, y) => y[1] - x[1]);
-    const out = [];
-    const perDocCount = /* @__PURE__ */ new Map();
-    for (const [p, score] of ranked) {
-      const doc = this.meta.docs[this.pars[p * 3]];
-      if (docFilter && !docFilter(doc)) continue;
-      const n = perDocCount.get(doc) || 0;
-      if (n >= perDoc) continue;
-      perDocCount.set(doc, n + 1);
-      out.push({ doc, pid: this.pars[p * 3 + 1], score });
-      if (out.length >= limit) break;
-    }
-    return out;
-  }
-};
-
 // src/scrabb-modals.js
-var import_obsidian13 = require("obsidian");
-var ScrabbSuggest = class extends import_obsidian13.EditorSuggest {
+var import_obsidian15 = require("obsidian");
+var ScrabbSuggest = class extends import_obsidian15.EditorSuggest {
   constructor(plugin) {
     super(plugin.app);
     this.plugin = plugin;
@@ -16158,32 +17752,32 @@ var ScrabbSuggest = class extends import_obsidian13.EditorSuggest {
     el.addClass("scrabb-suggest");
     if (item.create) {
       const icon = el.createSpan(`scrabb-suggest-icon scrabb-t-${item.create}`);
-      (0, import_obsidian13.setIcon)(icon, "plus");
+      (0, import_obsidian15.setIcon)(icon, "plus");
       el.createSpan({ cls: "scrabb-suggest-name", text: t("Create \u201C{name}\u201D", { name: item.name }) });
       el.createSpan({ cls: "scrabb-suggest-meta", text: t("new {type}", { type: lang() === "de" ? tLabel(SCRABB_TYPES[item.create].label) : tLabel(SCRABB_TYPES[item.create].label).toLowerCase() }) });
       return;
     }
     const e = item.e;
-    (0, import_obsidian13.setIcon)(el.createSpan(`scrabb-suggest-icon scrabb-t-${e.tipo}`), SCRABB_TYPES[e.tipo].icon);
+    (0, import_obsidian15.setIcon)(el.createSpan(`scrabb-suggest-icon scrabb-t-${e.tipo}`), SCRABB_TYPES[e.tipo].icon);
     el.createSpan({ cls: "scrabb-suggest-name", text: e.name });
     el.createSpan({ cls: "scrabb-suggest-meta", text: [tLabel(SCRABB_TYPES[e.tipo].label), e.categoria || scrabbDate(e)].filter(Boolean).join(" \xB7 ") });
   }
   selectSuggestion(item) {
     const ctx = this.context;
     if (!ctx) return;
-    const { editor, start, end } = ctx;
+    const { editor, start, end: end2 } = ctx;
     const put = (name) => {
       const link = `[[${name}]]`;
       editor.replaceRange(link, start, start);
       editor.setCursor({ line: start.line, ch: start.ch + link.length });
     };
-    editor.replaceRange("", start, end);
+    editor.replaceRange("", start, end2);
     this.close();
     if (item.create) new ScrabbNewModal(this.plugin, { name: item.name, tipo: item.create }, (f) => put(f.basename)).open();
     else put(item.e.name);
   }
 };
-var ScrabbPickModal = class extends import_obsidian13.SuggestModal {
+var ScrabbPickModal = class extends import_obsidian15.SuggestModal {
   constructor(plugin, opts, onPick) {
     super(plugin.app);
     this.plugin = plugin;
@@ -16215,12 +17809,12 @@ var ScrabbPickModal = class extends import_obsidian13.SuggestModal {
   renderSuggestion(item, el) {
     el.addClass("scrabb-suggest");
     if (item.create) {
-      (0, import_obsidian13.setIcon)(el.createSpan("scrabb-suggest-icon"), "plus");
+      (0, import_obsidian15.setIcon)(el.createSpan("scrabb-suggest-icon"), "plus");
       el.createSpan({ text: t("Create the card \u201C{name}\u201D", { name: item.name }) });
       return;
     }
     const icon = el.createSpan(`scrabb-suggest-icon scrabb-t-${item.tipo}`);
-    (0, import_obsidian13.setIcon)(icon, SCRABB_TYPES[item.tipo].icon);
+    (0, import_obsidian15.setIcon)(icon, SCRABB_TYPES[item.tipo].icon);
     el.createSpan({ cls: "scrabb-suggest-name", text: item.name });
     let extra = scrabbDate(item);
     if (SCRABB_USABLE.includes(item.tipo)) {
@@ -16233,7 +17827,7 @@ var ScrabbPickModal = class extends import_obsidian13.SuggestModal {
     this.onPick(item);
   }
 };
-var ScrabbNewModal = class extends import_obsidian13.Modal {
+var ScrabbNewModal = class extends import_obsidian15.Modal {
   constructor(plugin, opts, onDone) {
     super(plugin.app);
     this.plugin = plugin;
@@ -16244,17 +17838,17 @@ var ScrabbNewModal = class extends import_obsidian13.Modal {
     const o = this.opts;
     this.titleEl.setText(t("New SCRABB card"));
     this.contentEl.addClass("scrabb-new");
-    new import_obsidian13.Setting(this.contentEl).setName(t("Name")).addText((c) => {
+    new import_obsidian15.Setting(this.contentEl).setName(t("Name")).addText((c) => {
       c.setValue(o.name).onChange((v) => o.name = v);
       window.setTimeout(() => c.inputEl.focus(), 30);
       c.inputEl.addEventListener("keydown", (evt) => evt.key === "Enter" && this.submit());
     });
-    new import_obsidian13.Setting(this.contentEl).setName(t("Type")).addDropdown((d) => {
+    new import_obsidian15.Setting(this.contentEl).setName(t("Type")).addDropdown((d) => {
       for (const [k, x] of Object.entries(SCRABB_TYPES)) d.addOption(k, tLabel(x.label));
       d.setValue(o.tipo).onChange((v) => o.tipo = v);
     });
-    new import_obsidian13.Setting(this.contentEl).setName(t("Verses")).setDesc(t("Separated by semicolons, e.g. Romans 12:19; Proverbs 20:22")).addText((c) => c.setValue(o.versetti).onChange((v) => o.versetti = v));
-    const linkSet = new import_obsidian13.Setting(this.contentEl).setName(t("Linked to"));
+    new import_obsidian15.Setting(this.contentEl).setName(t("Verses")).setDesc(t("Separated by semicolons, e.g. Romans 12:19; Proverbs 20:22")).addText((c) => c.setValue(o.versetti).onChange((v) => o.versetti = v));
+    const linkSet = new import_obsidian15.Setting(this.contentEl).setName(t("Linked to"));
     const chips = linkSet.controlEl.createDiv("scrabb-chips");
     const drawChips = () => {
       chips.empty();
@@ -16294,29 +17888,29 @@ var ScrabbNewModal = class extends import_obsidian13.Modal {
   async submit() {
     const o = this.opts;
     if (!scrabbSafeName(o.name)) {
-      new import_obsidian13.Notice(t("Type a name for the card."));
+      new import_obsidian15.Notice(t("Type a name for the card."));
       return;
     }
     try {
       const versetti = o.versetti.split(";").map((s) => s.trim()).filter(Boolean);
       const file = await this.plugin.scrabb.create({ name: o.name, tipo: o.tipo, versetti, links: o.links, body: o.body, fonti: o.fonti });
       this.close();
-      new import_obsidian13.Notice(t("Card created: {name}", { name: file.basename }));
+      new import_obsidian15.Notice(t("Card created: {name}", { name: file.basename }));
       if (this.plugin.ui.scrabbOpenNew) await this.app.workspace.getLeaf("tab").openFile(file);
       if (this.onDone) this.onDone(file);
     } catch (e) {
-      new import_obsidian13.Notice(t("Couldn\u2019t create the card: {error}", { error: e.message }));
+      new import_obsidian15.Notice(t("Couldn\u2019t create the card: {error}", { error: e.message }));
     }
   }
   onClose() {
     this.contentEl.empty();
   }
 };
-function scrabbApproxValue(start, end) {
-  return start && end ? true : start ? "inizio" : end ? "fine" : null;
+function scrabbApproxValue(start, end2) {
+  return start && end2 ? true : start ? "inizio" : end2 ? "fine" : null;
 }
 var SCRABB_KNOWN = /* @__PURE__ */ new Set(["tipo", "tags", "aliases", "versetti", "fonti", "perspicacia", "categoria", "domanda", "ordine", "anno", "anno_fine", "approssimata", "corsia", "data", "position", "posizioni", "coordinate", "percorso", ...SCRABB_LINK_FIELDS]);
-var PlaceCardsModal = class extends import_obsidian13.Modal {
+var PlaceCardsModal = class extends import_obsidian15.Modal {
   constructor(view2, places) {
     super(view2.app);
     this.view = view2;
@@ -16334,7 +17928,7 @@ var PlaceCardsModal = class extends import_obsidian13.Modal {
     c.createEl("p", { text: t("I'll create {n} \u201CPlace\u201D cards in the folder \u201C{folder}\u201D, with the other names and, where there is one, the Insight entry ({m}). The cards you already have don't change.", { n: plan.length, folder, m: plan.filter((x) => x.d).length }) });
     const list = c.createDiv("scrabb-place-cards");
     list.setText(plan.map((x) => x.p.name).join(", "));
-    const bar = new import_obsidian13.Setting(c);
+    const bar = new import_obsidian15.Setting(c);
     bar.addButton((b) => b.setButtonText(t("Cancel")).onClick(() => this.close()));
     bar.addButton(
       (b) => b.setCta().setButtonText(t("Create {n} cards", { n: plan.length })).onClick(async () => {
@@ -16351,7 +17945,7 @@ var PlaceCardsModal = class extends import_obsidian13.Modal {
           }).catch((e) => console.error("[lampada] scheda", p.name, e));
           n++;
         }
-        new import_obsidian13.Notice(t("Cards created: {n}.", { n }));
+        new import_obsidian15.Notice(t("Cards created: {n}.", { n }));
         this.close();
         view2.render();
       })
@@ -16361,7 +17955,7 @@ var PlaceCardsModal = class extends import_obsidian13.Modal {
     this.contentEl.empty();
   }
 };
-var ScrabbEditModal = class extends import_obsidian13.Modal {
+var ScrabbEditModal = class extends import_obsidian15.Modal {
   constructor(plugin, e) {
     super(plugin.app);
     this.plugin = plugin;
@@ -16440,20 +18034,20 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
     const c = this.contentEl;
     this.titleEl.setText(t("Edit \u201C{name}\u201D", { name: this.e.name }));
     c.addClass("scrabb-edit");
-    const head = (name) => new import_obsidian13.Setting(c).setName(name).setHeading();
-    const text = (name, desc, key, ph) => new import_obsidian13.Setting(c).setName(name).setDesc(desc || "").addText((x) => x.setPlaceholder(ph || "").setValue(v[key]).onChange((s) => v[key] = s));
+    const head = (name) => new import_obsidian15.Setting(c).setName(name).setHeading();
+    const text = (name, desc, key, ph) => new import_obsidian15.Setting(c).setName(name).setDesc(desc || "").addText((x) => x.setPlaceholder(ph || "").setValue(v[key]).onChange((s) => v[key] = s));
     text(t("Name"), t("If you change it, links to the card in other notes are updated (when link updating is on in Obsidian)."), "name");
     text(t("Other names"), t("Comma-separated: you can also find and link the card by these names."), "aliases");
-    new import_obsidian13.Setting(c).setName(t("Type")).addDropdown((d) => {
+    new import_obsidian15.Setting(c).setName(t("Type")).addDropdown((d) => {
       for (const [k, x] of Object.entries(SCRABB_TYPES)) d.addOption(k, tLabel(x.label));
       d.setValue(v.tipo).onChange((s) => v.tipo = s);
     });
-    new import_obsidian13.Setting(c).setName(t("Verses")).setDesc(t("One per line, e.g. Romans 12:19")).addTextArea((x) => {
+    new import_obsidian15.Setting(c).setName(t("Verses")).setDesc(t("One per line, e.g. Romans 12:19")).addTextArea((x) => {
       x.setValue(v.versetti).onChange((s) => v.versetti = s);
       x.inputEl.rows = Math.min(8, Math.max(3, v.versetti.split("\n").length + 1));
     });
     head(t("Links"));
-    const chips = new import_obsidian13.Setting(c).setDesc(t("Other cards linked to this one. \xD7 removes the link.")).controlEl.createDiv("scrabb-chips");
+    const chips = new import_obsidian15.Setting(c).setDesc(t("Other cards linked to this one. \xD7 removes the link.")).controlEl.createDiv("scrabb-chips");
     const drawChips = () => {
       chips.empty();
       for (const l of v.links) {
@@ -16474,7 +18068,7 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
     };
     drawChips();
     if (v.fonti.length) {
-      const box = new import_obsidian13.Setting(c).setName(t("Sources")).setDesc(t("Paragraphs of publications. Add them from the Library with \u201CLink to SCRABB\u201D.")).controlEl.createDiv("scrabb-chips");
+      const box = new import_obsidian15.Setting(c).setName(t("Sources")).setDesc(t("Paragraphs of publications. Add them from the Library with \u201CLink to SCRABB\u201D.")).controlEl.createDiv("scrabb-chips");
       const drawSources = () => {
         box.empty();
         for (const f of v.fonti) {
@@ -16489,7 +18083,7 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
       drawSources();
     }
     let perspInput;
-    new import_obsidian13.Setting(c).setName(t("Insight")).setDesc(t("The Insight article on this entry: \u201CChoose\u2026\u201D finds it in the library.")).addText((x) => (perspInput = x).setPlaceholder("[[\u2026]]").setValue(v.perspicacia).onChange((s) => v.perspicacia = s)).addButton((b) => b.setButtonText(t("Choose\u2026")).onClick(() => this.pickPerspicacia((link) => {
+    new import_obsidian15.Setting(c).setName(t("Insight")).setDesc(t("The Insight article on this entry: \u201CChoose\u2026\u201D finds it in the library.")).addText((x) => (perspInput = x).setPlaceholder("[[\u2026]]").setValue(v.perspicacia).onChange((s) => v.perspicacia = s)).addButton((b) => b.setButtonText(t("Choose\u2026")).onClick(() => this.pickPerspicacia((link) => {
       v.perspicacia = link;
       perspInput.setValue(link);
     })));
@@ -16498,14 +18092,14 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
     text(t("Question"), t("Shown under the card title."), "domanda");
     text(t("Order"), t("Number: position in the list (lowest first)."), "ordine");
     head(t("Date and Timeline"));
-    const yearRow = (name, desc, y) => new import_obsidian13.Setting(c).setName(name).setDesc(desc).addText((x) => {
+    const yearRow = (name, desc, y) => new import_obsidian15.Setting(c).setName(name).setDesc(desc).addText((x) => {
       x.inputEl.type = "number";
       x.inputEl.min = "1";
       x.setPlaceholder(t("year")).setValue(y.n).onChange((s) => y.n = s.trim());
     }).addDropdown((d) => d.addOptions({ bce: t("B.C.E."), ce: t("C.E.") }).setValue(y.bce ? "bce" : "ce").onChange((s) => y.bce = s === "bce")).addToggle((x) => x.setTooltip(t("Circa: approximate date (c.)")).setValue(y.ca).onChange((s) => y.ca = s));
     yearRow(t("Year"), t("When they were born, it happened or it began. Without a year the card is not on the Timeline. The switch adds \u201Cc.\u201D."), v.from);
     yearRow(t("Until"), t("Optional: end of the period or of the life. The switch adds \u201Cc.\u201D."), v.to);
-    new import_obsidian13.Setting(c).setName(t("Lane")).setDesc(t("Timeline row where it appears.")).addDropdown((d) => {
+    new import_obsidian15.Setting(c).setName(t("Lane")).setDesc(t("Timeline row where it appears.")).addDropdown((d) => {
       d.addOption("", t("Automatic"));
       for (const l of SCRABB_LANES) d.addOption(l, tLabel(l));
       if (v.corsia && !SCRABB_LANES.includes(v.corsia)) d.addOption(v.corsia, v.corsia);
@@ -16518,7 +18112,7 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
       extraEl.empty();
       for (const x of v.extra) {
         if (x.del) continue;
-        const s = new import_obsidian13.Setting(extraEl).setName(x.k || t("New field"));
+        const s = new import_obsidian15.Setting(extraEl).setName(x.k || t("New field"));
         if (x.isNew) s.addText((n) => n.setPlaceholder(t("name, e.g. esito")).setValue(x.k).onChange((k) => x.k = k));
         s.addText((n) => n.setPlaceholder(t("value")).setValue(x.x).onChange((val) => x.x = val));
         s.addExtraButton((b) => b.setIcon("x").setTooltip(t("Remove")).onClick(() => {
@@ -16526,7 +18120,7 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
           drawExtra();
         }));
       }
-      new import_obsidian13.Setting(extraEl).addButton((b) => b.setButtonText(t("+ field")).onClick(() => {
+      new import_obsidian15.Setting(extraEl).addButton((b) => b.setButtonText(t("+ field")).onClick(() => {
         v.extra.push({ k: "", x: "", isNew: true });
         drawExtra();
       }));
@@ -16542,7 +18136,7 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
       }
       await this.app.fileManager.trashFile(this.e.file);
       this.close();
-      new import_obsidian13.Notice(t("Card deleted: {name}", { name: this.e.name }));
+      new import_obsidian15.Notice(t("Card deleted: {name}", { name: this.e.name }));
     });
     btns.createEl("button", { text: t("Open note") }).addEventListener("click", () => {
       this.close();
@@ -16556,10 +18150,10 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
     await lib.ensureLoaded().catch(() => null);
     const docs = lib.bySym && lib.bySym.get("it")?.docs || [];
     if (!docs.length) {
-      new import_obsidian13.Notice(t("Insight is not in the library: import it, or type the link by hand."));
+      new import_obsidian15.Notice(t("Insight is not in the library: import it, or type the link by hand."));
       return;
     }
-    const m = new import_obsidian13.FuzzySuggestModal(this.app);
+    const m = new import_obsidian15.FuzzySuggestModal(this.app);
     m.setPlaceholder(t("Search an Insight entry\u2026"));
     m.getItems = () => docs.filter((d) => d.file);
     m.getItemText = (d) => d.title;
@@ -16571,19 +18165,19 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
     try {
       out = this.toFm();
     } catch (err) {
-      new import_obsidian13.Notice(err.message);
+      new import_obsidian15.Notice(err.message);
       return;
     }
     const changed = Object.keys(out).filter((k) => JSON.stringify(out[k]) !== JSON.stringify(this.init[k] ?? null));
     const name = scrabbSafeName(this.v.name);
     if (!name) {
-      new import_obsidian13.Notice(t("Type a name for the card."));
+      new import_obsidian15.Notice(t("Type a name for the card."));
       return;
     }
     const file = this.e.file;
     const newPath = name === this.e.name ? null : `${file.parent && file.parent.path !== "/" ? file.parent.path + "/" : ""}${name}.md`;
     if (newPath && this.app.vault.getAbstractFileByPath(newPath)) {
-      new import_obsidian13.Notice(t("There is already a note \u201C{name}\u201D in this folder.", { name }));
+      new import_obsidian15.Notice(t("There is already a note \u201C{name}\u201D in this folder.", { name }));
       return;
     }
     if (!changed.length && !newPath) return this.close();
@@ -16600,9 +18194,9 @@ var ScrabbEditModal = class extends import_obsidian13.Modal {
       });
       if (newPath) await this.app.fileManager.renameFile(file, newPath);
       this.close();
-      new import_obsidian13.Notice(t("Card updated: {name}", { name }));
+      new import_obsidian15.Notice(t("Card updated: {name}", { name }));
     } catch (err) {
-      new import_obsidian13.Notice(t("Could not save the card: {error}", { error: err.message }));
+      new import_obsidian15.Notice(t("Could not save the card: {error}", { error: err.message }));
     }
   }
   onClose() {
@@ -16616,13 +18210,53 @@ function linkVerseToScrabb(plugin, label, refresh) {
       return;
     }
     await plugin.scrabb.addToField(e, "versetti", label);
-    new import_obsidian13.Notice(t("{ref} linked to {name}", { ref: label, name: e.name }));
+    new import_obsidian15.Notice(t("{ref} linked to {name}", { ref: label, name: e.name }));
     window.setTimeout(refresh, 1500);
   }).open();
 }
 
 // src/reading.js
-var import_obsidian14 = require("obsidian");
+var import_obsidian17 = require("obsidian");
+
+// src/dictionary.js
+var import_obsidian16 = require("obsidian");
+var NOT_MEANING = /etimolog|[ée]tymolog|etymolog|herkunft|sillab|pronun|prononc|silbentrenn|coniugaz|conjug|sinonim|synonym|antonym|contrari|deriv|traduz|traduc|traduç|[üu]bersetz|translation|note|anagram|related|see also|v[ée]ase|veja|voir aussi|altri progetti|proverbi|references|refer[eê]nc/i;
+function meanings(text, max = 420) {
+  const out = [];
+  let skip = false;
+  let langs = 0;
+  for (const raw of String(text || "").split("\n")) {
+    const line = raw.trim();
+    const h = /^(=+)\s*(.*?)\s*=+$/.exec(line);
+    if (h) {
+      if (h[1].length === 2 && ++langs > 1) break;
+      skip = NOT_MEANING.test(h[2]);
+      continue;
+    }
+    if (!line || skip || line.length < 4 || /^(sin[óo]nim|hip[oó]nim|hiper[oó]nim|ant[óo]nim|ejemplo|uso|[áa]mbito)[^:]*:/i.test(line)) continue;
+    out.push(line);
+  }
+  const numbered = out.filter((l) => /^\[\d/.test(l));
+  let s = "";
+  for (const l of numbered.length ? numbered : out) {
+    if (s && (s.length + l.length > max || l.startsWith("[1]"))) break;
+    s += `${s ? "\n" : ""}${l}`;
+  }
+  return s.length > max ? `${s.slice(0, max).replace(/\s+\S*$/, "")}\u2026` : s;
+}
+async function lookUp(word, lang2) {
+  const base = `https://${/^[a-z]{2,3}$/.test(lang2) ? lang2 : "en"}.wiktionary.org`;
+  const clean = word.replace(/^.*['’](?=\p{L}{3})/u, "");
+  for (const w of /* @__PURE__ */ new Set([clean.toLowerCase(), clean])) {
+    const r = await (0, import_obsidian16.requestUrl)(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=${encodeURIComponent(w)}`);
+    const page = Object.values(r.json?.query?.pages || {})[0];
+    const text = page?.extract && meanings(page.extract);
+    if (text) return { title: page.title, text, url: `${base}/wiki/${encodeURIComponent(page.title)}` };
+  }
+  return null;
+}
+
+// src/reading.js
 var WPM = 200;
 var MEASURES = { narrow: 860, normal: 720, wide: 600 };
 var READING_THEMES = ["paper", "sepia", "night"];
@@ -16669,12 +18303,12 @@ var Pager = class {
       if (Math.abs(dx) > 50 && Math.abs(dy) < 60 && !hasSelection()) this.turn(dx < 0 ? 1 : -1);
     }, { passive: true });
     let frame = 0;
-    const settle = (0, import_obsidian14.debounce)(() => this.o.content() && this.o.settle(), 1500, true);
+    const settle = (0, import_obsidian17.debounce)(() => this.o.content() && this.o.settle(), 1500, true);
     view2.registerDomEvent(scroller, "scroll", () => {
       if (!frame) frame = window.requestAnimationFrame(() => (frame = 0, this.updateFoot()));
       settle();
     }, { passive: true });
-    const relayout = (0, import_obsidian14.debounce)(() => this.layout(), 150, true);
+    const relayout = (0, import_obsidian17.debounce)(() => this.layout(), 150, true);
     const ro = new ResizeObserver(() => relayout());
     ro.observe(scroller);
     view2.register(() => ro.disconnect());
@@ -16741,7 +18375,7 @@ var Pager = class {
       const H = this.el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const fold4 = foldIn(this.el);
       const n = fold4 || s.pageMode === "spread" || W >= 1e3 ? 2 : 1;
-      const pad2 = Math.max(import_obsidian14.Platform.isPhone && n === 1 ? 20 : 30, Math.round((W / n - (MEASURES[s.margins] || 720) + 52) / 2));
+      const pad2 = Math.max(import_obsidian17.Platform.isPhone && n === 1 ? 20 : 30, Math.round((W / n - (MEASURES[s.margins] || 720) + 52) / 2));
       let gap = 2 * pad2;
       let left = pad2;
       if (fold4) {
@@ -16781,7 +18415,7 @@ var Pager = class {
     this.layout(null);
     if (!this.on) return;
     if (land) this.goTo(this.pages() - 1);
-    if (import_obsidian14.Platform.isMobile && this.view.plugin.settings.autoHideBars !== false) setBarsHidden(this.view, true);
+    if (import_obsidian17.Platform.isMobile && this.view.plugin.settings.autoHideBars !== false) setBarsHidden(this.view, true);
   }
   /** Brings an element into view: its page, or (when scrolling) at the top or center. */
   reveal(el, block = "start") {
@@ -16790,6 +18424,13 @@ var Pager = class {
     if (opened && this.on) this.layout(null);
     if (this.on) return this.goTo(this.pageOf(el));
     el.scrollIntoView({ block });
+  }
+  /** Brings a piece of text into view (find in page): its page, or the middle of the screen if it is not visible. */
+  revealRange(r) {
+    if (this.on) return this.goTo(this.pageOf(r));
+    const b = r.getBoundingClientRect();
+    const v = this.el.getBoundingClientRect();
+    if (b.top < v.top + 60 || b.bottom > v.bottom - 60) this.el.scrollTop += b.top - v.top - v.height / 3;
   }
   updateFoot() {
     if (!this.foot.isShown()) return;
@@ -16817,11 +18458,11 @@ var Pager = class {
     const t2 = e.target;
     if (!(t2 instanceof Element) || t2.closest("a, button, input, textarea, select, .lmp-fn, .lmp-ref-mark, .lmp-par-mark, .lmp-ai-box") || hasSelection()) return;
     const r = this.el.getBoundingClientRect();
-    const zone = import_obsidian14.Platform.isMobile ? r.width * 0.2 : Math.max(this.pad, 40);
+    const zone = import_obsidian17.Platform.isMobile ? r.width * 0.2 : Math.max(this.pad, 40);
     let d = 0;
     if (e.clientX < r.left + zone) d = -1;
     else if (e.clientX > r.right - zone) d = 1;
-    else if (import_obsidian14.Platform.isMobile && e.clientY < r.top + r.height * 0.12) {
+    else if (import_obsidian17.Platform.isMobile && e.clientY < r.top + r.height * 0.12) {
       e.stopImmediatePropagation();
       setBarsHidden(this.view, !this.view.barsHidden);
       return;
@@ -16855,9 +18496,10 @@ function showDefinition(view2, el, text, open, placed) {
   el.empty();
   el.hide();
   view2.selBar.removeClass("has-def");
-  if (!/^[\p{L}'’-]{3,40}$/u.test(word)) return;
+  if (!/^[\p{L}\p{M}'’-]{1,40}$/u.test(word)) return;
   quickDefinition(view2.plugin, word).then((def) => {
-    if (!def || token !== view2.defToken || !view2.selInfo) return;
+    if (token !== view2.defToken || !view2.selInfo) return;
+    if (!def) return offerDictionary(view2, el, word, token, placed);
     el.createDiv({ cls: "lmp-selbar-def-title", text: `${def.title} \xB7 ${tLabel(def.source)}` });
     if (def.text) el.createDiv({ cls: "lmp-selbar-def-text", text: def.text });
     el.onclick = () => open(def);
@@ -16866,13 +18508,32 @@ function showDefinition(view2, el, text, open, placed) {
     placed();
   }).catch(() => null);
 }
+function offerDictionary(view2, el, word, token, placed) {
+  const show = () => {
+    el.show();
+    view2.selBar.addClass("has-def");
+    placed();
+  };
+  const title = el.createDiv({ cls: "lmp-selbar-def-title", text: t("Look up \u201C{word}\u201D in the dictionary", { word }) });
+  el.onclick = async () => {
+    el.onclick = null;
+    title.setText(t("Searching\u2026"));
+    const r = await lookUp(word, contentLang(view2.plugin.settings)).catch((e) => ({ error: e.message || String(e) }));
+    if (token !== view2.defToken || !view2.selInfo) return;
+    title.setText(r ? r.error || `${r.title} \xB7 Wiktionary` : t("No results"));
+    if (r?.text) el.createDiv({ cls: "lmp-selbar-def-text is-dictionary", text: r.text });
+    if (r?.url) el.onclick = () => window.open(r.url);
+    placed();
+  };
+  show();
+}
 function placeSelBar(view2) {
   const info = view2.selInfo;
   const bar = view2.selBar;
   if (!info || !bar) return;
   const root = view2.contentEl.getBoundingClientRect();
   const main = view2.mainEl && view2.mainEl.getBoundingClientRect();
-  const side = import_obsidian14.Platform.isMobile && !!main && main.width >= 600;
+  const side = import_obsidian17.Platform.isMobile && !!main && main.width >= 600;
   bar.toggleClass("is-side", side);
   if (side) {
     const sw = bar.offsetWidth || 52;
@@ -16888,7 +18549,7 @@ function placeSelBar(view2) {
   let left = info.rect.left - root.left + info.rect.width / 2 - w / 2;
   left = Math.max(8, Math.min(left, root.width - w - 8));
   let top;
-  if (import_obsidian14.Platform.isMobile) {
+  if (import_obsidian17.Platform.isMobile) {
     left = (root.width - w) / 2;
     const foot = view2.contentEl.querySelector(".lmp-foot");
     const fr = foot && foot.offsetParent ? foot.getBoundingClientRect() : null;
@@ -16925,7 +18586,7 @@ function paintSelBar(view2, mark, hasNote) {
   view2.selNote.toggleClass("has-note", hasNote);
   view2.selNote.setAttr("aria-label", hasNote ? t("Open the note") : t("Note on the selected text"));
 }
-var ReadingModal = class extends import_obsidian14.Modal {
+var ReadingModal = class extends import_obsidian17.Modal {
   constructor(plugin) {
     super(plugin.app);
     this.plugin = plugin;
@@ -16983,7 +18644,7 @@ var ReadingModal = class extends import_obsidian14.Modal {
         for (const v of views()) v.markNames();
       }]
     ];
-    if (!import_obsidian14.Platform.isPhone) toggles.push(["Apri i riferimenti in un riquadro a parte", () => !!ui.splitRefs, () => ui.splitRefs = !ui.splitRefs]);
+    if (!import_obsidian17.Platform.isPhone) toggles.push(["Apri i riferimenti in un riquadro a parte", () => !!ui.splitRefs, () => ui.splitRefs = !ui.splitRefs]);
     const bible = row("Nella Bibbia");
     for (const [label, on, flip] of toggles) {
       const b = bible.createEl("button", { cls: `lmp-aa-opt${on() ? " is-active" : ""}`, text: tLabel(label) });
@@ -17085,18 +18746,18 @@ function interline(block, other) {
   if (!beads) return false;
   for (const [, a1, b0, b1] of [...beads].reverse()) {
     const line = createSpan({ cls: "lmp-par2-line", text: B.slice(b0, b1).map((x) => x.s).join(" ") });
-    const end = A[a1 - 1].end;
-    const at = nodes.find((x) => end > x.from && end <= x.to) || nodes[nodes.length - 1];
+    const end2 = A[a1 - 1].end;
+    const at = nodes.find((x) => end2 > x.from && end2 <= x.to) || nodes[nodes.length - 1];
     const word = at.node.parentElement.closest(".lmp-w, .lmp-sp");
     let ref = word && block.contains(word) ? word : null;
-    if (ref && ref.hasClass("lmp-sp") && end < at.to && ref.firstChild === at.node && ref.childNodes.length === 1) {
+    if (ref && ref.hasClass("lmp-sp") && end2 < at.to && ref.firstChild === at.node && ref.childNodes.length === 1) {
       const rest = ref.cloneNode(false);
-      rest.textContent = at.node.nodeValue.slice(end - at.from);
-      at.node.nodeValue = at.node.nodeValue.slice(0, end - at.from);
+      rest.textContent = at.node.nodeValue.slice(end2 - at.from);
+      at.node.nodeValue = at.node.nodeValue.slice(0, end2 - at.from);
       ref.after(rest);
     }
-    if (!ref && end < at.to) {
-      at.node.splitText(end - at.from);
+    if (!ref && end2 < at.to) {
+      at.node.splitText(end2 - at.from);
       ref = at.node;
     }
     ref = ref || at.node;
@@ -17107,7 +18768,17 @@ function interline(block, other) {
   }
   return true;
 }
-var LibraryView = class extends import_obsidian15.ItemView {
+function isPlain(img) {
+  try {
+    const c = createEl("canvas", { attr: { width: 12, height: 16 } }).getContext("2d");
+    c.drawImage(img, 0, 0, 12, 16);
+    const px = c.getImageData(0, 0, 12, 16).data;
+    return px.every((v, i) => Math.abs(v - px[i % 4]) < 10);
+  } catch {
+    return false;
+  }
+}
+var LibraryView = class extends import_obsidian18.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -17178,13 +18849,14 @@ var LibraryView = class extends import_obsidian15.ItemView {
     ro.observe(this.bodyEl);
     this.register(() => ro.disconnect());
     viewKeys(this, [
-      ["Escape", () => this.paneMode ? (this.closeLibPane(), false) : true],
+      ["Escape", () => this.findBar ? (this.findBar.close(), false) : this.paneMode ? (this.closeLibPane(), false) : true],
+      ["Mod+F", () => !findInPage(this)],
       ["ArrowLeft", () => pageKey(this.pager, -1)],
       ["ArrowRight", () => pageKey(this.pager, 1)]
     ]);
     const btn = (icon, label, fn) => {
       const b = this.toolbarEl.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": label } });
-      (0, import_obsidian15.setIcon)(b, icon);
+      (0, import_obsidian18.setIcon)(b, icon);
       b.addEventListener("click", fn);
       return b;
     };
@@ -17195,10 +18867,12 @@ var LibraryView = class extends import_obsidian15.ItemView {
     this.prevBtn = btn("chevron-left", t("Previous document"), () => this.stepDoc(-1));
     this.nextBtn = btn("chevron-right", t("Next document"), () => this.stepDoc(1));
     btn("search", t("Search everywhere"), () => this.plugin.openSearch());
+    this.findBtn = btn("text-search", t("Find in this page"), () => findInPage(this));
+    this.findBtn.addClass("lmp-desktop-only");
     btn("history", t("Recently opened"), () => new PlacesModal(this.plugin, null, "recent").open());
     btn("bookmark", t("Bookmarks"), () => new PlacesModal(this.plugin, this.herePlace(), "bookmarks").open());
     btn("type", t("Text appearance"), () => new ReadingModal(this.plugin).open());
-    if (import_obsidian15.Platform.isPhone && this.addAction && !this.inShell) {
+    if (import_obsidian18.Platform.isPhone && this.addAction && !this.inShell) {
       this.addAction("type", t("Text appearance"), () => new ReadingModal(this.plugin).open());
       this.addAction("chevron-right", t("Next document"), () => this.stepDoc(1));
       this.addAction("chevron-left", t("Previous document"), () => this.stepDoc(-1));
@@ -17210,8 +18884,8 @@ var LibraryView = class extends import_obsidian15.ItemView {
     }
     this.registerDomEvent(this.mainEl, "click", (evt) => this.onLinkClick(evt), { capture: true });
     this.buildSelectionBar();
-    this.registerDomEvent(document, "selectionchange", (0, import_obsidian15.debounce)(() => this.onSelectionChange(), 200, true));
-    const pubRefLater = (0, import_obsidian15.debounce)(() => this.updatePubRef(), 250, true);
+    this.registerDomEvent(document, "selectionchange", (0, import_obsidian18.debounce)(() => this.onSelectionChange(), 200, true));
+    const pubRefLater = (0, import_obsidian18.debounce)(() => this.updatePubRef(), 250, true);
     this.registerDomEvent(this.mainEl, "scroll", () => (this.hideSelectionBar(), this.hideParOffer(), pubRefLater()));
     autoHideBars(this, this.mainEl);
     this.registerEvent(this.app.workspace.on("lampada:new-issues", () => this.state.mode === "home" && this.navigate({ mode: "home" }, { push: false })));
@@ -17222,7 +18896,6 @@ var LibraryView = class extends import_obsidian15.ItemView {
     if (!this.renderToken) await this.navigate(this.plugin.ui.libLast || { mode: "home" }, { push: false });
   }
   async onClose() {
-    this.closeVideo();
     setBarsHidden(this, false);
     this.contentEl.empty();
   }
@@ -17233,7 +18906,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
   /** Document opened without a specific paragraph: where you had got to reading (also on another device). */
   async resumeDoc(token) {
     const pos = (await this.plugin.readPositions().catch(() => ({ docs: {} }))).docs[this.state.doc];
-    const block = pos && pos.par > 1 && token === this.renderToken && this.docBlock(+pos.par);
+    const block = pos && pos.par > 1 && token === this.renderToken && !this.docWrap?.hasClass("is-print") && this.docBlock(+pos.par);
     if (block) this.pager.reveal(block, "start");
   }
   /** The paragraph at the top: on reopening the document (also on another device) you resume from there. */
@@ -17288,8 +18961,8 @@ var LibraryView = class extends import_obsidian15.ItemView {
     if (token !== this.renderToken) return;
     if (opts.push !== false && this.state.mode) this.pushHistory();
     this.state = { mode: target.mode || "home", sym: target.sym, issue: target.issue, doc: target.doc, letter: target.letter, week: target.week, cat: target.cat, url: target.url, title: target.title };
+    if (target.par != null) this.printSym = null;
     this.hideParOffer();
-    if (this.videoPlayer && this.videoPlayer.doc !== this.state.doc) this.closeVideo();
     this.pubRefEl.setText("");
     this.paneMode = null;
     this.panePar = null;
@@ -17300,7 +18973,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       this.bodyEl.removeClass("has-pane");
     }
     if (this.comp) this.removeChild(this.comp);
-    this.comp = this.addChild(new import_obsidian15.Component());
+    this.comp = this.addChild(new import_obsidian18.Component());
     this.mainEl.empty();
     this.mainEl.scrollTop = 0;
     this.docBody = null;
@@ -17333,6 +19006,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     this.backBtn.toggleClass("is-disabled", !this.canGoBack());
     const inDoc = m === "doc";
     this.prevBtn.style.display = inDoc ? "" : "none";
+    this.findBtn.style.display = inDoc ? "" : "none";
     this.nextBtn.style.display = inDoc ? "" : "none";
     this.plugin.ui.libLast = { ...this.state };
     this.plugin.requestSave();
@@ -17366,18 +19040,18 @@ var LibraryView = class extends import_obsidian15.ItemView {
         const cover = this.lib.pubCover(p);
         if (cover) art.createEl("img", { attr: { src: fileSrc(this.app, cover), loading: "lazy", alt: "" } });
         else art.addClass("is-fake"), art.setText(name);
-        (0, import_obsidian15.setIcon)(art.createDiv("lmp-lib-latest-get"), "download");
+        (0, import_obsidian18.setIcon)(art.createDiv("lmp-lib-latest-get"), "download");
         b.createDiv({ cls: "lmp-lib-latest-title", text: name });
         b.createDiv({ cls: "lmp-lib-latest-meta", text: `${t("New")} \xB7 ${issueLabel(x.issue)}` });
         b.addEventListener("click", () => this.offerRemote(b, x, async () => {
           b.disabled = true;
-          const n = new import_obsidian15.Notice(t("Searching\u2026"), 0);
+          const n = new import_obsidian18.Notice(t("Searching\u2026"), 0);
           try {
             const r = await this.plugin.downloadPub(x.symbol, x.issue, (m) => n.setMessage(m));
             if (!r) throw new Error(t("\u201C{sym}\u201D isn\u2019t available: check the symbol, or the issue isn\u2019t out yet.", { sym: x.title }));
             this.navigate({ mode: "issue", sym: x.symbol, issue: x.issue });
           } catch (e) {
-            if (!(e && e.cancelled)) new import_obsidian15.Notice(e.message || String(e));
+            if (!(e && e.cancelled)) new import_obsidian18.Notice(e.message || String(e));
             b.disabled = false;
           } finally {
             n.hide();
@@ -17402,7 +19076,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     for (const cat of this.lib.categories(catalog)) {
       const row = cats.createEl("button", { cls: `lmp-lib-cat cat-lib-${cat.id}` });
       const covers = row.createDiv("lmp-lib-cat-covers");
-      for (const p of cat.pubs.slice(0, 3)) {
+      for (const p of [...cat.pubs].sort((a, b) => !!this.lib.pubCover(b) - !!this.lib.pubCover(a)).slice(0, 3)) {
         const art = covers.createDiv("lmp-lib-cat-cover");
         const cover = this.lib.pubCover(p);
         if (cover) art.createEl("img", { attr: { src: fileSrc(this.app, cover), loading: "lazy", alt: "" } });
@@ -17412,20 +19086,21 @@ var LibraryView = class extends import_obsidian15.ItemView {
       tx.createDiv({ cls: "lmp-lib-cat-title", text: tLabel(cat.label) });
       const one = !catalog && cat.pubs.length === 1 && cat.pubs[0];
       tx.createDiv({ cls: "lmp-lib-cat-meta", text: !cat.pubs.length ? t("Not downloaded") : one ? one.issues ? t("{n} issues", { n: one.issues.length }) : t("{n} documents", { n: one.docs.length }) : t("{n} publications", { n: cat.pubs.length }) });
-      (0, import_obsidian15.setIcon)(row.createSpan("lmp-lib-cat-go"), "chevron-right");
+      (0, import_obsidian18.setIcon)(row.createSpan("lmp-lib-cat-go"), "chevron-right");
       row.addEventListener("click", () => this.navigate(one ? { mode: "pub", sym: one.symbol } : { mode: "cat", cat: cat.id }));
     }
+    this.plugin.ask("libraryHome", cats).catch((e) => console.warn("[lampada] library home", e));
     const tools = sections.createDiv("lmp-lib-tools");
-    if (!(this.inShell && nativeChrome())) tools.createEl("button", { cls: "lmp-small-btn", text: t("Download publications\u2026") }).addEventListener("click", () => new EpubImportModal(this.plugin).open());
+    if (!nativeShell(this)) tools.createEl("button", { cls: "lmp-small-btn", text: t("Download publications\u2026") }).addEventListener("click", () => new EpubImportModal(this.plugin).open());
     if (this.plugin.has("downloadCovers")) {
       const more = tools.createEl("button", { cls: "lmp-small-btn", text: t("Find missing covers") });
       more.addEventListener("click", async () => {
         more.disabled = true;
         try {
           const got = await this.plugin.ask("downloadCovers", (t2) => more.setText(t2));
-          new import_obsidian15.Notice(got ? t("{n} covers added", { n: got }) : t("No new covers found"));
+          new import_obsidian18.Notice(got ? t("{n} covers added", { n: got }) : t("No new covers found"));
         } catch (e) {
-          new import_obsidian15.Notice(t("Covers not downloaded: {msg}", { msg: e.message }));
+          new import_obsidian18.Notice(t("Covers not downloaded: {msg}", { msg: e.message }));
         }
         this.navigate({ mode: "home" }, { push: false });
       });
@@ -17471,9 +19146,10 @@ var LibraryView = class extends import_obsidian15.ItemView {
     if (!this.state.url || !this.plugin.has("libraryPage")) return this.renderHome();
     const wrap = this.mainEl.createDiv("lmp-lib-page");
     const ctx = {
-      go: (url, title) => this.navigate({ mode: "ext", url, title }),
+      go: (url, title, opts) => this.navigate({ mode: "ext", url, title }, opts),
       reload: () => this.navigate({ ...this.state }, { push: false }),
-      current: () => token === this.renderToken
+      current: () => token === this.renderToken,
+      at: () => this.state.url
     };
     try {
       await this.plugin.ask("libraryPage", this.state.url, wrap, ctx);
@@ -17563,6 +19239,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
         filled = true;
         const drawIssues = (items) => {
           body.empty();
+          const bar = body.createDiv("lmp-lib-tools lmp-lib-year-tools");
           const grid = body.createDiv("lmp-lib-grid lmp-lib-grid-issues");
           const nameOf2 = (o) => (o.p || pubs.find((p) => p.symbol.toLowerCase() === o.x.symbol.toLowerCase()) || { title: o.x.symbol }).title.replace(/\s*\(?\d{4}\)?$/, "");
           const many = new Set(items.map((o) => (o.p || o.x).symbol.toLowerCase())).size > 1;
@@ -17570,6 +19247,8 @@ var LibraryView = class extends import_obsidian15.ItemView {
             if (o.iss) this.issueTile(grid, o.p, o.iss, many ? nameOf2(o) : t("{n} articles", { n: o.iss.docs.length }));
             else this.remoteTile(grid, { ...o.x, title: o.x.issue ? issueLabel(o.x.issue) : o.x.title || o.x.symbol, meta: many ? nameOf2(o) : "" }, cat.id);
           }
+          const missing = items.filter((o) => o.x).map((o) => ({ symbol: o.x.symbol, issue: o.x.issue || "", title: [many || !o.x.issue ? o.x.issue ? nameOf2(o) : o.x.title || o.x.symbol : "", o.x.issue ? issueLabel(o.x.issue) : ""].filter(Boolean).join(", "), edition: nameOf2(o) }));
+          if (missing.length > 1) this.yearDownload(bar, `${tLabel(cat.label)} ${title}`, title, missing);
         };
         drawIssues(mergeIssues(have, []));
         if (!sources.length) return;
@@ -17599,9 +19278,37 @@ var LibraryView = class extends import_obsidian15.ItemView {
     for (const y of list) fold4(y.year, y.year || t("Other"), y.have, y.groups);
     for (const g of others) fold4(g.title, g.title, [], [g]);
   }
+  /** Button that downloads what is missing of a year; with several editions (e.g. study and public) a menu lets you choose one. */
+  yearDownload(bar, title, year, missing) {
+    const b = bar.createEl("button", { cls: "lmp-small-btn", attr: { "aria-label": `${t("Download all ({n})", { n: missing.length })} \xB7 ${title}` } });
+    (0, import_obsidian18.setIcon)(b.createSpan("lmp-btn-icon"), "download");
+    b.createSpan({ text: t("Download all ({n})", { n: missing.length }) });
+    const page = { ...this.state };
+    const run = (list, name) => {
+      b.disabled = true;
+      runDownloadList(this.plugin, name, list, async () => {
+        await this.lib.ensureLoaded();
+        b.disabled = false;
+        if (this.containerEl.isConnected && this.state.mode === "cat" && this.state.cat === page.cat) this.navigate(page, { push: false });
+      });
+    };
+    const editions = [...new Set(missing.map((x) => x.edition))];
+    b.addEventListener("click", () => {
+      if (editions.length < 2) return run(missing, title);
+      const menu = new import_obsidian18.Menu();
+      menu.addItem((i) => i.setTitle(t("Download all ({n})", { n: missing.length })).setIcon("download").onClick(() => run(missing, title)));
+      menu.addSeparator();
+      for (const e of editions) {
+        const list = missing.filter((x) => x.edition === e);
+        menu.addItem((i) => i.setTitle(`${e} (${list.length})`).setIcon("download").onClick(() => run(list, `${e} ${year}`)));
+      }
+      const r = b.getBoundingClientRect();
+      menu.showAtPosition({ x: r.left, y: r.bottom });
+    });
+  }
   /** What is not in the library yet: download it, read it without saving it (readPub hook) or open it on the website. */
   offerRemote(el, x, download, category = "") {
-    const menu = new import_obsidian15.Menu();
+    const menu = new import_obsidian18.Menu();
     if (category !== "bibbie" && this.plugin.has("readPub")) menu.addItem((i) => i.setTitle(t("Read without downloading")).setIcon("book-open").onClick(() => this.getRemote(el, x, true)));
     menu.addItem((i) => i.setTitle(t("Download")).setIcon("download").onClick(download));
     menu.addItem((i) => i.setTitle(t("Open on jw.org")).setIcon("external-link").onClick(() => window.open(jwPubUrl(this.plugin.settings, x.symbol, x.issue))));
@@ -17612,7 +19319,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
   async getRemote(el, x, read = false) {
     if (el.hasClass("is-busy")) return;
     el.addClass("is-busy");
-    const n = new import_obsidian15.Notice(t("Searching\u2026"), 0);
+    const n = new import_obsidian18.Notice(t("Searching\u2026"), 0);
     const from = this.renderToken;
     try {
       const say = (m) => n.setMessage(m);
@@ -17627,9 +19334,9 @@ var LibraryView = class extends import_obsidian15.ItemView {
       }
       if (!to) throw new Error(t("\u201C{sym}\u201D isn\u2019t available: check the symbol, or the issue isn\u2019t out yet.", { sym: x.title }));
       if (!read || from === this.renderToken) this.navigate(to);
-      else new import_obsidian15.Notice(t("\u201C{sym}\u201D is ready to read.", { sym: x.title }));
+      else new import_obsidian18.Notice(t("\u201C{sym}\u201D is ready to read.", { sym: x.title }));
     } catch (e) {
-      if (!(e && e.cancelled)) new import_obsidian15.Notice(e.message || String(e));
+      if (!(e && e.cancelled)) new import_obsidian18.Notice(e.message || String(e));
     } finally {
       n.hide();
       el.removeClass("is-busy");
@@ -17638,7 +19345,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
   askRemove(p, issue) {
     new RemovePubModal(this.app, issue ? `${p.title} \xB7 ${issueLabel(issue)}` : p.title, async () => {
       await this.lib.remove(p.symbol, issue);
-      new import_obsidian15.Notice(t("Removed: {name}", { name: issue ? issueLabel(issue) : p.title }));
+      new import_obsidian18.Notice(t("Removed: {name}", { name: issue ? issueLabel(issue) : p.title }));
       this.navigate(issue && this.lib.bySym.has(p.symbol) ? { mode: "pub", sym: p.symbol } : { mode: "home" }, { push: false });
     }).open();
   }
@@ -17647,7 +19354,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const tile = grid.createDiv({ cls: `lmp-lib-tile is-remote cat-lib-${category}`, attr: { role: "button", tabindex: "0", "aria-haspopup": "menu", "aria-label": [x.title, x.meta, t("Not downloaded")].filter(Boolean).join(" \xB7 ") } });
     const art = tile.createDiv("lmp-lib-cover");
     this.fakeCover(art, x);
-    (0, import_obsidian15.setIcon)(art.createDiv("lmp-lib-latest-get"), "download");
+    (0, import_obsidian18.setIcon)(art.createDiv("lmp-lib-latest-get"), "download");
     tile.createDiv({ cls: "lmp-lib-tile-title", text: x.title });
     tile.createDiv({ cls: "lmp-lib-tile-meta", text: x.meta ? `${t("Not downloaded")} \xB7 ${x.meta}` : t("Not downloaded") });
     const choose = () => this.offerRemote(tile, x, () => this.getRemote(tile, x), category);
@@ -17674,7 +19381,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     };
     const navBtn = (icon, label, fn) => {
       const b = nav.createEl("button", { cls: "clickable-icon lmp-week-arrow", attr: { "aria-label": label } });
-      (0, import_obsidian15.setIcon)(b, icon);
+      (0, import_obsidian18.setIcon)(b, icon);
       b.addEventListener("click", fn);
     };
     navBtn("chevron-left", t("Previous week"), () => shift(-1));
@@ -17748,7 +19455,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       const cls = it.k === "h2" ? `lmp-week-sec is-${it.s || "plain"}` : it.k === "h3" ? `lmp-week-part is-${it.s || "plain"}${it.song ? " is-song" : ""}` : "lmp-week-p";
       const line = body.createDiv(cls);
       lines.push([line, it.x.map((seg) => typeof seg === "string" ? seg : Array.isArray(seg) ? seg[0] : seg.t).join("")]);
-      if (it.song) (0, import_obsidian15.setIcon)(line.createSpan("lmp-week-song"), "music");
+      if (it.song) (0, import_obsidian18.setIcon)(line.createSpan("lmp-week-song"), "music");
       for (const [si, seg] of it.x.entries()) {
         if (typeof seg === "string") {
           if (si === 0 && min && it.k === "p") {
@@ -17825,14 +19532,14 @@ var LibraryView = class extends import_obsidian15.ItemView {
       const b = typeof p.urlButton === "function" && p.urlButton(url);
       if (!b) continue;
       const el = parent.createSpan({ cls: "clickable-icon lmp-url-btn", attr: { "aria-label": b.label, role: "button", tabindex: "0" } });
-      (0, import_obsidian15.setIcon)(el, b.icon);
+      (0, import_obsidian18.setIcon)(el, b.icon);
       el.addEventListener("click", async () => {
         if (el.hasClass("is-busy")) return;
         el.addClass("is-busy");
         try {
           if (await b.run()) this.navigate({ ...this.state }, { push: false });
         } catch (e) {
-          new import_obsidian15.Notice(`${b.label}: ${e.message || e}`);
+          new import_obsidian18.Notice(`${b.label}: ${e.message || e}`);
         } finally {
           el.removeClass("is-busy");
         }
@@ -17883,8 +19590,17 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const tile = grid.createDiv({ cls: `lmp-lib-tile cat-lib-${p.category}` });
     const cover = this.lib.pubCover(p);
     const art = tile.createDiv("lmp-lib-cover");
-    if (cover) art.createEl("img", { attr: { src: fileSrc(this.app, cover), loading: "lazy", alt: "" } });
-    else this.fakeCover(art, p);
+    if (cover) {
+      const img = art.createEl("img", { attr: { crossorigin: "anonymous", loading: "lazy", alt: "" } });
+      img.addEventListener("load", () => {
+        if (isPlain(img)) art.createDiv({ cls: "lmp-lib-plain-title", text: p.title });
+      }, { once: true });
+      img.addEventListener("error", () => {
+        img.removeAttribute("crossorigin");
+        img.src = fileSrc(this.app, cover);
+      }, { once: true });
+      img.src = fileSrc(this.app, cover);
+    } else this.fakeCover(art, p);
     tile.createDiv({ cls: "lmp-lib-tile-title", text: p.title });
     tile.createDiv({ cls: "lmp-lib-tile-meta", text: p.issues ? t("{n} issues", { n: p.issues.length }) : p.docs.length === 1 ? t("1 document") : t("{n} documents", { n: p.docs.length }) });
     tile.addEventListener("click", () => this.navigate({ mode: "pub", sym: p.symbol }));
@@ -17914,15 +19630,16 @@ var LibraryView = class extends import_obsidian15.ItemView {
   }
   /** Reads the chapter numbers after drawing the list, a little at a time. */
   async fillLabels(token) {
-    const queue = this.pendingLabels || [];
+    const queue2 = this.pendingLabels || [];
     this.pendingLabels = [];
-    for (let i = 0; i < queue.length; i += 12) {
+    for (let i = 0; i < queue2.length; i += 12) {
       if (token !== this.renderToken) return;
-      await Promise.all(queue.slice(i, i + 12).map(([d, fill]) => this.lib.docLabel(d).then(fill)));
+      await Promise.all(queue2.slice(i, i + 12).map(([d, fill]) => this.lib.docLabel(d).then(fill)));
     }
   }
   /* ---------------- publication ---------------- */
   pubHeader(wrap, p, docs, subtitle, issue = "") {
+    wrap.addClass(`cat-lib-${p.category}`);
     const head = wrap.createDiv({ cls: `lmp-lib-head cat-lib-${p.category}` });
     const cover = p.cover || this.lib.coverOf(docs) || this.lib.symCovers.get(p.symbol);
     const art = head.createDiv("lmp-lib-cover lmp-lib-cover-big");
@@ -17935,7 +19652,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     if (!(p.issues && !issue) && this.plugin.has("pubSource")) this.pubSource(txt.createDiv("lmp-lib-head-src"), p, issue, docs);
     pubLangButton(this.plugin, head, (evt) => this.pubLangMenu(evt, p, issue));
     const del = head.createEl("button", { cls: "clickable-icon lmp-lib-del", attr: { "aria-label": issue ? t("Remove this issue") : t("Remove the publication") } });
-    (0, import_obsidian15.setIcon)(del, "trash-2");
+    (0, import_obsidian18.setIcon)(del, "trash-2");
     del.addEventListener("click", () => this.askRemove(p, issue));
   }
   /** Publication opened without saving it: it says so, and it can be downloaded for real. */
@@ -17957,12 +19674,17 @@ var LibraryView = class extends import_obsidian15.ItemView {
    * otherwise it switches to that language and the Bible is downloaded first. d: the open document, if any.
    */
   async pubLangMenu(evt, p, issue, d) {
-    const menu = new import_obsidian15.Menu();
+    const menu = new import_obsidian18.Menu();
     await this.pubLangItemsOf(menu, p, issue, d);
     menu.showAtMouseEvent(evt);
   }
   /** Obsidian's "More options" with the native interface (shell.js onPaneMenu). */
   fillMenu(menu) {
+    const st = this.state;
+    const d = this.currentDoc();
+    const p = !d && st.sym && this.lib.pubOf(st.sym, st.issue);
+    const s = this.plugin.settings;
+    if (d || p) menu.addItem((i) => i.setTitle(t("Share\u2026")).setIcon("share-2").onClick(() => (d ? new ShareModal(this.app, d.title, docUrl(s, d.id)) : new ShareModal(this.app, this.getDisplayText(), jwPubUrl(s, p.symbol, st.issue || ""))).open()));
     menu.addItem((i) => i.setTitle(t("Text appearance\u2026")).setIcon("type").onClick(() => new ReadingModal(this.plugin).open()));
   }
   /** Vertical bar (shell.js): Download, outside documents (there previous and next are needed). */
@@ -18007,6 +19729,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const langs = pubLangs(this.plugin.settings);
     const [have, bibles] = await Promise.all([this.pubLangsOf(p), Promise.all(langs.map(([code]) => hasBibleIn(this.plugin, code)))]);
     langs.forEach(([code, name], i) => {
+      afterFavs(this.plugin, menu, i);
       menu.addItem((it) => {
         if (code === cur2) return it.setTitle(name).setChecked(true);
         if (have.includes(code)) return it.setTitle(name).onClick(() => this.openInLang(code, p, issue, d));
@@ -18043,15 +19766,15 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const back = pubLang(this.plugin.settings);
     let done = false;
     try {
-      if (this.plugin.downloadFormat() === "epub" && !await epubInfo(code, p.symbol, issue || "")) return new import_obsidian15.Notice(t("jw.org has no EPUB of this publication in {language}.", { language: name }));
+      if (this.plugin.downloadFormat() === "epub" && !await epubInfo(code, p.symbol, issue || "")) return new import_obsidian18.Notice(t("jw.org has no EPUB of this publication in {language}.", { language: name }));
       if (await hasBibleIn(this.plugin, code)) await this.plugin.setPubLang(code);
       else await downloadBible(this.plugin, code);
       done = !!await this.plugin.downloadPub(p.symbol, issue || "", () => {
       }, p.category);
-      if (!done) new import_obsidian15.Notice(t("jw.org doesn\u2019t have this publication in {language}.", { language: name }));
+      if (!done) new import_obsidian18.Notice(t("jw.org doesn\u2019t have this publication in {language}.", { language: name }));
       if (done && !d) await this.plugin.openLibraryAt(issue ? { mode: "issue", sym: p.symbol, issue } : { mode: "pub", sym: p.symbol });
     } catch (e) {
-      if (!e.cancelled) new import_obsidian15.Notice(`${t("Download in {language}", { language: name })}: ${e.message || e}`);
+      if (!e.cancelled) new import_obsidian18.Notice(`${t("Download in {language}", { language: name })}: ${e.message || e}`);
     } finally {
       if (d && (done || pubLang(this.plugin.settings) !== back)) {
         if (done) {
@@ -18075,7 +19798,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       try {
         if (await r.action.run()) this.navigate({ ...this.state }, { push: false });
       } catch (e) {
-        if (!e.cancelled) new import_obsidian15.Notice(`${r.action.label}: ${e.message || e}`);
+        if (!e.cancelled) new import_obsidian18.Notice(`${r.action.label}: ${e.message || e}`);
       } finally {
         b.disabled = false;
       }
@@ -18119,10 +19842,10 @@ var LibraryView = class extends import_obsidian15.ItemView {
     this.pubHeader(wrap, p, p.docs, p.docs.length === 1 ? t("1 document") : t("{n} documents", { n: p.docs.length }));
     let docs = p.docs;
     if (docs.length > 300) {
-      const letters = [...new Set(docs.map((d) => norm(d.title).replace(/[^a-z]/g, "").charAt(0).toUpperCase()).filter(Boolean))].sort();
+      const letters2 = [...new Set(docs.map((d) => norm(d.title).replace(/[^a-z]/g, "").charAt(0).toUpperCase()).filter(Boolean))].sort();
       const bar = wrap.createDiv("lmp-lib-letters");
-      const letter = this.state.letter || letters[0];
-      for (const l of letters) {
+      const letter = this.state.letter || letters2[0];
+      for (const l of letters2) {
         const b = bar.createEl("button", { cls: `lmp-lib-letter${l === letter ? " is-active" : ""}`, text: l });
         b.addEventListener("click", () => this.navigate({ mode: "pub", sym: p.symbol, letter: l }, { push: false }));
       }
@@ -18199,11 +19922,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
       const code = (c) => (JW_LANGS[c] || c).toUpperCase();
       const b = top.createEl("button", { cls: "lmp-lang-btn lmp-par2-btn", attr: { "aria-label": on ? t("Languages side by side: {language}", { language: langName(par2) }) : t("Show another language alongside") } });
       b.toggleClass("is-active", on);
-      (0, import_obsidian15.setIcon)(b.createSpan("lmp-lang-btn-icon"), (MODES.find(([k]) => k === mode) || MODES[0])[2]);
+      (0, import_obsidian18.setIcon)(b.createSpan("lmp-lang-btn-icon"), (MODES.find(([k]) => k === mode) || MODES[0])[2]);
       if (on) b.createSpan({ text: `${code(pubLang(this.plugin.settings))} \xB7 ${code(par2)}` });
       b.addEventListener("click", (evt) => {
-        const menu = new import_obsidian15.Menu();
-        this.par2Items(menu, d, file, have, !(this.inShell && nativeChrome()));
+        const menu = new import_obsidian18.Menu();
+        this.par2Items(menu, d, file, have, !nativeShell(this));
         menu.showAtMouseEvent(evt);
       });
     });
@@ -18221,6 +19944,9 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const text = await readFile(this.app, file);
     if (token !== this.renderToken) return;
     let body = stripFrontmatter(text).replace(/<!--[\s\S]*?-->/g, "").replace(/[ \t]+\^p(\d+)[ \t]*$/gm, ' <span class="lmp-pid lmp-pid-$1"></span>').replace(/[ \t]+\^[\w-]+[ \t]*$/gm, "");
+    const pages = printPages(body);
+    body = pages.body;
+    if (pages.files.length) this.printButton(d, wrap, top, pages.files, file, !pages.hasText);
     const label = findDocLabel(body);
     if (label) {
       const lines = body.split("\n");
@@ -18235,9 +19961,9 @@ var LibraryView = class extends import_obsidian15.ItemView {
       const before = [...body.slice(0, at).matchAll(/lmp-pid-(\d+)/g)].map((x) => +x[1]);
       const pid = before.length ? Math.max(...before) + 1 : 1;
       const own = /lmp-pid-(\d+)/.exec(t2);
-      const plain3 = t2.replace(/<span class="lmp-pid[^>]*><\/span>/, "").replace(/[*_]/g, "").trim();
+      const plain4 = t2.replace(/<span class="lmp-pid[^>]*><\/span>/, "").replace(/[*_]/g, "").trim();
       if (own || !body.includes(`lmp-pid-${pid}"`)) {
-        titleEl.setText(plain3 || d.title);
+        titleEl.setText(plain4 || d.title);
         titleEl.appendChild(createSpan({ cls: `lmp-pid lmp-pid-${own ? own[1] : pid}` }));
         this.titlePidEl = titleEl;
       }
@@ -18266,7 +19992,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       const b = nav.createEl("button", { cls: "lmp-nav-btn" });
       if (!doc) return b.addClass("is-hidden");
       const ic = createSpan();
-      (0, import_obsidian15.setIcon)(ic, icon);
+      (0, import_obsidian18.setIcon)(ic, icon);
       if (!after) b.appendChild(ic);
       b.createSpan({ text: doc.title.length > 40 ? `${doc.title.slice(0, 40)}\u2026` : doc.title });
       if (after) b.appendChild(ic);
@@ -18276,15 +20002,46 @@ var LibraryView = class extends import_obsidian15.ItemView {
     navBtn(sib[i + 1], "chevron-right", true);
     if (!(this.inShell && this.inShell.preloading)) this.plugin.addRecent({ doc: d.id });
   }
+  /** «Printed edition» button: switches between text and printed pages. The choice holds for the publication while the view is open. */
+  printButton(d, wrap, top, files, file, only) {
+    const b = top.createEl("button", { cls: "lmp-lang-btn lmp-print-btn" });
+    (0, import_obsidian18.setIcon)(b.createSpan("lmp-lang-btn-icon"), "book-open");
+    b.createSpan({ text: t("Printed edition") });
+    let box = null, scroll = 0;
+    const set = (on) => {
+      wrap.toggleClass("is-print", on);
+      b.toggleClass("is-active", on);
+      b.setAttribute("aria-pressed", String(on));
+      if (!on || box) return;
+      box = createDiv("lmp-lib-doc-body lmp-print");
+      top.after(box);
+      renderMd(this.app, files.map((f) => `![[${f}]]`).join("\n\n"), box, file.path, this.comp).then(() => {
+        for (const img of box.querySelectorAll("img")) {
+          img.alt = t("Printed edition");
+          img.addEventListener("load", () => this.pager.layout(null), { once: true });
+        }
+      });
+    };
+    b.addEventListener("click", () => {
+      const on = !wrap.hasClass("is-print");
+      const was = this.mainEl.scrollTop;
+      this.printSym = on ? d.pub.symbol : null;
+      set(on);
+      this.pager.layout(null);
+      this.mainEl.scrollTop = on ? 0 : scroll;
+      scroll = was;
+    });
+    set(only || this.printSym === d.pub.symbol);
+  }
   /**
    * The document's highlights in the same page of another language (same document, identical ^pN paragraphs):
    * window with language and mode. Words are counted as in the reader: each paragraph goes through renderMd and wrapDocWords.
    */
   copyMarksToLang(d, file, langs) {
     const marks = this.plugin.marksForDoc(d.id);
-    if (!marks.length) return new import_obsidian15.Notice(t("There are no highlights in this document."));
+    if (!marks.length) return new import_obsidian18.Notice(t("There are no highlights in this document."));
     const pids = new Set(marks.flatMap((m) => m.ranges.map((r) => r.v)));
-    const parts = async (text, path) => {
+    const parts2 = async (text, path) => {
       const out = /* @__PURE__ */ new Map();
       for (const { pid, md } of paragraphsOf(stripFrontmatter(text))) {
         if (!pids.has(pid)) continue;
@@ -18301,11 +20058,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
       where: { doc: String(d.id) },
       label: t("in this document"),
       langs,
-      source: async () => parts(await readFile(this.app, file), file.path),
+      source: async () => parts2(await readFile(this.app, file), file.path),
       target: async (code) => {
         const o = await this.docInLang(code, d).catch(() => null);
         const text = o && await this.app.vault.adapter.read(o.path).catch(() => null);
-        return text ? parts(text, o.path) : null;
+        return text ? parts2(text, o.path) : null;
       }
     }).open();
   }
@@ -18320,7 +20077,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
    * otherwise the same position among the publication's documents, if there are as many. { path, title } or null.
    */
   async docInLang(code, d) {
-    const root = (0, import_obsidian15.normalizePath)(langRoot(this.plugin.settings, code));
+    const root = (0, import_obsidian18.normalizePath)(langRoot(this.plugin.settings, code));
     const pre = root && root !== "/" ? `${root}/` : "";
     const docs = [];
     for (const x of ["", ".epub", ".wol"]) {
@@ -18468,7 +20225,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     ta.before(wrap);
     wrap.appendChild(ta);
     const btn = wrap.createEl("button", { cls: "clickable-icon lmp-ai-btn", attr: { "aria-label": t("Comment ideas") } });
-    (0, import_obsidian15.setIcon)(btn, "lightbulb");
+    (0, import_obsidian18.setIcon)(btn, "lightbulb");
     const place = (box) => {
       const old = wrap.nextElementSibling;
       if (old && old.hasClass("lmp-ai-box")) old.remove();
@@ -18726,11 +20483,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
       for (const r of m.ranges) {
         const b = blocks.get(r.v);
         if (!b) continue;
-        const end = r.e < 0 ? Infinity : r.e;
+        const end2 = r.e < 0 ? Infinity : r.e;
         b.querySelectorAll(".lmp-w, .lmp-sp").forEach((e) => {
           const w = e.hasClass("lmp-w");
           const t2 = w ? +e.dataset.t : +e.dataset.a;
-          if (t2 >= r.s && (w ? t2 <= end : t2 < end)) {
+          if (t2 >= r.s && (w ? t2 <= end2 : t2 < end2)) {
             e.dataset.hl = m.color;
             e.dataset.mid = m.id;
           }
@@ -18763,7 +20520,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       const crumbs = wrap.querySelector(".lmp-lib-crumbs");
       if (crumbs) {
         const btn = crumbs.createSpan({ cls: "lmp-doc-notes-btn", attr: { "aria-label": t("All notes on the document") } });
-        (0, import_obsidian15.setIcon)(btn.createSpan(), "sticky-note");
+        (0, import_obsidian18.setIcon)(btn.createSpan(), "sticky-note");
         btn.createSpan({ text: notes.length === 1 ? t("1 note") : t("{n} notes", { n: notes.length }) });
         btn.addEventListener("click", () => this.openNotesPane());
       }
@@ -18851,7 +20608,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
         if (!first) continue;
         const r = first.getClientRects()[0] || first.getBoundingClientRect();
         const ic = margin.createDiv({ cls: `lmp-doc-scrabb-mark scrabb-t-${ents[0].tipo}`, attr: { "aria-label": ents.map((e) => e.name).join(" \xB7 ") } });
-        (0, import_obsidian15.setIcon)(ic, SCRABB_TYPES[ents[0].tipo].icon);
+        (0, import_obsidian18.setIcon)(ic, SCRABB_TYPES[ents[0].tipo].icon);
         if (ents.length > 1) ic.createSpan({ cls: "lmp-doc-scrabb-n", text: String(ents.length) });
         ic.style.top = `${r.top - base + (r.height - 16) / 2}px`;
         ic.addEventListener("click", () => this.openParPane(par));
@@ -18862,94 +20619,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
   markNote(mid) {
     return mid ? (this.docNotes || []).find((x) => x.mark && x.mark.id === mid && x.pid != null) : null;
   }
-  /* ---------- transcript videos ---------- */
-  /** Small player above the text, with the jw.org video (from the note's «Guarda il video» link), from `seconds`. */
-  async playVideoAt(seconds) {
-    const d = this.lib.byDocId.get(this.state.doc);
-    if (!d) return;
-    const href = this.docWrap && this.docWrap.querySelector('a[href*="lank="]')?.getAttribute("href") || "";
-    const lank = decodeURIComponent((/[?&]lank=([^&#]+)/.exec(href) || [])[1] || d.id);
-    const lang2 = (/[?&]wtlocale=([^&#]+)/.exec(href) || [])[1] || "I";
-    let p = this.videoPlayer;
-    if (!p || p.lank !== lank) {
-      this.closeVideo();
-      const box = this.bodyEl.createDiv("lmp-video");
-      const bar = box.createDiv("lmp-video-bar");
-      bar.createSpan({ cls: "lmp-video-title", text: d.title });
-      const quality = bar.createEl("button", { cls: "lmp-video-q", attr: { "aria-label": t("Video quality") } });
-      const full = bar.createEl("button", { cls: "clickable-icon", attr: { "aria-label": t("Full screen") } });
-      (0, import_obsidian15.setIcon)(full, "maximize");
-      const x = bar.createEl("button", { cls: "clickable-icon", attr: { "aria-label": t("Close") } });
-      (0, import_obsidian15.setIcon)(x, "x");
-      x.addEventListener("click", () => this.closeVideo());
-      const video = box.createEl("video", { attr: { controls: "", playsinline: "", preload: "metadata" } });
-      full.addEventListener("click", () => {
-        if (video.requestFullscreen && !(import_obsidian15.Platform.isIosApp && video.webkitEnterFullscreen)) video.requestFullscreen().catch(() => {
-        });
-        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-      });
-      p = this.videoPlayer = { lank, doc: this.state.doc, box, video, quality, files: [] };
-      try {
-        const r = await (0, import_obsidian15.requestUrl)({ url: `https://b.jw-cdn.org/apis/mediator/v1/media-items/${encodeURIComponent(lang2)}/${encodeURIComponent(lank)}?clientType=www` });
-        p.files = (r.json && r.json.media && r.json.media[0] && r.json.media[0].files || []).filter((f) => f.progressiveDownloadURL).sort((a, b) => a.frameHeight - b.frameHeight);
-        if (!p.files.length) throw new Error(t("video not found"));
-      } catch (e) {
-        if (this.videoPlayer === p) this.closeVideo();
-        new import_obsidian15.Notice(t("Can\u2019t open the video ({msg}). If you\u2019re offline, try again when you\u2019re connected.", { msg: e.message || e }));
-        return;
-      }
-      if (this.videoPlayer !== p) return;
-      quality.addEventListener("click", (evt) => {
-        const menu = new import_obsidian15.Menu();
-        for (const f of p.files)
-          menu.addItem((it) => it.setTitle(f.label).setChecked(f === p.file).onClick(() => {
-            this.plugin.ui.videoQuality = f.label;
-            this.plugin.requestSave();
-            this.setVideoFile(p, f);
-          }));
-        menu.showAtMouseEvent(evt);
-      });
-      const max = import_obsidian15.Platform.isPhone ? 360 : 720;
-      this.setVideoFile(p, p.files.find((f) => f.label === this.plugin.ui.videoQuality) || p.files.filter((f) => f.frameHeight <= max).pop() || p.files[0]);
-    }
-    const v = p.video;
-    const go = () => {
-      v.currentTime = seconds;
-      v.play().catch(() => {
-      });
-    };
-    if (v.readyState >= 1) go();
-    else v.addEventListener("loadedmetadata", go, { once: true });
-  }
-  /** Changes the quality: resumes from the same point (and keeps playing, if it was). */
-  setVideoFile(p, f) {
-    const v = p.video;
-    const at = v.currentTime;
-    const going = p.file && !v.paused;
-    p.file = f;
-    p.quality.setText(f.label);
-    v.src = f.progressiveDownloadURL;
-    if (!at) return;
-    v.addEventListener("loadedmetadata", () => {
-      v.currentTime = at;
-      if (going) v.play().catch(() => {
-      });
-    }, { once: true });
-  }
-  closeVideo() {
-    const p = this.videoPlayer;
-    if (!p) return;
-    this.videoPlayer = null;
-    p.video.pause();
-    p.video.removeAttribute("src");
-    p.video.load();
-    p.box.remove();
-  }
   /* ---------- library side panel ---------- */
   /** Tap on a paragraph with the panel closed: the paragraph stays highlighted and for a few seconds the study panel icon appears. */
   offerParPane(block, pid, open = () => this.openParPane(pid)) {
     const btn = this.bodyEl.createEl("button", { cls: "lmp-par-offer", attr: { "aria-label": t("Open the study panel") } });
-    (0, import_obsidian15.setIcon)(btn, import_obsidian15.Platform.isPhone ? "panel-bottom-open" : "panel-right-open");
+    (0, import_obsidian18.setIcon)(btn, import_obsidian18.Platform.isPhone ? "panel-bottom-open" : "panel-right-open");
     btn.addEventListener("click", () => {
       this.hideParOffer();
       open();
@@ -19043,14 +20717,14 @@ var LibraryView = class extends import_obsidian15.ItemView {
       return;
     }
     if (this.paneComp) this.removeChild(this.paneComp);
-    this.paneComp = this.addChild(new import_obsidian15.Component());
+    this.paneComp = this.addChild(new import_obsidian18.Component());
     const handle = pane.createDiv({ cls: "lmp-pane-handle", attr: { "aria-label": t("Expand or shrink") } });
     handle.createDiv("lmp-pane-handle-bar");
     handle.addEventListener("click", () => this.bodyEl.toggleClass("pane-expanded", !this.bodyEl.hasClass("pane-expanded")));
     const header = pane.createDiv("lmp-pane-header");
     const iconBtn = (icon, label, fn) => {
       const b = header.createEl("button", { cls: "clickable-icon lmp-pane-btn", attr: { "aria-label": label } });
-      (0, import_obsidian15.setIcon)(b, icon);
+      (0, import_obsidian18.setIcon)(b, icon);
       b.addEventListener("click", fn);
       return b;
     };
@@ -19092,7 +20766,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const tools = actions.createDiv("lmp-tools");
     const tool = (icon, label, fn) => {
       const b = tools.createEl("button", { cls: "clickable-icon lmp-tool lmp-tool-labeled", attr: { "aria-label": label } });
-      (0, import_obsidian15.setIcon)(b.createSpan(), icon);
+      (0, import_obsidian18.setIcon)(b.createSpan(), icon);
       b.createSpan({ cls: "lmp-tool-text", text: label });
       b.addEventListener("click", fn);
     };
@@ -19100,9 +20774,10 @@ var LibraryView = class extends import_obsidian15.ItemView {
     tool("waypoints", t("Link to SCRABB"), () => this.linkToScrabb(pid, parText()));
     tool("copy", t("Copy"), async () => {
       await navigator.clipboard.writeText(parText());
-      new import_obsidian15.Notice(t("Paragraph copied"));
+      new import_obsidian18.Notice(t("Paragraph copied"));
     });
     tool("smartphone", "JW Library\xAE", () => window.open(`jwlibrary:///finder?docid=${d.id}&par=${pid}`));
+    tool("share-2", t("Share\u2026"), () => new ShareModal(this.app, d.title, docUrl(this.plugin.settings, d.id, pid)).open());
     tool("lightbulb", t("Ideas"), (evt) => this.aiOnParagraph(evt, pid));
     pane.appendChild(content);
     if ((this.plugin.settings.openrouterKey || "").trim()) {
@@ -19374,7 +21049,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
         const head = c.createDiv("lmp-note-card-head");
         head.createDiv({ cls: "lmp-note-card-title", text: title });
         const edit = head.createEl("button", { cls: "clickable-icon lmp-note-edit", attr: { "aria-label": t("Open in the notes file") } });
-        (0, import_obsidian15.setIcon)(edit, "pencil");
+        (0, import_obsidian18.setIcon)(edit, "pencil");
         edit.addEventListener("click", () => this.plugin.openNoteAt(noteFile, line));
         if (md) renderMd(this.app, md, c.createDiv("lmp-md lmp-note-card-body"), noteFile.path, this.paneComp);
       };
@@ -19418,11 +21093,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
       }).catch((e) => console.warn("[lampada] Bibbia con riferimenti", e));
     }
     if (book && ref.verse) {
-      const cites = this.plugin.noteIndex.cites(book.num, ref.chapter, ref.verse).filter((e) => !noteFile || e.path !== noteFile.path);
-      if (cites.length) {
+      const cites2 = this.plugin.noteIndex.cites(book.num, ref.chapter, ref.verse).filter((e) => !noteFile || e.path !== noteFile.path);
+      if (cites2.length) {
         shown++;
-        const sec = this.libSection(content, t("In my notes"), new Set(cites.map((e) => e.path)).size);
-        renderNoteCites(this.plugin, sec, cites, (file, line, evt) => this.plugin.openNoteAt(file, line, evt));
+        const sec = this.libSection(content, t("In my notes"), new Set(cites2.map((e) => e.path)).size);
+        renderNoteCites(this.plugin, sec, cites2, (file, line, evt) => this.plugin.openNoteAt(file, line, evt));
       }
     }
     const cited = details && details.sections.find((x) => x.title === "Citato in");
@@ -19491,13 +21166,13 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const head = card.createDiv("lmp-note-card-head");
     head.createDiv({ cls: "lmp-note-card-title", text: n.title && n.title !== "Nota" ? n.title : t("Note") });
     const edit = head.createEl("button", { cls: "clickable-icon lmp-note-edit", attr: { "aria-label": t("Edit") } });
-    (0, import_obsidian15.setIcon)(edit, "pencil");
+    (0, import_obsidian18.setIcon)(edit, "pencil");
     edit.addEventListener("click", () => {
       card.hide();
       this.docNoteForm(list, n, x.pid, () => card.show(), card);
     });
     const open = head.createEl("button", { cls: "clickable-icon lmp-note-edit", attr: { "aria-label": t("Open in the notes file") } });
-    (0, import_obsidian15.setIcon)(open, "file-text");
+    (0, import_obsidian18.setIcon)(open, "file-text");
     open.addEventListener("click", () => this.plugin.openNoteAt(n.file, n.line));
     if (n.content) await renderMd(this.app, n.content.replace(/([^\n])\n(?!\n)/g, "$1  \n"), card.createDiv("lmp-md lmp-note-card-body"), n.file.path, this.paneComp || this.comp);
     const meta = [n.tags.length ? n.tags.map((t2) => this.plugin.tagLabel(t2)).join(" \xB7 ") : "", n.date.replace(/\*/g, "")].filter(Boolean).join(" \xB7 ");
@@ -19523,7 +21198,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
         return;
       }
       await sc.addSource(e, link, text);
-      new import_obsidian15.Notice(t("{par} linked to {name}", { par: `${pl.charAt(0).toUpperCase()}${pl.slice(1)}`, name: e.name }));
+      new import_obsidian18.Notice(t("{par} linked to {name}", { par: `${pl.charAt(0).toUpperCase()}${pl.slice(1)}`, name: e.name }));
       refresh();
     }).open();
   }
@@ -19559,13 +21234,13 @@ var LibraryView = class extends import_obsidian15.ItemView {
       dot.addEventListener("click", () => this.applySelection(h.id));
     }
     const erase = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Remove highlight") } });
-    (0, import_obsidian15.setIcon)(erase, "eraser");
+    (0, import_obsidian18.setIcon)(erase, "eraser");
     erase.addEventListener("click", () => this.applySelection(null));
     const note = this.selNote = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Note on the selected text") } });
-    (0, import_obsidian15.setIcon)(note, "sticky-note");
+    (0, import_obsidian18.setIcon)(note, "sticky-note");
     note.addEventListener("click", () => this.noteFromSelection());
     const scr = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Link to a SCRABB card") } });
-    (0, import_obsidian15.setIcon)(scr, "waypoints");
+    (0, import_obsidian18.setIcon)(scr, "waypoints");
     scr.addEventListener("click", () => {
       const info = this.selInfo;
       if (!info) return;
@@ -19574,15 +21249,15 @@ var LibraryView = class extends import_obsidian15.ItemView {
       this.linkToScrabb(info.ranges[0].v, info.text);
     });
     const copy = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Copy") } });
-    (0, import_obsidian15.setIcon)(copy, "copy");
+    (0, import_obsidian18.setIcon)(copy, "copy");
     copy.addEventListener("click", async () => {
       if (!this.selInfo) return;
       await navigator.clipboard.writeText(this.selInfo.text);
-      new import_obsidian15.Notice(t("Text copied"));
+      new import_obsidian18.Notice(t("Text copied"));
       this.hideSelectionBar();
     });
     const ai = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Ideas on the selected text") } });
-    (0, import_obsidian15.setIcon)(ai, "lightbulb");
+    (0, import_obsidian18.setIcon)(ai, "lightbulb");
     ai.addEventListener("click", (evt) => {
       const info = this.selInfo;
       if (!info) return;
@@ -19637,13 +21312,10 @@ var LibraryView = class extends import_obsidian15.ItemView {
     if (!a) {
       const sel = window.getSelection();
       if (this.state.mode !== "doc") return;
-      const code = this.docWrap && this.docWrap.hasClass("is-video") && target.closest("code");
-      const ts = code && /^(?:(\d+):)?(\d{1,2}):(\d{2})$/.exec(code.textContent.trim());
-      if (ts) return this.playVideoAt(+(ts[1] || 0) * 3600 + +ts[2] * 60 + +ts[3]);
       const tapped = this.docWrap && target.closest("[data-pid]");
       const last = this.lastParTap;
       this.lastParTap = tapped ? { block: tapped, at: Date.now() } : null;
-      if (import_obsidian15.Platform.isMobile && tapped && last && last.block === tapped && Date.now() - last.at < 400 && this.docWrap.contains(tapped)) {
+      if (import_obsidian18.Platform.isMobile && tapped && last && last.block === tapped && Date.now() - last.at < 400 && this.docWrap.contains(tapped)) {
         this.lastParTap = null;
         if (sel) sel.removeAllRanges();
         this.hideSelectionBar();
@@ -19723,16 +21395,16 @@ function renderWeekCard(plugin, parent, go) {
   const k = mondayOf(/* @__PURE__ */ new Date());
   const card = parent.createDiv("lmp-week-home");
   const head = card.createEl("button", { cls: "lmp-week-entry" });
-  (0, import_obsidian15.setIcon)(head.createSpan("lmp-week-entry-icon"), "calendar-days");
+  (0, import_obsidian18.setIcon)(head.createSpan("lmp-week-entry-icon"), "calendar-days");
   const tx = head.createSpan();
   tx.createDiv({ cls: "lmp-week-entry-title", text: t("This week\u2019s meetings") });
   tx.createDiv({ cls: "lmp-week-entry-sub", text: weekLabel(k) });
-  (0, import_obsidian15.setIcon)(head.createSpan("lmp-week-entry-go"), "chevron-right");
+  (0, import_obsidian18.setIcon)(head.createSpan("lmp-week-entry-go"), "chevron-right");
   head.addEventListener("click", () => go({ mode: "week" }));
   const rows = card.createDiv("lmp-week-rows");
   const row = (icon, label, value, fn, done) => {
-    const r = rows.createEl("button", { cls: `lmp-week-row${done ? " is-done" : ""}` });
-    (0, import_obsidian15.setIcon)(r.createSpan("lmp-week-row-icon"), done ? "check-circle-2" : icon);
+    const r = rows.createEl("button", { cls: `lmp-week-row is-${icon}${done ? " is-done" : ""}` });
+    (0, import_obsidian18.setIcon)(r.createSpan("lmp-week-row-icon"), done ? "check-circle-2" : icon);
     r.createSpan({ cls: "lmp-week-row-label", text: label });
     r.createSpan({ cls: "lmp-week-row-value", text: value });
     r.addEventListener("click", fn);
@@ -19761,7 +21433,7 @@ function renderWeekCard(plugin, parent, go) {
     }
   });
 }
-var RemovePubModal = class extends import_obsidian15.Modal {
+var RemovePubModal = class extends import_obsidian18.Modal {
   constructor(app, name, run) {
     super(app);
     Object.assign(this, { name, run });
@@ -19791,11 +21463,192 @@ var RemovePubModal = class extends import_obsidian15.Modal {
   }
 };
 
+// src/time-bar.js
+var import_obsidian19 = require("obsidian");
+var end = (e) => e.fine ?? e.anno;
+var span = (e) => end(e) - e.anno;
+var byYear = (a, b) => a.anno - b.anno || end(a) - end(b);
+var laneOf = (e) => e.corsia || (e.tipo === "persona" ? "Personaggi" : "Eventi");
+var onTimeline = (e) => e.anno != null && ["persona", "evento", "periodo"].includes(e.tipo);
+var cites = (e, { book, chapter }) => e.refs.some((r) => r.ref.book === book && r.ref.chapter === chapter);
+var plainName = (e) => scrabbFold(e.name.replace(/\s*\([^)]*\)/g, "").replace(/\s+[IVX]+$/, "")).replace(/h/g, "");
+var NEAR = 20;
+var COVERED = {
+  1: [-4026, -1657],
+  2: [-1657, -1512],
+  3: [-1512, -1512],
+  4: [-1512, -1473],
+  5: [-1473, -1473],
+  6: [-1473, -1450],
+  7: [-1450, -1120],
+  8: [-1450, -1120],
+  9: [-1180, -1078],
+  10: [-1077, -1040],
+  11: [-1040, -911],
+  12: [-920, -580],
+  13: [-1077, -1037],
+  14: [-1037, -537],
+  15: [-537, -467],
+  16: [-456, -443],
+  17: [-493, -475]
+};
+var covered = (book) => COVERED[book] || (book >= 40 ? [-2, 100] : [-Infinity, Infinity]);
+function namesakes(cards, { text }) {
+  const words3 = /* @__PURE__ */ new Map();
+  for (const [w] of text.matchAll(/\p{Lu}[\p{L}’'-]*/gu)) {
+    const k = scrabbFold(w).replace(/h/g, "");
+    words3.set(k, (words3.get(k) || 0) + 1);
+  }
+  const by = /* @__PURE__ */ new Map();
+  for (const e of cards) {
+    const k = plainName(e);
+    if (e.tipo === "persona" && onTimeline(e) && words3.has(k)) by.set(k, [...by.get(k) || [], e]);
+  }
+  return [...by].map(([k, list]) => [list, words3.get(k)]);
+}
+function qualified(e, text) {
+  const q2 = (e.name.match(/\(([^)]+)\)/) || [])[1];
+  if (!q2) return false;
+  const near = scrabbFold(text).replace(/h/g, "").split(plainName(e)).slice(1).map((x) => x.split(/[.;]/)[0].slice(0, 40));
+  return near.some((x) => x.includes(scrabbFold(q2).replace(/h/g, "")));
+}
+function named(cards, at, focus) {
+  const near = (e) => focus && !(COVERED[at.book] && e.corsia === "Profeti") && e.anno <= end(focus) + NEAR && end(e) >= focus.anno - NEAR;
+  const until = covered(at.book)[1];
+  const events = cards.filter((e) => onTimeline(e) && e.tipo !== "persona" && cites(e, at));
+  return new Set(namesakes(cards, at).flatMap(([list]) => {
+    if (list.length === 1) return list.filter((e) => e === focus || e.anno <= until);
+    const sure = list.filter((e) => e === focus || cites(e, at) || qualified(e, at.text));
+    if (sure.length) return sure;
+    return list.filter(near);
+  }).concat(events).map((e) => e.path));
+}
+function focusOf(cards, at) {
+  const dated = cards.filter((e) => onTimeline(e) && e.corsia !== "Potenze mondiali");
+  return pickFocus(dated.filter((e) => e.corsia !== "Sovrani delle potenze"), at) || pickFocus(dated, at);
+}
+function pickFocus(dated, at) {
+  const wanted = at.names.map(scrabbFold);
+  const prophet = dated.find((e) => e.corsia === "Profeti" && wanted.includes(scrabbFold(e.name)));
+  if (prophet) return prophet;
+  const exact = (e) => +e.refs.some((r) => cites({ refs: [r] }, at) && (r.verses || []).includes(at.verse));
+  const here = dated.filter((e) => cites(e, at)).sort((a, b) => exact(b) - exact(a) || span(a) - span(b) || a.anno - b.anno);
+  const best = here.filter((e) => exact(e) === exact(here[0]));
+  const cited = best.find((e) => e.tipo !== "persona") || best[0];
+  if (cited) return cited;
+  if (at.book === 13 && at.chapter < 10) return null;
+  const [from, to] = covered(at.book);
+  const then = namesakes(dated.filter((e) => end(e) >= from && e.anno <= to), at);
+  const pick = (list) => list.find((e) => qualified(e, at.text)) || at.book === 14 && list.find((e) => e.corsia === "Re di Giuda") || list[0];
+  const most = then.sort(([a, n], [b, m]) => m - n || span(pick(a)) - span(pick(b)))[0];
+  return most ? pick(most[0]) : null;
+}
+function packRows(items, view2) {
+  const on = ([a, b]) => b > view2[0] && a < view2[1];
+  const rows = [];
+  const out = [];
+  for (const i of items.map((_, n) => n).sort((a, b) => on(items[b]) - on(items[a]) || a - b)) {
+    const [a, b] = items[i];
+    let r = rows.findIndex((row) => row.every(([c, d]) => b <= c || a >= d));
+    if (r < 0) r = rows.push([]) - 1;
+    rows[r].push(items[i]);
+    out[i] = r;
+  }
+  return out;
+}
+var watched = /* @__PURE__ */ new WeakMap();
+function renderTimeBar(el, cards, opts) {
+  const { focus, inText, openCard, openTimeline } = opts;
+  el.empty();
+  watched.get(el)?.disconnect();
+  const drawn = el.clientWidth;
+  const ro = new ResizeObserver(() => el.clientWidth && Math.abs(el.clientWidth - drawn) > 20 && renderTimeBar(el, cards, opts));
+  ro.observe(el);
+  watched.set(el, ro);
+  const head = el.createDiv("lmp-tbar-head");
+  const icon = (name, label, fn) => {
+    const b = head.createEl("button", { cls: "clickable-icon", attr: { "aria-label": label } });
+    (0, import_obsidian19.setIcon)(b, name);
+    b.addEventListener("click", fn);
+  };
+  const from = focus.anno;
+  const to = end(focus);
+  head.createSpan({ cls: "lmp-tbar-when", text: scrabbDate(focus) });
+  head.createEl("button", { cls: "lmp-tbar-name", text: focus.name, attr: { "aria-label": t("Open the card") } }).addEventListener("click", () => openCard(focus.path));
+  icon("calendar-range", t("Open the whole timeline"), () => openTimeline(focus.path));
+  const box = el.createDiv("lmp-tbar-box");
+  const wide = Math.max(box.clientWidth - 76, 200);
+  const ppy = Math.min(12, Math.max(1.2, to > from ? wide * 0.42 / (to - from) : wide / 100));
+  const pad2 = Math.max(wide / ppy * 1.5, 60);
+  const min = from - pad2;
+  const max = to + pad2;
+  const x = (y) => (y - min) * ppy;
+  const near = (e) => end(e) >= from - wide / ppy / 3 && e.anno <= to + wide / ppy / 3;
+  const all2 = cards.filter((e) => onTimeline(e) && end(e) >= min && e.anno <= max).sort(byYear);
+  const rank = (l) => SCRABB_LANES.indexOf(l) + 1 || 99;
+  const lanes = [...new Set(all2.filter(near).map(laneOf))].sort((a, b) => rank(a) - rank(b));
+  const canvas = box.createDiv("lmp-tbar-canvas");
+  canvas.style.width = `${(max - min) * ppy + 76}px`;
+  const axis = canvas.createDiv("lmp-tbar-axis");
+  const step = [5, 10, 20, 50, 100, 200, 500].find((s) => s * ppy >= 56) || 1e3;
+  for (let y = Math.ceil(min / step) * step; y <= max; y += step) {
+    const n = axis.createSpan({ text: y < 0 ? String(-y) : y ? t("{n} C.E.", { n: y }) : "" });
+    n.style.left = `${76 + x(y)}px`;
+  }
+  const band = canvas.createDiv(`lmp-tbar-band${from === to ? " is-year" : ""}`);
+  band.style.left = `${76 + x(from)}px`;
+  band.style.width = from === to ? "" : `${(to - from) * ppy}px`;
+  const ROW = 21;
+  const SLIVER = 16;
+  const start = x((from + to) / 2) - wide / 2;
+  const fits = [];
+  for (const lane of lanes) {
+    const row = canvas.createDiv("lmp-tbar-lane");
+    row.createDiv({ cls: "lmp-tbar-label", text: tLabel(lane) });
+    const area = row.createDiv("lmp-tbar-items");
+    const items = all2.filter((c) => laneOf(c) === lane).map((e) => {
+      const left = x(Math.max(e.anno, min));
+      const width = Math.max((Math.min(end(e), max) - Math.max(e.anno, min)) * ppy, 0);
+      const label = e.name.replace(/\s*\([^)]*\)/g, "");
+      const inside = width >= label.length * 6.4 + 10;
+      return { e, left, width, label, inside, right: left + (inside ? width + 1 : Math.max(width, 8) + label.length * 6.4 + 12) };
+    });
+    const rows = packRows(items.map((i) => [i.left, i.right]), [start + SLIVER, start + wide - SLIVER]);
+    items.forEach(({ e, left, width, label, inside }, i) => {
+      const b = area.createEl("button", { cls: `lmp-tbar-item scrabb-t-${e.tipo}${inside ? " is-inside" : ""}`, attr: { "aria-label": `${e.name}, ${scrabbDate(e)}` } });
+      b.toggleClass("is-focus", e === focus);
+      b.toggleClass("is-named", inText.has(e.path));
+      b.toggleClass("is-soft-start", !!e.approx?.start);
+      b.toggleClass("is-soft-end", !!e.approx?.end);
+      b.style.left = `${left}px`;
+      if (inside) b.style.width = `${width}px`;
+      b.style.top = `${rows[i] * ROW}px`;
+      const mark = b.createSpan(width ? "lmp-tbar-fill" : "lmp-tbar-dot");
+      if (width) mark.style.width = `${Math.max(width - 1, 3)}px`;
+      b.createSpan({ cls: "lmp-tbar-text", text: label });
+      b.addEventListener("click", () => e === focus ? openCard(e.path) : renderTimeBar(el, cards, { ...opts, focus: e }));
+    });
+    fits.push((at) => {
+      const seen = rows.filter((_, i) => items[i].right > at + SLIVER && items[i].left < at + wide - SLIVER);
+      area.style.height = `${(Math.max(0, ...seen) + 1) * ROW}px`;
+    });
+  }
+  const fit = () => fits.forEach((f) => f(box.scrollLeft));
+  box.scrollLeft = start;
+  fit();
+  box.addEventListener("scroll", fit, { passive: true });
+}
+function focusOfCard(e, linked) {
+  if (onTimeline(e)) return e;
+  const about = (x) => +scrabbFold(x.name).includes(scrabbFold(e.name));
+  return linked.filter(onTimeline).sort((a, b) => about(b) - about(a) || (a.tipo === "persona") - (b.tipo === "persona") || span(a) - span(b) || a.anno - b.anno)[0] || null;
+}
+
 // src/scrabb-geo.js
-var import_obsidian17 = require("obsidian");
+var import_obsidian21 = require("obsidian");
 
 // src/maps-geo.js
-var import_obsidian16 = require("obsidian");
+var import_obsidian20 = require("obsidian");
 var URL2 = "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/main/data/ancient.jsonl";
 var MODERN_URL = "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/main/data/modern.jsonl";
 var WIKIDATA_URL = "https://query.wikidata.org/sparql";
@@ -19949,10 +21802,10 @@ function modernExtra(coords, match, modern, facts, country = () => null) {
   return out;
 }
 function chapterVerses(md) {
-  const parts = md.split(VERSE_RE);
+  const parts2 = md.split(VERSE_RE);
   const out = [];
-  for (let i = 1; i < parts.length; i += 2)
-    out.push([+parts[i], parts[i + 1].replace(/\[\+\]\(#r\d+\)|\[\^\w+\]/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")]);
+  for (let i = 1; i < parts2.length; i += 2)
+    out.push([+parts2[i], parts2[i + 1].replace(/\[\+\]\(#r\d+\)|\[\^\w+\]/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")]);
   return out;
 }
 function matchByVerses(places, verses, anc) {
@@ -20111,7 +21964,7 @@ function georeference(maps, match) {
 async function enrichWithOpenBible(plugin, maps, progress = () => {
 }) {
   progress("download");
-  const text = (await (0, import_obsidian16.requestUrl)({ url: URL2 })).text;
+  const text = (await (0, import_obsidian20.requestUrl)({ url: URL2 })).text;
   const anc = parseOpenBible(text);
   progress("bible");
   const bible = plugin.bible;
@@ -20131,14 +21984,14 @@ async function enrichWithOpenBible(plugin, maps, progress = () => {
   let extra = {};
   try {
     const l = lang().slice(0, 2) || "en";
-    const country = countryFinder((await (0, import_obsidian16.requestUrl)({ url: COUNTRIES_URL })).json, l);
+    const country = countryFinder((await (0, import_obsidian20.requestUrl)({ url: COUNTRIES_URL })).json, l);
     for (const [n, [lat, lon, src]] of Object.entries(coords))
       if (src === "c" && !/^(mar|mare|oceano|golfo|lago|stretto|estrecho|sea|ocean|gulf|lake)\b/.test(fold(n)) && !country(lat, lon)) delete coords[n];
-    const modern = parseModern((await (0, import_obsidian16.requestUrl)({ url: MODERN_URL })).text);
+    const modern = parseModern((await (0, import_obsidian20.requestUrl)({ url: MODERN_URL })).text);
     const qs = [...new Set(Object.keys(coords).map((n) => match.get(n) && match.get(n).o.modern && (modern.get(match.get(n).o.modern) || {}).q).filter(Boolean))];
     const rows = [];
     for (let i = 0; i < qs.length; i += 200) {
-      const r = await (0, import_obsidian16.requestUrl)({ url: WIKIDATA_URL, method: "POST", contentType: "application/x-www-form-urlencoded", headers: { Accept: "application/sparql-results+json" }, body: `query=${encodeURIComponent(wikidataQuery(qs.slice(i, i + 200), l))}` });
+      const r = await (0, import_obsidian20.requestUrl)({ url: WIKIDATA_URL, method: "POST", contentType: "application/x-www-form-urlencoded", headers: { Accept: "application/sparql-results+json" }, body: `query=${encodeURIComponent(wikidataQuery(qs.slice(i, i + 200), l))}` });
       rows.push(...r.json.results.bindings);
     }
     extra = modernExtra(coords, match, modern, wikidataFacts(rows), country);
@@ -20189,7 +22042,7 @@ async function fetchElevations(points) {
   for (let i = 0; i < land.length; i += 100) {
     const part = land.slice(i, i + 100);
     const q2 = (k) => part.map((p) => p[k].toFixed(4)).join(",");
-    const r = await (0, import_obsidian16.requestUrl)({ url: `${ELEVATION_URL}?latitude=${q2("lat")}&longitude=${q2("lon")}` });
+    const r = await (0, import_obsidian20.requestUrl)({ url: `${ELEVATION_URL}?latitude=${q2("lat")}&longitude=${q2("lon")}` });
     r.json.elevation.forEach((m, j) => part[j].m = m);
   }
   for (const p of points) if (p.sea) p.m = 0;
@@ -20398,13 +22251,13 @@ var geoMethods = {
       fm.coordinate = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     });
     this.geoView = { center: { lat, lng }, zoom: Math.max(this.geoView ? this.geoView.zoom : 0, 9) };
-    new import_obsidian17.Notice(t("\u201C{name}\u201D pinned on the map", { name: file.basename }));
+    new import_obsidian21.Notice(t("\u201C{name}\u201D pinned on the map", { name: file.basename }));
     this.render();
   },
   renderGeo(el, world, maps) {
     const bar = el.createDiv("scrabb-map-bar");
     const back = bar.createEl("button", { cls: "clickable-icon", attr: { "aria-label": t("All maps") } });
-    (0, import_obsidian17.setIcon)(back, "arrow-left");
+    (0, import_obsidian21.setIcon)(back, "arrow-left");
     back.addEventListener("click", () => {
       this.state.map = null;
       this.geoHideDots = false;
@@ -20413,8 +22266,8 @@ var geoMethods = {
     });
     bar.createDiv({ cls: "scrabb-map-title", text: t("Interactive map") });
     const again = bar.createEl("button", { cls: "clickable-icon", attr: { "aria-label": t("Recalculate coordinates from OpenBible.info") } });
-    (0, import_obsidian17.setIcon)(again, "refresh-cw");
-    again.addEventListener("click", () => this.enrichGeo(maps, (x) => x && new import_obsidian17.Notice(x, 2e3)));
+    (0, import_obsidian21.setIcon)(again, "refresh-cw");
+    again.addEventListener("click", () => this.enrichGeo(maps, (x) => x && new import_obsidian21.Notice(x, 2e3)));
     const trips = this.index.all(["evento", "periodo"]).filter((e) => e.percorso.length > 1).sort((a, b) => (a.anno ?? Infinity) - (b.anno ?? Infinity) || compare(a.name, b.name));
     const box = el.createDiv("scrabb-geo");
     const L2 = require_leaflet();
@@ -20443,7 +22296,7 @@ var geoMethods = {
     };
     let find = null;
     control("topleft", "scrabb-geo-search", (d) => {
-      (0, import_obsidian17.setIcon)(d.createSpan("scrabb-geo-search-icon"), "search");
+      (0, import_obsidian21.setIcon)(d.createSpan("scrabb-geo-search-icon"), "search");
       find = d.createEl("input", { attr: { type: "search", placeholder: t("Search for a place\u2026"), enterkeyhint: "search" } });
     });
     let miss = null;
@@ -20469,12 +22322,12 @@ var geoMethods = {
     let tipEl = null;
     control("topright", "scrabb-geo-tools", (d) => {
       ruler = d.createEl("button", { cls: "scrabb-geo-tool", attr: { "aria-label": t("Measure a route: tap places or any point") } });
-      (0, import_obsidian17.setIcon)(ruler.createSpan(), "ruler");
+      (0, import_obsidian21.setIcon)(ruler.createSpan(), "ruler");
       ruler.createSpan({ text: t("Measure") });
       const group = d.createDiv("scrabb-geo-icons");
       const icon = (name, label, fn) => {
         const b = group.createEl("button", { attr: { "aria-label": label } });
-        (0, import_obsidian17.setIcon)(b, name);
+        (0, import_obsidian21.setIcon)(b, name);
         b.addEventListener("click", fn);
         return b;
       };
@@ -20495,7 +22348,7 @@ var geoMethods = {
     if (this.pendingRoute) {
       const { stops, sea, missing } = routeStops(this.pendingRoute, findPlace);
       this.pendingRoute = null;
-      if (missing.length) new import_obsidian17.Notice(t("No coordinates: {names}", { names: missing.join(", ") }));
+      if (missing.length) new import_obsidian21.Notice(t("No coordinates: {names}", { names: missing.join(", ") }));
       this.geoRoute = { stops, sea };
       this.measuring = true;
       this.geoFitRoute = stops.length > 1;
@@ -20565,7 +22418,7 @@ var geoMethods = {
       const hide = !!this.geoHideDots;
       if (hide) dotLayer.remove();
       else dotLayer.addTo(map);
-      (0, import_obsidian17.setIcon)(dotsBtn, hide ? "eye" : "eye-off");
+      (0, import_obsidian21.setIcon)(dotsBtn, hide ? "eye" : "eye-off");
       dotsBtn.setAttr("aria-label", hide ? t("Show places") : t("Hide places"));
       dotsBtn.toggleClass("is-active", hide);
       if (!hide) labels();
@@ -20588,7 +22441,7 @@ var geoMethods = {
     map.on("zoomend moveend", labels);
     map.on("click", (ev) => {
       if (marking) return this.setCoord(marking, ev.latlng.wrap());
-      const tol = import_obsidian17.Platform.isMobile ? 22 : 10;
+      const tol = import_obsidian21.Platform.isMobile ? 22 : 10;
       let best = null;
       let bd = tol;
       if (!this.geoHideDots) for (const [p, dot] of dots) {
@@ -20638,7 +22491,7 @@ var geoMethods = {
   },
   /** Map background; `layer(name)` shows it. */
   layerMenu(evt, layer) {
-    const menu = new import_obsidian17.Menu();
+    const menu = new import_obsidian21.Menu();
     for (const [k, label] of [["rilievo", t("Relief")], ["antico", t("Roman world")], ["osm", "OpenStreetMap"]])
       menu.addItem((it) => it.setTitle(label).setChecked(this.state.geoLayer === k).onClick(() => {
         this.state.geoLayer = k;
@@ -20654,7 +22507,7 @@ var geoMethods = {
       this.geoRoute = null;
       this.render();
     };
-    const menu = new import_obsidian17.Menu();
+    const menu = new import_obsidian21.Menu();
     menu.addItem((it) => it.setTitle(t("All, by date")).setChecked(!!this.geoTrips).onClick(go(() => this.geoTrips = !this.geoTrips)));
     menu.addSeparator();
     for (const e of trips)
@@ -20712,8 +22565,8 @@ var geoMethods = {
       const W = 600;
       const H = 90;
       const total = points[points.length - 1].km || 1;
-      const span = c.max - c.min || 1;
-      const xy = points.map((p) => `${(p.km / total * W).toFixed(1)},${(H - (p.m - c.min) / span * (H - 6) - 3).toFixed(1)}`);
+      const span2 = c.max - c.min || 1;
+      const xy = points.map((p) => `${(p.km / total * W).toFixed(1)},${(H - (p.m - c.min) / span2 * (H - 6) - 3).toFixed(1)}`);
       const svg = el.createSvg("svg", { cls: "scrabb-geo-profile", attr: { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" } });
       svg.createSvg("polygon", { attr: { points: `0,${H} ${xy.join(" ")} ${W},${H}` } });
       svg.createSvg("polyline", { attr: { points: xy.join(" ") } });
@@ -20730,7 +22583,7 @@ var geoMethods = {
         if (el.isConnected) show(points);
       } catch (e) {
         console.error("[lampada] altitudini", e);
-        new import_obsidian17.Notice(t("Elevations not available: {error}", { error: e.message || String(e) }));
+        new import_obsidian21.Notice(t("Elevations not available: {error}", { error: e.message || String(e) }));
         b.disabled = false;
         b.setText(t("Show elevation"));
       }
@@ -20742,7 +22595,7 @@ var geoMethods = {
       await this.app.fileManager.processFrontMatter(file, (fm) => {
         fm.percorso = list;
       });
-      new import_obsidian17.Notice(t("Route saved to \u201C{name}\u201D.", { name }));
+      new import_obsidian21.Notice(t("Route saved to \u201C{name}\u201D.", { name }));
     };
     new ScrabbPickModal(this.plugin, { placeholder: t("Save the route to an event card\u2026"), types: ["evento", "periodo"], allowCreate: true }, (x) => {
       if (x.create) new ScrabbNewModal(this.plugin, { name: x.name, tipo: "evento" }, (f) => save(f, x.name)).open();
@@ -20757,7 +22610,7 @@ var geoMethods = {
     renderToday(el, p);
     for (const m of p.maps) {
       const row = el.createDiv("scrabb-map-row");
-      (0, import_obsidian17.setIcon)(row.createSpan(), "map");
+      (0, import_obsidian21.setIcon)(row.createSpan(), "map");
       const txt = row.createSpan("scrabb-map-row-text");
       txt.createSpan({ text: m.title });
       txt.createSpan({ cls: "scrabb-map-row-pub", text: m.pub });
@@ -20775,7 +22628,7 @@ var geoMethods = {
 };
 
 // src/audio.js
-var import_obsidian18 = require("obsidian");
+var import_obsidian22 = require("obsidian");
 var RATES = [1, 1.25, 1.5, 0.8];
 var ChapterAudio = class {
   constructor(view2) {
@@ -20812,11 +22665,11 @@ var ChapterAudio = class {
       info = await v.plugin.ask("chapterAudio", { book: d.book.num, chapter: d.chapter, lang: v.plugin.settings.bibleLang || "I" });
     } catch (e) {
       info = null;
-      new import_obsidian18.Notice(t("Audio not available: {msg}", { msg: e.message || e }));
+      new import_obsidian22.Notice(t("Audio not available: {msg}", { msg: e.message || e }));
     }
     if (!this.audio || !v.chapterData || `${v.chapterData.book.num}:${v.chapterData.chapter}` !== key) return;
     if (!info || !info.url) {
-      if (info !== null || !this.key) new import_obsidian18.Notice(t("There\u2019s no audio for this chapter."));
+      if (info !== null || !this.key) new import_obsidian22.Notice(t("There\u2019s no audio for this chapter."));
       return this.stop();
     }
     this.key = key;
@@ -20826,7 +22679,7 @@ var ChapterAudio = class {
     this.audio.playbackRate = v.plugin.ui.audioRate || 1;
     const m = from != null && this.markers.find((x) => x.verse === from);
     if (m) this.audio.currentTime = m.start;
-    this.audio.play().catch((e) => new import_obsidian18.Notice(t("Audio not available: {msg}", { msg: e.message || e })));
+    this.audio.play().catch((e) => new import_obsidian22.Notice(t("Audio not available: {msg}", { msg: e.message || e })));
     this.draw();
   }
   /** After each drawn chapter: continue (end of the chapter) or stop (chapter changed by hand). */
@@ -20882,7 +22735,7 @@ var ChapterAudio = class {
     const el = this.el = this.view.bodyEl.createDiv({ cls: "lmp-audio-bar mod-raised" });
     const btn = (icon, label, fn) => {
       const b = el.createEl("button", { cls: "clickable-icon lmp-audio-btn", attr: { "aria-label": label } });
-      (0, import_obsidian18.setIcon)(b, icon);
+      (0, import_obsidian22.setIcon)(b, icon);
       b.addEventListener("click", fn);
       return b;
     };
@@ -20902,7 +22755,7 @@ var ChapterAudio = class {
   draw() {
     if (!this.el || !this.audio) return;
     const paused = this.audio.paused;
-    (0, import_obsidian18.setIcon)(this.playBtn, paused ? "play" : "pause");
+    (0, import_obsidian22.setIcon)(this.playBtn, paused ? "play" : "pause");
     this.playBtn.setAttr("aria-label", paused ? t("Play") : t("Pause"));
     const d = this.view.chapterData;
     if (d && this.key) this.label.setText(this.view.bible.refLabel({ book: d.book.num, chapter: d.chapter, verse: this.verse || void 0 }));
@@ -20923,8 +22776,407 @@ var ChapterAudio = class {
   }
 };
 
+// src/synced-store.js
+var SyncedStore = class {
+  /** merge(parts) → data: of each entry the latest change. */
+  constructor(plugin, file, key, merge) {
+    this.plugin = plugin;
+    this.file = file;
+    this.key = key;
+    this.merge = merge;
+    this.data = merge([]);
+    this.queue = Promise.resolve();
+  }
+  get path() {
+    return this.plugin.userDataPath.replace(/[^/]+$/, this.file);
+  }
+  list() {
+    return Object.values(this.data[this.key]).filter((p) => !p.del).sort((a, b) => (a.created || 0) - (b.created || 0));
+  }
+  /** Reads the file and the copies left by sync, together with what is in memory. */
+  load() {
+    return this.queue = this.queue.then(() => this.sync()).catch((e) => console.warn(`[lampada] ${this.file}`, e));
+  }
+  async sync() {
+    const a = this.plugin.app.vault.adapter;
+    const dir = this.path.slice(0, this.path.lastIndexOf("/"));
+    const prefix = this.path.replace(/\.json$/, ".sync-conflict-");
+    const shared = await this.plugin.readJson(this.path);
+    if (!shared && await a.exists(this.path)) return;
+    const copies = [];
+    for (const f of (await a.list(dir).catch(() => null))?.files || []) {
+      if (!f.startsWith(prefix)) continue;
+      const d = await this.plugin.readJson(f);
+      if (d) copies.push([f, d]);
+    }
+    this.data = this.merge([shared, this.data, ...copies.map(([, d]) => d)]);
+    const text = JSON.stringify(this.data);
+    if (Object.keys(this.data[this.key]).length && text !== JSON.stringify(shared)) {
+      if (!await a.exists(dir)) await a.mkdir(dir);
+      await a.write(this.path, text);
+    }
+    for (const [f] of copies) await a.remove(f).catch(() => null);
+  }
+};
+
+// src/reading-plans.js
+var CHAPTERS = [
+  50,
+  40,
+  27,
+  36,
+  34,
+  24,
+  21,
+  4,
+  31,
+  24,
+  22,
+  25,
+  29,
+  36,
+  10,
+  13,
+  10,
+  42,
+  150,
+  31,
+  12,
+  8,
+  66,
+  52,
+  5,
+  48,
+  12,
+  14,
+  3,
+  9,
+  1,
+  4,
+  7,
+  3,
+  3,
+  3,
+  2,
+  14,
+  4,
+  28,
+  16,
+  24,
+  21,
+  28,
+  16,
+  16,
+  13,
+  6,
+  6,
+  4,
+  4,
+  5,
+  3,
+  6,
+  4,
+  3,
+  1,
+  13,
+  5,
+  5,
+  3,
+  5,
+  1,
+  1,
+  1,
+  22
+];
+var refKey = (r) => `${r.b}.${r.c}${r.v ? `:${r.v}` : ""}-${r.e}${r.w ? `:${r.w}` : ""}`;
+var PARTS = [1, 6, 9, 15, 18, 19, 23, 40, 44, 45, 59];
+var unitKey = (refs) => refs.map(refKey).join("+");
+function parseOfficial(text) {
+  const sections = [];
+  const units = [];
+  const marks = [];
+  let b = 1;
+  let c = 1;
+  let v = 0;
+  let s = -1;
+  let run = [];
+  const next = () => {
+    v = 0;
+    if (++c > CHAPTERS[b - 1]) b++, c = 1;
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/\u00a0/g, " ").trim();
+    if (!line) continue;
+    const mk = /^[[(]([^\])]+)[\])]\s*(.+)$/.exec(line);
+    const body = mk ? mk[2] : line;
+    const nums = /^\d\s?\p{L}[^\d/]*$/u.test(body) ? [] : (body.match(/\d+/g) || []).map(Number);
+    const whole = body.length < 80 && body.includes("/") ? b === 63 ? 3 : body.split("/").length : 1;
+    const refs = [];
+    if (b > 66) break;
+    const max = CHAPTERS[b - 1];
+    const part = c === 1 && PARTS.includes(b);
+    if (whole > 1 && c === 1) {
+      for (let i = 0; i < whole && b <= 66; i++) {
+        refs.push({ b, c: 1, e: CHAPTERS[b - 1] });
+        b++;
+      }
+    } else if (b === 19 && c === 116 && nums.includes(119)) {
+      const w = nums[nums.length - 1];
+      refs.push({ b, c: 116, v: 1, e: 119, w });
+      c = 119;
+      v = w + 1;
+    } else if (v && nums.length >= 2 && nums[nums.length - 2] === v) {
+      refs.push({ b, c, v, e: c, w: nums[nums.length - 1] });
+      next();
+    } else {
+      const [x, y] = nums.slice(-2);
+      const last = nums[nums.length - 1];
+      const e = nums.length > 1 && x === c && y > c && y <= max ? y : last === c && body.length < 60 ? c : 0;
+      if (e) {
+        refs.push({ b, c, e });
+        c = e;
+        next();
+      }
+    }
+    if (!refs.length) {
+      run = nums.length || mk || line.length >= 80 ? [] : [...run, line];
+      continue;
+    }
+    if (part && run.length) {
+      s = sections.indexOf(run[0]);
+      if (s < 0) s = sections.push(run[0]) - 1;
+    }
+    run = [];
+    if (mk && !marks.includes(mk[1])) marks.push(mk[1]);
+    units.push({ s, m: mk ? marks.indexOf(mk[1]) + 1 : 0, refs });
+  }
+  return b === 67 ? { sections, units } : null;
+}
+var chapterUnits = (what) => what.flatMap((r) => r.v ? [{ refs: [r] }] : Array.from({ length: r.e - r.c + 1 }, (_, i) => ({ refs: [{ b: r.b, c: r.c + i, e: r.c + i }] })));
+function parseGospelTables(pages) {
+  const out = [];
+  let place = "";
+  const text = (h) => h.replace(/<[^>]*>/g, "").replace(/&#160;|&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  for (const html of pages) {
+    for (const [, tr] of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const cells = [...tr.matchAll(/<td\b[^>]*?(?:\/>|>([\s\S]*?)<\/td>)/g)].map((m) => text(m[1] || ""));
+      if (cells.length < 5) continue;
+      const refs = cells.slice(-4).flatMap((x, i) => {
+        const list = [];
+        let c = 0;
+        for (const m of x.matchAll(/(?:(\d+)\s*:\s*)?(\d+)(?:\s*[-–—]\s*(?:(\d+)\s*:\s*)?(\d+))?/g)) {
+          c = +(m[1] || c);
+          const last = list[list.length - 1];
+          const r = { b: 40 + i, c, v: +m[2], e: +(m[3] || c), w: +(m[4] || m[2]) };
+          if (last && last.e === r.c && last.w + 1 === r.v) Object.assign(last, { e: r.e, w: r.w });
+          else if (c) list.push(r);
+          c = r.e;
+        }
+        return list;
+      });
+      if (cells.length > 5) place = cells[cells.length - 6];
+      if (refs.length) out.push({ title: cells[cells.length - 5], place, refs });
+    }
+  }
+  return out;
+}
+function refOfCodes(a, z) {
+  const x = parseCode(a);
+  const y = parseCode(z || a);
+  return { b: x.book, c: x.chapter, v: x.verse, e: y.chapter, w: y.verse };
+}
+function parseWhat(text, parse) {
+  const what = [];
+  const bad = [];
+  let last = null;
+  const whole = (b) => ({ b, c: 1, e: CHAPTERS[b - 1] });
+  const pieces = String(text).split(/[;\n]+/).flatMap((g) => g.split(",").map((x, i) => [x.trim(), i > 0])).filter(([x]) => x);
+  for (const [piece, comma] of pieces) {
+    const only = /^(\d+)(?:\s*[-–—]\s*(\d+))?$/.exec(piece);
+    const verses = /^(.*\S)\s+(\d+)\s*:\s*(\d+)\s*[-–—]\s*(?:(\d+)\s*:\s*)?(\d+)$/.exec(piece);
+    const chapters = /^(.*\D)\s*(\d+)\s*[-–—]\s*(\d+)$/.exec(piece);
+    const books = /^(.*\D)\s*[-–—]\s*(\d?\s*\D.*)$/.exec(piece);
+    let r = null;
+    let refs = null;
+    if (only && last) refs = [comma && last.v ? { b: last.b, c: last.e, v: +only[1], e: last.e, w: +(only[2] || only[1]) } : { b: last.b, c: +only[1], e: +(only[2] || only[1]) }];
+    else if (verses && (r = parse(`${verses[1]} ${verses[2]}`)) && !r.invalid) refs = [{ b: r.book, c: +verses[2], v: +verses[3], e: +(verses[4] || verses[2]), w: +verses[5] }];
+    else if (!verses && chapters && (r = parse(`${chapters[1]} ${chapters[2]}`)) && !r.invalid) refs = [CHAPTERS[r.book - 1] === 1 ? { b: r.book, c: 1, v: +chapters[2], e: 1, w: +chapters[3] } : { b: r.book, c: +chapters[2], e: +chapters[3] }];
+    else if ((r = parse(piece)) && !r.invalid) refs = [!r.chapter && !r.verse ? whole(r.book) : r.verse ? { b: r.book, c: r.chapter, v: r.verse, e: r.chapter, w: r.verseEnd || r.verse } : { b: r.book, c: r.chapter, e: r.chapter }];
+    else if (books) {
+      const [x, y] = [parse(books[1].trim()), parse(books[2].trim())];
+      if (x && y && !x.chapter && !y.chapter && y.book >= x.book) refs = Array.from({ length: y.book - x.book + 1 }, (_, i) => whole(x.book + i));
+    }
+    if (refs && refs.every((x) => x.c >= 1 && x.e <= CHAPTERS[x.b - 1] && (x.e > x.c || x.e === x.c && (!x.v || x.w >= x.v)))) {
+      what.push(...refs);
+      last = refs[refs.length - 1];
+    } else bad.push(piece);
+  }
+  return { what, bad };
+}
+var dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+var addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+var readsOn = (plan, d) => !(plan.days && plan.days.length) || plan.days.includes(d.getDay());
+function daysTo(plan, now, until) {
+  let n = 0;
+  for (let d = dayStart(now); isoDate(d) <= until && n < 5e3; d = addDays(d, 1)) if (readsOn(plan, d)) n++;
+  return n;
+}
+function planToday(plan, units, now = /* @__PURE__ */ new Date(), extra = 0) {
+  const read = (u) => (plan.done?.[u.key] || 0) > 0;
+  const from = dayStart(now).getTime();
+  const doneToday = units.filter((u) => read(u) && plan.done[u.key] >= from && Number.isInteger(plan.done[u.key]));
+  const left = units.filter((u) => !read(u));
+  const base = { done: units.length - left.length, total: units.length, over: units.length > 0 && !left.length };
+  if (units.some((u) => u.date)) {
+    const iso = isoDate(now);
+    const next = units.find((u) => u.date > iso);
+    return { ...base, over: false, today: units.filter((u) => u.date === iso).map((u) => ({ ...u, read: read(u) })), more: false, next: next ? next.date : null };
+  }
+  const late = !!plan.until && plan.until < isoDate(now);
+  const days2 = plan.until && !late ? daysTo(plan, now, plan.until) : 0;
+  const quota = days2 ? Math.ceil((left.length + doneToday.length) / days2) : plan.per || 1;
+  const off = !readsOn(plan, now);
+  const free = off && !doneToday.length && !extra;
+  const due = off ? 0 : quota;
+  const n = Math.max(0, due + extra - doneToday.length);
+  return { ...base, late, free, pending: left.length + Math.min(due, doneToday.length), today: [...doneToday.map((u) => ({ ...u, read: true })), ...left.slice(0, n).map((u) => ({ ...u, read: false }))], more: !free && left.length > n };
+}
+function endsOn(plan, left, now = /* @__PURE__ */ new Date()) {
+  if (plan.until) return plan.until;
+  let n = Math.ceil(left / (plan.per || 1));
+  if (!n) return null;
+  let d = dayStart(now);
+  for (let i = 0; i < 4e4; i++, d = addDays(d, 1)) if (readsOn(plan, d) && --n === 0) return isoDate(d);
+  return null;
+}
+function freePlace(plan, units) {
+  const i = units.findIndex((u) => !((plan.done?.[u.key] || 0) > 0));
+  if (i < 0) return null;
+  const r = units[i].refs[0];
+  return plan.at?.k === units[i].key ? { i, b: r.b, c: plan.at.c, v: plan.at.v } : { i, b: r.b, c: r.c, v: r.v || 1 };
+}
+function moveOn(plan, units, v, end2, now = Date.now()) {
+  const at = freePlace(plan, units);
+  if (!at) return false;
+  const u = units[at.i];
+  const r = u.refs[0];
+  if (!end2 && !(r.w && at.c === r.e && v > r.w)) {
+    if (v <= at.v) return false;
+    plan.at = { k: u.key, c: at.c, v, t: now };
+  } else if (at.c < r.e) plan.at = { k: u.key, c: at.c + 1, v: 1, t: now };
+  else {
+    plan.done = { ...plan.done, [u.key]: now };
+    plan.at = { k: "", t: now };
+  }
+  return true;
+}
+var unitAt = (units, { b, c, v = 1 }) => units.findIndex(({ refs: [r] }) => r.b === b && c >= r.c && c <= r.e && !(r.v && c === r.c && v < r.v) && !(r.w && c === r.e && v > r.w));
+function setPlace(plan, units, { b, c, v = 1 }, before, now = Date.now()) {
+  const i = unitAt(units, { b, c, v });
+  if (i < 0) return false;
+  plan.done = { ...plan.done };
+  units.forEach((u, n) => {
+    const read = (plan.done[u.key] || 0) > 0;
+    if (n < i && !read) plan.done[u.key] = now + (before ? 0.5 : 0);
+    if (n >= i && read) plan.done[u.key] = -now;
+  });
+  plan.at = { k: units[i].key, c, v, t: now };
+  return true;
+}
+function mergePlans(parts2) {
+  const plans = {};
+  for (const p of parts2) {
+    for (const [id, x] of Object.entries(p?.plans || {})) {
+      const cur2 = plans[id];
+      const done = { ...cur2?.done || {} };
+      for (const [k, at2] of Object.entries(x.done || {})) if (Math.abs(at2) > Math.abs(done[k] || 0)) done[k] = at2;
+      const won = !cur2 || (x.t || 0) > (cur2.t || 0) ? x : cur2;
+      plans[id] = { ...won, done: won.del ? {} : done };
+      const at = (cur2?.at?.t || 0) > (x.at?.t || 0) ? cur2.at : x.at || cur2?.at;
+      if (at && !won.del) plans[id].at = at;
+    }
+  }
+  return { version: 1, plans };
+}
+var ReadingPlans = class extends SyncedStore {
+  constructor(plugin) {
+    super(plugin, "reading.json", "plans", mergePlans);
+  }
+  put(plan) {
+    const old = this.data.plans[plan.id];
+    this.data.plans[plan.id] = { done: {}, created: Date.now(), ...old, ...plan, t: Date.now() };
+    return this.load();
+  }
+  /** Programs without a daily amount: { plan, units, at }. */
+  free() {
+    return this.list().filter((p) => p.free).map((plan) => {
+      const units = withKeys(chapterUnits(plan.what || []));
+      return { plan, units, at: freePlace(plan, units) };
+    });
+  }
+  /**
+   * A chapter opened at verse v: the programs that are there, at v or further on, follow the reading from here on. Opening a
+   * verse beyond the place is looking something up, not reading.
+   */
+  open(b, c, v = 1) {
+    return { b, c, t: Date.now(), from: this.free().filter(({ at }) => at && at.b === b && at.c === c && v <= at.v).map(({ plan, at }) => [plan.id, at.v]) };
+  }
+  /**
+   * Reading goes on in the chapter of `open`: v = verse now at the top, end = the chapter (of `count` verses) is finished.
+   * ponytail: less than a second a verse is leafing through, not reading; seen = resumed near the end, which was in view.
+   */
+  follow(s, v, end2, count, seen) {
+    const secs = (Date.now() - s.t) / 1e3;
+    let moved = false;
+    for (const { plan, units, at } of this.free()) {
+      const from = s.from.find(([id]) => id === plan.id)?.[1];
+      if (!from || !at || at.b !== s.b || at.c !== s.c) continue;
+      if (secs < (end2 ? count + 1 : v) - from && !(seen && from > 1)) continue;
+      moved = moveOn(plan, units, v, end2) || moved;
+    }
+    if (moved) this.saveSoon();
+  }
+  /** "I've read up to here": verse v included; last = it is the last of the chapter. → the programs moved, with the new place. */
+  readTo(ref, last) {
+    const out = this.free().filter(({ plan, units }) => setPlace(plan, units, ref) && moveOn(plan, units, ref.v + 1, last));
+    if (out.length) this.load();
+    return out.map(({ plan, units }) => ({ plan, at: freePlace(plan, units) }));
+  }
+  /** Place written in the window of the program. */
+  startFrom(id, ref) {
+    const x = this.free().find(({ plan }) => plan.id === id);
+    if (x) setPlace(x.plan, x.units, ref, true);
+    return this.load();
+  }
+  saveSoon() {
+    window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => this.load(), 2e3);
+  }
+  remove(id) {
+    this.data.plans[id] = { id, del: true, t: Date.now(), done: {} };
+    return this.load();
+  }
+  /** before = already read in the past (see planToday). */
+  tick(id, keys, on, before) {
+    const p = this.data.plans[id];
+    if (!p) return Promise.resolve();
+    p.done = p.done || {};
+    for (const k of keys) p.done[k] = on ? Date.now() + (before ? 0.5 : 0) : -Date.now();
+    return this.load();
+  }
+};
+var withKeys = (units) => {
+  const seen = /* @__PURE__ */ new Map();
+  return units.map((u) => {
+    const k = u.key || unitKey(u.refs);
+    const n = (seen.get(k) || 0) + 1;
+    seen.set(k, n);
+    return { ...u, key: n > 1 ? `${k}#${n}` : k };
+  });
+};
+
 // src/bible-view.js
-var BibleView = class _BibleView extends import_obsidian19.ItemView {
+var BibleView = class _BibleView extends import_obsidian23.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -20988,9 +23240,9 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.popoverEl = root.createDiv("lmp-fn-popover");
     this.popoverEl.hide();
     this.buildSelectionBar();
-    this.registerDomEvent(document, "selectionchange", (0, import_obsidian19.debounce)(() => this.onSelectionChange(), 200, true));
+    this.registerDomEvent(document, "selectionchange", (0, import_obsidian23.debounce)(() => this.onSelectionChange(), 200, true));
     this.buildToolbar();
-    if (import_obsidian19.Platform.isPhone && this.addAction && !this.inShell) {
+    if (import_obsidian23.Platform.isPhone && this.addAction && !this.inShell) {
       this.addAction("chevron-right", t("Next chapter"), () => this.stepChapter(1));
       this.addAction("chevron-left", t("Previous chapter"), () => this.stepChapter(-1));
       this.addAction("search", t("Search everywhere"), () => this.plugin.openSearch(this));
@@ -21037,9 +23289,10 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       ["ArrowRight", () => this.pager.on ? pageKey(this.pager, 1) : (this.stepChapter(1), false)],
       ["ArrowUp", () => this.primary == null ? true : (this.stepVerse(-1), false)],
       ["ArrowDown", () => this.primary == null ? true : (this.stepVerse(1), false)],
-      ["Escape", () => (this.clearSelection(), false)]
+      ["Escape", () => (this.findBar ? this.findBar.close() : this.clearSelection(), false)],
+      ["Mod+F", () => !findInPage(this)]
     ]);
-    const relayout = (0, import_obsidian19.debounce)(() => this.applyLayout(), 120, true);
+    const relayout = (0, import_obsidian23.debounce)(() => this.applyLayout(), 120, true);
     const ro = new ResizeObserver(() => relayout());
     ro.observe(this.bodyEl);
     this.register(() => ro.disconnect());
@@ -21073,7 +23326,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.contentEl.empty();
   }
   onVaultChange(file) {
-    const folder = (0, import_obsidian19.normalizePath)(this.plugin.settings.notesFolder || "");
+    const folder = (0, import_obsidian23.normalizePath)(this.plugin.settings.notesFolder || "");
     if (this.state.mode === "reader" && file && file.extension === "md" && file.path.startsWith(folder)) {
       this.decorateVerses();
       this.renderPane();
@@ -21091,6 +23344,18 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.plugin.last = { book: d.book.num, chapter: d.chapter, verse: +el.dataset.v, t: Date.now() };
     this.plugin.savePosition(null, this.plugin.last);
     this.plugin.requestSave();
+    const s = this.reading;
+    if (!s) return;
+    const v = this.plugin.last.verse;
+    this.plugin.readingPlans.follow(s, v, false, d.verseCount);
+    window.clearTimeout(this.endTimer);
+    if (this.endShown()) this.endTimer = window.setTimeout(() => this.reading === s && this.contentEl.isShown() && this.endShown() && this.plugin.readingPlans.follow(s, 0, true, d.verseCount), (d.verseCount - v + 1) * 2e3);
+  }
+  /** The last verse of the chapter is on the screen. */
+  endShown() {
+    if (this.pager.on) return this.pager.page >= this.pager.pages() - 1;
+    const r = [...this.mainEl.querySelectorAll(".lmp-reader .lmp-verse")].pop()?.getBoundingClientRect();
+    return !!r && r.height > 0 && r.bottom <= this.mainEl.getBoundingClientRect().bottom + 4;
   }
   /* ---------------- toolbar ---------------- */
   buildToolbar() {
@@ -21098,7 +23363,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     tb.empty();
     const btn = (icon, label, onClick, cls = "") => {
       const b = tb.createEl("button", { cls: `lmp-tb-btn clickable-icon ${cls}`, attr: { "aria-label": label } });
-      (0, import_obsidian19.setIcon)(b, icon);
+      (0, import_obsidian23.setIcon)(b, icon);
       b.addEventListener("click", onClick);
       return b;
     };
@@ -21115,17 +23380,18 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.nextBtn = btn("chevron-right", t("Next chapter (\u2192)"), () => this.stepChapter(1), "lmp-reader-only");
     this.audioBtn = btn("headphones", t("Listen to the chapter"), () => this.toggleAudio(), "lmp-reader-only lmp-desktop-only");
     btn("search", t("Search everywhere"), () => this.plugin.openSearch(this));
+    btn("text-search", t("Find in this page"), () => findInPage(this), "lmp-reader-only lmp-desktop-only");
     this.parBtn = btn("columns-3", t("Parallel accounts"), () => this.toggleParallels(), "lmp-reader-only lmp-desktop-only");
     this.outlineBtn = btn("list-tree", t("Chapter outline"), () => this.openOutline(), "lmp-reader-only lmp-desktop-only");
     this.histBtn = btn("history", t("Recently opened"), () => new PlacesModal(this.plugin, null, "recent").open(), "lmp-desktop-only");
     btn("bookmark", t("Bookmarks"), () => new PlacesModal(this.plugin, this.herePlace(), "bookmarks").open(), "lmp-desktop-only lmp-rail-keep");
     btn("type", t("Text appearance"), () => new ReadingModal(this.plugin).open(), "lmp-desktop-only");
-    this.paneBtn = btn("panel-right", t("Show/hide study panel"), () => this.togglePane(), `lmp-reader-only lmp-desktop-only${import_obsidian19.Platform.isPhone ? "" : " lmp-rail-keep"}`);
+    this.paneBtn = btn("panel-right", t("Show/hide study panel"), () => this.togglePane(), `lmp-reader-only lmp-desktop-only${import_obsidian23.Platform.isPhone ? "" : " lmp-rail-keep"}`);
     btn("more-vertical", t("More options"), (evt) => this.showMoreMenu(evt));
     this.updateToolbar();
   }
   isPhoneNavigator() {
-    return import_obsidian19.Platform.isPhone && this.leaf && this.plugin.leafLocation(this.leaf) !== "tab" && this.plugin.settings.readerLocation === "tab";
+    return import_obsidian23.Platform.isPhone && this.leaf && this.plugin.leafLocation(this.leaf) !== "tab" && this.plugin.settings.readerLocation === "tab";
   }
   openGoto() {
     new GotoModal(this.plugin, (ref) => this.navigate(ref)).open();
@@ -21229,14 +23495,14 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.navigate({ ...this.state }, { push: false });
   }
   showMoreMenu(evt) {
-    const menu = new import_obsidian19.Menu();
+    const menu = new import_obsidian23.Menu();
     this.fillMenu(menu);
     menu.showAtMouseEvent(evt);
   }
   /** On the phone the options are in Obsidian's ⋮ menu of the tab. */
   onPaneMenu(menu, source) {
     if (super.onPaneMenu) super.onPaneMenu(menu, source);
-    if (!import_obsidian19.Platform.isPhone) return;
+    if (!import_obsidian23.Platform.isPhone) return;
     menu.addSeparator();
     this.fillMenu(menu);
   }
@@ -21271,23 +23537,28 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   }
   fillMenu(menu) {
     const s = this.plugin.settings;
-    if (!(this.inShell && nativeChrome()) && (import_obsidian19.Platform.isPhone || this.histBtn && !this.histBtn.offsetParent)) {
+    if (!nativeShell(this) && (import_obsidian23.Platform.isPhone || this.histBtn && !this.histBtn.offsetParent)) {
       menu.addItem((i) => i.setTitle(t("Bookmarks")).setIcon("bookmark").onClick(() => new PlacesModal(this.plugin, this.herePlace(), "bookmarks").open()));
       menu.addItem((i) => i.setTitle(t("Recently opened")).setIcon("history").onClick(() => new PlacesModal(this.plugin, null, "recent").open()));
       menu.addSeparator();
     }
-    const rail = this.inShell && nativeChrome();
+    const rail = nativeShell(this);
     menu.addItem((i) => i.setTitle(t("Go to reference\u2026")).setIcon("locate").onClick(() => this.openGoto()));
     if (rail) menu.addItem((i) => i.setTitle(t("Books and chapters")).setIcon("list").onClick(() => this.titleBtn.click()));
     else menu.addItem((i) => i.setTitle(t("Books of the Bible")).setIcon("library").onClick(() => this.navigate({ mode: "books" })));
     if (!rail) this.translationItems(menu);
     menu.addItem((i) => i.setTitle(t("Tags")).setIcon("tags").onClick(() => this.navigate({ mode: "tags" })));
+    if (this.state.mode === "reader" && this.canLinkLines()) {
+      const on = this.plugin.ui.autoLinks !== false;
+      menu.addItem((i) => i.setTitle(on ? t("Hide link lines") : t("Show link lines")).setIcon(on ? "unlink" : "spline").onClick(() => this.toggleLinkLines()));
+    }
     menu.addSeparator();
     menu.addItem((i) => i.setTitle(t("Text appearance\u2026")).setIcon("type").onClick(() => new ReadingModal(this.plugin).open()));
     menu.addSeparator();
     if (this.state.mode === "reader") {
       if (!rail) {
-        if (import_obsidian19.Platform.isPhone || this.outlineBtn && !this.outlineBtn.offsetParent)
+        if (import_obsidian23.Platform.isPhone) menu.addItem((i) => i.setTitle(t("Find in this page")).setIcon("text-search").onClick(() => findInPage(this)));
+        if (import_obsidian23.Platform.isPhone || this.outlineBtn && !this.outlineBtn.offsetParent)
           menu.addItem((i) => i.setTitle(t("Chapter outline")).setIcon("list-tree").onClick(() => this.openOutline()));
         if (this.plugin.has("chapterAudio") && !this.audioBtn.offsetParent)
           menu.addItem((i) => i.setTitle(t("Listen to the chapter")).setIcon("headphones").setChecked(!!(this.player && this.player.audio)).onClick(() => this.toggleAudio()));
@@ -21298,6 +23569,14 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
           menu.addItem((i) => i.setTitle(t("Parallel accounts")).setIcon("columns-3").setChecked(!!this.plugin.ui.parallels).onClick(() => this.toggleParallels()));
         menu.addItem((i) => i.setTitle(t("Copy highlights to another language\u2026")).setIcon("languages").onClick(() => this.copyMarksToLang()));
       }
+      const { book, chapter } = this.chapterData || {};
+      if (book) menu.addItem((i) => i.setTitle(t("Share\u2026")).setIcon("share-2").onClick(() => new ShareModal(this.app, this.bible.refLabel({ book: book.num, chapter }), bibleUrl(this.plugin.settings, { book: book.num, chapter })).open()));
+      if (book?.readingsFile)
+        menu.addItem((i) => i.setTitle(t("Pronunciation above the text")).setIcon("a-large-small").setChecked(!!this.plugin.ui.readings).onClick(() => {
+          this.plugin.ui.readings = !this.plugin.ui.readings;
+          this.plugin.requestSave();
+          this.navigate({ ...this.state }, { push: false });
+        }));
       menu.addItem((i) => i.setTitle(t("Ideas on the chapter")).setIcon("lightbulb").onClick((evt) => this.bibleAi(evt, null)));
     }
     const here = this.plugin.leafLocation(this.leaf);
@@ -21405,7 +23684,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   }
   /** "Separate pane" mode (not on the phone, where the screen can't be split). */
   wantSplit() {
-    return !!this.plugin.ui.splitRefs && !import_obsidian19.Platform.isPhone;
+    return !!this.plugin.ui.splitRefs && !import_obsidian23.Platform.isPhone;
   }
   /**
    * Opens a verse, a library document or a note in a pane next to the reader.
@@ -21487,6 +23766,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       return;
     }
     if (token !== this.renderToken) return;
+    this.clearNoteLinks();
     if (target.mode === "tags" || target.mode === "tag") {
       if (push && this.state.mode) {
         this.pushHistory();
@@ -21528,6 +23808,11 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     if (push && this.state.mode && !(sameChapter && !target.verse)) {
       this.pushHistory();
     }
+    if (this.reading && this.chapterData && mode === "reader" && !sameChapter) {
+      const next = this.bible.adjacentChapter(this.reading.b, this.reading.c, 1);
+      if (next && next.book === book.num && next.chapter === chapter) this.plugin.readingPlans.follow(this.reading, 0, true, this.chapterData.verseCount, this.endShown());
+    }
+    if (!sameChapter) this.reading = null;
     this.state = { mode, book: book?.num, chapter };
     this.hidePopover();
     this.contentEl.dataset.mode = mode;
@@ -21552,6 +23837,10 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
         this.applyTargetSelection(target);
       } else {
         await this.renderReader(book, chapter, target, token);
+      }
+      if (!(sameChapter && target.verse)) {
+        const plans = this.plugin.readingPlans;
+        plans.load().then(() => token === this.renderToken && (this.reading = plans.open(book.num, chapter, target.verse ?? target.at)));
       }
       this.plugin.last = { book: book.num, chapter, verse: target.verse ?? target.at, t: Date.now() };
       this.plugin.savePosition(null, this.plugin.last);
@@ -21601,7 +23890,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.plugin.readPositions().catch(() => ({})).then(({ bible }) => {
       const last = [this.plugin.last, bible].filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0))[0];
       if (!last || !this.bible.byNum.get(last.book) || !card.isConnected) return;
-      (0, import_obsidian19.setIcon)(card.createDiv("lmp-continue-icon"), "book-open");
+      (0, import_obsidian23.setIcon)(card.createDiv("lmp-continue-icon"), "book-open");
       const txt = card.createDiv();
       txt.createDiv({ cls: "lmp-continue-label", text: t("Continue reading") });
       txt.createDiv({ cls: "lmp-continue-ref", text: this.bible.refLabel({ book: last.book, chapter: last.chapter, verse: last.verse }) });
@@ -21609,7 +23898,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       card.show();
     });
     const tagsCard = quick.createDiv("lmp-continue lmp-tags-card");
-    (0, import_obsidian19.setIcon)(tagsCard.createDiv("lmp-continue-icon"), "tags");
+    (0, import_obsidian23.setIcon)(tagsCard.createDiv("lmp-continue-icon"), "tags");
     const tagsTxt = tagsCard.createDiv();
     tagsTxt.createDiv({ cls: "lmp-continue-label", text: t("JW Library\xAE notes") });
     tagsTxt.createDiv({ cls: "lmp-continue-ref", text: t("Tags") });
@@ -21683,7 +23972,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
         const label = this.plugin.tagLabel(tag);
         if (q2 && !norm(label).includes(q2)) continue;
         const row = list.createDiv("lmp-tag-row");
-        (0, import_obsidian19.setIcon)(row.createSpan("lmp-tag-icon"), "tag");
+        (0, import_obsidian23.setIcon)(row.createSpan("lmp-tag-icon"), "tag");
         row.createSpan({ cls: "lmp-tag-name", text: label });
         row.createSpan({ cls: "lmp-badge", text: String(n) });
         row.addEventListener("click", () => this.navigate({ mode: "tag", tag }));
@@ -21698,7 +23987,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     main.scrollTop = 0;
     const wrap = main.createDiv("lmp-tags");
     const head = wrap.createDiv("lmp-tag-head");
-    (0, import_obsidian19.setIcon)(head.createSpan("lmp-tag-icon"), "tag");
+    (0, import_obsidian23.setIcon)(head.createSpan("lmp-tag-icon"), "tag");
     head.createEl("h2", { text: this.plugin.tagLabel(tag) });
     const notes = (await this.plugin.collectTaggedNotes()).filter((n) => n.tags.includes(tag));
     if (token !== this.renderToken) return;
@@ -21722,7 +24011,10 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
         }
       }
       card.addEventListener("click", (evt) => {
-        if (n.ref && !(evt.metaKey || evt.ctrlKey)) this.navigate({ ...n.ref });
+        const file = evt.metaKey || evt.ctrlKey;
+        const d = !file && n.doc && this.plugin.library.byDocId?.get(n.doc);
+        if (n.ref && !file) this.navigate({ ...n.ref });
+        else if (d) this.plugin.openDocNote(d, n.par);
         else {
           const f = this.bible.getFile(n.path);
           if (f) this.plugin.openNoteAt(f, n.line, evt);
@@ -21825,10 +24117,10 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       if (block.indent) cls.push("is-indent");
       const p = wrap.createEl("p", { cls: cls.join(" ") });
       for (const seg of block.segs) {
-        const span = seg.v ? p.createSpan({ cls: "lmp-verse", attr: { "data-v": String(seg.v) } }) : p.createSpan();
+        const span2 = seg.v ? p.createSpan({ cls: "lmp-verse", attr: { "data-v": String(seg.v) } }) : p.createSpan();
         if (seg.marker) {
           const isFirst = seg.v === 1;
-          span.createSpan({ cls: isFirst ? "lmp-num lmp-chnum" : "lmp-num lmp-vnum", text: seg.marker });
+          span2.createSpan({ cls: isFirst ? "lmp-num lmp-chnum" : "lmp-num lmp-vnum", text: seg.marker });
         }
         let word = "";
         for (const tok of seg.tokens) {
@@ -21837,16 +24129,16 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
             const letter = String.fromCharCode(97 + refCount++ % 26);
             if (seg.v) marks.refs.set(`${seg.v}|${tok.n}`, { l: letter, w: word });
             if (seg.v && this.plugin.settings.showRefMarkers) {
-              span.createSpan({ cls: "lmp-ref-mark lmp-ref-inline", text: "+", attr: { "data-v": String(seg.v), "data-r": String(tok.n), "data-l": letter, "aria-label": t("References") } });
+              span2.createSpan({ cls: "lmp-ref-mark lmp-ref-inline", text: "+", attr: { "data-v": String(seg.v), "data-r": String(tok.n), "data-l": letter, "aria-label": t("References") } });
             }
             continue;
           }
           if (tok.t !== "text") {
             if (seg.v) marks.fns.set(seg.v, [...marks.fns.get(seg.v) || [], word]);
-            span.createEl("sup", { cls: "lmp-fn", text: "*", attr: { "data-fn": tok.n, "aria-label": t("Footnote") } });
+            span2.createEl("sup", { cls: "lmp-fn", text: "*", attr: { "data-fn": tok.n, "aria-label": t("Footnote") } });
             continue;
           }
-          const into = tok.i ? span.createEl("em") : span;
+          const into = tok.i ? span2.createEl("em") : span2;
           if (!seg.v) {
             into.appendText(tok.s);
             continue;
@@ -21861,6 +24153,11 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
         }
       }
     }
+    if (book.readingsFile && this.plugin.ui.readings) {
+      const list = await this.bible.chapterReadings(book, chapter);
+      if (token !== this.renderToken) return;
+      drawReadings(wrap, list);
+    }
     const nav = wrap.createDiv("lmp-chapter-nav");
     const prev = this.bible.adjacentChapter(book.num, chapter, -1);
     const next = this.bible.adjacentChapter(book.num, chapter, 1);
@@ -21871,7 +24168,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
         return;
       }
       const i = createSpan();
-      (0, import_obsidian19.setIcon)(i, icon);
+      (0, import_obsidian23.setIcon)(i, icon);
       if (!after) b.appendChild(i);
       b.createSpan({ text: label + " " + this.bible.refLabel(ref) });
       if (after) b.appendChild(i);
@@ -22034,13 +24331,31 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.mainEl.querySelectorAll(".is-linked").forEach((e) => e.removeClass("is-linked"));
     if (this.paneEl) this.paneEl.querySelectorAll(".is-linked").forEach((e) => e.removeClass("is-linked"));
   }
+  /** Not on a phone with the pane at the bottom; an open Duo has it at the side, like a tablet. */
+  canLinkLines() {
+    return !import_obsidian23.Platform.isPhone || !this.bodyEl.hasClass("is-narrow");
+  }
+  /** Same switch in the ⋯ menu and in the Note section of the pane. */
+  toggleLinkLines() {
+    this.plugin.ui.autoLinks = this.plugin.ui.autoLinks === false;
+    this.plugin.requestSave();
+    const tg = this.paneEl.querySelector(".lmp-links-toggle");
+    if (tg) this.paintLinkToggle(tg);
+    this.showSelectedNoteLinks();
+  }
+  paintLinkToggle(tg) {
+    const on = this.plugin.ui.autoLinks !== false;
+    tg.toggleClass("is-active", on);
+    tg.setAttr("aria-label", on ? t("Hide link lines") : t("Show link lines"));
+    (0, import_obsidian23.setIcon)(tg, on ? "spline" : "unlink");
+  }
   /**
    * Lines between the highlights and the notes open in the pane: they appear on their own
    * (they can be turned off with the button in the Note section); otherwise only on hover.
    */
   showSelectedNoteLinks() {
     this.clearNoteLinks();
-    if (this.plugin.ui.autoLinks === false || !this.paneEl || import_obsidian19.Platform.isPhone) return;
+    if (this.plugin.ui.autoLinks === false || !this.paneEl || !this.canLinkLines()) return;
     this.paneEl.querySelectorAll(".lmp-note-card[data-mid]").forEach((card) => card.offsetParent && this.drawNoteConnector(card.dataset.mid, card));
   }
   /** After a scroll the lines are redrawn when the text is still. */
@@ -22054,9 +24369,9 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   }
   applyTargetSelection(target) {
     if (target.verse && !target.noSelect) {
-      const end = target.verseEnd && target.verseEnd > target.verse ? target.verseEnd : target.verse;
+      const end2 = target.verseEnd && target.verseEnd > target.verse ? target.verseEnd : target.verse;
       const list = [];
-      for (let v = target.verse; v <= end; v++) list.push(v);
+      for (let v = target.verse; v <= end2; v++) list.push(v);
       this.selectVerses(list, target.verse);
       this.scrollToVerse(target.verse, true);
     } else {
@@ -22137,7 +24452,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       if (vNotes || this.plugin.verseNoteFile(d.book, c, v)) {
         const n = vNotes ? vNotes.length : 0;
         const mark = createSpan({ cls: "lmp-note-mark", attr: { "aria-label": n ? n === 1 ? t("1 note") : t("{n} notes", { n }) : t("Note on this verse") } });
-        (0, import_obsidian19.setIcon)(mark, "sticky-note");
+        (0, import_obsidian23.setIcon)(mark, "sticky-note");
         if (vNotes && vNotes[0].color) mark.dataset.hl = vNotes[0].color;
         if (n > 1) mark.createSpan({ cls: "lmp-note-count", text: String(n) });
         mark.addEventListener("click", (evt) => {
@@ -22172,17 +24487,17 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     if (!this.nameMatch || this.nameMatch.maps !== maps) this.nameMatch = Object.assign(nameMatcher(geoPlaces(maps, true)), { maps });
     const ranges = [];
     for (const el of this.mainEl.querySelectorAll(".lmp-verse[data-v]")) {
-      const parts = [];
+      const parts2 = [];
       let text = "";
       const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest(".lmp-num, .lmp-fn, .lmp-ref-mark, .lmp-note-mark") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-        parts.push({ n, at: text.length });
+        parts2.push({ n, at: text.length });
         text += n.data;
       }
       const at = (i) => {
-        let k = parts.length - 1;
-        while (k > 0 && parts[k].at > i) k--;
-        return [parts[k].n, i - parts[k].at];
+        let k = parts2.length - 1;
+        while (k > 0 && parts2[k].at > i) k--;
+        return [parts2[k].n, i - parts2[k].at];
       };
       for (const h of this.nameMatch(text)) {
         const r = document.createRange();
@@ -22271,17 +24586,17 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     for (const m of marks) {
       for (const r of m.ranges) {
         const { w, sp } = elsOf(r.v);
-        const end = r.e < 0 ? Infinity : r.e;
+        const end2 = r.e < 0 ? Infinity : r.e;
         for (const e of w) {
           const t2 = +e.dataset.t;
-          if (t2 >= r.s && t2 <= end) {
+          if (t2 >= r.s && t2 <= end2) {
             e.dataset.hl = m.color;
             e.dataset.mid = m.id;
           }
         }
         for (const e of sp) {
           const a = +e.dataset.a;
-          if (a >= r.s && a < end) {
+          if (a >= r.s && a < end2) {
             e.dataset.hl = m.color;
             e.dataset.mid = m.id;
           }
@@ -22321,24 +24636,24 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       dot.addEventListener("click", () => this.applySelection(h.id));
     }
     const erase = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Remove highlight") } });
-    (0, import_obsidian19.setIcon)(erase, "eraser");
+    (0, import_obsidian23.setIcon)(erase, "eraser");
     erase.addEventListener("click", () => this.applySelection(null));
     const note = this.selNote = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Note on the selected text") } });
-    (0, import_obsidian19.setIcon)(note, "sticky-note");
+    (0, import_obsidian23.setIcon)(note, "sticky-note");
     note.addEventListener("click", () => this.noteFromSelection());
     const word = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Study the word") } });
-    (0, import_obsidian19.setIcon)(word, "book-a");
+    (0, import_obsidian23.setIcon)(word, "book-a");
     word.addEventListener("click", () => this.studyWord());
     const copy = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Copy") } });
-    (0, import_obsidian19.setIcon)(copy, "copy");
+    (0, import_obsidian23.setIcon)(copy, "copy");
     copy.addEventListener("click", async () => {
       if (!this.selInfo) return;
       await navigator.clipboard.writeText(this.selInfo.text);
-      new import_obsidian19.Notice(t("Text copied"));
+      new import_obsidian23.Notice(t("Text copied"));
       this.hideSelectionBar();
     });
     const ai = bar.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Ideas on the selected text") } });
-    (0, import_obsidian19.setIcon)(ai, "lightbulb");
+    (0, import_obsidian23.setIcon)(ai, "lightbulb");
     ai.addEventListener("click", (evt) => {
       const info = this.selInfo;
       if (!info) return;
@@ -22428,7 +24743,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     }
     this.hidePopover();
     const verseEl = target.closest(".lmp-verse");
-    if (!verseEl && import_obsidian19.Platform.isMobile && this.state.mode === "reader" && !target.closest("button, a, .lmp-margin-square, .lmp-print-refs")) {
+    if (!verseEl && import_obsidian23.Platform.isMobile && this.state.mode === "reader" && !target.closest("button, a, .lmp-margin-square, .lmp-print-refs")) {
       if (this.selected.size && !this.selHidden) this.hideSelection();
       else setBarsHidden(this, !this.barsHidden);
       return;
@@ -22443,7 +24758,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.peek = false;
     const last = this.lastVerseTap;
     this.lastVerseTap = { v, at: Date.now(), inPane: this.selected.has(v) };
-    if (import_obsidian19.Platform.isMobile && last && last.v === v && last.inPane && Date.now() - last.at < 400) {
+    if (import_obsidian23.Platform.isMobile && last && last.v === v && last.inPane && Date.now() - last.at < 400) {
       this.lastVerseTap = null;
       this.clearSelection();
       return;
@@ -22578,7 +24893,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.paneEl.empty();
     this.paneEl.removeClass("lmp-tabbed");
     if (!show) return;
-    const comp = this.paneComponent = this.addChild(new import_obsidian19.Component());
+    const comp = this.paneComponent = this.addChild(new import_obsidian23.Component());
     const top = this.paneStack[this.paneStack.length - 1];
     if (top && top.word) await this.renderPaneWord(top, comp, token);
     else if (top && top.ai) {
@@ -22606,7 +24921,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     const header = this.paneEl.createDiv("lmp-pane-header");
     const iconBtn = (icon, label, fn) => {
       const b = header.createEl("button", { cls: "clickable-icon lmp-pane-btn", attr: { "aria-label": label } });
-      (0, import_obsidian19.setIcon)(b, icon);
+      (0, import_obsidian23.setIcon)(b, icon);
       b.addEventListener("click", fn);
       return b;
     };
@@ -22621,7 +24936,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   async openOutline(scope = "chapter") {
     if (this.state.mode !== "reader" || !this.chapterData) return;
     const items = await this.bible.getOutline(this.chapterData.book);
-    if (!items.length) return new import_obsidian19.Notice(t("This Bible has no book outlines."));
+    if (!items.length) return new import_obsidian23.Notice(t("This Bible has no book outlines."));
     this.selected.clear();
     this.primary = null;
     this.decorateVerses();
@@ -22700,12 +25015,12 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       });
     }
     const erase = colors.createEl("button", { cls: "lmp-color-dot lmp-color-erase clickable-icon", attr: { "aria-label": t("Remove highlight") } });
-    (0, import_obsidian19.setIcon)(erase, "eraser");
+    (0, import_obsidian23.setIcon)(erase, "eraser");
     erase.addEventListener("click", () => this.setHighlight(null));
     const tools = actions.createDiv("lmp-tools");
     const tool = (icon, label, fn, active) => {
       const b = tools.createEl("button", { cls: "clickable-icon lmp-tool", attr: { "aria-label": label } });
-      (0, import_obsidian19.setIcon)(b, icon);
+      (0, import_obsidian23.setIcon)(b, icon);
       if (active) b.addClass("is-active");
       b.addEventListener("click", fn);
       return b;
@@ -22715,18 +25030,31 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       this.plugin.toggleBookmark({ book: book.num, chapter: c, verse: v });
       this.renderPane();
     }, !!bm);
+    const plans = this.plugin.readingPlans;
+    const upTo = { b: book.num, c, v: Math.max(...this.selected, v) };
+    const inFree = plans.free().some((x) => unitAt(x.units, upTo) >= 0);
+    if (inFree) {
+      tool("book-open-check", t("I\u2019ve read up to here"), () => {
+        for (const { at } of plans.readTo(upTo, upTo.v >= this.chapterData.verseCount)) {
+          new import_obsidian23.Notice(at ? t("Next time you continue from {place}", { place: this.bible.refLabel({ book: at.b, chapter: at.c, verse: at.v > 1 ? at.v : void 0 }) }) : t("You\u2019ve read it all."));
+        }
+        if (this.reading) this.reading = plans.open(this.reading.b, this.reading.c);
+      });
+    }
     tool("copy", t("Copy text"), async () => {
       await navigator.clipboard.writeText(`${info.text} (${info.label})`);
-      new import_obsidian19.Notice(t("Verse copied"));
+      new import_obsidian23.Notice(t("Verse copied"));
     });
     tool("lightbulb", t("Ideas on these verses"), (evt) => this.bibleAi(evt, [...this.selected]));
-    tool("smartphone", t("Open in JW Library\xAE"), () => this.plugin.openInJwLibrary(info.ref));
+    if (!inFree) tool("smartphone", t("Open in JW Library\xAE"), () => this.plugin.openInJwLibrary(info.ref));
     tool("more-horizontal", t("More actions"), (evt) => {
-      const menu = new import_obsidian19.Menu();
+      const menu = new import_obsidian23.Menu();
+      if (inFree) menu.addItem((it) => it.setTitle(t("Open in JW Library\xAE")).setIcon("smartphone").onClick(() => this.plugin.openInJwLibrary(info.ref)));
       menu.addItem((it) => it.setTitle(t("Copy link")).setIcon("link").onClick(async () => {
         await navigator.clipboard.writeText(info.link);
-        new import_obsidian19.Notice(t("Link copied"));
+        new import_obsidian23.Notice(t("Link copied"));
       }));
+      menu.addItem((it) => it.setTitle(t("Share\u2026")).setIcon("share-2").onClick(() => new ShareModal(this.app, info.label, bibleUrl(this.plugin.settings, { book: book.num, chapter: c, verse: Math.min(...this.selected), to: Math.max(...this.selected) })).open()));
       menu.addItem((it) => it.setTitle(t("Insert into the open note")).setIcon("text-cursor-input").onClick(() => this.plugin.insertIntoNote(info)));
       if (this.plugin.scrabb && this.plugin.scrabb.ready)
         menu.addItem((it) => it.setTitle(t("Link to a SCRABB card\u2026")).setIcon("waypoints").onClick(() => this.linkToScrabb(book, c, v)));
@@ -22751,13 +25079,13 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     if (token !== this.paneToken) return;
     await this.renderNotesSection(content, { book, c, v, verseText: this.bible.verseText(d, v), file: noteFile, parsed: parsedNote }, comp);
     window.requestAnimationFrame(() => token === this.paneToken && this.showSelectedNoteLinks());
-    const cites = this.plugin.noteIndex.cites(book.num, c, v).filter((e) => !noteFile || e.path !== noteFile.path);
+    const cites2 = this.plugin.noteIndex.cites(book.num, c, v).filter((e) => !noteFile || e.path !== noteFile.path);
     this.paneCiteCount = this.plugin.noteIndex.lookup(book.num, c, v).length;
     let citesDone = false;
     const renderMine = () => {
       if (citesDone) return;
       citesDone = true;
-      if (cites.length) this.renderCitations(content, cites);
+      if (cites2.length) this.renderCitations(content, cites2);
       else if (!this.plugin.noteIndex.ready) content.createDiv({ cls: "lmp-empty lmp-small", text: t("Indexing notes\u2026") });
     };
     const sections = details && details.sections.length ? details.sections.slice().sort((a, b) => {
@@ -22775,6 +25103,8 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       const known = new Set(refs ? [...refs.body.matchAll(/bible=(\d{8})/g)].map((m) => m[1]) : []);
       this.renderRbi8(content, book, c, v, token, known).catch((e) => console.warn("[lampada] Bibbia con riferimenti", e));
     };
+    const guide = await this.guideFor(book, c, v);
+    if (token !== this.paneToken) return;
     for (const s of sections) {
       if (token !== this.paneToken) return;
       if (["Media", "Citato in"].includes(s.title)) await renderRbi();
@@ -22784,7 +25114,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       if (s.title === "Approfondimenti") await this.renderStudyNotes(sec, s.body, src, comp, token);
       else if (s.title === "Riferimenti") this.renderReferences(sec, s.body, src, this.verseMarks(book, c, v));
       else if (s.title === "Media") this.renderMedia(sec, s.body, src, comp);
-      else if (s.title === "Citato in") await this.renderCitedIn(sec, s.body, src, comp);
+      else if (s.title === "Citato in") await this.renderCitedIn(sec, s.body, src, comp, new Set(guide.map((x) => x.file)));
       else await renderMd(this.app, s.body, sec.createDiv("lmp-md"), src, comp);
       if (s.title === "Note in calce") this.markFootnotes(sec, book, c, v);
       this.addSectionCount(sec, s.title);
@@ -22794,10 +25124,12 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     await renderRbi();
     if (token !== this.paneToken) return;
     renderMine();
+    this.renderVerseGuide(content, guide);
+    this.renderTimeSection(content, book, c, v);
     this.renderScrabbSection(content, book, c, v);
     await this.renderPlacesSection(content, book, c, v, token);
     if (token !== this.paneToken) return;
-    if (!sections.length && !(parsedNote && parsedNote.blocks.length) && !cites.length)
+    if (!sections.length && !guide.length && !(parsedNote && parsedNote.blocks.length) && !cites2.length)
       content.createDiv({ cls: "lmp-empty", text: t("No study material for this verse.") });
     this.buildPaneNav(content, wantNotes ? "Note" : null);
   }
@@ -22865,6 +25197,23 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     this.paneSpy = null;
     if (want && !saved().has(want)) ui.paneTabs = [...saved(), want];
     apply();
+  }
+  /** The timeline of SCRABB around the verse (time-bar.js); no section when the cards have no date for it. */
+  renderTimeSection(content, book, c, v) {
+    const sc = this.plugin.scrabb;
+    const d = this.chapterData;
+    if (!sc || !sc.ready || !d) return;
+    const cards = sc.all();
+    const text = [...d.verseLines.keys()].map((n) => this.bible.verseText(d, n)).join(" ");
+    const at = { book: book.num, chapter: c, verse: v, names: [book.title, this.bible.bookName(book, true)].filter(Boolean), text };
+    const focus = focusOf(cards, at);
+    if (!focus) return;
+    renderTimeBar(this.section(content, "Tempo").createDiv("lmp-tbar"), cards, {
+      focus,
+      inText: named(cards, at, focus),
+      openCard: (path) => this.plugin.showInScrabb(path),
+      openTimeline: async (path) => (await this.plugin.openScrabb({ tab: "cronologia" }))?.select?.(path, true)
+    });
   }
   /** SCRABB cards that cite the verse, and quick linking of the verse to a card. */
   renderScrabbSection(content, book, c, v) {
@@ -22958,12 +25307,12 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       const layer = GEO_LAYERS[(ui.scrabb || {}).geoLayer] || GEO_LAYERS.rilievo;
       L2.tileLayer(layer[0], { maxNativeZoom: layer[1], maxZoom: 16 }).addTo(map);
       if (route) stops.slice(1).forEach((b, i) => L2.polyline([[stops[i].lat, stops[i].lon], [b.lat, b.lon]], { className: `scrabb-geo-leg${sea[i] ? " is-sea" : ""}`, interactive: false }).addTo(map));
-      const named = new Set(stops.length <= 12 ? stops : []);
+      const named2 = new Set(stops.length <= 12 ? stops : []);
       for (const p of onMap) {
         const here = places.find((x) => x.place === p).verses.includes(v);
         const dim = p.approx || p.region || no.has(p.name);
         const dot = L2.circleMarker([p.lat, p.lon], { radius: here ? 7 : 5, className: `scrabb-geo-dot${dim ? " is-approx" : ""}${here ? " has-card" : ""}` }).addTo(map);
-        dot.bindTooltip(label(p), { permanent: named.has(p), direction: "right", offset: [5, 0], className: "scrabb-geo-label" });
+        dot.bindTooltip(label(p), { permanent: named2.has(p), direction: "right", offset: [5, 0], className: "scrabb-geo-label" });
         dot.on("click", () => openPlace(p));
       }
       const fit = () => {
@@ -22982,9 +25331,9 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
   linkToScrabb(book, c, v) {
     linkVerseToScrabb(this.plugin, this.bible.refLabel({ book: book.num, chapter: c, verse: v }), () => this.renderPane());
   }
-  renderCitations(content, cites) {
-    const sec = this.section(content, "Nelle mie note", String(new Set(cites.map((e) => e.path)).size));
-    renderNoteCites(this.plugin, sec, cites, (file, line, evt) => this.wantSplit() ? this.openInSplit({ file, line }) : this.plugin.openNoteAt(file, line, evt));
+  renderCitations(content, cites2) {
+    const sec = this.section(content, "Nelle mie note", String(new Set(cites2.map((e) => e.path)).size));
+    renderNoteCites(this.plugin, sec, cites2, (file, line, evt) => this.wantSplit() ? this.openInSplit({ file, line }) : this.plugin.openNoteAt(file, line, evt));
   }
   /** Verse notes as in JW Library®: boxes with title, text and tags; adding and editing in the pane. */
   async renderNotesSection(content, ctx, comp) {
@@ -22994,23 +25343,14 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     sec.dataset.sourcePath = file ? file.path : "";
     const list = sec.createDiv("lmp-notes");
     for (const blk of blocks) await this.renderNoteCard(list, blk, ctx, comp);
-    if (!import_obsidian19.Platform.isPhone && list.querySelector(".lmp-note-card[data-mid]")) {
+    if (this.canLinkLines() && list.querySelector(".lmp-note-card[data-mid]")) {
       const summary = sec.parentElement.querySelector("summary");
       const tg = summary.createEl("button", { cls: "clickable-icon lmp-links-toggle" });
-      const paint = () => {
-        const on = this.plugin.ui.autoLinks !== false;
-        tg.toggleClass("is-active", on);
-        tg.setAttr("aria-label", on ? t("Hide link lines") : t("Show link lines"));
-        (0, import_obsidian19.setIcon)(tg, on ? "spline" : "unlink");
-      };
-      paint();
+      this.paintLinkToggle(tg);
       tg.addEventListener("click", (evt) => {
         evt.preventDefault();
         evt.stopPropagation();
-        this.plugin.ui.autoLinks = this.plugin.ui.autoLinks === false;
-        this.plugin.requestSave();
-        paint();
-        this.showSelectedNoteLinks();
+        this.toggleLinkLines();
       });
     }
     const free = parsed ? noteFreeText(parsed.rest) : "";
@@ -23058,7 +25398,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     const head = card.createDiv("lmp-note-card-head");
     head.createDiv({ cls: "lmp-note-card-title", text: blk.title && blk.title !== "Nota" ? blk.title : t("Note") });
     const edit = head.createEl("button", { cls: "clickable-icon lmp-note-edit", attr: { "aria-label": t("Edit") } });
-    (0, import_obsidian19.setIcon)(edit, "pencil");
+    (0, import_obsidian23.setIcon)(edit, "pencil");
     if (blk.content) await renderMd(this.app, blk.content, card.createDiv("lmp-md lmp-note-card-body"), ctx.file ? ctx.file.path : "", comp);
     if (blk.tags.length || blk.date) {
       const foot = card.createDiv("lmp-tag-chips");
@@ -23171,8 +25511,8 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
    * "Citato in" split by type of publication (Watchtower, Books, Videos…), like the library.
    * Each group opens and closes (and remembers it); periodicals from the most recent issue.
    */
-  renderCitedIn(el, md, sourcePath, comp) {
-    return renderCitedIn(this.plugin, el, md, sourcePath, comp);
+  renderCitedIn(el, md, sourcePath, comp, inGuide) {
+    return renderCitedIn(this.plugin, el, md, sourcePath, comp, inGuide);
   }
   /** Marks of the verse in the open chapter: cross-references `[{ start, l, w }]` (in order) and words of the notes; null if it is another chapter. */
   verseMarks(book, c, v) {
@@ -23254,16 +25594,16 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     if (!d) return;
     const [b, c] = [d.book.num, d.chapter];
     const marks = this.plugin.marksFor(b, c);
-    if (!marks.length) return new import_obsidian19.Notice(t("There are no highlights in this chapter."));
+    if (!marks.length) return new import_obsidian23.Notice(t("There are no highlights in this chapter."));
     const cur2 = pubLang(this.plugin.settings);
     const others = {};
     for (const [code] of pubLangs(this.plugin.settings)) {
       const o = code !== cur2 && await this.bible.chapterInLang(code, b, c).catch(() => null);
       if (o) others[code] = o;
     }
-    if (!Object.keys(others).length) return new import_obsidian19.Notice(t("There\u2019s no Bible in another language: download one with \u201CDownload the Bible\u201D."));
-    const parts = (data) => new Map([...data.verseLines.keys()].map((v) => [v, splitJwTokens(this.bible.verseText(data, v))]));
-    new CopyMarksModal(this.plugin, { marks, where: { b, c }, label: t("in this chapter"), langs: Object.keys(others), source: async () => parts(d), target: async (code) => parts(others[code]) }).open();
+    if (!Object.keys(others).length) return new import_obsidian23.Notice(t("There\u2019s no Bible in another language: download one with \u201CDownload the Bible\u201D."));
+    const parts2 = (data) => new Map([...data.verseLines.keys()].map((v) => [v, splitJwTokens(this.bible.verseText(data, v))]));
+    new CopyMarksModal(this.plugin, { marks, where: { b, c }, label: t("in this chapter"), langs: Object.keys(others), source: async () => parts2(d), target: async (code) => parts2(others[code]) }).open();
   }
   /* ---------------- parallel accounts ---------------- */
   isGospel() {
@@ -23296,7 +25636,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       if (!first) continue;
       for (const ev of events) {
         const mark = createSpan({ cls: "lmp-par-mark", attr: { "aria-label": t("Compare the parallel accounts") } });
-        (0, import_obsidian19.setIcon)(mark.createSpan("lmp-par-icon"), "columns-3");
+        (0, import_obsidian23.setIcon)(mark.createSpan("lmp-par-icon"), "columns-3");
         mark.createSpan({ cls: "lmp-par-title", text: ev.title });
         const others = GOSPELS.filter((b, i) => b !== d.book.num && ev.refs[i].length).map(abbr);
         mark.createSpan({ cls: "lmp-par-books", text: others.join(" \xB7 ") });
@@ -23449,7 +25789,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       const sec2 = this.section(content, "Cartine", String(onMaps.length));
       const row = (icon, title, sub, state) => {
         const r = sec2.createDiv("scrabb-map-row");
-        (0, import_obsidian19.setIcon)(r.createSpan(), icon);
+        (0, import_obsidian23.setIcon)(r.createSpan(), icon);
         const txt = r.createSpan("scrabb-map-row-text");
         txt.createSpan({ text: title });
         txt.createSpan({ cls: "scrabb-map-row-pub", text: sub });
@@ -23502,46 +25842,10 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     await lib.ensureLoaded().catch(() => null);
     const g = parseGuide(await readFile(this.app, main.file).catch(() => ""));
     const n = g.groups.reduce((s, x) => s + x.items.length, 0);
-    const sec = this.section(content, "Guida per le ricerche", n ? String(n) : "");
+    const sec = this.section(content, "Guida alle ricerche", n ? String(n) : "");
     const openEntry = (file) => this.plugin.openPerspicacia({ perspicacia: file, path: main.file.path });
     const head = sec.createDiv({ cls: "lmp-guide-title", text: main.title, attr: { role: "button", tabindex: "0", "aria-label": t("Open the entry") } });
     head.addEventListener("click", () => openEntry(main.file.basename));
-    const item = (list, x) => {
-      const row = list.createDiv("lmp-guide-item");
-      const top = row.createDiv("lmp-guide-item-head");
-      top.createSpan({ cls: "lmp-guide-item-title", text: x.title });
-      if (x.cite) top.createSpan({ cls: "lmp-guide-cite", text: x.cite });
-      const d = x.file && lib.byFile && lib.byFile.get(x.file);
-      let run = null;
-      if (x.file && x.file.startsWith("rsg_")) run = () => openEntry(x.file);
-      else if (d) {
-        let box = null;
-        run = async () => {
-          if (box) return box.remove(), box = null;
-          box = row.createDiv({ cls: "lmp-guide-pars", text: t("Loading\u2026") });
-          const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-          const pars = guidePars(f ? await readFile(this.app, f).catch(() => "") : "", x.cite, x.par);
-          if (!pars.length) {
-            box.remove();
-            box = null;
-            return this.plugin.openLibraryDoc(d);
-          }
-          const at = box;
-          at.empty();
-          for (const p of pars) {
-            const par = at.createDiv({ cls: "lmp-guide-par", attr: { role: "button", tabindex: "0", "aria-label": t("Open at paragraph {n}", { n: p }) } });
-            if (!await fillPar(this.plugin, par, d, p)) par.setText(t("Paragraph text not found."));
-            par.addEventListener("click", () => this.plugin.openLibraryDoc(d, p));
-          }
-          at.createEl("button", { cls: "lmp-small-btn", text: t("Open the publication") }).addEventListener("click", () => this.plugin.openLibraryDoc(d, pars[0]));
-        };
-      } else if (x.url) run = () => window.open(x.url);
-      if (!run) return row.addClass("is-missing");
-      top.setAttr("role", "button");
-      top.setAttr("tabindex", "0");
-      top.addEventListener("click", run);
-      top.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), run()));
-    };
     for (const grp of g.groups) {
       const det = sec.createEl("details", { cls: "lmp-word-book" });
       const sum = det.createEl("summary", { text: grp.title || main.title });
@@ -23551,7 +25855,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
         if (det.dataset.done) return;
         det.dataset.done = "1";
         const list = det.createDiv("lmp-guide-list");
-        for (const x of grp.items) item(list, x);
+        for (const x of grp.items) this.guideItem(list, x, { openEntry });
       };
       if (det.open) fill();
       det.addEventListener("toggle", () => det.open && fill());
@@ -23561,6 +25865,126 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
       const chips = sec.createDiv("lmp-word-chips lmp-guide-more");
       for (const p of rest) chips.createEl("button", { cls: "lmp-word-chip", text: p.title }).addEventListener("click", () => openEntry(p.file.basename));
     }
+  }
+  /**
+   * A reference of the Research Guide: title and source; tapping it shows the cited paragraphs below (tap one to open it there).
+   * open = already shown; lead = the beginning of the first paragraph as a preview.
+   */
+  guideItem(list, x, { openEntry, open = false, lead = false } = {}) {
+    const PARS = 3;
+    const lib = this.plugin.library;
+    const row = list.createDiv("lmp-guide-item");
+    const top = row.createDiv("lmp-guide-item-head");
+    top.createSpan({ cls: "lmp-guide-item-title", text: x.title });
+    if (x.cite) top.createSpan({ cls: "lmp-guide-cite", text: x.cite });
+    const d = x.file && lib.byFile && lib.byFile.get(x.file);
+    const pars = async (whole) => {
+      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+      const md = f ? await readFile(this.app, f).catch(() => "") : "";
+      const list2 = guidePars(md, x.cite, x.par);
+      return list2.length || !whole ? list2 : bodyPars(md).slice(0, 1);
+    };
+    let run = null;
+    if (x.file && x.file.startsWith("rsg_")) run = () => openEntry(x.file);
+    else if (d) {
+      let box = null;
+      run = async (auto) => {
+        if (box) return box.remove(), box = null, row.removeClass("is-open");
+        const at = box = row.createDiv({ cls: "lmp-guide-pars", text: t("Loading\u2026") });
+        row.addClass("is-open");
+        const found = await pars(auto);
+        if (box !== at) return;
+        if (!found.length) {
+          at.remove();
+          box = null;
+          row.removeClass("is-open");
+          return auto ? void 0 : this.plugin.openLibraryDoc(d);
+        }
+        at.empty();
+        const add = async (p) => {
+          const par = at.createDiv({ cls: "lmp-guide-par", attr: { role: "button", tabindex: "0", "aria-label": t("Open at paragraph {n}", { n: p }) } });
+          par.addEventListener("click", () => this.plugin.openLibraryDoc(d, p));
+          if (!await fillPar(this.plugin, par, d, p)) par.setText(t("Paragraph text not found."));
+        };
+        const few = found.length > PARS + 1 ? found.slice(0, PARS) : found;
+        for (const p of few) await add(p);
+        if (few.length < found.length) {
+          const more = at.createEl("button", { cls: "lmp-small-btn", text: t("Show all ({n})", { n: found.length }) });
+          more.addEventListener("click", async () => {
+            const end2 = more.nextSibling;
+            more.remove();
+            for (const p of found.slice(PARS)) await add(p);
+            if (end2) at.appendChild(end2);
+          });
+        }
+        at.createEl("button", { cls: "lmp-small-btn", text: t("Open the publication") }).addEventListener("click", () => this.plugin.openLibraryDoc(d, found[0]));
+      };
+    } else if (x.url) run = () => window.open(x.url);
+    if (!run) return row.addClass("is-missing"), row;
+    top.setAttr("role", "button");
+    top.setAttr("tabindex", "0");
+    top.addEventListener("click", () => run());
+    top.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), run()));
+    if (open && d) run(true);
+    else if (lead && d)
+      pars(true).then((l) => l.length && fillPar(this.plugin, top.createDiv("lmp-guide-lead"), d, l[0], { max: 170 })).catch(() => null);
+    return row;
+  }
+  /** References of the Research Guide for the verse, if the Guide is in the library: [] otherwise. */
+  async guideFor(book, c, v) {
+    const lib = this.plugin.library;
+    await lib.ensureLoaded().catch(() => null);
+    const d = lib.byDocId && lib.byDocId.get(guideBookId(book.num));
+    const f = d && fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+    return f ? guideVerse(await readFile(this.app, f).catch(() => ""), verseCode(book.num, c, v)) : [];
+  }
+  /**
+   * "Research Guide" of the verse. One or two references: their text is already open. Up to six: all of them.
+   * More: a filter by type of publication, the widest studies first, then "Show all".
+   */
+  renderVerseGuide(content, refs) {
+    if (!refs.length) return;
+    const { docCats: cats, docDates: dates } = this.plugin.bible;
+    const labels = new Map(CITE_CATEGORIES);
+    const items = guideOrder(refs, (x) => cats?.get(x.file) || "altre", (x) => dates?.get(x.file)?.key);
+    const sec = this.section(content, "Guida", String(items.length));
+    const many = items.length > GUIDE_FEW;
+    const bar = many && sec.createDiv("lmp-guide-types");
+    const list = sec.createDiv("lmp-guide-cards");
+    let cat = null;
+    let all2 = false;
+    const draw = () => {
+      list.empty();
+      const of = cat ? items.filter((x) => x.cat === cat) : items;
+      const shown = all2 || cat || !many ? of : of.slice(0, GUIDE_FEW);
+      for (const x of shown) {
+        const row = this.guideItem(list, x, { openEntry: (file) => this.plugin.openPerspicacia({ perspicacia: file, path: "" }), open: items.length <= 2, lead: many && !all2 && !cat && x.broad });
+        row.addClass(`lmp-guide-card`);
+        row.dataset.cat = x.cat;
+        row.toggleClass("is-broad", x.broad);
+        row.prepend(createDiv({ cls: "lmp-guide-cat", text: tLabel(labels.get(x.cat) || x.cat) }));
+      }
+      if (shown.length < of.length)
+        list.createEl("button", { cls: "lmp-small-btn", text: t("Show all ({n})", { n: of.length }) }).addEventListener("click", () => {
+          all2 = true;
+          draw();
+        });
+      bar && bar.querySelectorAll("button").forEach((b) => {
+        b.toggleClass("is-active", b.dataset.cat === cat);
+        b.setAttr("aria-pressed", String(b.dataset.cat === cat));
+      });
+    };
+    if (bar)
+      for (const k of [...labels.keys()].filter((k2) => items.some((x) => x.cat === k2))) {
+        const b = bar.createEl("button", { cls: "lmp-guide-type", attr: { "data-cat": k } });
+        b.createSpan({ text: tLabel(labels.get(k)) });
+        b.createSpan({ cls: "lmp-guide-type-n", text: String(items.filter((x) => x.cat === k).length) });
+        b.addEventListener("click", () => {
+          cat = cat === k ? null : k;
+          draw();
+        });
+      }
+    draw();
   }
   appendHighlighted(el, key, text) {
     for (const part of highlightParts(key, text)) {
@@ -23690,7 +26114,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
     if (!fillVerses(this.plugin, txt, data, ref, verses)) txt.setText(t("Text not found."));
     else if (!ref.verse) txt.appendText(" \u2026");
     const bar = pop.createDiv("lmp-cite-pop-actions");
-    if (!import_obsidian19.Platform.isPhone) bar.createEl("button", { text: t("Side") }).addEventListener("click", () => open(true));
+    if (!import_obsidian23.Platform.isPhone) bar.createEl("button", { text: t("Side") }).addEventListener("click", () => open(true));
     bar.createEl("button", { cls: "mod-cta", text: t("Open") }).addEventListener("click", () => open(false));
     this.positionPopover(anchor, 420);
   }
@@ -23719,7 +26143,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
         else this.navigate(ref2);
         return;
       }
-      new import_obsidian19.Notice(t("Link not found: {link}", { link: linktext }));
+      new import_obsidian23.Notice(t("Link not found: {link}", { link: linktext }));
       return;
     }
     const hash = linktext.indexOf("#");
@@ -23759,7 +26183,7 @@ var BibleView = class _BibleView extends import_obsidian19.ItemView {
 };
 
 // src/library-chat.js
-var import_obsidian20 = require("obsidian");
+var import_obsidian24 = require("obsidian");
 var CHAT_VIEW_TYPE = "lampada-chat";
 var LibrarySearch = class {
   constructor(plugin) {
@@ -23797,7 +26221,7 @@ var LibrarySearch = class {
     if (this.reader && st.mtime === this.mtime) return this.reader;
     const meta = JSON.parse(await a.read(`${this.folder}/meta.json`));
     const pars = await a.readBinary(`${this.folder}/pars.bin`);
-    this.reader = new IndexReader(meta, pars, (k) => a.readBinary(`${this.folder}/s-${k}.bin`).catch(() => null));
+    this.reader = new IndexReader(meta, pars, (k) => a.readBinary(`${this.folder}/s-${k}.bin`).catch(() => null), () => a.read(`${this.folder}/words.json`).then(JSON.parse, () => null));
     this.mtime = st.mtime;
     return this.reader;
   }
@@ -23806,10 +26230,15 @@ var LibrarySearch = class {
   }) {
     const docs = await this.docs();
     const b = new IndexBuilder(contentLang(this.plugin.settings));
+    const cited = {};
     for (let i = 0; i < docs.length; i++) {
       const d = docs[i];
       const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-      if (f) b.addDoc(d.file, stripFrontmatter(await readFile(this.app, f)));
+      if (f) {
+        const body = stripFrontmatter(await readFile(this.app, f));
+        b.addDoc(d.file, body);
+        for (const c of citedCodes(body)) cited[c] = (cited[c] || 0) + 1;
+      }
       if (i % 300 === 0) {
         progress(t("Reading the publications: {i}/{n}\u2026", { i, n: docs.length }));
         await sleep(0);
@@ -23830,16 +26259,28 @@ var LibrarySearch = class {
     await a.mkdir(this.folder);
     for (const [k, buf] of out.shards) await a.writeBinary(`${this.folder}/s-${k}.bin`, buf);
     await a.writeBinary(`${this.folder}/pars.bin`, out.pars);
+    await a.write(`${this.folder}/words.json`, JSON.stringify(out.vocab));
+    await a.write(`${this.folder}/cited.json`, JSON.stringify(cited));
     await a.write(`${this.folder}/meta.json`, JSON.stringify(out.meta));
     this.reader = null;
     return out.meta;
   }
+  /** How many documents cite each verse: { code: n }; null with an index made before this file existed. */
+  async cited() {
+    if (!await this.open()) return null;
+    if (this.citedAt !== this.mtime) {
+      this.citedMap = await this.app.vault.adapter.read(`${this.folder}/cited.json`).then(JSON.parse, () => null);
+      this.citedAt = this.mtime;
+    }
+    return this.citedMap;
+  }
   /**
    * Paragraphs that contain the words, closest first: [{ d (library document, or null for a note), file,
    * pid, text, pub, title, target (to open) }]. `symbol` limits to one publication (w, g, it…; "note" = only your
-   * notes). Without index → null.
+   * notes), `newest` = the most recent first, "in quotes" = exactly those words. Without index → null.
+   * The array has `fixed` = [[typed, used instead]] if a word was corrected, `more` if there are others.
    */
-  async find(words3, { symbol, limit = 6 } = {}) {
+  async find(words3, { symbol, limit = 6, newest = false } = {}) {
     const reader = await this.open();
     if (!reader) return null;
     const lib = this.plugin.library;
@@ -23847,23 +26288,38 @@ var LibrarySearch = class {
     const sym = String(symbol || "").trim().toLowerCase();
     const isNote = (key) => key.includes("/");
     const docFilter = !sym ? null : sym === "note" ? isNote : (key) => (lib.byFile.get(key)?.pub.symbol || "").toLowerCase() === sym;
-    const hits = await reader.search(words3, { limit, docFilter });
+    const phrase = /^\s*["“«](.+)["”»]\s*$/.exec(words3)?.[1];
+    const hits = await reader.search(words3, { limit: Math.max(limit * 2, phrase || newest ? 80 : 30), docFilter });
     const pubs = await this.plugin.bible.docPublications().catch(() => /* @__PURE__ */ new Map());
+    const bodies = /* @__PURE__ */ new Map();
+    const read = async (d, key) => {
+      if (!bodies.has(key)) {
+        const f = fileAt(this.app, d ? `${d.pub.prefix}${d.rel}` : key);
+        bodies.set(key, f ? { f, body: await readFile(this.app, f) } : null);
+      }
+      return bodies.get(key);
+    };
+    const squash = (s) => norm(s).replace(/[’‘]/g, "'").replace(/\s+/g, " ");
     const out = [];
     for (const h of hits) {
       const d = isNote(h.doc) ? null : lib.byFile.get(h.doc);
-      const f = fileAt(this.app, d ? `${d.pub.prefix}${d.rel}` : h.doc);
-      if (!f) continue;
-      const body = await readFile(this.app, f);
-      if (d) {
-        const md = extractBlock(body, `p${h.pid}`);
-        if (md) out.push({ d, file: f, pid: h.pid, text: plain2(md), pub: pubs.get(d.file) || d.pub.title, title: d.title, target: { cite: d.file, par: h.pid } });
-      } else {
-        const p = notePars(body).find((x) => x.pid === h.pid);
-        if (p) out.push({ d: null, file: f, pid: h.pid, text: plain2(p.md), pub: t("My note"), title: f.basename, target: { note: f.path, line: h.pid } });
-      }
+      const got = await read(d, h.doc);
+      if (!got) continue;
+      const md = d ? extractBlock(got.body, `p${h.pid}`) : notePars(got.body).find((x2) => x2.pid === h.pid)?.md;
+      if (!md) continue;
+      const text = plain2(md);
+      if (phrase && !squash(text).includes(squash(phrase))) continue;
+      const links = [...md.matchAll(/\[\[[^\]|]*\|?([^\]]*)\]\]|\[([^\]]*)\]\(/g)].reduce((n, m) => n + (m[1] || m[2] || "").length, 0);
+      const score = h.score * (1 + closeness(text, hits.words, reader.meta.lang)) * (links > text.length / 2 ? 0.5 : 1) * (text.length < 90 ? 0.6 : 1);
+      const x = { file: got.f, pid: h.pid, text, score };
+      if (d) Object.assign(x, { d, pub: pubs.get(d.file) || d.pub.title, title: d.title, date: this.plugin.bible.docDates?.get(d.file)?.key || String(d.pub.year || ""), target: { cite: d.file, par: h.pid } });
+      else Object.assign(x, { d: null, pub: t("My note"), title: got.f.basename, date: "", target: { note: got.f.path, line: h.pid } });
+      out.push(x);
     }
-    return out;
+    out.sort((a, b) => b.score - a.score);
+    const best = out.slice(0, newest ? Math.max(limit, 40) : limit);
+    if (newest) best.sort((a, b) => b.date.localeCompare(a.date));
+    return Object.assign(best.slice(0, limit), { more: out.length > limit, ...hits.fixed && { fixed: hits.fixed } });
   }
   /** Like find, but the paragraphs become sources of `list` (for the AI). → source identifiers. */
   async search(list, words3, opts) {
@@ -23938,7 +26394,7 @@ async function runTool(plugin, list, name, args) {
   return t("Unknown tool: {name}", { name });
 }
 var stripCites = (s) => String(s).replace(/\s*\[F\d+(?:\s*,\s*F\d+)*\]/g, "");
-var chatDir = (plugin) => (0, import_obsidian20.normalizePath)(`${plugin.settings.notesFolder}/JW Library/chat`);
+var chatDir = (plugin) => (0, import_obsidian24.normalizePath)(`${plugin.settings.notesFolder}/JW Library/chat`);
 async function listChats(plugin) {
   const list = await plugin.app.vault.adapter.list(chatDir(plugin)).catch(() => null);
   const out = [];
@@ -24005,7 +26461,7 @@ async function askLibrary(plugin, chat, question, status) {
   }
   throw new Error(t("The model didn\u2019t give an answer"));
 }
-var LibraryChatView = class extends import_obsidian20.ItemView {
+var LibraryChatView = class extends import_obsidian24.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -24028,17 +26484,17 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
     root.addClass("lmp-chat-view");
     const tb = root.createDiv("lmp-toolbar");
     this.backBtn = tb.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": t("Back") } });
-    (0, import_obsidian20.setIcon)(this.backBtn, "arrow-left");
+    (0, import_obsidian24.setIcon)(this.backBtn, "arrow-left");
     this.backBtn.addEventListener("click", () => this.inShell && this.inShell.goBack());
     this.backBtn.toggle(!!this.inShell);
     addViewSwitch(tb, this.plugin, "chat", () => {
     }, this.inShell);
-    tb.createDiv({ cls: "lmp-tb-title", text: import_obsidian20.Platform.isPhone ? t("Ask") : t("Ask the library") });
+    tb.createDiv({ cls: "lmp-tb-title", text: import_obsidian24.Platform.isPhone ? t("Ask") : t("Ask the library") });
     const side = tb.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": t("Conversations") } });
-    (0, import_obsidian20.setIcon)(side, "panel-left");
+    (0, import_obsidian24.setIcon)(side, "panel-left");
     side.addEventListener("click", () => this.toggleSide());
     const add = tb.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": t("New chat") } });
-    (0, import_obsidian20.setIcon)(add, "square-pen");
+    (0, import_obsidian24.setIcon)(add, "square-pen");
     add.addEventListener("click", () => this.openChat(null));
     const wrap = root.createDiv("lmp-chat");
     this.sideEl = wrap.createDiv("lmp-chat-side");
@@ -24063,7 +26519,7 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
     el.empty();
     this.chats = chats;
     const add = el.createEl("button", { cls: "lmp-chat-new" });
-    (0, import_obsidian20.setIcon)(add.createSpan(), "square-pen");
+    (0, import_obsidian24.setIcon)(add.createSpan(), "square-pen");
     add.createSpan({ text: t("New chat") });
     add.addEventListener("click", () => this.openChat(null));
     if (!chats.length) el.createDiv({ cls: "lmp-chat-side-empty", text: t("Your conversations stay here, on your other devices too.") });
@@ -24076,7 +26532,7 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
       const open = row.createEl("button", { cls: "lmp-chat-item-title", text: c.title || t("Conversation"), attr: { title: c.title || "" } });
       open.addEventListener("click", () => this.openChat(c));
       const del = row.createEl("button", { cls: "clickable-icon lmp-chat-item-del", attr: { "aria-label": t("Delete conversation") } });
-      (0, import_obsidian20.setIcon)(del, "trash-2");
+      (0, import_obsidian24.setIcon)(del, "trash-2");
       del.addEventListener("click", () => this.deleteChat(c));
     }
   }
@@ -24097,7 +26553,7 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
     if (this.chat.id === c.id) this.openChat(null);
     else this.renderSide();
     if (!raw) return;
-    const notice = new import_obsidian20.Notice(
+    const notice = new import_obsidian24.Notice(
       createFragment((f) => {
         f.appendText(`${t("Conversation deleted.")} `);
         const undo = f.createEl("a", { text: t("Cancel"), href: "#" });
@@ -24133,15 +26589,15 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
       const moved = folders.join("\n") !== (m.folders || []).join("\n");
       const otherLang = (m.lang || "it") !== contentLang(this.plugin.settings);
       const n = (x) => x.toLocaleString(lang());
-      const parts = [
+      const parts2 = [
         t("Searching {n} paragraphs in {docs} documents", { n: n(m.count), docs: n((m.docs || []).length) }) + (m.noteTotal ? ` ${t("({n} are your notes)", { n: n(m.noteTotal) })}` : ""),
         t("index from {date}", { date: new Date(m.built).toLocaleDateString(lang()) })
       ];
-      if (fresh > 0) parts.push(t("{n} new documents to add", { n: fresh }));
-      if (moved) parts.push(t("the note folders have changed: update the index"));
-      if (otherLang) parts.push(t("the content language has changed: update the index"));
-      info.createSpan({ text: parts.join(" \xB7 ") });
-    } else info.createSpan({ text: t("To search the publications you need the word index (about 30 MB, {time}). Made on one device, it reaches the others through sync.", { time: import_obsidian20.Platform.isMobile ? t("a few minutes on the phone") : t("a few seconds") }) });
+      if (fresh > 0) parts2.push(t("{n} new documents to add", { n: fresh }));
+      if (moved) parts2.push(t("the note folders have changed: update the index"));
+      if (otherLang) parts2.push(t("the content language has changed: update the index"));
+      info.createSpan({ text: parts2.join(" \xB7 ") });
+    } else info.createSpan({ text: t("To search the publications you need the word index (about 30 MB, {time}). Made on one device, it reaches the others through sync.", { time: import_obsidian24.Platform.isMobile ? t("a few minutes on the phone") : t("a few seconds") }) });
     const btn = info.createEl("button", { cls: "lmp-small-btn", text: this.building ? t("Creating the index\u2026") : reader ? t("Update the index") : t("Create the index") });
     btn.disabled = this.building;
     btn.addEventListener("click", () => this.buildIndex());
@@ -24150,7 +26606,7 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
     el.appendChild(
       renderAskBox(this.plugin, null, chat, (x) => this.openSource(x), t("Ask the publications something\u2026"), {
         ask: (q2, c, status) => askLibrary(this.plugin, c, q2, status),
-        onDone: () => saveChat(this.plugin, chat).then(() => this.renderSide(), (e) => new import_obsidian20.Notice(t("Conversation not saved: {e}", { e: e.message || e }))),
+        onDone: () => saveChat(this.plugin, chat).then(() => this.renderSide(), (e) => new import_obsidian24.Notice(t("Conversation not saved: {e}", { e: e.message || e }))),
         onClear: () => this.openChat(null),
         scroll: true
       })
@@ -24161,7 +26617,7 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
       sugg.createEl("button", { text: q2 }).addEventListener("click", () => this.askNow(q2, false));
     }
     const input = el.querySelector("textarea");
-    if (input && !import_obsidian20.Platform.isMobile) input.focus();
+    if (input && !import_obsidian24.Platform.isMobile) input.focus();
   }
   /** Asks a question right away (from "Search or ask": in a new chat): like typing it in the field and pressing enter. */
   async askNow(q2, fresh = true) {
@@ -24177,7 +26633,7 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
     if (this.building) return;
     this.building = true;
     await this.render();
-    const notice = new import_obsidian20.Notice(t("Creating the index\u2026"), 0);
+    const notice = new import_obsidian24.Notice(t("Creating the index\u2026"), 0);
     try {
       const t0 = Date.now();
       const meta = await this.plugin.librarySearch.build((s) => notice.setMessage(s));
@@ -24196,7 +26652,7 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
     if (t2.verse) return this.plugin.openReader(t2.verse);
     if (t2.note) {
       const f = this.app.vault.getAbstractFileByPath(t2.note);
-      return f instanceof import_obsidian20.TFile ? this.plugin.openNoteAt(f, t2.line) : this.app.workspace.openLinkText(t2.note, "", true);
+      return f instanceof import_obsidian24.TFile ? this.plugin.openNoteAt(f, t2.line) : this.app.workspace.openLinkText(t2.note, "", true);
     }
     const lib = this.plugin.library;
     await lib.ensureLoaded();
@@ -24207,12 +26663,581 @@ var LibraryChatView = class extends import_obsidian20.ItemView {
 };
 
 // src/shell.js
-var import_obsidian25 = require("obsidian");
+var import_obsidian30 = require("obsidian");
 
 // src/today.js
-var import_obsidian21 = require("obsidian");
+var import_obsidian26 = require("obsidian");
+
+// src/reading-plans-view.js
+var import_obsidian25 = require("obsidian");
+
+// src/rtf.js
+var SKIP3 = /^(?:fonttbl|colortbl|stylesheet|info|pict|header[lrf]?|footer[lrf]?|listtable|listoverridetable|rsidtbl|generator|themedata|datastore|xmlnstbl)$/;
+function rtfText(buf) {
+  const s = new TextDecoder("latin1").decode(buf);
+  const page = (/\\ansicpg(\d+)/.exec(s) || [])[1] || "1252";
+  let dec;
+  try {
+    dec = new TextDecoder({ 932: "shift_jis", 936: "gbk", 949: "euc-kr", 950: "big5", 874: "windows-874" }[page] || `windows-${page}`);
+  } catch (e) {
+    dec = new TextDecoder("windows-1252");
+  }
+  let out = "";
+  let bytes = [];
+  const flush = () => {
+    if (bytes.length) out += dec.decode(new Uint8Array(bytes));
+    bytes = [];
+  };
+  const stack = [];
+  let g = { skip: false, uc: 1 };
+  let eat = 0;
+  const re = /\\'([0-9a-f]{2})|\\([a-z]+)(-?\d+)? ?|\\([^a-z])|([{}])|([^\\{}\r\n]+)/gi;
+  for (let m; m = re.exec(s); ) {
+    if (m[1]) {
+      if (eat) eat--;
+      else if (!g.skip) bytes.push(parseInt(m[1], 16));
+      continue;
+    }
+    flush();
+    if (m[5]) {
+      eat = 0;
+      if (m[5] === "{") {
+        stack.push(g);
+        g = { ...g };
+      } else g = stack.pop() || g;
+    } else if (m[2]) {
+      const [w, n] = [m[2], m[3]];
+      if (SKIP3.test(w)) g.skip = true;
+      else if (w === "uc") g.uc = +n;
+      else if (g.skip) continue;
+      else if (w === "u") {
+        out += String.fromCharCode(+n < 0 ? +n + 65536 : +n);
+        eat = g.uc;
+      } else if (w === "par" || w === "line") out += "\n";
+      else if (w === "tab") out += "	";
+      else if (w === "emdash") out += "\u2014";
+      else if (w === "endash") out += "\u2013";
+      else if (w === "rquote") out += "\u2019";
+      else if (w === "lquote") out += "\u2018";
+    } else if (m[4]) {
+      if (m[4] === "*") g.skip = true;
+      else if (g.skip) continue;
+      else if (m[4] === "~") out += "\xA0";
+      else if ("\\{}".includes(m[4])) out += m[4];
+      else if (m[4] === "\n" || m[4] === "\r") out += "\n";
+    } else if (!g.skip) {
+      out += m[6].slice(eat);
+      eat = Math.max(0, eat - m[6].length);
+    }
+  }
+  flush();
+  return out;
+}
+
+// src/reading-plans-view.js
+var SCHEDULE = "reading-schedule.json";
+var EVENTS = "gospel-events.json";
+var A7 = /(?:^|\/)10010612(?:0[7-9]|1[0-4])\.xhtml$/;
+var kinds = () => ({
+  bible: { icon: "book-open", official: true, name: t("The whole Bible in a year"), desc: t("The jw.org schedule: 364 readings, one a day") },
+  israel: { icon: "landmark", official: true, name: t("God\u2019s dealings with Israel"), desc: t("The readings marked in red in the schedule: a historical overview") },
+  christian: { icon: "users", official: true, name: t("The Christian congregation"), desc: t("The readings marked in blue in the schedule: how it developed") },
+  part: { icon: "library", official: true, name: t("One part of the Bible"), desc: t("One of the parts of the schedule: the prophets, Paul\u2019s letters\u2026") },
+  week: { icon: "calendar-days", official: true, name: t("The reading for the meeting"), desc: t("This week\u2019s chapters, spread over the days up to Sunday") },
+  memorial: { icon: "moon", official: true, name: t("Memorial Bible reading"), desc: t("The passages of the days before the Memorial, on their dates") },
+  jesus: { icon: "footprints", name: t("Jesus\u2019 life in order"), desc: t("The events of the four Gospels in the order they happened (Appendix A7)") },
+  free: { icon: "bookmark", name: t("As much as I like"), desc: t("No daily amount: read a few verses or several chapters, Lampada keeps your place") },
+  date: { icon: "calendar-check", name: t("Finish by a date"), desc: t("Choose what to read and by when: Lampada divides it over the days") },
+  own: { icon: "pencil-line", name: t("A program of your own"), desc: t("The books and chapters you want, in your order, at your pace") }
+});
+var planName = (plan) => plan.name || kinds()[plan.free ? "free" : plan.kind]?.name || "";
+var showDate = (iso) => formatDate(/* @__PURE__ */ new Date(`${iso}T12:00:00`), { day: "numeric", month: "long", year: "numeric" });
+var dataPath = (p, file) => (0, import_obsidian25.normalizePath)(`${dataDir(p.settings)}/${file}`);
+function refText(p, r) {
+  const at = (x) => p.bible.refLabel({ book: r.b, ...x });
+  if (r.v) return r.e > r.c ? `${at({ chapter: r.c, verse: r.v })}\u2013${r.e}:${r.w}` : at({ chapter: r.c, verse: r.v, verseEnd: r.w });
+  if (CHAPTERS[r.b - 1] === 1) return at({});
+  return r.e > r.c ? `${at({ chapter: r.c })}-${r.e}` : at({ chapter: r.c });
+}
+var unitText = (p, u) => u.refs.map((r) => refText(p, r)).join(" \xB7 ");
+var openRef = (p, r) => p.openReader({ book: r.b, chapter: r.c, ...r.v ? { verse: r.v, verseEnd: r.e === r.c ? r.w : void 0 } : {} });
+async function downloadSchedule(p) {
+  const find = async (lang2) => {
+    const r = await (0, import_obsidian25.requestUrl)({ url: `https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?output=json&pub=sbr&fileformat=RTF&alllangs=0&langwritten=${encodeURIComponent(lang2)}`, throw: false });
+    if (r.status === 404) return null;
+    if (r.status >= 400) throw new Error(t("the site replied with error {code}.", { code: r.status }));
+    const f = (r.json?.files?.[lang2]?.RTF || []).find((x) => /\.rtf$/i.test(x.file?.url || ""));
+    return f && { url: f.file.url, size: f.filesize || 0, title: r.json.pubName || f.title, lang: lang2 };
+  };
+  const own = pubLang(p.settings);
+  const save = async (info) => {
+    let ok = false;
+    await jwDownload(p.app, [info], async (i, buf) => {
+      const data = parseOfficial(rtfText(buf));
+      if (!data) return;
+      await p.ensureDataDir();
+      await p.app.vault.adapter.write(dataPath(p, SCHEDULE), JSON.stringify(i.lang === own ? data : { ...data, sections: [] }));
+      ok = true;
+    });
+    return ok;
+  };
+  const mine = await find(own);
+  if (mine && await save(mine)) return;
+  const en = own !== "E" && await find("E");
+  if (!en || !await save(en)) throw new Error(t("The schedule on jw.org can\u2019t be read."));
+}
+async function downloadEvents(p) {
+  const info = await epubInfo(pubLang(p.settings), "nwt");
+  if (!info) throw new Error(t("There\u2019s no Bible to download in this language."));
+  await jwDownload(p.app, [{ url: info.url, title: `${info.title} \xB7 A7`, parts: true }], async () => {
+    const pages = await unzipEntries(rangeSource(info.url, info.size), (n) => A7.test(n));
+    const td = new TextDecoder();
+    const events = parseGospelTables(Object.keys(pages).sort().map((n) => td.decode(pages[n])));
+    if (!events.length) throw new Error(t("Appendix A7 isn\u2019t in the Bible of this language."));
+    await p.ensureDataDir();
+    await p.app.vault.adapter.write(dataPath(p, EVENTS), JSON.stringify(events));
+  });
+}
+var schedule = (p) => p.readJson(dataPath(p, SCHEDULE));
+function parts(p, data) {
+  const out = /* @__PURE__ */ new Map();
+  for (const u of data.units) {
+    const x = out.get(u.s) || out.set(u.s, { id: u.s, n: 0, books: [] }).get(u.s);
+    x.n++;
+    for (const r of u.refs) if (!x.books.includes(r.b)) x.books.push(r.b);
+  }
+  const book = (b) => p.bible.refLabel({ book: b });
+  return [...out.values()].map((x) => {
+    const runs = [];
+    for (const b of x.books) runs.length && runs[runs.length - 1][1] === b - 1 ? runs[runs.length - 1][1] = b : runs.push([b, b]);
+    const books = runs.map(([a, z]) => a === z ? book(a) : `${book(a)} \u2013 ${book(z)}`).join(", ");
+    return { ...x, title: data.sections[x.id] || books, books };
+  });
+}
+async function unitsOf(p, plan) {
+  if (["bible", "israel", "christian", "part"].includes(plan.kind)) {
+    const data = await schedule(p);
+    if (!data) return { need: { text: t("The schedule comes from jw.org (less than 1 MB)."), button: t("Download"), run: () => downloadSchedule(p) } };
+    const keep = { bible: () => true, israel: (u) => u.m === 1, christian: (u) => u.m === 2, part: (u) => u.s === plan.part }[plan.kind];
+    return { units: withKeys(data.units.filter(keep)), sections: parts(p, data) };
+  }
+  if (plan.kind === "jesus") {
+    const saved = await p.readJson(dataPath(p, EVENTS));
+    const events = saved || (await parallelEvents(p)).map((e) => ({ title: e.title, place: e.place, refs: e.refs.flat().map((r) => ({ b: r.book, c: r.chapter, v: r.verse, e: r.endChapter || r.chapter, w: r.last })) }));
+    if (!events.length) return { need: { text: t("The order of the events is in Appendix A7 of the Bible, on jw.org."), button: t("Download"), run: () => downloadEvents(p) } };
+    const clean = (s) => s.replace(/\s*\(?\[[^\]]*\]\([^)]*\)\)?/g, "").replace(/\*/g, "").trim();
+    return { units: withKeys(events.map((e) => ({ title: clean(e.title), place: clean(e.place), refs: e.refs }))) };
+  }
+  if (plan.kind === "week") {
+    const k = mondayOf(/* @__PURE__ */ new Date());
+    const mw = await p.meetingWeek(k, true).catch(() => null);
+    const h = mw && mw.items.find((x) => x.k === "h2" && !x.s && x.x.some((s) => Array.isArray(s)));
+    if (!h) return { need: { text: t("This week\u2019s schedule isn\u2019t here yet."), button: t("Open the week"), run: () => p.openLibraryAt({ mode: "week" }), leaves: true } };
+    const units = h.x.filter((s) => Array.isArray(s)).flatMap((l) => {
+      const r = refOfCodes(l[1], l[2]);
+      return chapterUnits([{ b: r.b, c: r.c, e: r.e }]);
+    });
+    const sunday = /* @__PURE__ */ new Date(`${k}T12:00:00`);
+    sunday.setDate(sunday.getDate() + 6);
+    return { units: withKeys(units.map((u) => ({ ...u, key: `${k}|${unitKey(u.refs)}` }))), until: isoDate(sunday) };
+  }
+  if (plan.kind === "memorial") {
+    const now = /* @__PURE__ */ new Date();
+    const y = now.getFullYear();
+    let year = now.getMonth() > 3 ? y + 1 : y;
+    let days2 = await p.library.memorialReading(year);
+    if (year === y && days2 && days2.length && days2[days2.length - 1].date < isoDate(now)) days2 = await p.library.memorialReading(year = y + 1);
+    if (!days2) {
+      return { need: { text: t("The dates are in the {year} daily text booklet.", { year }), button: t("Download"), run: async () => {
+        if (!await p.downloadPub(`es${String(year).slice(2)}`)) new import_obsidian25.Notice(t("The {year} booklet isn\u2019t on jw.org yet.", { year }));
+      } } };
+    }
+    return { units: withKeys(days2.map((d) => ({ date: d.date, title: showDate(d.date), refs: d.codes.map(([a, z]) => refOfCodes(a, z)), key: d.date }))) };
+  }
+  return { units: withKeys(chapterUnits(plan.what || [])) };
+}
+async function renderReadingPlans(p, el) {
+  const plans = p.readingPlans;
+  await Promise.all([plans.load(), p.bible.ensureLoaded().catch(() => null), p.library.ensureLoaded().catch(() => null)]);
+  if (!p.bible.byNum || !p.bible.byNum.size) return el.empty();
+  const list = plans.list();
+  const got = await Promise.all(list.map((x) => unitsOf(p, x).catch((e) => (console.error("[lampada] reading program", x.kind, e), { error: e }))));
+  if (!el.isConnected) return;
+  const redraw = () => renderReadingPlans(p, el);
+  el.empty();
+  const card = el.createDiv("lmp-week-card lmp-plans");
+  const head = card.createDiv("lmp-daytext-head");
+  head.createEl("h3", { text: t("Bible reading") });
+  const choose = () => new ChoosePlanModal(p, redraw).open();
+  if (!list.length) {
+    card.createDiv({ cls: "lmp-daytext-text", text: t("Read a little of the Bible every day: choose a program, or make your own.") });
+    card.createEl("button", { cls: "mod-cta lmp-daytext-dl", text: t("Choose a program") }).addEventListener("click", choose);
+    return;
+  }
+  const add = head.createEl("button", { cls: "clickable-icon lmp-daytext-nav", attr: { "aria-label": t("Add a reading program") } });
+  (0, import_obsidian25.setIcon)(add, "plus");
+  add.addEventListener("click", choose);
+  list.forEach((plan, i) => renderPlan(p, card.createDiv("lmp-plan"), plan, got[i], redraw));
+}
+function renderPlan(p, el, plan, got, redraw, extra = 0) {
+  const { units, need, error } = got;
+  el.empty();
+  const head = el.createDiv("lmp-plan-head");
+  const tx = head.createDiv("lmp-plan-title");
+  tx.createDiv({ cls: "lmp-plan-name", text: planName(plan) });
+  if (plan.free) plan = p.readingPlans.data.plans[plan.id] || plan;
+  const pace = got.until ? { ...plan, until: got.until } : plan;
+  const st = units && planToday(pace, units, /* @__PURE__ */ new Date(), extra);
+  const more = head.createEl("button", { cls: "clickable-icon lmp-daytext-nav", attr: { "aria-label": t("More options") } });
+  (0, import_obsidian25.setIcon)(more, "more-horizontal");
+  more.addEventListener("click", (e) => {
+    const m = new import_obsidian25.Menu();
+    if (units && units.length) m.addItem((i) => i.setTitle(t("See the whole program")).setIcon("list-checks").onClick(() => new WholePlanModal(p, plan, got, redraw).open()));
+    if (!["week", "memorial"].includes(plan.kind)) m.addItem((i) => i.setTitle(t("Edit\u2026")).setIcon("pencil").onClick(() => new EditPlanModal(p, plan, redraw).open()));
+    m.addItem((i) => i.setTitle(t("Remove")).setIcon("trash-2").onClick(() => new RemovePlanModal(p, plan, redraw).open()));
+    m.showAtMouseEvent(e);
+  });
+  if (error || need) {
+    el.createDiv({ cls: "lmp-plan-note", text: error ? t("Failed: {why}", { why: error.message || error }) : need.text });
+    const b = el.createEl("button", { cls: "mod-cta", text: error ? t("Try again") : need.button });
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        if (need) await need.run();
+      } catch (e) {
+        if (!e.cancelled) new import_obsidian25.Notice(t("Failed: {why}", { why: e.message || e }));
+      }
+      if (need && need.leaves) b.disabled = false;
+      else if (el.isConnected) redraw();
+    });
+    return;
+  }
+  const end2 = !plan.free && !st.over && plan.kind !== "week" && plan.kind !== "memorial" && !st.late && endsOn(pace, st.pending);
+  const fresh = plan.free && st.today.filter((u) => u.read).length;
+  tx.createDiv({ cls: "lmp-plan-sub", text: [t("{done} of {total}", { done: st.done, total: st.total }), fresh && t("Chapters finished today: {n}", { n: fresh }), end2 && t("ends on {date}", { date: showDate(end2) })].filter(Boolean).join(" \xB7 ") });
+  el.createEl("progress", { cls: "lmp-plan-bar", attr: { max: String(st.total || 1), value: String(st.done), "aria-label": t("{done} of {total}", { done: st.done, total: st.total }) } });
+  const note = (text) => el.createDiv({ cls: "lmp-plan-note", text });
+  if (st.over) {
+    note(t("You\u2019ve read it all."));
+    if (plan.kind !== "week") el.createEl("button", { cls: "lmp-week-chip", text: t("Start again") }).addEventListener("click", () => p.readingPlans.tick(plan.id, units.map((u) => u.key), false).then(redraw));
+    return;
+  }
+  if (plan.free) {
+    const at = freePlace(plan, units);
+    if (!at) return;
+    const place = p.bible.refLabel({ book: at.b, chapter: at.c, verse: at.v > 1 ? at.v : void 0 });
+    const begun = st.done || at.v > 1;
+    el.createEl("button", { cls: "mod-cta lmp-plan-go", text: begun ? t("Continue from {place}", { place }) : t("Start from {place}", { place }) }).addEventListener("click", () => p.openReader({ book: at.b, chapter: at.c, at: at.v }));
+    if (!begun) note(t("Your place moves by itself as you read. To set it exactly, tap a verse and choose \u201CI\u2019ve read up to here\u201D."));
+    return;
+  }
+  if (st.late) note(t("The date has passed: change it from the menu, or go on at your own pace."));
+  if (st.next && !st.today.length) note(t("Next reading: {date}", { date: showDate(st.next) }));
+  if (st.free) note(t("No reading planned for today."));
+  const rows = el.createDiv("lmp-plan-rows");
+  for (const u of st.today) {
+    planRow(p, rows, u, u.read, (on) => {
+      p.readingPlans.tick(plan.id, [u.key], on);
+      renderPlan(p, el, plan, got, redraw, extra);
+      el.querySelector(`[data-key="${u.key}"]`)?.focus({ preventScroll: true });
+    });
+  }
+  const all2 = st.today.length > 0 && st.today.every((u) => u.read);
+  if (all2 || st.free) {
+    const foot = el.createDiv("lmp-plan-foot");
+    if (all2) foot.createSpan({ cls: "lmp-plan-done", text: t("Done for today"), attr: { role: "status" } });
+    if (st.more || st.free) foot.createEl("button", { cls: "lmp-week-chip", text: t("Read more") }).addEventListener("click", () => renderPlan(p, el, plan, got, redraw, extra + 1));
+  }
+}
+function planRow(p, parent, u, read, onTick) {
+  const row = parent.createDiv(`lmp-plan-row${read ? " is-read" : ""}`);
+  const name = u.title || unitText(p, u);
+  const b = row.createEl("button", { cls: "clickable-icon lmp-plan-tick", attr: { "aria-pressed": String(read), "aria-label": t("Read: {what}", { what: name }), "data-key": u.key } });
+  (0, import_obsidian25.setIcon)(b, read ? "check-circle-2" : "circle");
+  b.addEventListener("click", () => onTick(!read));
+  if (!u.title && u.refs.length === 1) {
+    row.createEl("button", { cls: "lmp-plan-open", text: name }).addEventListener("click", () => openRef(p, u.refs[0]));
+    return row;
+  }
+  const tx = row.createDiv("lmp-plan-event");
+  if (u.title) tx.createDiv({ cls: "lmp-plan-event-title", text: u.title });
+  if (u.place) tx.createDiv({ cls: "lmp-plan-sub", text: u.place });
+  const chips = tx.createDiv("lmp-plan-refs");
+  for (const r of u.refs) chips.createEl("button", { cls: "lmp-plan-ref", text: refText(p, r) }).addEventListener("click", () => openRef(p, r));
+  return row;
+}
+var newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+var ChoosePlanModal = class extends import_obsidian25.Modal {
+  constructor(plugin, done) {
+    super(plugin.app);
+    Object.assign(this, { plugin, done });
+  }
+  onOpen() {
+    this.titleEl.setText(t("Choose a program"));
+    const el = this.contentEl;
+    const all2 = Object.entries(kinds());
+    const group = (title, list) => {
+      el.createEl("h4", { cls: "lmp-section-title", text: title });
+      for (const [kind, k] of list) this.row(el, k.icon, k.name, k.desc, () => this.pick(kind));
+    };
+    group(t("From the organization"), all2.filter(([, k]) => k.official));
+    group(t("Other ways to read"), all2.filter(([, k]) => !k.official));
+  }
+  row(el, icon, name, desc, run) {
+    const b = el.createEl("button", { cls: "lmp-plan-choice" });
+    (0, import_obsidian25.setIcon)(b.createSpan("lmp-today-card-icon"), icon);
+    const tx = b.createSpan("lmp-today-card-text");
+    tx.createSpan({ cls: "lmp-plan-name", text: name });
+    if (desc) tx.createSpan({ cls: "lmp-plan-sub", text: desc });
+    b.addEventListener("click", run);
+  }
+  async pick(kind) {
+    const p = this.plugin;
+    if (kind === "part") return this.pickPart();
+    this.close();
+    const until = /* @__PURE__ */ new Date();
+    until.setFullYear(until.getFullYear() + 1);
+    const draft = { id: newId(), kind: kind === "date" || kind === "free" ? "own" : kind, ...kind === "free" && { free: true }, per: kind === "own" ? 3 : 1 };
+    if (kind === "date") draft.until = isoDate(until);
+    if (["week", "memorial"].includes(kind)) return p.readingPlans.put(draft).then(this.done);
+    new EditPlanModal(p, draft, this.done, true).open();
+  }
+  async pickPart() {
+    const p = this.plugin;
+    let data = await schedule(p);
+    if (!data) {
+      try {
+        await downloadSchedule(p);
+      } catch (e) {
+        if (!e.cancelled) new import_obsidian25.Notice(t("Failed: {why}", { why: e.message || e }));
+        return;
+      }
+      data = await schedule(p);
+    }
+    this.titleEl.setText(t("One part of the Bible"));
+    this.contentEl.empty();
+    for (const x of parts(p, data)) {
+      this.row(this.contentEl, "book-open", x.title, [x.books !== x.title && x.books, t("{n} readings", { n: x.n })].filter(Boolean).join(" \xB7 "), () => {
+        this.close();
+        new EditPlanModal(p, { id: newId(), kind: "part", part: x.id, name: x.title, per: 1 }, this.done, true).open();
+      });
+    }
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+var EditPlanModal = class extends import_obsidian25.Modal {
+  constructor(plugin, plan, done, isNew) {
+    super(plugin.app);
+    Object.assign(this, { plugin, done, isNew });
+    this.plan = { ...plan, days: [...plan.days || []], byDate: !!plan.until };
+  }
+  async onOpen() {
+    const { plugin: p, plan } = this;
+    const el = this.contentEl;
+    el.addClass("lmp-plan-edit");
+    this.titleEl.setText(this.isNew ? t("New program") : t("Edit the program"));
+    const own = plan.kind === "own";
+    const book = (b) => p.bible.refLabel({ book: b });
+    if (own && plan.text == null) plan.text = plan.byDate || plan.free ? `${book(1)} - ${book(66)}` : "";
+    new import_obsidian25.Setting(el).setName(t("Name")).addText((c) => c.setPlaceholder(kinds()[plan.free ? "free" : plan.byDate && own ? "date" : plan.kind].name).setValue(plan.name || "").onChange((v) => plan.name = v));
+    if (own) {
+      const s = new import_obsidian25.Setting(el).setName(t("What to read")).setDesc(t("Books and chapters in the order you want, separated by semicolons. For example: {example}", { example: `${book(1)} 1-11; ${book(41)}; ${book(19)} 1-41; ${book(45)} - ${book(58)}` }));
+      s.settingEl.addClass("lmp-plan-what");
+      s.addTextArea((c) => {
+        c.setValue(plan.text).onChange((v) => (plan.text = v, this.check()));
+        c.inputEl.rows = 4;
+        c.inputEl.setAttribute("aria-label", t("What to read"));
+        if (this.isNew && !plan.free) window.setTimeout(() => c.inputEl.focus(), 30);
+      });
+    }
+    const paceEl = el.createDiv();
+    const now = own && plan.what && !this.isNew && freePlace(plan, withKeys(chapterUnits(plan.what)));
+    this.from = this.was = now && (now.i || now.v > 1) ? p.bible.refLabel({ book: now.b, chapter: now.c, verse: now.v > 1 ? now.v : void 0 }) : "";
+    const drawPace = () => {
+      paceEl.empty();
+      new import_obsidian25.Setting(paceEl).setName(t("Pace")).addDropdown((d) => {
+        if (own) d.addOption("free", t("As much as I like"));
+        d.addOption("per", t("So many a day")).addOption("date", t("Finish by a date")).setValue(plan.free ? "free" : plan.byDate ? "date" : "per").onChange((v) => {
+          plan.free = v === "free";
+          plan.byDate = v === "date";
+          drawPace();
+          this.check();
+        });
+      });
+      days2.closest(".setting-item").toggle(!plan.free);
+      if (plan.free) {
+        new import_obsidian25.Setting(paceEl).setName(t("Continue from")).setDesc(t("The chapter or verse where you are. Empty: from the beginning.")).addText((c) => {
+          c.inputEl.setAttribute("aria-label", t("Continue from"));
+          c.setPlaceholder(`${book(40)} 5:3`).setValue(this.from).onChange((v) => (this.from = v, this.check()));
+        });
+        return;
+      }
+      const label = plan.byDate ? t("Finish by") : own ? t("Chapters a day") : t("Readings a day");
+      new import_obsidian25.Setting(paceEl).setName(label).addText((c) => {
+        const i = c.inputEl;
+        i.setAttribute("aria-label", label);
+        i.type = plan.byDate ? "date" : "number";
+        if (plan.byDate) i.min = isoDate(/* @__PURE__ */ new Date());
+        else Object.assign(i, { min: "1", max: "99", inputMode: "numeric" });
+        c.setValue(plan.byDate ? plan.until || "" : String(plan.per || 1)).onChange((v) => {
+          if (plan.byDate) plan.until = v;
+          else plan.per = Math.floor(+v);
+          this.check();
+        });
+      });
+    };
+    const days2 = new import_obsidian25.Setting(el).setName(t("Days")).setDesc(t("The days you read")).controlEl.createDiv("lmp-plan-days");
+    for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+      const date = new Date(2024, 0, 7 + d);
+      const on = () => !plan.days.length || plan.days.includes(d);
+      const b = days2.createEl("button", { cls: "lmp-plan-day", text: formatDate(date, { weekday: "short" }), attr: { "aria-label": formatDate(date, { weekday: "long" }) } });
+      const draw = () => {
+        b.toggleClass("is-on", on());
+        b.setAttribute("aria-pressed", String(on()));
+      };
+      draw();
+      b.addEventListener("click", () => {
+        const cur2 = plan.days.length ? plan.days : [0, 1, 2, 3, 4, 5, 6];
+        const next = cur2.includes(d) ? cur2.filter((x) => x !== d) : [...cur2, d];
+        if (!next.length) return;
+        plan.days = next.length === 7 ? [] : next;
+        draw();
+        this.check();
+      });
+    }
+    drawPace();
+    this.info = el.createDiv({ cls: "lmp-plan-info", attr: { "aria-live": "polite" } });
+    const row = el.createDiv("modal-button-container");
+    row.createEl("button", { text: t("Cancel") }).addEventListener("click", () => this.close());
+    this.ok = row.createEl("button", { cls: "mod-cta", text: this.isNew ? t("Start") : t("Save") });
+    this.ok.addEventListener("click", () => this.save());
+    this.units = own ? null : (await unitsOf(p, plan).catch(() => ({}))).units || null;
+    this.check();
+  }
+  /** What comes out of what was written; the button works only when it can be saved. */
+  check() {
+    const { plugin: p, plan } = this;
+    let units = this.units;
+    let problem = "";
+    if (plan.kind === "own") {
+      const { what, bad } = parseWhat(plan.text, (q2) => p.bible.parseReference(q2));
+      plan.what = what;
+      units = withKeys(chapterUnits(what));
+      if (bad.length) problem = t("I don\u2019t understand: {what}", { what: bad.join("; ") });
+      else if (!units.length) problem = t("Write at least one book or chapter.");
+    }
+    this.place = null;
+    if (!problem && plan.free && this.from.trim()) {
+      const r = p.bible.parseReference(this.from);
+      const at = r && !r.invalid && { b: r.book, c: r.chapter || 1, v: r.verse || 1 };
+      if (!at) problem = t("I don\u2019t understand: {what}", { what: this.from });
+      else if (unitAt(units, at) < 0) problem = t("{place} isn\u2019t in what you chose to read.", { place: this.from.trim() });
+      else this.place = at;
+    }
+    if (!problem && plan.byDate && !(plan.until >= isoDate(/* @__PURE__ */ new Date()))) problem = t("Choose a date from today on.");
+    if (!problem && !plan.free && !plan.byDate && !(plan.per >= 1)) problem = t("At least one a day.");
+    let text = problem;
+    if (!problem && plan.free) text = t("Chapters to read: {n}", { n: this.place ? units.length - unitAt(units, this.place) : units.length });
+    else if (!problem && units) {
+      const left = units.filter((u) => !(plan.done?.[u.key] > 0)).length;
+      const pace = { ...plan, until: plan.byDate ? plan.until : "", done: {} };
+      const perDay = plan.byDate ? Math.ceil(left / Math.max(1, daysTo(pace, /* @__PURE__ */ new Date(), plan.until))) : Math.min(plan.per, left);
+      const end2 = endsOn(pace, left);
+      text = [plan.kind === "own" ? t("Chapters to read: {n}", { n: left }) : t("Readings to go: {n}", { n: left }), left && t("{n} a day", { n: perDay }), left && end2 && t("ends on {date}", { date: showDate(end2) })].filter(Boolean).join(" \xB7 ");
+    }
+    this.info.setText(text);
+    this.info.toggleClass("is-error", !!problem && !(plan.kind === "own" && !plan.text.trim()));
+    this.ok.disabled = !!problem;
+  }
+  async save() {
+    const { byDate, ...plan } = this.plan;
+    plan.name = (plan.name || "").trim();
+    if (!byDate) plan.until = "";
+    delete plan.at;
+    delete plan.done;
+    this.close();
+    await this.plugin.readingPlans.put(plan);
+    if (plan.free && this.from.trim() !== this.was) await this.plugin.readingPlans.startFrom(plan.id, this.place || { b: plan.what[0].b, c: plan.what[0].c, v: plan.what[0].v });
+    this.done();
+    const { need } = await unitsOf(this.plugin, plan).catch(() => ({}));
+    if (!need) return;
+    await need.run().catch((e) => e.cancelled || new import_obsidian25.Notice(t("Failed: {why}", { why: e.message || e })));
+    this.done();
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+var WholePlanModal = class extends import_obsidian25.Modal {
+  constructor(plugin, plan, got, done) {
+    super(plugin.app);
+    Object.assign(this, { plugin, plan, got, done });
+  }
+  onOpen() {
+    const { plugin: p, plan, got } = this;
+    this.titleEl.setText(planName(plan));
+    const list = this.contentEl.createDiv("lmp-plan-rows");
+    const ticks = () => p.readingPlans.data.plans[plan.id]?.done || {};
+    const els = [];
+    const draw = (i) => {
+      const u = got.units[i];
+      const read = ticks()[u.key] > 0;
+      const row = planRow(p, list, u, read, (on) => {
+        p.readingPlans.tick(plan.id, [u.key], on);
+        draw(i);
+        els[i].querySelector(".lmp-plan-tick").focus({ preventScroll: true });
+      });
+      if (!read && i) {
+        const upTo = row.createEl("button", { cls: "clickable-icon lmp-daytext-nav", attr: { "aria-label": t("I\u2019ve already read everything before this") } });
+        (0, import_obsidian25.setIcon)(upTo, "list-start");
+        upTo.addEventListener("click", () => {
+          const before = got.units.slice(0, i).map((x, n) => n).filter((n) => !(ticks()[got.units[n].key] > 0));
+          p.readingPlans.tick(plan.id, before.map((n) => got.units[n].key), true, true);
+          before.forEach(draw);
+        });
+      }
+      if (els[i]) els[i].replaceWith(row);
+      els[i] = row;
+    };
+    let part;
+    got.units.forEach((u, i) => {
+      if (got.sections && u.s !== part && plan.kind !== "part") list.createEl("h4", { cls: "lmp-section-title", text: got.sections.find((x) => x.id === u.s)?.title || "" });
+      part = u.s;
+      draw(i);
+    });
+    const next = got.units.findIndex((u) => !(ticks()[u.key] > 0));
+    if (next > 0) window.setTimeout(() => els[next].scrollIntoView({ block: "center" }), 50);
+  }
+  onClose() {
+    this.contentEl.empty();
+    this.done();
+  }
+};
+var RemovePlanModal = class extends import_obsidian25.Modal {
+  constructor(plugin, plan, done) {
+    super(plugin.app);
+    Object.assign(this, { plugin, plan, done });
+  }
+  onOpen() {
+    this.titleEl.setText(t("Remove this program?"));
+    this.contentEl.createEl("p", { text: t("\u201C{name}\u201D and what you\u2019ve ticked in it will be removed from all your devices.", { name: planName(this.plan) }) });
+    const row = this.contentEl.createDiv("modal-button-container");
+    row.createEl("button", { text: t("Cancel") }).addEventListener("click", () => this.close());
+    row.createEl("button", { cls: "mod-warning", text: t("Remove") }).addEventListener("click", () => {
+      this.close();
+      this.plugin.readingPlans.remove(this.plan.id).then(this.done);
+    });
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+
+// src/today.js
 var TODAY_VIEW_TYPE = "lampada-oggi";
-var TodayView = class extends import_obsidian21.ItemView {
+var TodayView = class extends import_obsidian26.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -24232,7 +27257,7 @@ var TodayView = class extends import_obsidian21.ItemView {
     root.addClass("lmp-today-view");
     const tb = root.createDiv("lmp-toolbar");
     this.backBtn = tb.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": t("Back") } });
-    (0, import_obsidian21.setIcon)(this.backBtn, "arrow-left");
+    (0, import_obsidian26.setIcon)(this.backBtn, "arrow-left");
     this.backBtn.addEventListener("click", () => this.inShell && this.inShell.goBack());
     this.backBtn.toggle(!!this.inShell);
     addViewSwitch(tb, this.plugin, "home", () => this.render(), this.inShell);
@@ -24273,10 +27298,16 @@ var TodayView = class extends import_obsidian21.ItemView {
     if (!el) return;
     el.empty();
     const wrap = el.createDiv("lmp-today");
+    const top = wrap.createDiv("lmp-today-top");
+    if (p.has("homeTop")) p.ask("homeTop", top).catch((e) => console.error("[lampada] homeTop", e));
     const now = /* @__PURE__ */ new Date();
     const day = formatDate(now, { weekday: "long", day: "numeric", month: "long" });
     const head = wrap.createDiv("lmp-today-head");
     head.createDiv({ cls: "lmp-today-date", text: day.charAt(0).toUpperCase() + day.slice(1) });
+    const search = head.createEl("button", { cls: "lmp-today-search" });
+    (0, import_obsidian26.setIcon)(search.createSpan("lmp-today-search-icon"), "search");
+    search.createSpan({ text: t("Search or ask: a verse, a title, a topic, a question\u2026") });
+    search.addEventListener("click", () => p.openSearch());
     pubLangButton(p, head);
     const dl = wrap.createDiv();
     p.bible.ensureLoaded().catch((e) => {
@@ -24286,32 +27317,33 @@ var TodayView = class extends import_obsidian21.ItemView {
     const cols = wrap.createDiv("lmp-today-cols");
     const colA = cols.createDiv("lmp-today-col");
     const colB = cols.createDiv("lmp-today-col");
+    this.renderDayText(colA.createDiv());
     const cont = [];
     const last = p.last;
     if (last && last.book && p.bible.byNum && p.bible.byNum.get(last.book)) {
-      cont.push({ icon: "book-open", kind: t("Bible"), title: p.bible.refLabel({ book: last.book, chapter: last.chapter }), open: () => p.openReader({ book: last.book, chapter: last.chapter, verse: last.verse }) });
+      const b = p.bible.byNum.get(last.book);
+      cont.push({ cls: `cat-${categoryOf(last.book)}`, abbr: b.abbr, kind: t("Bible"), title: p.bible.refLabel({ book: last.book, chapter: last.chapter }), open: () => p.openReader({ book: last.book, chapter: last.chapter, verse: last.verse }) });
     }
     const ll = p.ui.libLast;
     const d = ll && ll.mode === "doc" && p.library.byDocId && p.library.byDocId.get(String(ll.doc));
-    if (d) cont.push({ icon: "library-big", kind: d.pub.title, title: d.title, open: () => p.openLibraryDoc(d) });
+    if (d) cont.push({ cls: `cat-lib-${d.pub.category}`, cover: p.library.pubCover(d.pub), kind: d.pub.title, title: d.title, open: () => p.openLibraryDoc(d) });
     if (cont.length) {
       colA.createEl("h4", { cls: "lmp-section-title", text: t("Resume") });
       const row = colA.createDiv("lmp-today-continue");
       for (const c of cont) {
-        const b = row.createEl("button", { cls: "lmp-today-card" });
-        (0, import_obsidian21.setIcon)(b.createSpan("lmp-today-card-icon"), c.icon);
+        const b = row.createEl("button", { cls: `lmp-today-card ${c.cls}` });
+        const art = b.createSpan("lmp-today-card-icon");
+        if (c.abbr) art.setText(c.abbr);
+        else if (c.cover) art.createEl("img", { attr: { src: fileSrc(this.app, c.cover), alt: "" } });
+        else (0, import_obsidian26.setIcon)(art, "library-big");
         const tx = b.createSpan("lmp-today-card-text");
         tx.createSpan({ cls: "lmp-today-card-kind", text: c.kind });
         tx.createSpan({ cls: "lmp-today-card-title", text: c.title });
         b.addEventListener("click", c.open);
       }
     }
-    this.renderDayText(colA.createDiv());
-    const search = colA.createEl("button", { cls: "lmp-today-search" });
-    (0, import_obsidian21.setIcon)(search.createSpan("lmp-today-search-icon"), "search");
-    search.createSpan({ text: t("Search or ask: a verse, a title, a topic, a question\u2026") });
-    search.addEventListener("click", () => p.openSearch());
     renderWeekCard(p, colB, (st) => p.openLibraryAt(st));
+    renderReadingPlans(p, colB.createDiv()).catch((e) => console.error("[lampada] reading programs", e));
     p.renderPlaces(colB.createDiv(), null, true);
     if (!this.loadWaited) {
       this.loadWaited = true;
@@ -24345,7 +27377,7 @@ var TodayView = class extends import_obsidian21.ItemView {
     if (!isToday) head.createEl("button", { cls: "lmp-daytext-today", text: t("Today") }).addEventListener("click", () => go(0));
     const nav = (icon, label2, days2) => {
       const b = head.createEl("button", { cls: "clickable-icon lmp-daytext-nav", attr: { "aria-label": label2 } });
-      (0, import_obsidian21.setIcon)(b, icon);
+      (0, import_obsidian26.setIcon)(b, icon);
       b.addEventListener("click", () => go(days2));
     };
     nav("chevron-left", t("Previous day"), -1);
@@ -24366,9 +27398,9 @@ var TodayView = class extends import_obsidian21.ItemView {
       b.addEventListener("click", async () => {
         b.disabled = true;
         try {
-          if (!await p.downloadPub(`es${String(year).slice(2)}`)) new import_obsidian21.Notice(t("The {year} booklet isn\u2019t on jw.org yet.", { year }));
+          if (!await p.downloadPub(`es${String(year).slice(2)}`)) new import_obsidian26.Notice(t("The {year} booklet isn\u2019t on jw.org yet.", { year }));
         } catch (e) {
-          if (!e.cancelled) new import_obsidian21.Notice(t("Failed: {why}", { why: e.message || e }));
+          if (!e.cancelled) new import_obsidian26.Notice(t("Failed: {why}", { why: e.message || e }));
         } finally {
           if (el.isConnected) this.renderDayText(el);
         }
@@ -24391,26 +27423,26 @@ var TodayView = class extends import_obsidian21.ItemView {
       this.renderDayText(el);
     });
     const lib = acts.createEl("button", { cls: "clickable-icon lmp-daytext-nav", attr: { "aria-label": t("Open in the Library") } });
-    (0, import_obsidian21.setIcon)(lib, "library-big");
+    (0, import_obsidian26.setIcon)(lib, "library-big");
     lib.addEventListener("click", () => p.openLibraryDoc(r.d, r.pid ?? void 0));
   }
 };
 
 // src/scrabb-view.js
-var import_obsidian24 = require("obsidian");
+var import_obsidian29 = require("obsidian");
 
 // src/scrabb-graph.js
 function nearby(idx, start, depth, visible, max = 220) {
   const dist = /* @__PURE__ */ new Map([[start, 0]]);
-  const queue = [start];
-  while (queue.length) {
-    const p = queue.shift();
+  const queue2 = [start];
+  while (queue2.length) {
+    const p = queue2.shift();
     if (dist.get(p) >= depth) continue;
     for (const q2 of (idx.rel.get(p) || /* @__PURE__ */ new Map()).keys()) {
       const e = idx.get(q2);
       if (!e || dist.has(q2) || !visible(e)) continue;
       dist.set(q2, dist.get(p) + 1);
-      queue.push(q2);
+      queue2.push(q2);
     }
   }
   if (dist.size <= max) return dist;
@@ -24498,33 +27530,33 @@ var graphMethods = {
     const fixed = byPath2.get(focus.path);
     fixed.fx = 0;
     fixed.fy = 0;
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
+    const NS2 = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS2, "svg");
     svg.classList.add("scrabb-graph");
     el.appendChild(svg);
     const view2 = { x: -W / 2, y: -H / 2, w: W, h: H };
     const setView = () => svg.setAttribute("viewBox", `${view2.x} ${view2.y} ${view2.w} ${view2.h}`);
     setView();
-    const gEdges = document.createElementNS(NS, "g");
-    const gNodes = document.createElementNS(NS, "g");
+    const gEdges = document.createElementNS(NS2, "g");
+    const gNodes = document.createElementNS(NS2, "g");
     svg.append(gEdges, gNodes);
     for (const ed of edges) {
-      ed.el = document.createElementNS(NS, "line");
+      ed.el = document.createElementNS(NS2, "line");
       ed.el.setAttribute("class", `scrabb-edge${ed.strong ? "" : " is-weak"}`);
       gEdges.appendChild(ed.el);
     }
     const showAll = nodes.length <= 70;
     for (const n of nodes) {
-      const g = document.createElementNS(NS, "g");
+      const g = document.createElementNS(NS2, "g");
       g.setAttribute("class", `scrabb-node scrabb-t-${n.e.tipo}${n === fixed ? " is-focus" : ""}${n.e.path === this.state.sel ? " is-selected" : ""}${showAll || n.d <= 1 ? " has-label" : ""}`);
       g.dataset.path = n.e.path;
-      const c = document.createElementNS(NS, "circle");
+      const c = document.createElementNS(NS2, "circle");
       n.r = n === fixed ? 15 : 5 + Math.min(9, Math.sqrt(n.deg) * 1.8);
       c.setAttribute("r", n.r);
-      const lbl = document.createElementNS(NS, "text");
+      const lbl = document.createElementNS(NS2, "text");
       lbl.textContent = n.e.name;
       lbl.setAttribute("y", n.r + 12);
-      const title = document.createElementNS(NS, "title");
+      const title = document.createElementNS(NS2, "title");
       title.textContent = `${n.e.name} \xB7 ${tLabel(SCRABB_TYPES[n.e.tipo].label)}${scrabbDate(n.e) ? " \xB7 " + scrabbDate(n.e) : ""}`;
       g.append(c, lbl, title);
       gNodes.appendChild(g);
@@ -24671,8 +27703,68 @@ var graphMethods = {
   }
 };
 
+// src/scrabb-insight.js
+function insightParagraphs(md) {
+  const out = [];
+  let sense = 0;
+  let title = null;
+  for (const line of md.replace(/^---\n[\s\S]*?\n---\n?/, "").split("\n")) {
+    const h = /^#{2,6} (.+?)(?:\s+\^p\d+)?\s*$/.exec(line);
+    if (h) {
+      title = h[1].replace(/[*_]/g, "");
+      continue;
+    }
+    const m = /^(.*?)[ \t]+\^p(\d+)[ \t]*$/.exec(line);
+    if (!m) continue;
+    const n = /^\*\*(\d+)\.\*\*/.exec(m[1]);
+    if (n) sense = +n[1];
+    const b = /^\*\*([^*\d][^*]{2,90}?)[.:]?\*\*(?=\s)/.exec(m[1]);
+    out.push({ par: +m[2], md: m[1], sense, topic: title || b && b[1].replace(/_/g, "") || null });
+    title = null;
+  }
+  return out;
+}
+var plain3 = (s) => scrabbFold(s.replace(/^\*\*\d+\.\*\*\s*/, "").replace(/\]\([^)]*\)/g, "]")).replace(/\bd['’]\s*/g, "di ");
+var oneOf = (words3) => new RegExp(`(?:^|[^\\p{L}])(?:${words3.map(scrabbFold).join("|")})(?!\\p{L})`, "u");
+var PLACE_RE = oneOf(INSIGHT_PLACES);
+var PROPHET_RE = oneOf(INSIGHT_PROPHETS);
+function insightFor(md, e) {
+  const all2 = insightParagraphs(md);
+  const first = all2.find((p) => p.sense);
+  const meaning = all2.find((p) => (!first || p.par < first.par) && /^\([^)]*\)|\\?\[[^\]]+\\?\]\.?$/.test(p.md) && p.md.length < 160);
+  const text = all2.filter((p) => p !== meaning && p.md.replace(/\]\([^)]*\)/g, "]").length > 30);
+  if (!text.length) return null;
+  const senses = [...new Set(text.map((p) => p.sense).filter(Boolean))];
+  let sense = 0;
+  if (senses.length) {
+    const q2 = plain3((e.name.match(/\(([^)]+)\)/) || [])[1] || "");
+    const chapters = new Set((e.refs || []).map((r) => r.ref.book * 1e3 + r.ref.chapter));
+    const lane = plain3(e.corsia || "");
+    const named2 = (s) => q2 && plain3(text.find((p) => p.sense === s).md).slice(0, 300).includes(q2);
+    if (q2 && e.tipo === "luogo" && senses.length > 1 && !senses.some(named2)) return null;
+    const score = (s) => {
+      const ps = text.filter((p) => p.sense === s);
+      const start = plain3(ps[0].md);
+      const cited = ps.flatMap((p) => [...p.md.matchAll(/bible=(\d{5})\d{3}/g)]).filter((m) => chapters.has(+m[1])).length;
+      let n = cited + (cited ? 400 : 0) + (named2(s) ? 1e3 : 0);
+      const early = (at) => at < 0 || at > 90 ? 0 : at < 15 ? 300 : 3;
+      if (e.tipo === "luogo") n += PLACE_RE.test(start.slice(0, 90)) ? 500 - start.search(PLACE_RE) : 0;
+      else if (e.corsia === "Profeti") n += early(start.search(PROPHET_RE));
+      else if (lane) n += early(start.indexOf(lane));
+      return n;
+    };
+    sense = senses.map((s) => [s, score(s)]).reduce((a, b) => b[1] > a[1] ? b : a)[0];
+  }
+  const mine = text.filter((p) => p.sense === sense);
+  return {
+    meaning: meaning ? meaning.md.replace(/\\/g, "").replace(/[*_]/g, "") : null,
+    par: mine[0].par,
+    topics: mine.filter((p) => p.topic && p !== mine[0]).map((p) => ({ title: p.topic, par: p.par }))
+  };
+}
+
 // src/scrabb-maps.js
-var import_obsidian22 = require("obsidian");
+var import_obsidian27 = require("obsidian");
 var mapsMethods = {
   /** The place is on this map: it has a marked point, or one of its names is among the map's places. */
   placeOnMap(e, m) {
@@ -24708,7 +27800,7 @@ var mapsMethods = {
       const wq = world.filter((p) => !q2 || [p.name, ...p.aliases].some((x) => fold(x).includes(q2)));
       if (world.length && wq.length) {
         const b = list.createEl("button", { cls: "scrabb-map-item scrabb-map-geo" });
-        (0, import_obsidian22.setIcon)(b.createSpan(), "globe");
+        (0, import_obsidian27.setIcon)(b.createSpan(), "globe");
         b.createSpan({ cls: "scrabb-map-item-title", text: t("Interactive map") });
         b.createSpan({ cls: "scrabb-map-item-n", text: t("{n} places", { n: world.length }) });
         const p = q2 && (wq.find((x) => [x.name, ...x.aliases].some((y) => fold(y) === q2)) || wq[0]);
@@ -24720,7 +27812,7 @@ var mapsMethods = {
         n++;
       } else if (!world.length && !q2) {
         const b = list.createEl("button", { cls: "scrabb-map-item scrabb-map-geo" });
-        (0, import_obsidian22.setIcon)(b.createSpan(), "globe");
+        (0, import_obsidian27.setIcon)(b.createSpan(), "globe");
         const txt = b.createSpan("scrabb-map-row-text");
         txt.createSpan({ cls: "scrabb-map-item-title", text: t("Interactive map: add coordinates") });
         const note = txt.createSpan({ cls: "scrabb-map-row-pub" });
@@ -24732,7 +27824,7 @@ var mapsMethods = {
       for (const x of maps.filter(hit)) {
         if (x.pub !== pub) list.createDiv({ cls: "scrabb-map-pub", text: pub = x.pub });
         const b = list.createEl("button", { cls: "scrabb-map-item" });
-        (0, import_obsidian22.setIcon)(b.createSpan(), "map");
+        (0, import_obsidian27.setIcon)(b.createSpan(), "map");
         b.createSpan({ cls: "scrabb-map-item-title", text: x.title });
         b.createSpan({ cls: "scrabb-map-item-n", text: x.places.length === 1 ? t("1 place") : t("{n} places", { n: x.places.length }) });
         b.addEventListener("click", () => this.openMap(x.key, q2 ? this.placePathOn(x, q2) : null));
@@ -24789,7 +27881,7 @@ var mapsMethods = {
     const bar = el.createDiv("scrabb-map-bar");
     const btn = (icon, label, fn) => {
       const b = bar.createEl("button", { cls: "clickable-icon", attr: { "aria-label": label } });
-      (0, import_obsidian22.setIcon)(b, icon);
+      (0, import_obsidian27.setIcon)(b, icon);
       b.addEventListener("click", fn);
       return b;
     };
@@ -24903,13 +27995,13 @@ var mapsMethods = {
   async mapTools(el, maps) {
     const row = (icon, title, sub, run) => {
       const b = el.createEl("button", { cls: "scrabb-map-item scrabb-map-geo" });
-      (0, import_obsidian22.setIcon)(b.createSpan(), icon);
+      (0, import_obsidian27.setIcon)(b.createSpan(), icon);
       const txt = b.createSpan("scrabb-map-row-text");
       txt.createSpan({ cls: "scrabb-map-item-title", text: title });
       const note = txt.createSpan({ cls: "scrabb-map-row-pub", text: sub });
       b.addEventListener("click", () => run((x) => note.setText(x || sub)));
     };
-    if (import_obsidian22.Platform.isDesktopApp && import_obsidian22.Platform.isMacOS) {
+    if (import_obsidian27.Platform.isDesktopApp && import_obsidian27.Platform.isMacOS) {
       const todo = await unreadMaps(this.plugin).catch(() => []);
       if (todo.length)
         row("scan-text", t("Read the names on the maps"), todo.length === 1 ? t("1 map to read, with the Mac's text recognition: it finds where the places are.") : t("{n} maps to read, with the Mac's text recognition: it finds where the places are.", { n: todo.length }), (text) => this.readLabels(text, geoPlaces(maps).length > 0));
@@ -24924,11 +28016,11 @@ var mapsMethods = {
     try {
       const n = await readMapLabels(this.plugin, (i, tot) => text(t("Reading the maps\u2026 {n} of {total}", { n: i, total: tot })));
       const done = n === 1 ? t("Read 1 map.") : t("Read {n} maps.", { n });
-      new import_obsidian22.Notice(hasGeo ? `${done} ${t("Recalculate the coordinates to use them on the interactive map too.")}` : done);
+      new import_obsidian27.Notice(hasGeo ? `${done} ${t("Recalculate the coordinates to use them on the interactive map too.")}` : done);
       this.render();
     } catch (e) {
       console.error("[lampada] scritte delle cartine", e);
-      new import_obsidian22.Notice(t("Maps not read: {error}", { error: e.message || String(e) }));
+      new import_obsidian27.Notice(t("Maps not read: {error}", { error: e.message || String(e) }));
       text(null);
     } finally {
       this.reading = false;
@@ -24940,14 +28032,14 @@ var mapsMethods = {
     const steps = { download: t("Downloading places from OpenBible.info\u2026"), bible: t("Reading the Bible\u2026"), match: t("Checking places against the maps\u2026"), modern: t("Looking up today\u2019s places (OpenBible.info, Wikidata)\u2026") };
     try {
       const n = await enrichWithOpenBible(this.plugin, maps, (s) => text(steps[s]));
-      new import_obsidian22.Notice(t("Coordinates for {n} places.", { n }));
+      new import_obsidian27.Notice(t("Coordinates for {n} places.", { n }));
       this.geoView = null;
       this.state.map = GEO;
       this.saveState();
       this.render();
     } catch (e) {
       console.error("[lampada] coordinate da OpenBible.info", e);
-      new import_obsidian22.Notice(t("Coordinates not added: {error}", { error: e.message || String(e) }));
+      new import_obsidian27.Notice(t("Coordinates not added: {error}", { error: e.message || String(e) }));
       text(null);
     } finally {
       this.enriching = false;
@@ -24967,7 +28059,7 @@ var mapsMethods = {
     await this.app.fileManager.processFrontMatter(e.file, (fm) => {
       fm.posizioni = [...scrabbList(fm.posizioni).map(String).filter((s) => !s.startsWith(`${img} `)), positionText(img, x, y)];
     });
-    new import_obsidian22.Notice(t("\u201C{name}\u201D pinned on the map", { name: e.name }));
+    new import_obsidian27.Notice(t("\u201C{name}\u201D pinned on the map", { name: e.name }));
   },
   async removePin(e, img) {
     await this.app.fileManager.processFrontMatter(e.file, (fm) => {
@@ -24979,7 +28071,7 @@ var mapsMethods = {
 };
 
 // src/scrabb-timeline.js
-var import_obsidian23 = require("obsidian");
+var import_obsidian28 = require("obsidian");
 var timelineMethods = {
   laneOf(e) {
     if (e.corsia) return e.corsia;
@@ -24996,7 +28088,7 @@ var timelineMethods = {
     const zoom = (f) => this.zoomTimeline(f);
     const zb = (icon, label, fn) => {
       const b = bar.createEl("button", { cls: "clickable-icon", attr: { "aria-label": label } });
-      (0, import_obsidian23.setIcon)(b, icon);
+      (0, import_obsidian28.setIcon)(b, icon);
       b.addEventListener("click", fn);
     };
     zb("zoom-out", t("Zoom out"), () => zoom(1 / 1.6));
@@ -25039,8 +28131,8 @@ var timelineMethods = {
     const GAP = 70;
     const PAD = 24;
     const width = Math.max(scroller.clientWidth || this.mainEl.clientWidth || 800, 400);
-    const span = ancientMax - minY + (modern.length ? modernEnd - modernStart : 0);
-    const fit = (width - PAD * 2 - (modern.length ? GAP : 0) - (future.length ? 120 : 0)) / span;
+    const span2 = ancientMax - minY + (modern.length ? modernEnd - modernStart : 0);
+    const fit = (width - PAD * 2 - (modern.length ? GAP : 0) - (future.length ? 120 : 0)) / span2;
     const ppy = this.state.ppy || fit;
     this.tlPpy = ppy;
     this.tlFit = fit;
@@ -25102,7 +28194,7 @@ var timelineMethods = {
         const barW = Math.max(x1 - x0, 0);
         const textW = e.name.length * 6.6 + 18;
         const occupied = Math.max(barW, textW) + 6;
-        let row = rowsEnd.findIndex((end) => end <= x0);
+        let row = rowsEnd.findIndex((end2) => end2 <= x0);
         if (row < 0) {
           row = rowsEnd.length;
           rowsEnd.push(0);
@@ -25189,7 +28281,14 @@ var timelineMethods = {
 };
 
 // src/scrabb-view.js
-var ScrabbView = class extends import_obsidian24.ItemView {
+var SCRABB_BIBLE = ["persona", "evento", "periodo", "luogo", "libro"];
+var TEACH_FEW = 6;
+function cardDate(e) {
+  const date = scrabbDate(e);
+  const more = e.anno != null && e.data ? String(e.data).split(" \xB7 ").filter((x) => +(x.match(/\d+/) || [])[0] !== Math.abs(e.anno)).join(" \xB7 ") : "";
+  return [date, more].filter(Boolean).join(" \xB7 ");
+}
+var ScrabbView = class extends import_obsidian29.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -25238,15 +28337,15 @@ var ScrabbView = class extends import_obsidian24.ItemView {
     this.goHome = home;
     if (this.inShell) {
       this.backBtn = head.createEl("button", { cls: "lmp-tb-btn clickable-icon", attr: { "aria-label": t("Back") } });
-      (0, import_obsidian24.setIcon)(this.backBtn, "arrow-left");
+      (0, import_obsidian29.setIcon)(this.backBtn, "arrow-left");
       this.backBtn.addEventListener("click", () => this.inShell.goBack());
     }
     addViewSwitch(head, this.plugin, "scrabb", home, this.inShell);
-    if (import_obsidian24.Platform.isPhone && this.addAction && !this.inShell) addGoToAction(this, "scrabb", home);
+    if (import_obsidian29.Platform.isPhone && this.addAction && !this.inShell) addGoToAction(this, "scrabb", home);
     this.tabsEl = head.createDiv("scrabb-tabs");
     for (const [id, label, icon] of [["principi", t("Cards"), "gem"], ["cronologia", t("Timeline"), "calendar-range"], ["mappa", t("Map"), "waypoints"], ["cartine", t("Maps"), "map"]]) {
       const b = this.tabsEl.createEl("button", { cls: "scrabb-tab", attr: { "data-tab": id } });
-      (0, import_obsidian24.setIcon)(b.createSpan(), icon);
+      (0, import_obsidian29.setIcon)(b.createSpan(), icon);
       b.createSpan({ text: label });
       b.addEventListener("click", () => {
         if (this.state.tab === id) return;
@@ -25258,10 +28357,10 @@ var ScrabbView = class extends import_obsidian24.ItemView {
     }
     const tools = head.createDiv("scrabb-head-tools");
     const search = tools.createEl("button", { cls: "clickable-icon", attr: { "aria-label": t("Search everywhere") } });
-    (0, import_obsidian24.setIcon)(search, "search");
+    (0, import_obsidian29.setIcon)(search, "search");
     search.addEventListener("click", () => this.plugin.openSearch());
     const plus = tools.createEl("button", { cls: "clickable-icon", attr: { "aria-label": t("New card") } });
-    (0, import_obsidian24.setIcon)(plus, "plus");
+    (0, import_obsidian29.setIcon)(plus, "plus");
     plus.addEventListener("click", () => {
       const tipo = this.state.tab === "principi" && SCRABB_TYPES[this.state.list] ? this.state.list : "persona";
       new ScrabbNewModal(this.plugin, { tipo }, (f) => this.selectWhenIndexed(f.path)).open();
@@ -25282,7 +28381,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
       if (this.tlDrag) this.tlDrag.el.removeClass("is-dragging");
       this.tlDrag = null;
     });
-    this.requestRender = (0, import_obsidian24.debounce)(() => this.render(), 250, true);
+    this.requestRender = (0, import_obsidian29.debounce)(() => this.render(), 250, true);
     await this.index.ensure();
     this.render();
   }
@@ -25323,7 +28422,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
         this.state.list = scrabbListOf(e.tipo);
         this.state.study = path;
       }
-      if (this.state.tab === "cronologia" && e.anno == null) new import_obsidian24.Notice(t("This card has no date yet: tap it and choose \u201CEdit\u201D."));
+      if (this.state.tab === "cronologia" && e.anno == null) new import_obsidian29.Notice(t("This card has no date yet: tap it and choose \u201CEdit\u201D."));
       this.saveState();
       this.render();
       if (this.state.tab === "cronologia") this.scrollTimelineTo(e);
@@ -25374,18 +28473,18 @@ var ScrabbView = class extends import_obsidian24.ItemView {
     if (!e) return;
     const head = el.createDiv(`scrabb-card-head scrabb-t-${e.tipo}`);
     const close = head.createEl("button", { cls: "clickable-icon scrabb-card-close", attr: { "aria-label": t("Close") } });
-    (0, import_obsidian24.setIcon)(close, "x");
+    (0, import_obsidian29.setIcon)(close, "x");
     close.addEventListener("click", () => this.select(null));
     const type = head.createDiv("scrabb-card-type");
-    (0, import_obsidian24.setIcon)(type.createSpan(), SCRABB_TYPES[e.tipo].icon);
+    (0, import_obsidian29.setIcon)(type.createSpan(), SCRABB_TYPES[e.tipo].icon);
     type.createSpan({ text: [tLabel(SCRABB_TYPES[e.tipo].label), e.corsia ? tLabel(e.corsia) : e.categoria].filter(Boolean).join(" \xB7 ") });
     head.createDiv({ cls: "scrabb-card-title", text: e.name });
-    const date = scrabbDate(e);
-    if (date || e.data && e.anno != null) head.createDiv({ cls: "scrabb-card-date", text: [date, e.anno != null ? e.data : null].filter(Boolean).join(" \xB7 ") });
+    const date = cardDate(e);
+    if (date) head.createDiv({ cls: "scrabb-card-date", text: date });
     const acts = el.createDiv("scrabb-card-actions");
     const act = (icon, label, fn) => {
       const b = acts.createEl("button", { cls: "scrabb-btn", attr: { "aria-label": label } });
-      (0, import_obsidian24.setIcon)(b.createSpan(), icon);
+      (0, import_obsidian29.setIcon)(b.createSpan(), icon);
       b.createSpan({ text: label });
       b.addEventListener("click", fn);
     };
@@ -25411,7 +28510,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
           return;
         }
         await this.index.addToField(e, SCRABB_FIELD_FOR[x.tipo], `[[${x.name}]]`);
-        new import_obsidian24.Notice(t("Linked to {name}", { name: x.name }));
+        new import_obsidian29.Notice(t("Linked to {name}", { name: x.name }));
       }).open()
     );
     const scroll = el.createDiv("scrabb-card-scroll");
@@ -25426,9 +28525,11 @@ var ScrabbView = class extends import_obsidian24.ItemView {
     if (body) {
       const md = el.createDiv("scrabb-md markdown-rendered");
       await renderMd(this.app, body, md, e.path, this);
-    } else if (!opts.hideEmpty) {
-      el.createDiv({ cls: "scrabb-empty", text: t("This card is still empty. Open the note to add your notes.") });
     }
+    const insight = await this.renderInsight(el, e, isCurrent);
+    if (!isCurrent()) return;
+    if (!body && !insight && !opts.hideEmpty) el.createDiv({ cls: "scrabb-empty", text: t("This card is still empty. Open the note to add your notes.") });
+    this.renderCardTime(el, e);
     if (e.tipo === "luogo") {
       const maps = (await loadMaps(this.plugin).catch(() => [])).filter((m) => this.placeOnMap(e, m));
       if (!isCurrent()) return;
@@ -25440,7 +28541,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
         const sec = this.sec(el, t("Maps"), maps.length);
         if (geo) {
           const row = sec.createDiv("scrabb-map-row");
-          (0, import_obsidian24.setIcon)(row.createSpan(), "globe");
+          (0, import_obsidian29.setIcon)(row.createSpan(), "globe");
           const txt = row.createSpan("scrabb-map-row-text");
           txt.createSpan({ text: t("Interactive map") });
           const where = `${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}`;
@@ -25449,14 +28550,14 @@ var ScrabbView = class extends import_obsidian24.ItemView {
         }
         if (!geo || geo.approx) {
           const row = sec.createDiv("scrabb-map-row");
-          (0, import_obsidian24.setIcon)(row.createSpan(), "map-pin");
+          (0, import_obsidian29.setIcon)(row.createSpan(), "map-pin");
           row.createSpan({ cls: "scrabb-map-row-text", text: t("Mark it on the interactive map") });
           row.addEventListener("click", () => this.startGeoMark(e.path, e.name));
         }
         for (const m of maps) {
           const row = sec.createDiv("scrabb-map-row");
           const auto = m.places.find((p) => p.x != null && this.placeCard(p) === e);
-          (0, import_obsidian24.setIcon)(row.createSpan(), auto || e.posizioni.some((p) => p.img === m.key) ? "map-pin" : "map");
+          (0, import_obsidian29.setIcon)(row.createSpan(), auto || e.posizioni.some((p) => p.img === m.key) ? "map-pin" : "map");
           const txt = row.createSpan("scrabb-map-row-text");
           txt.createSpan({ text: m.title });
           txt.createSpan({ cls: "scrabb-map-row-pub", text: m.pub });
@@ -25470,7 +28571,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
       const sec = this.sec(el, t("Route"), names.length);
       sec.createDiv({ cls: "scrabb-route-line", text: stopLabels(names).map((n, i) => i ? `${sea[i - 1] ? " \u21E2 " : " \u2192 "}${n}` : n).join("") });
       const row = sec.createDiv("scrabb-map-row");
-      (0, import_obsidian24.setIcon)(row.createSpan(), "globe");
+      (0, import_obsidian29.setIcon)(row.createSpan(), "globe");
       row.createSpan({ cls: "scrabb-map-row-text", text: t("Open on the interactive map") });
       row.addEventListener("click", () => {
         this.pendingRoute = { names, sea };
@@ -25509,7 +28610,15 @@ var ScrabbView = class extends import_obsidian24.ItemView {
         const list = related.filter((r) => r.tipo === tp);
         if (!list.length) continue;
         const sec = this.sec(el, tLabel(SCRABB_TYPES[tp].plural), list.length);
-        for (const x of list) await this.renderTeachCard(sec, x, usage);
+        const few = list.length > TEACH_FEW + 2 ? list.slice(0, TEACH_FEW) : list;
+        for (const x of few) await this.renderTeachCard(sec, x, usage, e);
+        if (few.length < list.length) {
+          const more = sec.createEl("button", { cls: "lmp-small-btn", text: t("Show all ({n})", { n: list.length }) });
+          more.addEventListener("click", async () => {
+            more.remove();
+            for (const x of list.slice(TEACH_FEW)) await this.renderTeachCard(sec, x, usage, e);
+          });
+        }
       }
     } else {
       const teachings = related.filter((r) => SCRABB_TEACHINGS.includes(r.tipo));
@@ -25553,7 +28662,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
         if (!isCurrent()) return;
         const box = sec.createDiv("scrabb-occ");
         const h = box.createDiv("scrabb-occ-head");
-        (0, import_obsidian24.setIcon)(h.createSpan(), o.source ? "quote" : "file-text");
+        (0, import_obsidian29.setIcon)(h.createSpan(), o.source ? "quote" : "file-text");
         if (o.date) h.createSpan({ cls: "scrabb-occ-date", text: scrabbFmtDate(o.date) });
         h.createSpan({ cls: "scrabb-occ-name", text: o.file.basename });
         if (o.source) h.createSpan({ cls: "scrabb-occ-folder", text: t("source") });
@@ -25565,6 +28674,43 @@ var ScrabbView = class extends import_obsidian24.ItemView {
         }
       }
     }
+  }
+  /** From Insight, for the card of a person, place or event: how the article begins and its topics. true = shown. */
+  async renderInsight(el, e, isCurrent) {
+    if (!e.perspicacia || !SCRABB_BIBLE.includes(e.tipo)) return false;
+    const box = el.createDiv();
+    const d = await this.plugin.insightDoc(e);
+    const f = d && fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+    const found = f && insightFor(await readFile(this.app, f).catch(() => ""), e);
+    if (!found || !isCurrent()) return false;
+    const sec = this.sec(box, t("Insight"));
+    if (found.meaning) sec.createDiv({ cls: "scrabb-insight-meaning", text: found.meaning });
+    const open = (el2, par) => {
+      el2.setAttrs({ role: "button", tabindex: "0" });
+      el2.addEventListener("click", () => this.plugin.openLibraryDoc(d, par));
+      el2.addEventListener("keydown", (evt) => evt.key === "Enter" && this.plugin.openLibraryDoc(d, par));
+    };
+    const intro = sec.createDiv("scrabb-insight-text");
+    await fillPar(this.plugin, intro, d, found.par, { max: 480 });
+    open(intro, found.par);
+    if (found.topics.length) {
+      const list = sec.createDiv("scrabb-insight-topics");
+      for (const x of found.topics) open(list.createDiv({ cls: "scrabb-insight-topic", text: x.title }), x.par);
+    }
+    return true;
+  }
+  /** Timeline around the card, or around the dated card linked to it (a model, a place). Not beside the whole timeline. */
+  renderCardTime(el, e) {
+    if (this.state.tab === "cronologia" || !(SCRABB_BIBLE.includes(e.tipo) || ["modello", "esperienza"].includes(e.tipo))) return;
+    const linked = this.index.related(e.path).filter((x) => this.index.isStrong(e.path, x.path));
+    const focus = focusOfCard(e, linked);
+    if (!focus) return;
+    renderTimeBar(this.sec(el, t("Timeline##bar")).createDiv("lmp-tbar"), this.index.all(), {
+      focus,
+      inText: new Set([e, ...linked].map((x) => x.path)),
+      openCard: (path) => path !== e.path && this.select(path, true),
+      openTimeline: (path) => this.openTab("cronologia", path)
+    });
   }
   sec(parent, title, count) {
     const s = parent.createDiv("scrabb-sec");
@@ -25585,18 +28731,24 @@ var ScrabbView = class extends import_obsidian24.ItemView {
       textEl.remove();
     }
   }
+  /** "To imitate" or "To avoid", if the model says it. */
+  outcome(parent, x) {
+    const good = x.esito === "da imitare";
+    if (good || x.esito === "da evitare") parent.createSpan({ cls: `scrabb-outcome${good ? " is-good" : ""}`, text: good ? t("To imitate") : t("To avoid") });
+  }
   /** Box of a model or an illustration under a principle. */
-  async renderTeachCard(parent, x, usage) {
+  async renderTeachCard(parent, x, usage, from) {
     const card = parent.createDiv({ cls: `scrabb-example scrabb-t-${x.tipo}`, attr: { "data-path": x.path } });
     if (x.path === this.state.sel) card.addClass("is-selected");
     const h = card.createDiv("scrabb-example-head");
-    (0, import_obsidian24.setIcon)(h.createSpan("scrabb-example-icon"), SCRABB_TYPES[x.tipo].icon);
+    (0, import_obsidian29.setIcon)(h.createSpan("scrabb-example-icon"), SCRABB_TYPES[x.tipo].icon);
     h.createSpan({ cls: "scrabb-example-title", text: x.name });
+    this.outcome(h, x);
     if (SCRABB_USABLE.includes(x.tipo)) {
       const used = (usage || this.index.usageMap()).get(x.path) || [];
       h.createSpan({ cls: "scrabb-usage", text: scrabbUsageText(used) });
     }
-    const people = this.index.related(x.path, ["persona", "luogo", "evento", "periodo"]);
+    const people = this.index.related(x.path, ["persona", "luogo", "evento", "periodo"]).filter((p) => p !== from);
     if (people.length || x.refs.length) {
       const meta = card.createDiv("scrabb-example-meta");
       for (const p of people.slice(0, 5)) this.chip(meta, p);
@@ -25646,7 +28798,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
     const listEl = side.createDiv("scrabb-list");
     const list = SCRABB_TYPES[this.state.list] ? scrabbListOf(this.state.list) : "principio";
     const items = this.index.all(scrabbListTypes(list));
-    const byYear = list === "persona" || list === "evento";
+    const byYear2 = list === "persona" || list === "evento";
     const usage = this.index.usageMap();
     const teachCount = (e2) => this.index.related(e2.path, SCRABB_TEACHERS).length;
     const drawList = () => {
@@ -25656,7 +28808,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
       for (const e2 of items) {
         if (q2 && !scrabbFold(e2.name).includes(q2)) continue;
         let g = e2.categoria || "";
-        if (byYear) g = e2.corsia ? tLabel(e2.corsia) : e2.anno == null ? t("No date") : "";
+        if (byYear2) g = e2.corsia ? tLabel(e2.corsia) : e2.anno == null ? t("No date") : "";
         if (list === "principio") g = this.principleGroup(e2);
         if (SCRABB_TEACHERS.includes(list)) g = (this.index.related(e2.path, SCRABB_TEACHINGS)[0] || {}).name || t("To link to a principle");
         if (!groups.has(g)) groups.set(g, []);
@@ -25667,7 +28819,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
         const open = !many || (this.state.openGroups || []).includes(g) || groups.get(g).some((e2) => e2.path === this.state.study);
         if (g && groups.size > 1) {
           const gh = listEl.createDiv({ cls: "scrabb-list-group" + (many ? " is-toggle" : "") });
-          if (many) (0, import_obsidian24.setIcon)(gh.createSpan("scrabb-group-caret"), open ? "chevron-down" : "chevron-right");
+          if (many) (0, import_obsidian29.setIcon)(gh.createSpan("scrabb-group-caret"), open ? "chevron-down" : "chevron-right");
           gh.createSpan({ text: g });
           if (many) {
             gh.createSpan({ cls: "scrabb-count", text: String(groups.get(g).length) });
@@ -25681,13 +28833,13 @@ var ScrabbView = class extends import_obsidian24.ItemView {
           }
         }
         if (!open) continue;
-        const sorter = byYear ? (a, b) => (a.anno ?? 1e9) - (b.anno ?? 1e9) || compare(a.name, b.name) : (a, b) => (a.ordine ?? 1e9) - (b.ordine ?? 1e9) || compare(a.name, b.name);
+        const sorter = byYear2 ? (a, b) => (a.anno ?? 1e9) - (b.anno ?? 1e9) || compare(a.name, b.name) : (a, b) => (a.ordine ?? 1e9) - (b.ordine ?? 1e9) || compare(a.name, b.name);
         for (const e2 of groups.get(g).sort(sorter)) {
           const row = listEl.createDiv({ cls: `scrabb-list-item scrabb-t-${e2.tipo}`, attr: { "data-study": e2.path } });
           row.toggleClass("is-active", e2.path === this.state.study);
           row.createSpan("scrabb-dot");
           row.createSpan({ cls: "scrabb-list-name", text: e2.name });
-          if (byYear && e2.anno != null) row.createSpan({ cls: "scrabb-usage", text: scrabbYear(e2.anno) });
+          if (byYear2 && e2.anno != null) row.createSpan({ cls: "scrabb-usage", text: scrabbYear(e2.anno) });
           else if (SCRABB_USABLE.includes(list)) {
             const used = usage.get(e2.path) || [];
             row.createSpan({ cls: "scrabb-usage", text: used.length ? scrabbFmtDate(used[0].date) || `${used.length}\xD7` : t("new") });
@@ -25719,29 +28871,45 @@ var ScrabbView = class extends import_obsidian24.ItemView {
       intro.createEl("p", { text: tLabel(SCRABB_INTRO[list] || SCRABB_INTRO.principio) });
       return;
     }
+    wrap.addClass("has-study");
+    const back = detail.createEl("button", { cls: "scrabb-btn scrabb-study-back" });
+    (0, import_obsidian29.setIcon)(back.createSpan(), "chevron-left");
+    back.createSpan({ text: tLabel(SCRABB_TYPES[list].plural) });
+    back.addEventListener("click", () => {
+      this.state.study = null;
+      this.saveState();
+      this.render();
+    });
     this.renderStudyDetail(detail, e);
   }
   async renderStudyDetail(el, e) {
     const head = el.createDiv(`scrabb-study-head scrabb-t-${e.tipo}`);
     const type = head.createDiv("scrabb-card-type");
-    (0, import_obsidian24.setIcon)(type.createSpan(), SCRABB_TYPES[e.tipo].icon);
-    type.createSpan({ text: [tLabel(SCRABB_TYPES[e.tipo].label), e.categoria].filter(Boolean).join(" \xB7 ") });
+    (0, import_obsidian29.setIcon)(type.createSpan(), SCRABB_TYPES[e.tipo].icon);
+    type.createSpan({ text: [tLabel(SCRABB_TYPES[e.tipo].label), e.corsia ? tLabel(e.corsia) : e.categoria].filter(Boolean).join(" \xB7 ") });
+    this.outcome(type, e);
     const title = head.createEl("h2", { text: e.name });
     title.addEventListener("click", (evt) => this.openFile(e, evt));
+    const date = cardDate(e);
+    if (date) head.createDiv({ cls: "scrabb-card-date", text: date });
     if (e.domanda) head.createDiv({ cls: "scrabb-domanda", text: e.domanda });
     const acts = head.createDiv("scrabb-card-actions");
     const btn = (icon, label, fn, cta) => {
       const b = acts.createEl("button", { cls: `scrabb-btn${cta ? " mod-cta" : ""}` });
-      (0, import_obsidian24.setIcon)(b.createSpan(), icon);
+      (0, import_obsidian29.setIcon)(b.createSpan(), icon);
       b.createSpan({ text: label });
       b.addEventListener("click", fn);
     };
     const isTeacher = SCRABB_TEACHERS.includes(e.tipo) || e.tipo === "situazione";
-    if (!isTeacher) {
-      btn(SCRABB_TYPES.modello.icon, t("Add example"), () => new ScrabbNewModal(this.plugin, { tipo: "modello", links: [e.name] }, (f) => this.select(f.path)).open(), true);
-      btn(SCRABB_TYPES.illustrazione.icon, t("Add illustration"), () => new ScrabbNewModal(this.plugin, { tipo: "illustrazione", links: [e.name] }, (f) => this.select(f.path)).open(), true);
-      btn(SCRABB_TYPES.esperienza.icon, t("Add experience"), () => new ScrabbNewModal(this.plugin, { tipo: "esperienza", links: [e.name] }, (f) => this.select(f.path)).open());
-    }
+    const adds = [["modello", t("Add example")], ["illustrazione", t("Add illustration")], ["esperienza", t("Add experience")]];
+    const add = (tipo) => new ScrabbNewModal(this.plugin, { tipo, links: [e.name] }, (f) => this.select(f.path)).open();
+    if (SCRABB_BIBLE.includes(e.tipo)) {
+      btn("plus", t("Add\u2026"), (evt) => {
+        const menu = new import_obsidian29.Menu();
+        for (const [tipo, label] of adds) menu.addItem((i) => i.setTitle(label).setIcon(SCRABB_TYPES[tipo].icon).onClick(() => add(tipo)));
+        menu.showAtMouseEvent(evt);
+      }, true);
+    } else if (!isTeacher) for (const [tipo, label] of adds) btn(SCRABB_TYPES[tipo].icon, label, () => add(tipo), tipo !== "esperienza");
     btn("file-text", t("Open note"), (evt) => this.openFile(e, evt));
     btn("waypoints", t("Map"), () => this.openTab("mappa", e.path));
     if (e.anno != null) btn("calendar-range", t("Timeline"), () => this.openTab("cronologia", e.path));
@@ -25749,7 +28917,7 @@ var ScrabbView = class extends import_obsidian24.ItemView {
     if (e.perspicacia) btn("library-big", t("Insight"), () => this.plugin.openPerspicacia(e));
     const body = el.createDiv("scrabb-study-body");
     await this.renderEntityBody(body, e, null, { token: "study" });
-    if (!isTeacher && !this.index.related(e.path, SCRABB_TEACHERS).length) {
+    if (!isTeacher && !SCRABB_BIBLE.includes(e.tipo) && !this.index.related(e.path, SCRABB_TEACHERS).length) {
       body.createDiv({ cls: "scrabb-empty", text: t("No examples or illustrations yet. Add a Bible account to imitate, or a comparison that helps explain the idea.") });
     }
   }
@@ -25759,8 +28927,8 @@ Object.assign(ScrabbView.prototype, timelineMethods, mapsMethods, geoMethods, gr
 // src/shell.js
 var APP_VIEW_TYPE = "lampada-app";
 var SECTIONS = { home: TodayView, bible: BibleView, lib: LibraryView, scrabb: ScrabbView, chat: LibraryChatView };
-var KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape"];
-var LampadaView = class _LampadaView extends import_obsidian25.ItemView {
+var KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Escape", "Mod+F"];
+var LampadaView = class _LampadaView extends import_obsidian30.ItemView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -25809,9 +28977,9 @@ var LampadaView = class _LampadaView extends import_obsidian25.ItemView {
     root.dataset.ignoreSwipe = "true";
     this.hostEl = root.createDiv("lmp-shell-host");
     this.buildTabbar(root);
-    this.scope = new import_obsidian25.Scope(this.app.scope);
+    this.scope = new import_obsidian30.Scope(this.app.scope);
     for (const key of KEYS) {
-      this.scope.register([], key, (evt, ctx) => {
+      this.scope.register(...keyOf(key), (evt, ctx) => {
         const h = ((this.current() || {}).keyHandlers || []).find(([k]) => k === key);
         return h ? h[1](evt, ctx) : true;
       });
@@ -25975,7 +29143,7 @@ var LampadaView = class _LampadaView extends import_obsidian25.ItemView {
     const tb = v && v.contentEl && v.contentEl.querySelector(":scope > .lmp-toolbar:not(.scrabb-header)");
     this.toolbarEl = tb || null;
     if (tb) {
-      if (!this.syncLater) this.syncLater = (0, import_obsidian25.debounce)(() => this.syncNative(), 100, true);
+      if (!this.syncLater) this.syncLater = (0, import_obsidian30.debounce)(() => this.syncNative(), 100, true);
       this.toolbarObserver = new MutationObserver(this.syncLater);
       this.toolbarObserver.observe(tb, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "aria-label", "disabled"] });
     }
@@ -26037,7 +29205,7 @@ var LampadaView = class _LampadaView extends import_obsidian25.ItemView {
     });
   }
   async showLangMenu(v, evt) {
-    const menu = new import_obsidian25.Menu();
+    const menu = new import_obsidian30.Menu();
     await v.langItems(menu);
     if (evt && (evt.clientX || evt.clientY)) menu.showAtMouseEvent(evt);
     else menu.showAtPosition({ x: window.innerWidth - 120, y: 80 });
@@ -26066,13 +29234,13 @@ var LampadaView = class _LampadaView extends import_obsidian25.ItemView {
     bar.dataset.ignoreSwipe = "true";
     for (const [id, icon, text] of AREAS) {
       const b = bar.createEl("button", { cls: "lmp-tab", attr: { "data-area": id, "aria-label": tLabel(text) } });
-      (0, import_obsidian25.setIcon)(b.createSpan("lmp-tab-icon"), icon);
+      (0, import_obsidian30.setIcon)(b.createSpan("lmp-tab-icon"), icon);
       b.createSpan({ cls: "lmp-tab-label", text: tLabel(text) });
       b.addEventListener("click", () => id === this.area ? this.home(id) : this.go(id));
     }
-    if (import_obsidian25.Platform.isMobile) return this.buildMenuTab(bar);
+    if (import_obsidian30.Platform.isMobile) return this.buildMenuTab(bar);
     const app = bar.createEl("button", { cls: "lmp-tab lmp-app-toggle", attr: { "aria-label": t("App mode (hides Obsidian)") } });
-    (0, import_obsidian25.setIcon)(app.createSpan("lmp-tab-icon"), "maximize-2");
+    (0, import_obsidian30.setIcon)(app.createSpan("lmp-tab-icon"), "maximize-2");
     app.createSpan({ cls: "lmp-tab-label", text: t("App") });
     app.addEventListener("click", () => this.plugin.toggleAppMode());
   }
@@ -26082,11 +29250,11 @@ var LampadaView = class _LampadaView extends import_obsidian25.ItemView {
    */
   buildMenuTab(bar) {
     const b = bar.createEl("button", { cls: "lmp-tab lmp-tab-menu", attr: { "aria-label": t("Menu"), "aria-haspopup": "menu" } });
-    (0, import_obsidian25.setIcon)(b.createSpan("lmp-tab-icon"), "menu");
+    (0, import_obsidian30.setIcon)(b.createSpan("lmp-tab-icon"), "menu");
     b.createSpan({ cls: "lmp-tab-label", text: t("Menu") });
     const run = (id) => this.app.commands.executeCommandById(id);
     b.addEventListener("click", (evt) => {
-      const m = new import_obsidian25.Menu();
+      const m = new import_obsidian30.Menu();
       m.addItem((i) => i.setTitle(t("Left sidebar")).setIcon("panel-left").onClick(() => run("app:toggle-left-sidebar")));
       m.addItem((i) => i.setTitle(t("Open tabs")).setIcon("copy").onClick(() => run("app:show-tab-switcher")));
       m.addItem((i) => i.setTitle(t("New Lampada tab")).setIcon("plus").onClick(() => this.plugin.openShellTab(this.getState())));
@@ -26098,20 +29266,20 @@ var LampadaView = class _LampadaView extends import_obsidian25.ItemView {
 };
 
 // src/settings.js
-var import_obsidian29 = require("obsidian");
+var import_obsidian34 = require("obsidian");
 
 // src/web.js
-var import_obsidian26 = require("obsidian");
+var import_obsidian31 = require("obsidian");
 var WEB_FILE = "Lampada.html";
 var webUrl = (v) => `https://github.com/rubengrep/lampada-web/releases/download/${v}/lampada.html`;
-async function updateWebViewer(plugin, force = false, get = import_obsidian26.requestUrl) {
+async function updateWebViewer(plugin, force = false, get = import_obsidian31.requestUrl) {
   const s = plugin.settings;
   const v = plugin.manifest.version;
   const a = plugin.app.vault.adapter;
   if (!force && s.webVersion === v && await a.exists(WEB_FILE)) return false;
   const r = await get({ url: webUrl(v), throw: false });
   if (r.status !== 200) {
-    if (force) new import_obsidian26.Notice(t("The web page for Lampada {v} isn't ready yet: try again later.", { v }));
+    if (force) new import_obsidian31.Notice(t("The web page for Lampada {v} isn't ready yet: try again later.", { v }));
     return false;
   }
   await a.writeBinary(WEB_FILE, r.arrayBuffer);
@@ -26120,24 +29288,24 @@ async function updateWebViewer(plugin, force = false, get = import_obsidian26.re
   return true;
 }
 function autoUpdateWebViewer(plugin) {
-  if (!plugin.settings.webViewer || import_obsidian26.Platform.isMobile || import_obsidian26.Platform.isWeb) return;
+  if (!plugin.settings.webViewer || import_obsidian31.Platform.isMobile || import_obsidian31.Platform.isWeb) return;
   plugin.app.workspace.onLayoutReady(
     () => window.setTimeout(() => updateWebViewer(plugin).catch((e) => console.warn("[lampada] pagina web non aggiornata", e)), 6e3)
   );
 }
 async function updateWebViewerNow(plugin) {
   try {
-    if (await updateWebViewer(plugin, true)) new import_obsidian26.Notice(t("{file} updated (version {v}).", { file: WEB_FILE, v: plugin.manifest.version }));
+    if (await updateWebViewer(plugin, true)) new import_obsidian31.Notice(t("{file} updated (version {v}).", { file: WEB_FILE, v: plugin.manifest.version }));
   } catch (e) {
-    new import_obsidian26.Notice(t("Web page not downloaded: {msg}", { msg: e.message }));
+    new import_obsidian31.Notice(t("Web page not downloaded: {msg}", { msg: e.message }));
   }
 }
 
 // src/jwl-export.js
-var import_obsidian28 = require("obsidian");
+var import_obsidian33 = require("obsidian");
 
 // src/jwl-import.js
-var import_obsidian27 = require("obsidian");
+var import_obsidian32 = require("obsidian");
 
 // vendor/sql-wasm.txt
 var sql_wasm_default = '\n// We are modularizing this manually because the current modularize setting in Emscripten has some issues:\n// https://github.com/kripken/emscripten/issues/5820\n// In addition, When you use emcc\'s modularization, it still expects to export a global object called `Module`,\n// which is able to be used/called before the WASM is loaded.\n// The modularization below exports a promise that loads and resolves to the actual sql.js module.\n// That way, this module can\'t be used before the WASM is finished loading.\n\n// We are going to define a function that a user will call to start loading initializing our Sql.js library\n// However, that function might be called multiple times, and on subsequent calls, we don\'t actually want it to instantiate a new instance of the Module\n// Instead, we want to return the previously loaded module\n\n// TODO: Make this not declare a global if used in the browser\nvar initSqlJsPromise = undefined;\n\nvar initSqlJs = function (moduleConfig) {\n\n    if (initSqlJsPromise){\n      return initSqlJsPromise;\n    }\n    // If we\'re here, we\'ve never called this function before\n    initSqlJsPromise = new Promise(function (resolveModule, reject) {\n\n        // We are modularizing this manually because the current modularize setting in Emscripten has some issues:\n        // https://github.com/kripken/emscripten/issues/5820\n\n        // The way to affect the loading of emcc compiled modules is to create a variable called `Module` and add\n        // properties to it, like `preRun`, `postRun`, etc\n        // We are using that to get notified when the WASM has finished loading.\n        // Only then will we return our promise\n\n        // If they passed in a moduleConfig object, use that\n        // Otherwise, initialize Module to the empty object\n        var Module = typeof moduleConfig !== \'undefined\' ? moduleConfig : {};\n\n        // EMCC only allows for a single onAbort function (not an array of functions)\n        // So if the user defined their own onAbort function, we remember it and call it\n        var originalOnAbortFunction = Module[\'onAbort\'];\n        Module[\'onAbort\'] = function (errorThatCausedAbort) {\n            reject(new Error(errorThatCausedAbort));\n            if (originalOnAbortFunction){\n              originalOnAbortFunction(errorThatCausedAbort);\n            }\n        };\n\n        Module[\'postRun\'] = Module[\'postRun\'] || [];\n        Module[\'postRun\'].push(function () {\n            // When Emscripted calls postRun, this promise resolves with the built Module\n            resolveModule(Module);\n        });\n\n        // There is a section of code in the emcc-generated code below that looks like this:\n        // (Note that this is lowercase `module`)\n        // if (typeof module !== \'undefined\') {\n        //     module[\'exports\'] = Module;\n        // }\n        // When that runs, it\'s going to overwrite our own modularization export efforts in shell-post.js!\n        // The only way to tell emcc not to emit it is to pass the MODULARIZE=1 or MODULARIZE_INSTANCE=1 flags,\n        // but that carries with it additional unnecessary baggage/bugs we don\'t want either.\n        // So, we have three options:\n        // 1) We undefine `module`\n        // 2) We remember what `module[\'exports\']` was at the beginning of this function and we restore it later\n        // 3) We write a script to remove those lines of code as part of the Make process.\n        //\n        // Since those are the only lines of code that care about module, we will undefine it. It\'s the most straightforward\n        // of the options, and has the side effect of reducing emcc\'s efforts to modify the module if its output were to change in the future.\n        // That\'s a nice side effect since we\'re handling the modularization efforts ourselves\n        module = undefined;\n\n        // The emcc-generated code and shell-post.js code goes below,\n        // meaning that all of it runs inside of this promise. If anything throws an exception, our promise will abort\nvar f;f||=typeof Module !== \'undefined\' ? Module : {};"use strict";\nf.onRuntimeInitialized=function(){function a(g,l){switch(typeof l){case "boolean":mc(g,l?1:0);break;case "number":nc(g,l);break;case "string":oc(g,l,-1,-1);break;case "object":if(null===l)lb(g);else if(null!=l.length){var n=aa(l,ba);pc(g,n,l.length,-1);ca(n)}else Aa(g,"Wrong API use : tried to return a value of an unknown type ("+l+").",-1);break;default:lb(g)}}function b(g,l){for(var n=[],t=0;t<g;t+=1){var w=m(l+4*t,"i32"),z=qc(w);if(1===z||2===z)w=rc(w);else if(3===z)w=sc(w);else if(4===z){z=w;\nw=tc(z);z=uc(z);for(var N=new Uint8Array(w),L=0;L<w;L+=1)N[L]=p[z+L];w=N}else w=null;n.push(w)}return n}function c(g,l){this.La=g;this.db=l;this.Ja=1;this.fb=[]}function d(g,l){this.db=l;l=da(g)+1;this.Ya=ea(l);if(null===this.Ya)throw Error("Unable to allocate memory for the SQL string");fa(g,q,this.Ya,l);this.eb=this.Ya;this.Ua=this.ib=null}function e(g){this.filename="dbfile_"+(4294967295*Math.random()>>>0);if(null!=g){var l=this.filename,n="/",t=l;n&&(n="string"==typeof n?n:ha(n),t=l?u(n+"/"+l):\nn);l=ia(!0,!0);t=ja(t,(void 0!==l?l:438)&4095|32768,0);if(g){if("string"==typeof g){n=Array(g.length);for(var w=0,z=g.length;w<z;++w)n[w]=g.charCodeAt(w);g=n}ka(t,l|146);n=la(t,577);ma(n,g,0,g.length,0);na(n);ka(t,l)}}this.handleError(r(this.filename,h));this.db=m(h,"i32");ob(this.db);this.Za={};this.Na={}}var h=x(4),k=f.cwrap,r=k("sqlite3_open","number",["string","number"]),y=k("sqlite3_close_v2","number",["number"]),v=k("sqlite3_exec","number",["number","string","number","number","number"]),F=k("sqlite3_changes",\n"number",["number"]),H=k("sqlite3_prepare_v2","number",["number","string","number","number","number"]),pb=k("sqlite3_sql","string",["number"]),vc=k("sqlite3_normalized_sql","string",["number"]),qb=k("sqlite3_prepare_v2","number",["number","number","number","number","number"]),wc=k("sqlite3_bind_text","number",["number","number","number","number","number"]),rb=k("sqlite3_bind_blob","number",["number","number","number","number","number"]),xc=k("sqlite3_bind_double","number",["number","number","number"]),\nyc=k("sqlite3_bind_int","number",["number","number","number"]),zc=k("sqlite3_bind_parameter_index","number",["number","string"]),Ac=k("sqlite3_step","number",["number"]),Bc=k("sqlite3_errmsg","string",["number"]),Cc=k("sqlite3_column_count","number",["number"]),Dc=k("sqlite3_data_count","number",["number"]),Ec=k("sqlite3_column_double","number",["number","number"]),sb=k("sqlite3_column_text","string",["number","number"]),Fc=k("sqlite3_column_blob","number",["number","number"]),Gc=k("sqlite3_column_bytes",\n"number",["number","number"]),Hc=k("sqlite3_column_type","number",["number","number"]),Ic=k("sqlite3_column_name","string",["number","number"]),Jc=k("sqlite3_reset","number",["number"]),Kc=k("sqlite3_clear_bindings","number",["number"]),Lc=k("sqlite3_finalize","number",["number"]),tb=k("sqlite3_create_function_v2","number","number string number number number number number number number".split(" ")),qc=k("sqlite3_value_type","number",["number"]),tc=k("sqlite3_value_bytes","number",["number"]),sc=k("sqlite3_value_text",\n"string",["number"]),uc=k("sqlite3_value_blob","number",["number"]),rc=k("sqlite3_value_double","number",["number"]),nc=k("sqlite3_result_double","",["number","number"]),lb=k("sqlite3_result_null","",["number"]),oc=k("sqlite3_result_text","",["number","string","number","number"]),pc=k("sqlite3_result_blob","",["number","number","number","number"]),mc=k("sqlite3_result_int","",["number","number"]),Aa=k("sqlite3_result_error","",["number","string","number"]),ub=k("sqlite3_aggregate_context","number",\n["number","number"]),ob=k("RegisterExtensionFunctions","number",["number"]);c.prototype.bind=function(g){if(!this.La)throw"Statement closed";this.reset();return Array.isArray(g)?this.wb(g):null!=g&&"object"===typeof g?this.xb(g):!0};c.prototype.step=function(){if(!this.La)throw"Statement closed";this.Ja=1;var g=Ac(this.La);switch(g){case 100:return!0;case 101:return!1;default:throw this.db.handleError(g);}};c.prototype.rb=function(g){null==g&&(g=this.Ja,this.Ja+=1);return Ec(this.La,g)};c.prototype.Ab=\nfunction(g){null==g&&(g=this.Ja,this.Ja+=1);g=sb(this.La,g);if("function"!==typeof BigInt)throw Error("BigInt is not supported");return BigInt(g)};c.prototype.Bb=function(g){null==g&&(g=this.Ja,this.Ja+=1);return sb(this.La,g)};c.prototype.getBlob=function(g){null==g&&(g=this.Ja,this.Ja+=1);var l=Gc(this.La,g);g=Fc(this.La,g);for(var n=new Uint8Array(l),t=0;t<l;t+=1)n[t]=p[g+t];return n};c.prototype.get=function(g,l){l=l||{};null!=g&&this.bind(g)&&this.step();g=[];for(var n=Dc(this.La),t=0;t<n;t+=\n1)switch(Hc(this.La,t)){case 1:var w=l.useBigInt?this.Ab(t):this.rb(t);g.push(w);break;case 2:g.push(this.rb(t));break;case 3:g.push(this.Bb(t));break;case 4:g.push(this.getBlob(t));break;default:g.push(null)}return g};c.prototype.getColumnNames=function(){for(var g=[],l=Cc(this.La),n=0;n<l;n+=1)g.push(Ic(this.La,n));return g};c.prototype.getAsObject=function(g,l){g=this.get(g,l);l=this.getColumnNames();for(var n={},t=0;t<l.length;t+=1)n[l[t]]=g[t];return n};c.prototype.getSQL=function(){return pb(this.La)};\nc.prototype.getNormalizedSQL=function(){return vc(this.La)};c.prototype.run=function(g){null!=g&&this.bind(g);this.step();return this.reset()};c.prototype.nb=function(g,l){null==l&&(l=this.Ja,this.Ja+=1);g=oa(g);var n=aa(g,ba);this.fb.push(n);this.db.handleError(wc(this.La,l,n,g.length-1,0))};c.prototype.vb=function(g,l){null==l&&(l=this.Ja,this.Ja+=1);var n=aa(g,ba);this.fb.push(n);this.db.handleError(rb(this.La,l,n,g.length,0))};c.prototype.mb=function(g,l){null==l&&(l=this.Ja,this.Ja+=1);this.db.handleError((g===\n(g|0)?yc:xc)(this.La,l,g))};c.prototype.yb=function(g){null==g&&(g=this.Ja,this.Ja+=1);rb(this.La,g,0,0,0)};c.prototype.ob=function(g,l){null==l&&(l=this.Ja,this.Ja+=1);switch(typeof g){case "string":this.nb(g,l);return;case "number":this.mb(g,l);return;case "bigint":this.nb(g.toString(),l);return;case "boolean":this.mb(g+0,l);return;case "object":if(null===g){this.yb(l);return}if(null!=g.length){this.vb(g,l);return}}throw"Wrong API use : tried to bind a value of an unknown type ("+g+").";};c.prototype.xb=\nfunction(g){var l=this;Object.keys(g).forEach(function(n){var t=zc(l.La,n);0!==t&&l.ob(g[n],t)});return!0};c.prototype.wb=function(g){for(var l=0;l<g.length;l+=1)this.ob(g[l],l+1);return!0};c.prototype.reset=function(){this.freemem();return 0===Kc(this.La)&&0===Jc(this.La)};c.prototype.freemem=function(){for(var g;void 0!==(g=this.fb.pop());)ca(g)};c.prototype.free=function(){this.freemem();var g=0===Lc(this.La);delete this.db.Za[this.La];this.La=0;return g};d.prototype.next=function(){if(null===\nthis.Ya)return{done:!0};null!==this.Ua&&(this.Ua.free(),this.Ua=null);if(!this.db.db)throw this.gb(),Error("Database closed");var g=pa(),l=x(4);qa(h);qa(l);try{this.db.handleError(qb(this.db.db,this.eb,-1,h,l));this.eb=m(l,"i32");var n=m(h,"i32");if(0===n)return this.gb(),{done:!0};this.Ua=new c(n,this.db);this.db.Za[n]=this.Ua;return{value:this.Ua,done:!1}}catch(t){throw this.ib=ra(this.eb),this.gb(),t;}finally{sa(g)}};d.prototype.gb=function(){ca(this.Ya);this.Ya=null};d.prototype.getRemainingSQL=\nfunction(){return null!==this.ib?this.ib:ra(this.eb)};"function"===typeof Symbol&&"symbol"===typeof Symbol.iterator&&(d.prototype[Symbol.iterator]=function(){return this});e.prototype.run=function(g,l){if(!this.db)throw"Database closed";if(l){g=this.prepare(g,l);try{g.step()}finally{g.free()}}else this.handleError(v(this.db,g,0,0,h));return this};e.prototype.exec=function(g,l,n){if(!this.db)throw"Database closed";var t=pa(),w=null;try{var z=ta(g),N=x(4);for(g=[];0!==m(z,"i8");){qa(h);qa(N);this.handleError(qb(this.db,\nz,-1,h,N));var L=m(h,"i32");z=m(N,"i32");if(0!==L){var K=null;w=new c(L,this);for(null!=l&&w.bind(l);w.step();)null===K&&(K={columns:w.getColumnNames(),values:[]},g.push(K)),K.values.push(w.get(null,n));w.free()}}return g}catch(O){throw w&&w.free(),O;}finally{sa(t)}};e.prototype.each=function(g,l,n,t,w){"function"===typeof l&&(t=n,n=l,l=void 0);g=this.prepare(g,l);try{for(;g.step();)n(g.getAsObject(null,w))}finally{g.free()}if("function"===typeof t)return t()};e.prototype.prepare=function(g,l){qa(h);\nthis.handleError(H(this.db,g,-1,h,0));g=m(h,"i32");if(0===g)throw"Nothing to prepare";var n=new c(g,this);null!=l&&n.bind(l);return this.Za[g]=n};e.prototype.iterateStatements=function(g){return new d(g,this)};e.prototype["export"]=function(){Object.values(this.Za).forEach(function(l){l.free()});Object.values(this.Na).forEach(ua);this.Na={};this.handleError(y(this.db));var g=va(this.filename);this.handleError(r(this.filename,h));this.db=m(h,"i32");ob(this.db);return g};e.prototype.close=function(){null!==\nthis.db&&(Object.values(this.Za).forEach(function(g){g.free()}),Object.values(this.Na).forEach(ua),this.Na={},this.handleError(y(this.db)),wa("/"+this.filename),this.db=null)};e.prototype.handleError=function(g){if(0===g)return null;g=Bc(this.db);throw Error(g);};e.prototype.getRowsModified=function(){return F(this.db)};e.prototype.create_function=function(g,l){Object.prototype.hasOwnProperty.call(this.Na,g)&&(ua(this.Na[g]),delete this.Na[g]);var n=xa(function(t,w,z){w=b(w,z);try{var N=l.apply(null,\nw)}catch(L){Aa(t,L,-1);return}a(t,N)},"viii");this.Na[g]=n;this.handleError(tb(this.db,g,l.length,1,0,n,0,0,0));return this};e.prototype.create_aggregate=function(g,l){var n=l.init||function(){return null},t=l.finalize||function(K){return K},w=l.step;if(!w)throw"An aggregate function must have a step function in "+g;var z={};Object.hasOwnProperty.call(this.Na,g)&&(ua(this.Na[g]),delete this.Na[g]);l=g+"__finalize";Object.hasOwnProperty.call(this.Na,l)&&(ua(this.Na[l]),delete this.Na[l]);var N=xa(function(K,\nO,Ua){var X=ub(K,1);Object.hasOwnProperty.call(z,X)||(z[X]=n());O=b(O,Ua);O=[z[X]].concat(O);try{z[X]=w.apply(null,O)}catch(Nc){delete z[X],Aa(K,Nc,-1)}},"viii"),L=xa(function(K){var O=ub(K,1);try{var Ua=t(z[O])}catch(X){delete z[O];Aa(K,X,-1);return}a(K,Ua);delete z[O]},"vi");this.Na[g]=N;this.Na[l]=L;this.handleError(tb(this.db,g,w.length-1,1,0,0,N,L,0));return this};f.Database=e};\nvar ya=Object.assign({},f),za="./this.program",Ba="object"==typeof window,Ca="function"==typeof importScripts,Da="object"==typeof process&&"object"==typeof process.versions&&"string"==typeof process.versions.node,A="",Ea,Fa,Ga;\nif(Da){var fs=require("fs"),Ha=require("path");A=Ca?Ha.dirname(A)+"/":__dirname+"/";Ea=(a,b)=>{a=Ia(a)?new URL(a):Ha.normalize(a);return fs.readFileSync(a,b?void 0:"utf8")};Ga=a=>{a=Ea(a,!0);a.buffer||(a=new Uint8Array(a));return a};Fa=(a,b,c,d=!0)=>{a=Ia(a)?new URL(a):Ha.normalize(a);fs.readFile(a,d?void 0:"utf8",(e,h)=>{e?c(e):b(d?h.buffer:h)})};!f.thisProgram&&1<process.argv.length&&(za=process.argv[1].replace(/\\\\/g,"/"));process.argv.slice(2);"undefined"!=typeof module&&(module.exports=f);f.inspect=\n()=>"[Emscripten Module object]"}else if(Ba||Ca)Ca?A=self.location.href:"undefined"!=typeof document&&document.currentScript&&(A=document.currentScript.src),A=0!==A.indexOf("blob:")?A.substr(0,A.replace(/[?#].*/,"").lastIndexOf("/")+1):"",Ea=a=>{var b=new XMLHttpRequest;b.open("GET",a,!1);b.send(null);return b.responseText},Ca&&(Ga=a=>{var b=new XMLHttpRequest;b.open("GET",a,!1);b.responseType="arraybuffer";b.send(null);return new Uint8Array(b.response)}),Fa=(a,b,c)=>{var d=new XMLHttpRequest;d.open("GET",\na,!0);d.responseType="arraybuffer";d.onload=()=>{200==d.status||0==d.status&&d.response?b(d.response):c()};d.onerror=c;d.send(null)};var Ja=f.print||console.log.bind(console),B=f.printErr||console.error.bind(console);Object.assign(f,ya);ya=null;f.thisProgram&&(za=f.thisProgram);var Ka;f.wasmBinary&&(Ka=f.wasmBinary);"object"!=typeof WebAssembly&&C("no native wasm support detected");var La,Ma=!1,p,q,Na,D,E,Oa,Pa;\nfunction Qa(){var a=La.buffer;f.HEAP8=p=new Int8Array(a);f.HEAP16=Na=new Int16Array(a);f.HEAPU8=q=new Uint8Array(a);f.HEAPU16=new Uint16Array(a);f.HEAP32=D=new Int32Array(a);f.HEAPU32=E=new Uint32Array(a);f.HEAPF32=Oa=new Float32Array(a);f.HEAPF64=Pa=new Float64Array(a)}var Ra=[],Sa=[],Ta=[];function Va(){var a=f.preRun.shift();Ra.unshift(a)}var G=0,Wa=null,Xa=null;\nfunction C(a){f.onAbort?.(a);a="Aborted("+a+")";B(a);Ma=!0;throw new WebAssembly.RuntimeError(a+". Build with -sASSERTIONS for more info.");}var Ya=a=>a.startsWith("data:application/octet-stream;base64,"),Ia=a=>a.startsWith("file://"),Za;Za="sql-wasm.wasm";if(!Ya(Za)){var $a=Za;Za=f.locateFile?f.locateFile($a,A):A+$a}function ab(a){if(a==Za&&Ka)return new Uint8Array(Ka);if(Ga)return Ga(a);throw"both async and sync fetching of the wasm failed";}\nfunction bb(a){if(!Ka&&(Ba||Ca)){if("function"==typeof fetch&&!Ia(a))return fetch(a,{credentials:"same-origin"}).then(b=>{if(!b.ok)throw"failed to load wasm binary file at \'"+a+"\'";return b.arrayBuffer()}).catch(()=>ab(a));if(Fa)return new Promise((b,c)=>{Fa(a,d=>b(new Uint8Array(d)),c)})}return Promise.resolve().then(()=>ab(a))}function cb(a,b,c){return bb(a).then(d=>WebAssembly.instantiate(d,b)).then(d=>d).then(c,d=>{B(`failed to asynchronously prepare wasm: ${d}`);C(d)})}\nfunction db(a,b){var c=Za;Ka||"function"!=typeof WebAssembly.instantiateStreaming||Ya(c)||Ia(c)||Da||"function"!=typeof fetch?cb(c,a,b):fetch(c,{credentials:"same-origin"}).then(d=>WebAssembly.instantiateStreaming(d,a).then(b,function(e){B(`wasm streaming compile failed: ${e}`);B("falling back to ArrayBuffer instantiation");return cb(c,a,b)}))}var I,J,eb=a=>{for(;0<a.length;)a.shift()(f)};\nfunction m(a,b="i8"){b.endsWith("*")&&(b="*");switch(b){case "i1":return p[a>>0];case "i8":return p[a>>0];case "i16":return Na[a>>1];case "i32":return D[a>>2];case "i64":C("to do getValue(i64) use WASM_BIGINT");case "float":return Oa[a>>2];case "double":return Pa[a>>3];case "*":return E[a>>2];default:C(`invalid type for getValue: ${b}`)}}\nfunction qa(a){var b="i32";b.endsWith("*")&&(b="*");switch(b){case "i1":p[a>>0]=0;break;case "i8":p[a>>0]=0;break;case "i16":Na[a>>1]=0;break;case "i32":D[a>>2]=0;break;case "i64":C("to do setValue(i64) use WASM_BIGINT");case "float":Oa[a>>2]=0;break;case "double":Pa[a>>3]=0;break;case "*":E[a>>2]=0;break;default:C(`invalid type for setValue: ${b}`)}}\nvar fb="undefined"!=typeof TextDecoder?new TextDecoder("utf8"):void 0,M=(a,b,c)=>{var d=b+c;for(c=b;a[c]&&!(c>=d);)++c;if(16<c-b&&a.buffer&&fb)return fb.decode(a.subarray(b,c));for(d="";b<c;){var e=a[b++];if(e&128){var h=a[b++]&63;if(192==(e&224))d+=String.fromCharCode((e&31)<<6|h);else{var k=a[b++]&63;e=224==(e&240)?(e&15)<<12|h<<6|k:(e&7)<<18|h<<12|k<<6|a[b++]&63;65536>e?d+=String.fromCharCode(e):(e-=65536,d+=String.fromCharCode(55296|e>>10,56320|e&1023))}}else d+=String.fromCharCode(e)}return d},\nra=(a,b)=>a?M(q,a,b):"",gb=(a,b)=>{for(var c=0,d=a.length-1;0<=d;d--){var e=a[d];"."===e?a.splice(d,1):".."===e?(a.splice(d,1),c++):c&&(a.splice(d,1),c--)}if(b)for(;c;c--)a.unshift("..");return a},u=a=>{var b="/"===a.charAt(0),c="/"===a.substr(-1);(a=gb(a.split("/").filter(d=>!!d),!b).join("/"))||b||(a=".");a&&c&&(a+="/");return(b?"/":"")+a},hb=a=>{var b=/^(\\/?|)([\\s\\S]*?)((?:\\.{1,2}|[^\\/]+?|)(\\.[^.\\/]*|))(?:[\\/]*)$/.exec(a).slice(1);a=b[0];b=b[1];if(!a&&!b)return".";b&&=b.substr(0,b.length-1);return a+\nb},ib=a=>{if("/"===a)return"/";a=u(a);a=a.replace(/\\/$/,"");var b=a.lastIndexOf("/");return-1===b?a:a.substr(b+1)},jb=()=>{if("object"==typeof crypto&&"function"==typeof crypto.getRandomValues)return c=>crypto.getRandomValues(c);if(Da)try{var a=require("crypto");if(a.randomFillSync)return c=>a.randomFillSync(c);var b=a.randomBytes;return c=>(c.set(b(c.byteLength)),c)}catch(c){}C("initRandomDevice")},kb=a=>(kb=jb())(a);\nfunction mb(){for(var a="",b=!1,c=arguments.length-1;-1<=c&&!b;c--){b=0<=c?arguments[c]:"/";if("string"!=typeof b)throw new TypeError("Arguments to path.resolve must be strings");if(!b)return"";a=b+"/"+a;b="/"===b.charAt(0)}a=gb(a.split("/").filter(d=>!!d),!b).join("/");return(b?"/":"")+a||"."}\nvar nb=[],da=a=>{for(var b=0,c=0;c<a.length;++c){var d=a.charCodeAt(c);127>=d?b++:2047>=d?b+=2:55296<=d&&57343>=d?(b+=4,++c):b+=3}return b},fa=(a,b,c,d)=>{if(!(0<d))return 0;var e=c;d=c+d-1;for(var h=0;h<a.length;++h){var k=a.charCodeAt(h);if(55296<=k&&57343>=k){var r=a.charCodeAt(++h);k=65536+((k&1023)<<10)|r&1023}if(127>=k){if(c>=d)break;b[c++]=k}else{if(2047>=k){if(c+1>=d)break;b[c++]=192|k>>6}else{if(65535>=k){if(c+2>=d)break;b[c++]=224|k>>12}else{if(c+3>=d)break;b[c++]=240|k>>18;b[c++]=128|k>>\n12&63}b[c++]=128|k>>6&63}b[c++]=128|k&63}}b[c]=0;return c-e};function oa(a,b){var c=Array(da(a)+1);a=fa(a,c,0,c.length);b&&(c.length=a);return c}var vb=[];function wb(a,b){vb[a]={input:[],output:[],Xa:b};xb(a,yb)}\nvar yb={open(a){var b=vb[a.node.rdev];if(!b)throw new P(43);a.tty=b;a.seekable=!1},close(a){a.tty.Xa.fsync(a.tty)},fsync(a){a.tty.Xa.fsync(a.tty)},read(a,b,c,d){if(!a.tty||!a.tty.Xa.sb)throw new P(60);for(var e=0,h=0;h<d;h++){try{var k=a.tty.Xa.sb(a.tty)}catch(r){throw new P(29);}if(void 0===k&&0===e)throw new P(6);if(null===k||void 0===k)break;e++;b[c+h]=k}e&&(a.node.timestamp=Date.now());return e},write(a,b,c,d){if(!a.tty||!a.tty.Xa.jb)throw new P(60);try{for(var e=0;e<d;e++)a.tty.Xa.jb(a.tty,b[c+\ne])}catch(h){throw new P(29);}d&&(a.node.timestamp=Date.now());return e}},zb={sb(){a:{if(!nb.length){var a=null;if(Da){var b=Buffer.alloc(256),c=0,d=process.stdin.fd;try{c=fs.readSync(d,b)}catch(e){if(e.toString().includes("EOF"))c=0;else throw e;}0<c?a=b.slice(0,c).toString("utf-8"):a=null}else"undefined"!=typeof window&&"function"==typeof window.prompt?(a=window.prompt("Input: "),null!==a&&(a+="\\n")):"function"==typeof readline&&(a=readline(),null!==a&&(a+="\\n"));if(!a){a=null;break a}nb=oa(a,!0)}a=\nnb.shift()}return a},jb(a,b){null===b||10===b?(Ja(M(a.output,0)),a.output=[]):0!=b&&a.output.push(b)},fsync(a){a.output&&0<a.output.length&&(Ja(M(a.output,0)),a.output=[])},Mb(){return{Ib:25856,Kb:5,Hb:191,Jb:35387,Gb:[3,28,127,21,4,0,1,0,17,19,26,0,18,15,23,22,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},Nb(){return 0},Ob(){return[24,80]}},Ab={jb(a,b){null===b||10===b?(B(M(a.output,0)),a.output=[]):0!=b&&a.output.push(b)},fsync(a){a.output&&0<a.output.length&&(B(M(a.output,0)),a.output=[])}};\nfunction Bb(a,b){var c=a.Ia?a.Ia.length:0;c>=b||(b=Math.max(b,c*(1048576>c?2:1.125)>>>0),0!=c&&(b=Math.max(b,256)),c=a.Ia,a.Ia=new Uint8Array(b),0<a.Ma&&a.Ia.set(c.subarray(0,a.Ma),0))}\nvar Q={Qa:null,Ra(){return Q.createNode(null,"/",16895,0)},createNode(a,b,c,d){if(24576===(c&61440)||4096===(c&61440))throw new P(63);Q.Qa||(Q.Qa={dir:{node:{Pa:Q.Ga.Pa,Oa:Q.Ga.Oa,lookup:Q.Ga.lookup,ab:Q.Ga.ab,rename:Q.Ga.rename,unlink:Q.Ga.unlink,rmdir:Q.Ga.rmdir,readdir:Q.Ga.readdir,symlink:Q.Ga.symlink},stream:{Ta:Q.Ha.Ta}},file:{node:{Pa:Q.Ga.Pa,Oa:Q.Ga.Oa},stream:{Ta:Q.Ha.Ta,read:Q.Ha.read,write:Q.Ha.write,lb:Q.Ha.lb,bb:Q.Ha.bb,cb:Q.Ha.cb}},link:{node:{Pa:Q.Ga.Pa,Oa:Q.Ga.Oa,readlink:Q.Ga.readlink},\nstream:{}},pb:{node:{Pa:Q.Ga.Pa,Oa:Q.Ga.Oa},stream:Cb}});c=Db(a,b,c,d);R(c.mode)?(c.Ga=Q.Qa.dir.node,c.Ha=Q.Qa.dir.stream,c.Ia={}):32768===(c.mode&61440)?(c.Ga=Q.Qa.file.node,c.Ha=Q.Qa.file.stream,c.Ma=0,c.Ia=null):40960===(c.mode&61440)?(c.Ga=Q.Qa.link.node,c.Ha=Q.Qa.link.stream):8192===(c.mode&61440)&&(c.Ga=Q.Qa.pb.node,c.Ha=Q.Qa.pb.stream);c.timestamp=Date.now();a&&(a.Ia[b]=c,a.timestamp=c.timestamp);return c},Lb(a){return a.Ia?a.Ia.subarray?a.Ia.subarray(0,a.Ma):new Uint8Array(a.Ia):new Uint8Array(0)},\nGa:{Pa(a){var b={};b.dev=8192===(a.mode&61440)?a.id:1;b.ino=a.id;b.mode=a.mode;b.nlink=1;b.uid=0;b.gid=0;b.rdev=a.rdev;R(a.mode)?b.size=4096:32768===(a.mode&61440)?b.size=a.Ma:40960===(a.mode&61440)?b.size=a.link.length:b.size=0;b.atime=new Date(a.timestamp);b.mtime=new Date(a.timestamp);b.ctime=new Date(a.timestamp);b.zb=4096;b.blocks=Math.ceil(b.size/b.zb);return b},Oa(a,b){void 0!==b.mode&&(a.mode=b.mode);void 0!==b.timestamp&&(a.timestamp=b.timestamp);if(void 0!==b.size&&(b=b.size,a.Ma!=b))if(0==\nb)a.Ia=null,a.Ma=0;else{var c=a.Ia;a.Ia=new Uint8Array(b);c&&a.Ia.set(c.subarray(0,Math.min(b,a.Ma)));a.Ma=b}},lookup(){throw Eb[44];},ab(a,b,c,d){return Q.createNode(a,b,c,d)},rename(a,b,c){if(R(a.mode)){try{var d=Fb(b,c)}catch(h){}if(d)for(var e in d.Ia)throw new P(55);}delete a.parent.Ia[a.name];a.parent.timestamp=Date.now();a.name=c;b.Ia[c]=a;b.timestamp=a.parent.timestamp;a.parent=b},unlink(a,b){delete a.Ia[b];a.timestamp=Date.now()},rmdir(a,b){var c=Fb(a,b),d;for(d in c.Ia)throw new P(55);delete a.Ia[b];\na.timestamp=Date.now()},readdir(a){var b=[".",".."],c;for(c of Object.keys(a.Ia))b.push(c);return b},symlink(a,b,c){a=Q.createNode(a,b,41471,0);a.link=c;return a},readlink(a){if(40960!==(a.mode&61440))throw new P(28);return a.link}},Ha:{read(a,b,c,d,e){var h=a.node.Ia;if(e>=a.node.Ma)return 0;a=Math.min(a.node.Ma-e,d);if(8<a&&h.subarray)b.set(h.subarray(e,e+a),c);else for(d=0;d<a;d++)b[c+d]=h[e+d];return a},write(a,b,c,d,e,h){b.buffer===p.buffer&&(h=!1);if(!d)return 0;a=a.node;a.timestamp=Date.now();\nif(b.subarray&&(!a.Ia||a.Ia.subarray)){if(h)return a.Ia=b.subarray(c,c+d),a.Ma=d;if(0===a.Ma&&0===e)return a.Ia=b.slice(c,c+d),a.Ma=d;if(e+d<=a.Ma)return a.Ia.set(b.subarray(c,c+d),e),d}Bb(a,e+d);if(a.Ia.subarray&&b.subarray)a.Ia.set(b.subarray(c,c+d),e);else for(h=0;h<d;h++)a.Ia[e+h]=b[c+h];a.Ma=Math.max(a.Ma,e+d);return d},Ta(a,b,c){1===c?b+=a.position:2===c&&32768===(a.node.mode&61440)&&(b+=a.node.Ma);if(0>b)throw new P(28);return b},lb(a,b,c){Bb(a.node,b+c);a.node.Ma=Math.max(a.node.Ma,b+c)},\nbb(a,b,c,d,e){if(32768!==(a.node.mode&61440))throw new P(43);a=a.node.Ia;if(e&2||a.buffer!==p.buffer){if(0<c||c+b<a.length)a.subarray?a=a.subarray(c,c+b):a=Array.prototype.slice.call(a,c,c+b);c=!0;b=65536*Math.ceil(b/65536);(e=Gb(65536,b))?(q.fill(0,e,e+b),b=e):b=0;if(!b)throw new P(48);p.set(a,b)}else c=!1,b=a.byteOffset;return{Db:b,ub:c}},cb(a,b,c,d){Q.Ha.write(a,b,0,d,c,!1);return 0}}},ia=(a,b)=>{var c=0;a&&(c|=365);b&&(c|=146);return c},Hb=null,Ib={},Jb=[],Kb=1,S=null,Lb=!0,P=null,Eb={};\nfunction T(a,b={}){a=mb(a);if(!a)return{path:"",node:null};b=Object.assign({qb:!0,kb:0},b);if(8<b.kb)throw new P(32);a=a.split("/").filter(k=>!!k);for(var c=Hb,d="/",e=0;e<a.length;e++){var h=e===a.length-1;if(h&&b.parent)break;c=Fb(c,a[e]);d=u(d+"/"+a[e]);c.Va&&(!h||h&&b.qb)&&(c=c.Va.root);if(!h||b.Sa)for(h=0;40960===(c.mode&61440);)if(c=Mb(d),d=mb(hb(d),c),c=T(d,{kb:b.kb+1}).node,40<h++)throw new P(32);}return{path:d,node:c}}\nfunction ha(a){for(var b;;){if(a===a.parent)return a=a.Ra.tb,b?"/"!==a[a.length-1]?`${a}/${b}`:a+b:a;b=b?`${a.name}/${b}`:a.name;a=a.parent}}function Nb(a,b){for(var c=0,d=0;d<b.length;d++)c=(c<<5)-c+b.charCodeAt(d)|0;return(a+c>>>0)%S.length}function Ob(a){var b=Nb(a.parent.id,a.name);if(S[b]===a)S[b]=a.Wa;else for(b=S[b];b;){if(b.Wa===a){b.Wa=a.Wa;break}b=b.Wa}}\nfunction Fb(a,b){var c;if(c=(c=Pb(a,"x"))?c:a.Ga.lookup?0:2)throw new P(c,a);for(c=S[Nb(a.id,b)];c;c=c.Wa){var d=c.name;if(c.parent.id===a.id&&d===b)return c}return a.Ga.lookup(a,b)}function Db(a,b,c,d){a=new Qb(a,b,c,d);b=Nb(a.parent.id,a.name);a.Wa=S[b];return S[b]=a}function R(a){return 16384===(a&61440)}function Rb(a){var b=["r","w","rw"][a&3];a&512&&(b+="w");return b}\nfunction Pb(a,b){if(Lb)return 0;if(!b.includes("r")||a.mode&292){if(b.includes("w")&&!(a.mode&146)||b.includes("x")&&!(a.mode&73))return 2}else return 2;return 0}function Sb(a,b){try{return Fb(a,b),20}catch(c){}return Pb(a,"wx")}function Tb(a,b,c){try{var d=Fb(a,b)}catch(e){return e.Ka}if(a=Pb(a,"wx"))return a;if(c){if(!R(d.mode))return 54;if(d===d.parent||"/"===ha(d))return 10}else if(R(d.mode))return 31;return 0}function Ub(){for(var a=0;4096>=a;a++)if(!Jb[a])return a;throw new P(33);}\nfunction U(a){a=Jb[a];if(!a)throw new P(8);return a}function Vb(a,b=-1){Wb||(Wb=function(){this.$a={}},Wb.prototype={},Object.defineProperties(Wb.prototype,{object:{get(){return this.node},set(c){this.node=c}},flags:{get(){return this.$a.flags},set(c){this.$a.flags=c}},position:{get(){return this.$a.position},set(c){this.$a.position=c}}}));a=Object.assign(new Wb,a);-1==b&&(b=Ub());a.fd=b;return Jb[b]=a}var Cb={open(a){a.Ha=Ib[a.node.rdev].Ha;a.Ha.open?.(a)},Ta(){throw new P(70);}};\nfunction xb(a,b){Ib[a]={Ha:b}}function Xb(a,b){var c="/"===b,d=!b;if(c&&Hb)throw new P(10);if(!c&&!d){var e=T(b,{qb:!1});b=e.path;e=e.node;if(e.Va)throw new P(10);if(!R(e.mode))throw new P(54);}b={type:a,Pb:{},tb:b,Cb:[]};a=a.Ra(b);a.Ra=b;b.root=a;c?Hb=a:e&&(e.Va=b,e.Ra&&e.Ra.Cb.push(b))}function ja(a,b,c){var d=T(a,{parent:!0}).node;a=ib(a);if(!a||"."===a||".."===a)throw new P(28);var e=Sb(d,a);if(e)throw new P(e);if(!d.Ga.ab)throw new P(63);return d.Ga.ab(d,a,b,c)}\nfunction V(a,b){return ja(a,(void 0!==b?b:511)&1023|16384,0)}function Yb(a,b,c){"undefined"==typeof c&&(c=b,b=438);ja(a,b|8192,c)}function Zb(a,b){if(!mb(a))throw new P(44);var c=T(b,{parent:!0}).node;if(!c)throw new P(44);b=ib(b);var d=Sb(c,b);if(d)throw new P(d);if(!c.Ga.symlink)throw new P(63);c.Ga.symlink(c,b,a)}function $b(a){var b=T(a,{parent:!0}).node;a=ib(a);var c=Fb(b,a),d=Tb(b,a,!0);if(d)throw new P(d);if(!b.Ga.rmdir)throw new P(63);if(c.Va)throw new P(10);b.Ga.rmdir(b,a);Ob(c)}\nfunction wa(a){var b=T(a,{parent:!0}).node;if(!b)throw new P(44);a=ib(a);var c=Fb(b,a),d=Tb(b,a,!1);if(d)throw new P(d);if(!b.Ga.unlink)throw new P(63);if(c.Va)throw new P(10);b.Ga.unlink(b,a);Ob(c)}function Mb(a){a=T(a).node;if(!a)throw new P(44);if(!a.Ga.readlink)throw new P(28);return mb(ha(a.parent),a.Ga.readlink(a))}function ac(a,b){a=T(a,{Sa:!b}).node;if(!a)throw new P(44);if(!a.Ga.Pa)throw new P(63);return a.Ga.Pa(a)}function bc(a){return ac(a,!0)}\nfunction ka(a,b){a="string"==typeof a?T(a,{Sa:!0}).node:a;if(!a.Ga.Oa)throw new P(63);a.Ga.Oa(a,{mode:b&4095|a.mode&-4096,timestamp:Date.now()})}function cc(a,b){if(0>b)throw new P(28);a="string"==typeof a?T(a,{Sa:!0}).node:a;if(!a.Ga.Oa)throw new P(63);if(R(a.mode))throw new P(31);if(32768!==(a.mode&61440))throw new P(28);var c=Pb(a,"w");if(c)throw new P(c);a.Ga.Oa(a,{size:b,timestamp:Date.now()})}\nfunction la(a,b,c){if(""===a)throw new P(44);if("string"==typeof b){var d={r:0,"r+":2,w:577,"w+":578,a:1089,"a+":1090}[b];if("undefined"==typeof d)throw Error(`Unknown file open mode: ${b}`);b=d}c=b&64?("undefined"==typeof c?438:c)&4095|32768:0;if("object"==typeof a)var e=a;else{a=u(a);try{e=T(a,{Sa:!(b&131072)}).node}catch(h){}}d=!1;if(b&64)if(e){if(b&128)throw new P(20);}else e=ja(a,c,0),d=!0;if(!e)throw new P(44);8192===(e.mode&61440)&&(b&=-513);if(b&65536&&!R(e.mode))throw new P(54);if(!d&&(c=\ne?40960===(e.mode&61440)?32:R(e.mode)&&("r"!==Rb(b)||b&512)?31:Pb(e,Rb(b)):44))throw new P(c);b&512&&!d&&cc(e,0);b&=-131713;e=Vb({node:e,path:ha(e),flags:b,seekable:!0,position:0,Ha:e.Ha,Fb:[],error:!1});e.Ha.open&&e.Ha.open(e);!f.logReadFiles||b&1||(dc||={},a in dc||(dc[a]=1));return e}function na(a){if(null===a.fd)throw new P(8);a.hb&&(a.hb=null);try{a.Ha.close&&a.Ha.close(a)}catch(b){throw b;}finally{Jb[a.fd]=null}a.fd=null}\nfunction ec(a,b,c){if(null===a.fd)throw new P(8);if(!a.seekable||!a.Ha.Ta)throw new P(70);if(0!=c&&1!=c&&2!=c)throw new P(28);a.position=a.Ha.Ta(a,b,c);a.Fb=[]}function fc(a,b,c,d,e){if(0>d||0>e)throw new P(28);if(null===a.fd)throw new P(8);if(1===(a.flags&2097155))throw new P(8);if(R(a.node.mode))throw new P(31);if(!a.Ha.read)throw new P(28);var h="undefined"!=typeof e;if(!h)e=a.position;else if(!a.seekable)throw new P(70);b=a.Ha.read(a,b,c,d,e);h||(a.position+=b);return b}\nfunction ma(a,b,c,d,e){if(0>d||0>e)throw new P(28);if(null===a.fd)throw new P(8);if(0===(a.flags&2097155))throw new P(8);if(R(a.node.mode))throw new P(31);if(!a.Ha.write)throw new P(28);a.seekable&&a.flags&1024&&ec(a,0,2);var h="undefined"!=typeof e;if(!h)e=a.position;else if(!a.seekable)throw new P(70);b=a.Ha.write(a,b,c,d,e,void 0);h||(a.position+=b);return b}\nfunction va(a){var b="binary";if("utf8"!==b&&"binary"!==b)throw Error(`Invalid encoding type "${b}"`);var c;var d=la(a,d||0);a=ac(a).size;var e=new Uint8Array(a);fc(d,e,0,a,0);"utf8"===b?c=M(e,0):"binary"===b&&(c=e);na(d);return c}function gc(){P||(P=function(a,b){this.name="ErrnoError";this.node=b;this.Eb=function(c){this.Ka=c};this.Eb(a);this.message="FS error"},P.prototype=Error(),P.prototype.constructor=P,[44].forEach(a=>{Eb[a]=new P(a);Eb[a].stack="<generic error, no stack>"}))}var hc;\nfunction ic(a,b,c){a=u("/dev/"+a);var d=ia(!!b,!!c);jc||=64;var e=jc++<<8|0;xb(e,{open(h){h.seekable=!1},close(){c?.buffer?.length&&c(10)},read(h,k,r,y){for(var v=0,F=0;F<y;F++){try{var H=b()}catch(pb){throw new P(29);}if(void 0===H&&0===v)throw new P(6);if(null===H||void 0===H)break;v++;k[r+F]=H}v&&(h.node.timestamp=Date.now());return v},write(h,k,r,y){for(var v=0;v<y;v++)try{c(k[r+v])}catch(F){throw new P(29);}y&&(h.node.timestamp=Date.now());return v}});Yb(a,d,e)}var jc,W={},Wb,dc;\nfunction kc(a,b,c){if("/"===b.charAt(0))return b;a=-100===a?"/":U(a).path;if(0==b.length){if(!c)throw new P(44);return a}return u(a+"/"+b)}\nfunction lc(a,b,c){try{var d=a(b)}catch(h){if(h&&h.node&&u(b)!==u(ha(h.node)))return-54;throw h;}D[c>>2]=d.dev;D[c+4>>2]=d.mode;E[c+8>>2]=d.nlink;D[c+12>>2]=d.uid;D[c+16>>2]=d.gid;D[c+20>>2]=d.rdev;J=[d.size>>>0,(I=d.size,1<=+Math.abs(I)?0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[c+24>>2]=J[0];D[c+28>>2]=J[1];D[c+32>>2]=4096;D[c+36>>2]=d.blocks;a=d.atime.getTime();b=d.mtime.getTime();var e=d.ctime.getTime();J=[Math.floor(a/1E3)>>>0,(I=Math.floor(a/1E3),1<=\n+Math.abs(I)?0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[c+40>>2]=J[0];D[c+44>>2]=J[1];E[c+48>>2]=a%1E3*1E3;J=[Math.floor(b/1E3)>>>0,(I=Math.floor(b/1E3),1<=+Math.abs(I)?0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[c+56>>2]=J[0];D[c+60>>2]=J[1];E[c+64>>2]=b%1E3*1E3;J=[Math.floor(e/1E3)>>>0,(I=Math.floor(e/1E3),1<=+Math.abs(I)?0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[c+72>>2]=J[0];\nD[c+76>>2]=J[1];E[c+80>>2]=e%1E3*1E3;J=[d.ino>>>0,(I=d.ino,1<=+Math.abs(I)?0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[c+88>>2]=J[0];D[c+92>>2]=J[1];return 0}var Mc=void 0;function Oc(){var a=D[+Mc>>2];Mc+=4;return a}\nvar Pc=(a,b)=>b+2097152>>>0<4194305-!!a?(a>>>0)+4294967296*b:NaN,Qc=[0,31,60,91,121,152,182,213,244,274,305,335],Rc=[0,31,59,90,120,151,181,212,243,273,304,334],Sc=a=>{var b=da(a)+1,c=ea(b);c&&fa(a,q,c,b);return c},Tc={},Vc=()=>{if(!Uc){var a={USER:"web_user",LOGNAME:"web_user",PATH:"/",PWD:"/",HOME:"/home/web_user",LANG:("object"==typeof navigator&&navigator.languages&&navigator.languages[0]||"C").replace("-","_")+".UTF-8",_:za||"./this.program"},b;for(b in Tc)void 0===Tc[b]?delete a[b]:a[b]=Tc[b];\nvar c=[];for(b in a)c.push(`${b}=${a[b]}`);Uc=c}return Uc},Uc,ta=a=>{var b=da(a)+1,c=x(b);fa(a,q,c,b);return c},Wc=(a,b,c,d)=>{var e={string:v=>{var F=0;null!==v&&void 0!==v&&0!==v&&(F=ta(v));return F},array:v=>{var F=x(v.length);p.set(v,F);return F}};a=f["_"+a];var h=[],k=0;if(d)for(var r=0;r<d.length;r++){var y=e[c[r]];y?(0===k&&(k=pa()),h[r]=y(d[r])):h[r]=d[r]}c=a.apply(null,h);return c=function(v){0!==k&&sa(k);return"string"===b?v?M(q,v):"":"boolean"===b?!!v:v}(c)},ba=0,aa=(a,b)=>{b=1==b?x(a.length):\nea(a.length);a.subarray||a.slice||(a=new Uint8Array(a));q.set(a,b);return b},Xc,Yc=[],Y,ua=a=>{Xc.delete(Y.get(a));Y.set(a,null);Yc.push(a)},xa=(a,b)=>{if(!Xc){Xc=new WeakMap;var c=Y.length;if(Xc)for(var d=0;d<0+c;d++){var e=Y.get(d);e&&Xc.set(e,d)}}if(c=Xc.get(a)||0)return c;if(Yc.length)c=Yc.pop();else{try{Y.grow(1)}catch(r){if(!(r instanceof RangeError))throw r;throw"Unable to grow wasm table. Set ALLOW_TABLE_GROWTH.";}c=Y.length-1}try{Y.set(c,a)}catch(r){if(!(r instanceof TypeError))throw r;if("function"==\ntypeof WebAssembly.Function){d=WebAssembly.Function;e={i:"i32",j:"i64",f:"f32",d:"f64",e:"externref",p:"i32"};for(var h={parameters:[],results:"v"==b[0]?[]:[e[b[0]]]},k=1;k<b.length;++k)h.parameters.push(e[b[k]]);b=new d(h,a)}else{d=[1];e=b.slice(0,1);b=b.slice(1);h={i:127,p:127,j:126,f:125,d:124,e:111};d.push(96);k=b.length;128>k?d.push(k):d.push(k%128|128,k>>7);for(k=0;k<b.length;++k)d.push(h[b[k]]);"v"==e?d.push(0):d.push(1,h[e]);b=[0,97,115,109,1,0,0,0,1];e=d.length;128>e?b.push(e):b.push(e%128|\n128,e>>7);b.push.apply(b,d);b.push(2,7,1,1,101,1,102,0,0,7,5,1,1,102,0,0);b=new WebAssembly.Module(new Uint8Array(b));b=(new WebAssembly.Instance(b,{e:{f:a}})).exports.f}Y.set(c,b)}Xc.set(a,c);return c};function Qb(a,b,c,d){a||=this;this.parent=a;this.Ra=a.Ra;this.Va=null;this.id=Kb++;this.name=b;this.mode=c;this.Ga={};this.Ha={};this.rdev=d}\nObject.defineProperties(Qb.prototype,{read:{get:function(){return 365===(this.mode&365)},set:function(a){a?this.mode|=365:this.mode&=-366}},write:{get:function(){return 146===(this.mode&146)},set:function(a){a?this.mode|=146:this.mode&=-147}}});gc();S=Array(4096);Xb(Q,"/");V("/tmp");V("/home");V("/home/web_user");\n(function(){V("/dev");xb(259,{read:()=>0,write:(d,e,h,k)=>k});Yb("/dev/null",259);wb(1280,zb);wb(1536,Ab);Yb("/dev/tty",1280);Yb("/dev/tty1",1536);var a=new Uint8Array(1024),b=0,c=()=>{0===b&&(b=kb(a).byteLength);return a[--b]};ic("random",c);ic("urandom",c);V("/dev/shm");V("/dev/shm/tmp")})();\n(function(){V("/proc");var a=V("/proc/self");V("/proc/self/fd");Xb({Ra(){var b=Db(a,"fd",16895,73);b.Ga={lookup(c,d){var e=U(+d);c={parent:null,Ra:{tb:"fake"},Ga:{readlink:()=>e.path}};return c.parent=c}};return b}},"/proc/self/fd")})();\nvar $c={a:(a,b,c,d)=>{C(`Assertion failed: ${a?M(q,a):""}, at: `+[b?b?M(q,b):"":"unknown filename",c,d?d?M(q,d):"":"unknown function"])},h:function(a,b){try{return a=a?M(q,a):"",ka(a,b),0}catch(c){if("undefined"==typeof W||"ErrnoError"!==c.name)throw c;return-c.Ka}},H:function(a,b,c){try{b=b?M(q,b):"";b=kc(a,b);if(c&-8)return-28;var d=T(b,{Sa:!0}).node;if(!d)return-44;a="";c&4&&(a+="r");c&2&&(a+="w");c&1&&(a+="x");return a&&Pb(d,a)?-2:0}catch(e){if("undefined"==typeof W||"ErrnoError"!==e.name)throw e;\nreturn-e.Ka}},i:function(a,b){try{var c=U(a);ka(c.node,b);return 0}catch(d){if("undefined"==typeof W||"ErrnoError"!==d.name)throw d;return-d.Ka}},g:function(a){try{var b=U(a).node;var c="string"==typeof b?T(b,{Sa:!0}).node:b;if(!c.Ga.Oa)throw new P(63);c.Ga.Oa(c,{timestamp:Date.now()});return 0}catch(d){if("undefined"==typeof W||"ErrnoError"!==d.name)throw d;return-d.Ka}},b:function(a,b,c){Mc=c;try{var d=U(a);switch(b){case 0:var e=Oc();if(0>e)return-28;for(;Jb[e];)e++;return Vb(d,e).fd;case 1:case 2:return 0;\ncase 3:return d.flags;case 4:return e=Oc(),d.flags|=e,0;case 5:return e=Oc(),Na[e+0>>1]=2,0;case 6:case 7:return 0;case 16:case 8:return-28;case 9:return D[Zc()>>2]=28,-1;default:return-28}}catch(h){if("undefined"==typeof W||"ErrnoError"!==h.name)throw h;return-h.Ka}},f:function(a,b){try{var c=U(a);return lc(ac,c.path,b)}catch(d){if("undefined"==typeof W||"ErrnoError"!==d.name)throw d;return-d.Ka}},n:function(a,b,c){b=Pc(b,c);try{if(isNaN(b))return 61;var d=U(a);if(0===(d.flags&2097155))throw new P(28);\ncc(d.node,b);return 0}catch(e){if("undefined"==typeof W||"ErrnoError"!==e.name)throw e;return-e.Ka}},C:function(a,b){try{if(0===b)return-28;var c=da("/")+1;if(b<c)return-68;fa("/",q,a,b);return c}catch(d){if("undefined"==typeof W||"ErrnoError"!==d.name)throw d;return-d.Ka}},F:function(a,b){try{return a=a?M(q,a):"",lc(bc,a,b)}catch(c){if("undefined"==typeof W||"ErrnoError"!==c.name)throw c;return-c.Ka}},z:function(a,b,c){try{return b=b?M(q,b):"",b=kc(a,b),b=u(b),"/"===b[b.length-1]&&(b=b.substr(0,\nb.length-1)),V(b,c),0}catch(d){if("undefined"==typeof W||"ErrnoError"!==d.name)throw d;return-d.Ka}},E:function(a,b,c,d){try{b=b?M(q,b):"";var e=d&256;b=kc(a,b,d&4096);return lc(e?bc:ac,b,c)}catch(h){if("undefined"==typeof W||"ErrnoError"!==h.name)throw h;return-h.Ka}},y:function(a,b,c,d){Mc=d;try{b=b?M(q,b):"";b=kc(a,b);var e=d?Oc():0;return la(b,c,e).fd}catch(h){if("undefined"==typeof W||"ErrnoError"!==h.name)throw h;return-h.Ka}},w:function(a,b,c,d){try{b=b?M(q,b):"";b=kc(a,b);if(0>=d)return-28;\nvar e=Mb(b),h=Math.min(d,da(e)),k=p[c+h];fa(e,q,c,d+1);p[c+h]=k;return h}catch(r){if("undefined"==typeof W||"ErrnoError"!==r.name)throw r;return-r.Ka}},v:function(a){try{return a=a?M(q,a):"",$b(a),0}catch(b){if("undefined"==typeof W||"ErrnoError"!==b.name)throw b;return-b.Ka}},G:function(a,b){try{return a=a?M(q,a):"",lc(ac,a,b)}catch(c){if("undefined"==typeof W||"ErrnoError"!==c.name)throw c;return-c.Ka}},r:function(a,b,c){try{return b=b?M(q,b):"",b=kc(a,b),0===c?wa(b):512===c?$b(b):C("Invalid flags passed to unlinkat"),\n0}catch(d){if("undefined"==typeof W||"ErrnoError"!==d.name)throw d;return-d.Ka}},q:function(a,b,c){try{b=b?M(q,b):"";b=kc(a,b,!0);if(c){var d=E[c>>2]+4294967296*D[c+4>>2],e=D[c+8>>2];h=1E3*d+e/1E6;c+=16;d=E[c>>2]+4294967296*D[c+4>>2];e=D[c+8>>2];k=1E3*d+e/1E6}else var h=Date.now(),k=h;a=h;var r=T(b,{Sa:!0}).node;r.Ga.Oa(r,{timestamp:Math.max(a,k)});return 0}catch(y){if("undefined"==typeof W||"ErrnoError"!==y.name)throw y;return-y.Ka}},l:function(a,b,c){a=new Date(1E3*Pc(a,b));D[c>>2]=a.getSeconds();\nD[c+4>>2]=a.getMinutes();D[c+8>>2]=a.getHours();D[c+12>>2]=a.getDate();D[c+16>>2]=a.getMonth();D[c+20>>2]=a.getFullYear()-1900;D[c+24>>2]=a.getDay();b=a.getFullYear();D[c+28>>2]=(0!==b%4||0===b%100&&0!==b%400?Rc:Qc)[a.getMonth()]+a.getDate()-1|0;D[c+36>>2]=-(60*a.getTimezoneOffset());b=(new Date(a.getFullYear(),6,1)).getTimezoneOffset();var d=(new Date(a.getFullYear(),0,1)).getTimezoneOffset();D[c+32>>2]=(b!=d&&a.getTimezoneOffset()==Math.min(d,b))|0},j:function(a,b,c,d,e,h,k,r){e=Pc(e,h);try{if(isNaN(e))return 61;\nvar y=U(d);if(0!==(b&2)&&0===(c&2)&&2!==(y.flags&2097155))throw new P(2);if(1===(y.flags&2097155))throw new P(2);if(!y.Ha.bb)throw new P(43);var v=y.Ha.bb(y,a,e,b,c);var F=v.Db;D[k>>2]=v.ub;E[r>>2]=F;return 0}catch(H){if("undefined"==typeof W||"ErrnoError"!==H.name)throw H;return-H.Ka}},k:function(a,b,c,d,e,h,k){h=Pc(h,k);try{if(isNaN(h))return 61;var r=U(e);if(c&2){if(32768!==(r.node.mode&61440))throw new P(43);if(!(d&2)){var y=q.slice(a,a+b);r.Ha.cb&&r.Ha.cb(r,y,h,b,d)}}}catch(v){if("undefined"==\ntypeof W||"ErrnoError"!==v.name)throw v;return-v.Ka}},s:(a,b,c)=>{function d(y){return(y=y.toTimeString().match(/\\(([A-Za-z ]+)\\)$/))?y[1]:"GMT"}var e=(new Date).getFullYear(),h=new Date(e,0,1),k=new Date(e,6,1);e=h.getTimezoneOffset();var r=k.getTimezoneOffset();E[a>>2]=60*Math.max(e,r);D[b>>2]=Number(e!=r);a=d(h);b=d(k);a=Sc(a);b=Sc(b);r<e?(E[c>>2]=a,E[c+4>>2]=b):(E[c>>2]=b,E[c+4>>2]=a)},d:()=>Date.now(),t:()=>2147483648,c:()=>performance.now(),o:a=>{var b=q.length;a>>>=0;if(2147483648<a)return!1;\nfor(var c=1;4>=c;c*=2){var d=b*(1+.2/c);d=Math.min(d,a+100663296);var e=Math;d=Math.max(a,d);a:{e=(e.min.call(e,2147483648,d+(65536-d%65536)%65536)-La.buffer.byteLength+65535)/65536;try{La.grow(e);Qa();var h=1;break a}catch(k){}h=void 0}if(h)return!0}return!1},A:(a,b)=>{var c=0;Vc().forEach((d,e)=>{var h=b+c;e=E[a+4*e>>2]=h;for(h=0;h<d.length;++h)p[e++>>0]=d.charCodeAt(h);p[e>>0]=0;c+=d.length+1});return 0},B:(a,b)=>{var c=Vc();E[a>>2]=c.length;var d=0;c.forEach(e=>d+=e.length+1);E[b>>2]=d;return 0},\ne:function(a){try{var b=U(a);na(b);return 0}catch(c){if("undefined"==typeof W||"ErrnoError"!==c.name)throw c;return c.Ka}},p:function(a,b){try{var c=U(a);p[b>>0]=c.tty?2:R(c.mode)?3:40960===(c.mode&61440)?7:4;Na[b+2>>1]=0;J=[0,(I=0,1<=+Math.abs(I)?0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[b+8>>2]=J[0];D[b+12>>2]=J[1];J=[0,(I=0,1<=+Math.abs(I)?0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[b+16>>2]=J[0];D[b+20>>2]=J[1];\nreturn 0}catch(d){if("undefined"==typeof W||"ErrnoError"!==d.name)throw d;return d.Ka}},x:function(a,b,c,d){try{a:{var e=U(a);a=b;for(var h,k=b=0;k<c;k++){var r=E[a>>2],y=E[a+4>>2];a+=8;var v=fc(e,p,r,y,h);if(0>v){var F=-1;break a}b+=v;if(v<y)break;"undefined"!==typeof h&&(h+=v)}F=b}E[d>>2]=F;return 0}catch(H){if("undefined"==typeof W||"ErrnoError"!==H.name)throw H;return H.Ka}},m:function(a,b,c,d,e){b=Pc(b,c);try{if(isNaN(b))return 61;var h=U(a);ec(h,b,d);J=[h.position>>>0,(I=h.position,1<=+Math.abs(I)?\n0<I?+Math.floor(I/4294967296)>>>0:~~+Math.ceil((I-+(~~I>>>0))/4294967296)>>>0:0)];D[e>>2]=J[0];D[e+4>>2]=J[1];h.hb&&0===b&&0===d&&(h.hb=null);return 0}catch(k){if("undefined"==typeof W||"ErrnoError"!==k.name)throw k;return k.Ka}},D:function(a){try{var b=U(a);return b.Ha?.fsync?b.Ha.fsync(b):0}catch(c){if("undefined"==typeof W||"ErrnoError"!==c.name)throw c;return c.Ka}},u:function(a,b,c,d){try{a:{var e=U(a);a=b;for(var h,k=b=0;k<c;k++){var r=E[a>>2],y=E[a+4>>2];a+=8;var v=ma(e,p,r,y,h);if(0>v){var F=\n-1;break a}b+=v;"undefined"!==typeof h&&(h+=v)}F=b}E[d>>2]=F;return 0}catch(H){if("undefined"==typeof W||"ErrnoError"!==H.name)throw H;return H.Ka}}},Z=function(){function a(c){Z=c.exports;La=Z.I;Qa();Y=Z.Aa;Sa.unshift(Z.J);G--;f.monitorRunDependencies?.(G);0==G&&(null!==Wa&&(clearInterval(Wa),Wa=null),Xa&&(c=Xa,Xa=null,c()));return Z}var b={a:$c};G++;f.monitorRunDependencies?.(G);if(f.instantiateWasm)try{return f.instantiateWasm(b,a)}catch(c){return B(`Module.instantiateWasm callback failed with error: ${c}`),\n!1}db(b,function(c){a(c.instance)});return{}}();f._sqlite3_free=a=>(f._sqlite3_free=Z.K)(a);f._sqlite3_value_text=a=>(f._sqlite3_value_text=Z.L)(a);var Zc=()=>(Zc=Z.M)();f._sqlite3_prepare_v2=(a,b,c,d,e)=>(f._sqlite3_prepare_v2=Z.N)(a,b,c,d,e);f._sqlite3_step=a=>(f._sqlite3_step=Z.O)(a);f._sqlite3_reset=a=>(f._sqlite3_reset=Z.P)(a);f._sqlite3_exec=(a,b,c,d,e)=>(f._sqlite3_exec=Z.Q)(a,b,c,d,e);f._sqlite3_finalize=a=>(f._sqlite3_finalize=Z.R)(a);\nf._sqlite3_column_name=(a,b)=>(f._sqlite3_column_name=Z.S)(a,b);f._sqlite3_column_text=(a,b)=>(f._sqlite3_column_text=Z.T)(a,b);f._sqlite3_column_type=(a,b)=>(f._sqlite3_column_type=Z.U)(a,b);f._sqlite3_errmsg=a=>(f._sqlite3_errmsg=Z.V)(a);f._sqlite3_clear_bindings=a=>(f._sqlite3_clear_bindings=Z.W)(a);f._sqlite3_value_blob=a=>(f._sqlite3_value_blob=Z.X)(a);f._sqlite3_value_bytes=a=>(f._sqlite3_value_bytes=Z.Y)(a);f._sqlite3_value_double=a=>(f._sqlite3_value_double=Z.Z)(a);\nf._sqlite3_value_int=a=>(f._sqlite3_value_int=Z._)(a);f._sqlite3_value_type=a=>(f._sqlite3_value_type=Z.$)(a);f._sqlite3_result_blob=(a,b,c,d)=>(f._sqlite3_result_blob=Z.aa)(a,b,c,d);f._sqlite3_result_double=(a,b)=>(f._sqlite3_result_double=Z.ba)(a,b);f._sqlite3_result_error=(a,b,c)=>(f._sqlite3_result_error=Z.ca)(a,b,c);f._sqlite3_result_int=(a,b)=>(f._sqlite3_result_int=Z.da)(a,b);f._sqlite3_result_int64=(a,b,c)=>(f._sqlite3_result_int64=Z.ea)(a,b,c);\nf._sqlite3_result_null=a=>(f._sqlite3_result_null=Z.fa)(a);f._sqlite3_result_text=(a,b,c,d)=>(f._sqlite3_result_text=Z.ga)(a,b,c,d);f._sqlite3_aggregate_context=(a,b)=>(f._sqlite3_aggregate_context=Z.ha)(a,b);f._sqlite3_column_count=a=>(f._sqlite3_column_count=Z.ia)(a);f._sqlite3_data_count=a=>(f._sqlite3_data_count=Z.ja)(a);f._sqlite3_column_blob=(a,b)=>(f._sqlite3_column_blob=Z.ka)(a,b);f._sqlite3_column_bytes=(a,b)=>(f._sqlite3_column_bytes=Z.la)(a,b);\nf._sqlite3_column_double=(a,b)=>(f._sqlite3_column_double=Z.ma)(a,b);f._sqlite3_bind_blob=(a,b,c,d,e)=>(f._sqlite3_bind_blob=Z.na)(a,b,c,d,e);f._sqlite3_bind_double=(a,b,c)=>(f._sqlite3_bind_double=Z.oa)(a,b,c);f._sqlite3_bind_int=(a,b,c)=>(f._sqlite3_bind_int=Z.pa)(a,b,c);f._sqlite3_bind_text=(a,b,c,d,e)=>(f._sqlite3_bind_text=Z.qa)(a,b,c,d,e);f._sqlite3_bind_parameter_index=(a,b)=>(f._sqlite3_bind_parameter_index=Z.ra)(a,b);f._sqlite3_sql=a=>(f._sqlite3_sql=Z.sa)(a);\nf._sqlite3_normalized_sql=a=>(f._sqlite3_normalized_sql=Z.ta)(a);f._sqlite3_changes=a=>(f._sqlite3_changes=Z.ua)(a);f._sqlite3_close_v2=a=>(f._sqlite3_close_v2=Z.va)(a);f._sqlite3_create_function_v2=(a,b,c,d,e,h,k,r,y)=>(f._sqlite3_create_function_v2=Z.wa)(a,b,c,d,e,h,k,r,y);f._sqlite3_open=(a,b)=>(f._sqlite3_open=Z.xa)(a,b);var ea=f._malloc=a=>(ea=f._malloc=Z.ya)(a),ca=f._free=a=>(ca=f._free=Z.za)(a);f._RegisterExtensionFunctions=a=>(f._RegisterExtensionFunctions=Z.Ba)(a);\nvar Gb=(a,b)=>(Gb=Z.Ca)(a,b),pa=()=>(pa=Z.Da)(),sa=a=>(sa=Z.Ea)(a),x=a=>(x=Z.Fa)(a);f.stackAlloc=x;f.stackSave=pa;f.stackRestore=sa;f.cwrap=(a,b,c,d)=>{var e=!c||c.every(h=>"number"===h||"boolean"===h);return"string"!==b&&e&&!d?f["_"+a]:function(){return Wc(a,b,c,arguments)}};f.addFunction=xa;f.removeFunction=ua;f.UTF8ToString=ra;f.ALLOC_NORMAL=ba;f.allocate=aa;f.allocateUTF8OnStack=ta;var ad;Xa=function bd(){ad||cd();ad||(Xa=bd)};\nfunction cd(){function a(){if(!ad&&(ad=!0,f.calledRun=!0,!Ma)){f.noFSInit||hc||(hc=!0,gc(),f.stdin=f.stdin,f.stdout=f.stdout,f.stderr=f.stderr,f.stdin?ic("stdin",f.stdin):Zb("/dev/tty","/dev/stdin"),f.stdout?ic("stdout",null,f.stdout):Zb("/dev/tty","/dev/stdout"),f.stderr?ic("stderr",null,f.stderr):Zb("/dev/tty1","/dev/stderr"),la("/dev/stdin",0),la("/dev/stdout",1),la("/dev/stderr",1));Lb=!1;eb(Sa);if(f.onRuntimeInitialized)f.onRuntimeInitialized();if(f.postRun)for("function"==typeof f.postRun&&\n(f.postRun=[f.postRun]);f.postRun.length;){var b=f.postRun.shift();Ta.unshift(b)}eb(Ta)}}if(!(0<G)){if(f.preRun)for("function"==typeof f.preRun&&(f.preRun=[f.preRun]);f.preRun.length;)Va();eb(Ra);0<G||(f.setStatus?(f.setStatus("Running..."),setTimeout(function(){setTimeout(function(){f.setStatus("")},1);a()},1)):a())}}if(f.preInit)for("function"==typeof f.preInit&&(f.preInit=[f.preInit]);0<f.preInit.length;)f.preInit.pop()();cd();\n\n\n        // The shell-pre.js and emcc-generated code goes above\n        return Module;\n    }); // The end of the promise being returned\n\n  return initSqlJsPromise;\n} // The end of our initSqlJs function\n\n// This bit below is copied almost exactly from what you get when you use the MODULARIZE=1 flag with emcc\n// However, we don\'t want to use the emcc modularization. See shell-pre.js\nif (typeof exports === \'object\' && typeof module === \'object\'){\n    module.exports = initSqlJs;\n    // This will allow the module to be used in ES6 or CommonJS\n    module.exports.default = initSqlJs;\n}\nelse if (typeof define === \'function\' && define[\'amd\']) {\n    define([], function() { return initSqlJs; });\n}\nelse if (typeof exports === \'object\'){\n    exports["Module"] = initSqlJs;\n}\n';
@@ -26192,6 +29360,27 @@ ${app.content}` : b.content;
   if (res.updated) res.text = lines.join("\n");
   return res;
 }
+function updateAnswers(own, now, old, t2 = Date.now()) {
+  let n = 0;
+  const is = (x, y) => (x || "").trim() === (y || "").trim();
+  for (const [key, a] of Object.entries(own)) {
+    const app = now.get(key);
+    if (app === void 0 || is(app, a.v) || is(app, old.get(key))) continue;
+    const mine = !is(a.v, old.get(key));
+    if (mine && a.v.includes(app.trim())) continue;
+    own[key] = { ...a, v: mine ? `${a.v.trim()}
+
+${app.trim()}` : app, t: t2 };
+    n++;
+  }
+  return n;
+}
+function neverArrived(marks, ids, base) {
+  if (!base || base.device !== "Obsidian") return [];
+  if (!base.tracked) return marks.filter((m) => m.src === "jwl" && !ids.has(m.id));
+  const arrived = marks.reduce((t2, m) => m.sent && ids.has(m.id) ? Math.max(t2, m.sent) : t2, 0);
+  return marks.filter((m) => m.sent > arrived && !ids.has(m.id));
+}
 var JwlImporter = class {
   constructor(plugin) {
     this.plugin = plugin;
@@ -26224,9 +29413,9 @@ var JwlImporter = class {
     return titles;
   }
   async ensureFolder(path) {
-    const parts = (0, import_obsidian27.normalizePath)(path).split("/");
+    const parts2 = (0, import_obsidian32.normalizePath)(path).split("/");
     let cur2 = "";
-    for (const part of parts) {
+    for (const part of parts2) {
       cur2 = cur2 ? `${cur2}/${part}` : part;
       if (!this.app.vault.getAbstractFileByPath(cur2)) await this.app.vault.createFolder(cur2);
     }
@@ -26271,13 +29460,17 @@ ${todo.map((b) => b.md).join("\n\n")}
     const byGuid = (p) => new Map([...p.bibleNotes, ...p.pubNotes].map((n) => [n.guid, n]));
     const a = this.app.vault.adapter;
     let old = /* @__PURE__ */ new Map();
+    let oldAnswers = /* @__PURE__ */ new Map();
     if (await a.exists(this.plugin.jwlBasePath)) {
       const entries = await unzipEntries(await a.readBinary(this.plugin.jwlBasePath));
       const db = entries[Object.keys(entries).find((n) => n.endsWith(".db"))];
-      old = byGuid(buildJwlPlan(SQL, db, { validCode: () => false, hasDoc: () => false }));
+      const was = buildJwlPlan(SQL, db, { validCode: () => false, hasDoc: () => false });
+      old = byGuid(was);
+      oldAnswers = was.answers;
     }
+    res.answers = updateAnswers(this.plugin.answers || {}, plan.answers, oldAnswers);
     const now = byGuid(plan);
-    const folder = `${(0, import_obsidian27.normalizePath)(this.plugin.settings.notesFolder)}/`;
+    const folder = `${(0, import_obsidian32.normalizePath)(this.plugin.settings.notesFolder)}/`;
     for (const f of this.app.vault.getMarkdownFiles().filter((x) => x.path.startsWith(folder))) {
       const text = await this.app.vault.cachedRead(f);
       if (!text.includes("<!-- jwl:") || !updateNotes(text, now, old).updated) continue;
@@ -26290,7 +29483,7 @@ ${todo.map((b) => b.md).join("\n\n")}
     }
   }
   get baseFolder() {
-    return (0, import_obsidian27.normalizePath)(`${this.plugin.settings.notesFolder}/JW Library`);
+    return (0, import_obsidian32.normalizePath)(`${this.plugin.settings.notesFolder}/JW Library`);
   }
   async run(buffer, opts, progress, fileName) {
     await this.bible.ensureLoaded();
@@ -26319,6 +29512,7 @@ ${todo.map((b) => b.md).join("\n\n")}
     await this.ensureFolder(this.baseFolder);
     const basePath = this.plugin.jwlBasePath;
     await this.app.vault.adapter.writeBinary(basePath, buffer);
+    const previous = this.plugin.jwlBase;
     this.plugin.jwlBase = {
       path: basePath,
       name: fileName || manifest.name || "backup.jwlibrary",
@@ -26327,12 +29521,24 @@ ${todo.map((b) => b.md).join("\n\n")}
       importedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
     this.plugin.tagNames = null;
+    if (this.plugin.has("backupIn")) {
+      const db = new SQL.Database(entries[dbName]);
+      try {
+        res.more = await this.plugin.ask("backupIn", db, (meps) => langOfMeps(meps, ""));
+      } finally {
+        db.close();
+      }
+    }
     if (opts.highlights) {
       const incoming = [...plan.marks, ...plan.docMarks];
       const ids = new Set(incoming.map((m) => m.id));
+      const now = Date.now();
+      for (const m of neverArrived(this.plugin.marks, plan.markIds, previous)) {
+        Object.assign(m, { src: "local", mod: true, t: now });
+        delete m.sent;
+      }
       const local = this.plugin.marks.filter((m) => m.src === "local" && !ids.has(m.id));
       const localSet = new Set(local);
-      const now = Date.now();
       for (const m of this.plugin.marks) if (!localSet.has(m) && !ids.has(m.id)) this.plugin.markTomb[m.id] = now;
       for (const m of incoming) m.t = now;
       this.plugin.marks = [...incoming, ...local];
@@ -26355,7 +29561,7 @@ ${todo.map((b) => b.md).join("\n\n")}
       for (const n of plan.bibleNotes) {
         const book = this.bible.byNum.get(n.b);
         if (!book) continue;
-        const path = n.verse ? this.plugin.verseNoteFile(book, n.ch, n.verse)?.path || this.plugin.notePath(book, n.ch, n.verse) : (0, import_obsidian27.normalizePath)(`${this.plugin.settings.notesFolder}/${book.title} ${n.ch}.md`);
+        const path = n.verse ? this.plugin.verseNoteFile(book, n.ch, n.verse)?.path || this.plugin.notePath(book, n.ch, n.verse) : (0, import_obsidian32.normalizePath)(`${this.plugin.settings.notesFolder}/${book.title} ${n.ch}.md`);
         if (!byPath2.has(path)) byPath2.set(path, { book, chapter: n.ch, verse: n.verse, notes: [] });
         byPath2.get(path).notes.push(n);
       }
@@ -26392,12 +29598,15 @@ ${todo.map((b) => b.md).join("\n\n")}
     }
     if (opts.pubNotes) {
       const titles = await this.loadDocTitles();
-      const folder = (0, import_obsidian27.normalizePath)(`${this.plugin.settings.notesFolder}/JW Library`);
+      const folder = (0, import_obsidian32.normalizePath)(`${this.plugin.settings.notesFolder}/JW Library`);
       const byFile = /* @__PURE__ */ new Map();
+      const paths = new Map(this.app.vault.getMarkdownFiles().filter((f) => f.path.startsWith(`${folder}/`)).map((f) => [f.path.toLowerCase(), f.path]));
       for (const n of plan.pubNotes) {
         const issue = formatIssue(n.issue);
         const name = safeFileName(`${n.sym || "pubblicazione"}${issue ? ` ${issue}` : ""}`);
-        const path = `${folder}/${name}.md`;
+        const wanted = `${folder}/${name}.md`;
+        const path = paths.get(wanted.toLowerCase()) || wanted;
+        paths.set(wanted.toLowerCase(), path);
         if (!byFile.has(path)) byFile.set(path, { sym: n.sym, issue, notes: [] });
         byFile.get(path).notes.push(n);
       }
@@ -26433,7 +29642,7 @@ ${todo.map((b) => b.md).join("\n\n")}
     return res;
   }
 };
-var JwlImportModal = class extends import_obsidian27.Modal {
+var JwlImportModal = class extends import_obsidian32.Modal {
   constructor(plugin) {
     super(plugin.app);
     this.plugin = plugin;
@@ -26446,14 +29655,14 @@ var JwlImportModal = class extends import_obsidian27.Modal {
       text: t("Choose a .jwlibrary file (in JW Library\xAE: Settings \u2192 Backup and Restore \u2192 Create a Backup). You can import newer backups again: notes already imported take the changes made in the app."),
       cls: "setting-item-description"
     });
-    const opt = (key, name, desc) => new import_obsidian27.Setting(contentEl).setName(tLabel(name)).setDesc(desc).addToggle((t2) => t2.setValue(this.opts[key]).onChange((v) => this.opts[key] = v));
+    const opt = (key, name, desc) => new import_obsidian32.Setting(contentEl).setName(tLabel(name)).setDesc(desc).addToggle((t2) => t2.setValue(this.opts[key]).onChange((v) => this.opts[key] = v));
     opt("bibleNotes", "Note sulla Bibbia", t("In the personal verse notes ({folder}).", { folder: this.plugin.settings.notesFolder }));
     opt("highlights", "Evidenziazioni sulla Bibbia", t("Word by word, as in JW Library\xAE. They replace the ones imported before; those created in Obsidian and not yet exported stay."));
     opt("bookmarks", "Segnalibri sulla Bibbia", t("In the reader\u2019s bookmarks."));
     opt("pubNotes", "Note sulle pubblicazioni", t("One file per publication in {folder}.", { folder: `${this.plugin.settings.notesFolder}/JW Library` }));
     this.statusEl = contentEl.createDiv("lmp-import-status");
     const input = contentEl.createEl("input", { type: "file", attr: { style: "display:none" } });
-    new import_obsidian27.Setting(contentEl).addButton(
+    new import_obsidian32.Setting(contentEl).addButton(
       (b) => b.setButtonText(t("Choose the backup\u2026")).setCta().onClick(() => input.click())
     );
     input.addEventListener("change", async () => {
@@ -26471,6 +29680,8 @@ var JwlImportModal = class extends import_obsidian27.Modal {
         ul.createEl("li", { text: t("{n} bookmarks", { n: res.bookmarks }) });
         ul.createEl("li", { text: t("{n} publication notes ({files} files)", { n: res.pubNotes, files: res.pubFiles }) });
         if (res.updated) ul.createEl("li", { text: t("{n} notes updated with the changes made in JW Library\xAE", { n: res.updated }) });
+        if (res.more) ul.createEl("li", { text: res.more });
+        if (res.answers) ul.createEl("li", { text: t("{n} answers updated with the changes made in JW Library\xAE", { n: res.answers }) });
         if (res.both) ul.createEl("li", { text: t("{n} notes changed both here and in JW Library\xAE: both texts kept", { n: res.both }) });
         if (res.skipped) ul.createEl("li", { text: t("{n} notes already there, skipped", { n: res.skipped }) });
         for (const v of this.plugin.views()) if (v.state.mode === "reader") v.decorateVerses();
@@ -26485,6 +29696,21 @@ var JwlImportModal = class extends import_obsidian27.Modal {
     this.contentEl.empty();
   }
 };
+
+// src/jwl-db.js
+function dbRows(db, sql, params = []) {
+  const st = db.prepare(sql);
+  const out = [];
+  st.bind(params);
+  while (st.step()) out.push(st.getAsObject());
+  st.free();
+  return out;
+}
+function findLocation(db, cols) {
+  const where = Object.keys(cols).map((k) => `${k} IS ?${k === "KeySymbol" ? " COLLATE NOCASE" : ""}`).join(" AND ");
+  const r = dbRows(db, `SELECT LocationId AS id FROM Location WHERE ${where} ORDER BY LocationId LIMIT 1`, Object.values(cols))[0];
+  return r ? r.id : null;
+}
 
 // src/jwl-export.js
 var JWL_COLOR_INDEX = Object.fromEntries(Object.entries(JWL_COLORS).map(([i, c]) => [c, +i]));
@@ -26543,13 +29769,13 @@ async function zipFiles(files) {
     offset += 30 + name.length + data.length;
   }
   const cdSize = central.reduce((n, c) => n + c.length, 0);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 101010256, true);
-  end.setUint16(8, files.length, true);
-  end.setUint16(10, files.length, true);
-  end.setUint32(12, cdSize, true);
-  end.setUint32(16, offset, true);
-  const all2 = [...chunks, ...central, new Uint8Array(end.buffer)];
+  const end2 = new DataView(new ArrayBuffer(22));
+  end2.setUint32(0, 101010256, true);
+  end2.setUint16(8, files.length, true);
+  end2.setUint16(10, files.length, true);
+  end2.setUint32(12, cdSize, true);
+  end2.setUint32(16, offset, true);
+  const all2 = [...chunks, ...central, new Uint8Array(end2.buffer)];
   const out = new Uint8Array(all2.reduce((n, c) => n + c.length, 0));
   let p = 0;
   for (const c of all2) {
@@ -26570,8 +29796,8 @@ function jwlStamp(d = /* @__PURE__ */ new Date()) {
 }
 function parseJwlBlocks(text) {
   const out = [];
-  const parts = text.split(/\n(?=### )/);
-  for (const part of parts) {
+  const parts2 = text.split(/\n(?=### )/);
+  for (const part of parts2) {
     const lines = part.split("\n");
     const head = /^### (.*)$/.exec(lines[0] || "");
     const marker = JWL_MARKER_RE.exec((lines[1] || "").trim());
@@ -26597,13 +29823,13 @@ function sameNoteTitle(blockTitle, dbTitle) {
   const old = (dbTitle || "").replace(/\s+/g, " ").trim();
   return blockTitle === old.slice(0, 160).trim() || blockTitle === "Nota" && !old;
 }
-function dbRows(db, sql, params = []) {
-  const st = db.prepare(sql);
-  const out = [];
-  st.bind(params);
-  while (st.step()) out.push(st.getAsObject());
-  st.free();
-  return out;
+function backupFiles(entries, dbName, manifest, bytes) {
+  const own = ["manifest.json", dbName];
+  return [
+    { name: "manifest.json", data: new TextEncoder().encode(JSON.stringify(manifest)) },
+    { name: dbName, data: bytes },
+    ...Object.entries(entries).filter(([name]) => !own.includes(name) && !name.endsWith("/")).map(([name, data]) => ({ name, data }))
+  ];
 }
 function writeTags(db, noteId, tags, nameOf2) {
   if (!tags.length) return 0;
@@ -26639,12 +29865,12 @@ async function writeBookmarks(db, list, gone, place) {
     const p = await place(b);
     if (!p) continue;
     const l = dbRows(db, "SELECT KeySymbol AS k, MepsLanguage AS m, IssueTagNumber AS i FROM Location WHERE LocationId = ?", [p.loc])[0];
-    let pub = dbRows(db, "SELECT LocationId AS id FROM Location WHERE Type = 1 AND KeySymbol = ? AND MepsLanguage = ? AND IssueTagNumber = ?", [l.k, l.m, l.i])[0];
+    let pub = findLocation(db, { Type: 1, KeySymbol: l.k, MepsLanguage: l.m, IssueTagNumber: l.i });
     if (!pub) {
       db.run("INSERT INTO Location (KeySymbol, MepsLanguage, IssueTagNumber, Type) VALUES (?, ?, ?, 1)", [l.k, l.m, l.i]);
-      pub = dbRows(db, "SELECT last_insert_rowid() AS id")[0];
+      pub = dbRows(db, "SELECT last_insert_rowid() AS id")[0].id;
     }
-    const used = new Set(dbRows(db, "SELECT Slot AS s FROM Bookmark WHERE PublicationLocationId = ?", [pub.id]).map((r) => r.s));
+    const used = new Set(dbRows(db, "SELECT Slot AS s FROM Bookmark WHERE PublicationLocationId = ?", [pub]).map((r) => r.s));
     const slot = [...Array(BOOKMARK_SLOTS).keys()].find((s) => !used.has(s));
     if (slot === void 0) {
       res.full++;
@@ -26653,7 +29879,7 @@ async function writeBookmarks(db, list, gone, place) {
     const block = b.doc ? b.par || null : b.verse;
     db.run("INSERT INTO Bookmark (LocationId, PublicationLocationId, Slot, Title, Snippet, BlockType, BlockIdentifier) VALUES (?, ?, ?, ?, ?, ?, ?)", [
       p.loc,
-      pub.id,
+      pub,
       slot,
       p.title,
       p.snippet || null,
@@ -26685,7 +29911,9 @@ var JwlExporter = class {
     const SQL = await this.importer.loadSqlJs(progress);
     const db = new SQL.Database(entries[dbName]);
     const res = { added: 0, updated: 0, deleted: 0, notesUpdated: 0, notesAdded: 0, notesSkipped: 0, tags: 0 };
+    const fresh = /* @__PURE__ */ new Set();
     let bytes;
+    let more;
     try {
       const one = (sql, params) => {
         const st = db.prepare(sql);
@@ -26711,8 +29939,8 @@ var JwlExporter = class {
       };
       const locationId = (b, c, meps = loc.m) => {
         const bl = bibleLoc(meps);
-        const r = one("SELECT LocationId AS id FROM Location WHERE BookNumber = ? AND ChapterNumber = ? AND KeySymbol = ? AND MepsLanguage = ? AND Type = 0", [b, c, bl.k, bl.m]);
-        if (r) return r.id;
+        const found = findLocation(db, { Type: 0, BookNumber: b, ChapterNumber: c, KeySymbol: bl.k, MepsLanguage: bl.m });
+        if (found) return found;
         const book = meps === loc.m ? this.bible.byNum.get(b) : null;
         exec("INSERT INTO Location (BookNumber, ChapterNumber, KeySymbol, MepsLanguage, Type, Title, IssueTagNumber) VALUES (?, ?, ?, ?, 0, ?, 0)", [
           b,
@@ -26744,8 +29972,8 @@ var JwlExporter = class {
         let i = m.loc ? m.loc.i : 0;
         if (!m.loc && d && d.issue && /^\d{6,8}$/.test(d.issue)) i = +d.issue.padEnd(8, "0");
         const lang2 = m.loc && m.loc.lang != null ? m.loc.lang : mepsOf(m.lang, baseLang(this.plugin.settings));
-        const r = one("SELECT LocationId AS id FROM Location WHERE DocumentId = ? AND KeySymbol = ? AND IssueTagNumber = ? AND MepsLanguage = ? AND Type = 0", [+m.doc, k, i, lang2]) || one("SELECT LocationId AS id FROM Location WHERE DocumentId = ? AND MepsLanguage = ? AND Type = 0", [+m.doc, lang2]);
-        if (r) return r.id;
+        const found = findLocation(db, { Type: 0, DocumentId: +m.doc, KeySymbol: k, IssueTagNumber: i, MepsLanguage: lang2 }) || findLocation(db, { Type: 0, DocumentId: +m.doc, MepsLanguage: lang2 });
+        if (found) return found;
         exec("INSERT INTO Location (DocumentId, IssueTagNumber, KeySymbol, MepsLanguage, Type, Title) VALUES (?, ?, ?, ?, 0, ?)", [+m.doc, i, k, lang2, d ? d.title : null]);
         return lastId();
       };
@@ -26772,6 +30000,7 @@ var JwlExporter = class {
             m.id
           ]);
           id = lastId();
+          fresh.add(m);
           res.added++;
         }
         for (const r of ranges) {
@@ -26813,7 +30042,7 @@ var JwlExporter = class {
       progress(t("Notes\u2026"));
       await this.plugin.loadTagNames();
       const tagNote = (id, blk) => res.tags += writeTags(db, id, blk.tags, (x) => this.plugin.tagLabel(x));
-      const folder = (0, import_obsidian28.normalizePath)(this.plugin.settings.notesFolder);
+      const folder = (0, import_obsidian33.normalizePath)(this.plugin.settings.notesFolder);
       for (const f of this.app.vault.getMarkdownFiles().filter((x) => x.path.startsWith(`${folder}/`))) {
         const text = await this.app.vault.cachedRead(f);
         if (!text.includes("<!-- jwl:")) continue;
@@ -26861,6 +30090,7 @@ var JwlExporter = class {
           } else res.notesSkipped++;
         }
       }
+      more = await this.plugin.ask("backupOut", db, (l) => mepsOf(l, pubLang(this.plugin.settings)));
       bytes = db.export();
     } finally {
       db.close();
@@ -26871,29 +30101,26 @@ var JwlExporter = class {
     manifest.name = name;
     manifest.creationDate = stamp;
     manifest.userDataBackup = { ...manifest.userDataBackup, databaseName: dbName, deviceName: "Obsidian", lastModifiedDate: stamp, hash: await sha256Hex(bytes) };
-    const files = [
-      { name: "manifest.json", data: new TextEncoder().encode(JSON.stringify(manifest)) },
-      { name: dbName, data: bytes }
-    ];
-    if (entries["default_thumbnail.png"]) files.push({ name: "default_thumbnail.png", data: entries["default_thumbnail.png"] });
-    const zip = await zipFiles(files);
+    const zip = await zipFiles(backupFiles(entries, dbName, manifest, bytes));
     const outFolder = `${this.importer.baseFolder}/Esportati`;
     await this.importer.ensureFolder(outFolder);
     const outPath = `${outFolder}/${name}`;
     await a.writeBinary(outPath, zip.buffer);
     await a.writeBinary(this.plugin.jwlBasePath, zip.buffer);
-    this.plugin.jwlBase = { ...base, name, device: "Obsidian", date: stamp, importedAt: (/* @__PURE__ */ new Date()).toISOString() };
+    this.plugin.jwlBase = { ...base, name, device: "Obsidian", date: stamp, importedAt: (/* @__PURE__ */ new Date()).toISOString(), tracked: base.device !== "Obsidian" || !!base.tracked };
     for (const m of this.plugin.marks) {
       m.src = "jwl";
       m.mod = false;
       m.t = Date.now();
+      if (fresh.has(m)) m.sent = m.t;
     }
     this.plugin.deletedJwl = [];
     await this.plugin.saveAll();
-    return { ...res, path: outPath };
+    await more?.done();
+    return { ...res, more: more?.text, path: outPath };
   }
 };
-var JwlExportModal = class extends import_obsidian28.Modal {
+var JwlExportModal = class extends import_obsidian33.Modal {
   constructor(plugin) {
     super(plugin.app);
     this.plugin = plugin;
@@ -26904,7 +30131,7 @@ var JwlExportModal = class extends import_obsidian28.Modal {
     this.titleEl.setText(t("Export JW Library\xAE backup"));
     if (!base) {
       contentEl.createEl("p", { text: t("First import a JW Library\xAE backup: the export starts from it and adds the changes made in Obsidian.") });
-      new import_obsidian28.Setting(contentEl).addButton(
+      new import_obsidian33.Setting(contentEl).addButton(
         (b) => b.setButtonText(t("Import a backup\u2026")).setCta().onClick(() => {
           this.close();
           new JwlImportModal(this.plugin).open();
@@ -26922,7 +30149,7 @@ var JwlExportModal = class extends import_obsidian28.Modal {
       t("restoring a backup in JW Library\xAE replaces all the data on the device. Anything you did in JW Library\xAE after the starting backup would be lost: before exporting, import a recent backup.")
     );
     this.statusEl = contentEl.createDiv("lmp-import-status");
-    new import_obsidian28.Setting(contentEl).addButton(
+    new import_obsidian33.Setting(contentEl).addButton(
       (b) => b.setButtonText(t("Create backup")).setCta().onClick(async () => {
         b.setDisabled(true);
         try {
@@ -26936,6 +30163,7 @@ var JwlExportModal = class extends import_obsidian28.Modal {
           if (bm.added || bm.deleted) ul.createEl("li", { text: t("Bookmarks: {added} new, {deleted} deleted", { added: bm.added, deleted: bm.deleted }) });
           if (bm.full) ul.createEl("li", { text: t("Bookmarks left out: {n}. JW Library\xAE has room for ten in each publication: remove some to make room.", { n: bm.full }) });
           if (res.tags) ul.createEl("li", { text: t("Tags added to the notes: {n}", { n: res.tags }) });
+          if (res.more) ul.createEl("li", { text: res.more });
           if (res.answers) ul.createEl("li", { text: t("Answers in publications: {n}", { n: res.answers }) });
           ul.createEl("li", { text: res.path });
           const p = this.statusEl.createEl("p", { cls: "setting-item-description" });
@@ -26955,7 +30183,7 @@ var JwlExportModal = class extends import_obsidian28.Modal {
 };
 
 // src/settings.js
-var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
+var BibleSettingTab = class extends import_obsidian34.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -26965,8 +30193,8 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
     const s = this.plugin.settings;
     containerEl.empty();
     containerEl.addClass("lmp-settings");
-    const toggle = (name, desc, get, set) => new import_obsidian29.Setting(containerEl).setName(name).setDesc(desc).addToggle((c) => c.setValue(get()).onChange(set));
-    const text = (name, desc, key, { placeholder = DEFAULT_SETTINGS[key], clean = (v) => v.trim(), after } = {}) => new import_obsidian29.Setting(containerEl).setName(name).setDesc(desc).addText(
+    const toggle = (name, desc, get, set) => new import_obsidian34.Setting(containerEl).setName(name).setDesc(desc).addToggle((c) => c.setValue(get()).onChange(set));
+    const text = (name, desc, key, { placeholder = DEFAULT_SETTINGS[key], clean = (v) => v.trim(), after } = {}) => new import_obsidian34.Setting(containerEl).setName(name).setDesc(desc).addText(
       (c) => c.setPlaceholder(placeholder || "").setValue(s[key] || "").onChange(async (v) => {
         s[key] = clean(v);
         await (after ? after() : this.plugin.saveAll(false));
@@ -26981,7 +30209,7 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
         view2.navigate({ ...view2.getState() }, { push: false });
       }
     };
-    new import_obsidian29.Setting(containerEl).setName(t("Language")).setDesc(t("Language of Lampada\u2019s texts. Commands change at the next start.")).addDropdown(
+    new import_obsidian34.Setting(containerEl).setName(t("Language")).setDesc(t("Language of Lampada\u2019s texts. Commands change at the next start.")).addDropdown(
       (d) => d.addOptions({ auto: t("Same as Obsidian"), ...UI_LANGS }).setValue(s.uiLang || "auto").onChange(async (v) => {
         s.uiLang = v;
         setLang(v);
@@ -26990,29 +30218,29 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
         this.plugin.app.workspace.trigger("lampada:language", v);
       })
     );
-    new import_obsidian29.Setting(containerEl).setName(t("Publication language")).setDesc(t("Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library\xAE). You can also change it from the Library and the books page.")).addDropdown(
+    new import_obsidian34.Setting(containerEl).setName(t("Publication language")).setDesc(t("Each language has its own library, with its own Bible and highlights (answers apply to all of them, as in JW Library\xAE). You can also change it from the Library and the books page.")).addDropdown(
       (d) => d.addOptions(Object.fromEntries(pubLangs(s))).setValue(s.bibleLang || "I").onChange(async (v) => {
         await this.plugin.setPubLang(v);
         this.display();
       })
     ).addButton(
-      (b) => b.setButtonText(t("Other languages\u2026")).onClick(
+      (b) => b.setButtonText(t("Other languages and favorites\u2026")).onClick(
         () => new LanguageModal(this.plugin, async (v) => {
           await this.plugin.setPubLang(v);
           this.display();
         }).open()
       )
     );
-    new import_obsidian29.Setting(containerEl).setName(t("What's new")).setDesc(t("Installed version: {v}", { v: this.plugin.manifest.version })).addButton((b) => b.setButtonText(t("Show")).onClick(() => this.plugin.showNews()));
-    new import_obsidian29.Setting(containerEl).setName(t("Lampada as an app")).setHeading();
+    new import_obsidian34.Setting(containerEl).setName(t("What's new")).setDesc(t("Installed version: {v}", { v: this.plugin.manifest.version })).addButton((b) => b.setButtonText(t("Show")).onClick(() => this.plugin.showNews()));
+    new import_obsidian34.Setting(containerEl).setName(t("Lampada as an app")).setHeading();
     toggle(t("Single view"), t("Bible, Library, SCRABB, and Ask in a single tab, with one Back button. The icons in the left bar change at the next start."), () => s.appShell !== false, async (v) => {
       s.appShell = v;
       await this.plugin.saveAll(false);
       this.plugin.applyAppMode();
       this.display();
     });
-    if (!import_obsidian29.Platform.isWeb) {
-      new import_obsidian29.Setting(containerEl).setName(t("Lampada web")).setDesc(t("Puts {file} in the vault and updates it with every version. Synced (for example to OneDrive), it opens with a double click in Edge or Chrome on a computer without Obsidian: the same Lampada, with the same data.", { file: WEB_FILE })).addToggle(
+    if (!import_obsidian34.Platform.isWeb) {
+      new import_obsidian34.Setting(containerEl).setName(t("Lampada web")).setDesc(t("Puts {file} in the vault and updates it with every version. Synced (for example to OneDrive), it opens with a double click in Edge or Chrome on a computer without Obsidian: the same Lampada, with the same data.", { file: WEB_FILE })).addToggle(
         (c) => c.setValue(!!s.webViewer).onChange(async (v) => {
           s.webViewer = v;
           await this.plugin.saveAll(false);
@@ -27022,7 +30250,7 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
     }
     toggle(t("App mode"), t("Hides Obsidian\u2019s bars while you use Lampada. They come back when you open a note or with the \u2922 button."), () => !!this.plugin.ui.appMode, (v) => this.plugin.toggleAppMode(v));
     if (s.appShell === false) {
-      new import_obsidian29.Setting(containerEl).setName(t("Reader position")).setDesc(t("Where the Bible opens. You can also move it from the reader\u2019s \u22EF menu.")).addDropdown(
+      new import_obsidian34.Setting(containerEl).setName(t("Reader position")).setDesc(t("Where the Bible opens. You can also move it from the reader\u2019s \u22EF menu.")).addDropdown(
         (d) => d.addOptions({ tab: t("Normal tab"), left: t("Left sidebar"), right: t("Right sidebar") }).setValue(s.readerLocation).onChange(async (v) => {
           s.readerLocation = v;
           await this.plugin.settingsChanged();
@@ -27034,8 +30262,8 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
         await this.plugin.ensureLeftTab();
       });
     }
-    new import_obsidian29.Setting(containerEl).setName(t("Reading")).setHeading();
-    new import_obsidian29.Setting(containerEl).setDesc(t("Font, size, line spacing, theme, and pages are set from the reader\u2019s Aa panel."));
+    new import_obsidian34.Setting(containerEl).setName(t("Reading")).setHeading();
+    new import_obsidian34.Setting(containerEl).setDesc(t("Font, size, line spacing, theme, and pages are set from the reader\u2019s Aa panel."));
     toggle(t("Hide the bars while scrolling"), t("Tablet and phone. Turn it off if scrolling feels jerky."), () => s.autoHideBars !== false, async (v) => {
       s.autoHideBars = v;
       await this.plugin.saveAll(false);
@@ -27059,8 +30287,8 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       s.showCiteMarkers = v;
       await this.plugin.settingsChanged();
     });
-    new import_obsidian29.Setting(containerEl).setName(t("Verse panel")).setHeading();
-    new import_obsidian29.Setting(containerEl).setDesc(t("Order of the sections when you tap a verse. The tabs at the top follow the same order."));
+    new import_obsidian34.Setting(containerEl).setName(t("Verse panel")).setHeading();
+    new import_obsidian34.Setting(containerEl).setDesc(t("Order of the sections when you tap a verse. The tabs at the top follow the same order."));
     const order = paneOrder(s);
     const move = async (i, d) => {
       [order[i], order[i + d]] = [order[i + d], order[i]];
@@ -27070,16 +30298,16 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       this.display();
     };
     order.forEach(
-      (k, i) => new import_obsidian29.Setting(containerEl).setName(`${i + 1}. ${paneLabel(k)}`).setClass("lmp-order-row").addExtraButton((b) => b.setIcon("arrow-up").setTooltip(t("Move up")).setDisabled(i === 0).onClick(() => i > 0 && move(i, -1))).addExtraButton((b) => b.setIcon("arrow-down").setTooltip(t("Move down")).setDisabled(i === order.length - 1).onClick(() => i < order.length - 1 && move(i, 1)))
+      (k, i) => new import_obsidian34.Setting(containerEl).setName(`${i + 1}. ${paneLabel(k)}`).setClass("lmp-order-row").addExtraButton((b) => b.setIcon("arrow-up").setTooltip(t("Move up")).setDisabled(i === 0).onClick(() => i > 0 && move(i, -1))).addExtraButton((b) => b.setIcon("arrow-down").setTooltip(t("Move down")).setDisabled(i === order.length - 1).onClick(() => i < order.length - 1 && move(i, 1)))
     );
     if (s.paneOrder)
-      new import_obsidian29.Setting(containerEl).addButton((b) => b.setButtonText(t("Default order")).onClick(async () => {
+      new import_obsidian34.Setting(containerEl).addButton((b) => b.setButtonText(t("Default order")).onClick(async () => {
         delete s.paneOrder;
         await this.plugin.saveAll(false);
         this.display();
       }));
-    new import_obsidian29.Setting(containerEl).setName(t("References in notes")).setHeading();
-    new import_obsidian29.Setting(containerEl).setName(t("Clicking a verse in a note")).setDesc(t("What happens when you click a Bible reference in one of your notes (e.g. \u201CEphesians 4:16\u201D). \u2318/Ctrl-click opens JW Library\xAE (or Lampada, if you choose JW Library\xAE here).")).addDropdown(
+    new import_obsidian34.Setting(containerEl).setName(t("References in notes")).setHeading();
+    new import_obsidian34.Setting(containerEl).setName(t("Clicking a verse in a note")).setDesc(t("What happens when you click a Bible reference in one of your notes (e.g. \u201CEphesians 4:16\u201D). \u2318/Ctrl-click opens JW Library\xAE (or Lampada, if you choose JW Library\xAE here).")).addDropdown(
       (d) => d.addOptions({
         popup: t("Show the verse in a popup"),
         reader: t("Open in Lampada"),
@@ -27109,7 +30337,7 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       s.openAfterCite = v;
       await this.plugin.saveAll(false);
     });
-    new import_obsidian29.Setting(containerEl).setClass("lmp-setting-wide").setName(t("Insert template")).setDesc(t('Text inserted with "Insert in note". Variables: {{link}}, {{ref}}, {{text}}.')).addTextArea((c) => {
+    new import_obsidian34.Setting(containerEl).setClass("lmp-setting-wide").setName(t("Insert template")).setDesc(t('Text inserted with "Insert in note". Variables: {{link}}, {{ref}}, {{text}}.')).addTextArea((c) => {
       c.setValue(s.insertTemplate).onChange(async (v) => {
         s.insertTemplate = v;
         await this.plugin.settingsChanged();
@@ -27117,11 +30345,11 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       c.inputEl.rows = 3;
       c.inputEl.addClass("lmp-template-input");
     });
-    new import_obsidian29.Setting(containerEl).setName("SCRABB").setHeading();
+    new import_obsidian34.Setting(containerEl).setName("SCRABB").setHeading();
     text(t("Cards folder"), t("Where new cards are created (one subfolder per type). Cards are recognized anywhere by the \u201Ctipo\u201D field."), "scrabbFolder", { clean: folder });
     text(t("Trigger"), t("While you type, this plus a few letters (e.g. ++humil) links a card. Empty = off."), "scrabbTrigger");
-    new import_obsidian29.Setting(containerEl).setName(t("AI")).setHeading();
-    new import_obsidian29.Setting(containerEl).setName(t("OpenRouter key")).setDesc(t("Optional, for the light bulb and Ask. It stays on this device.")).addText((c) => {
+    new import_obsidian34.Setting(containerEl).setName(t("AI")).setHeading();
+    new import_obsidian34.Setting(containerEl).setName(t("OpenRouter key")).setDesc(t("Optional, for the light bulb and Ask. It stays on this device.")).addText((c) => {
       c.inputEl.type = "password";
       c.setPlaceholder("sk-or-\u2026").setValue(s.openrouterKey || "").onChange(async (v) => {
         s.openrouterKey = v.trim();
@@ -27133,14 +30361,14 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
         b.setDisabled(true);
         try {
           const json = await openRouter(this.plugin, { messages: [{ role: "user", content: t("Reply only: ok") }], max_tokens: 5 });
-          new import_obsidian29.Notice(t("It works: {m}", { m: json.model || t("model ready") }));
+          new import_obsidian34.Notice(t("It works: {m}", { m: json.model || t("model ready") }));
         } catch (e) {
-          new import_obsidian29.Notice(e.message);
+          new import_obsidian34.Notice(e.message);
         }
         b.setDisabled(false);
       })
     );
-    new import_obsidian29.Setting(containerEl).setClass("lmp-setting-wide").setName(t("Personal instructions")).setDesc(t('They apply to all answers: ideas, questions, and Ask. E.g. "Short sentences and simple words, I\u2019m 14".')).addTextArea((c) => {
+    new import_obsidian34.Setting(containerEl).setClass("lmp-setting-wide").setName(t("Personal instructions")).setDesc(t('They apply to all answers: ideas, questions, and Ask. E.g. "Short sentences and simple words, I\u2019m 14".')).addTextArea((c) => {
       c.setValue(s.aiInstructions || "").onChange(async (v) => {
         s.aiInstructions = v;
         await this.plugin.saveAll(false);
@@ -27150,20 +30378,20 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
     });
     this.renderPresets(containerEl.createDiv());
     this.renderChatFolders(containerEl);
-    new import_obsidian29.Setting(containerEl).setName(t("Data and backup")).setHeading();
+    new import_obsidian34.Setting(containerEl).setName(t("Data and backup")).setHeading();
     text(t("Folder for your notes and data"), t("Notes on verses and, in JW Library/, highlights, bookmarks, answers, and reading position."), "notesFolder", { clean: folder, after: () => this.plugin.settingsChanged() });
     const formats = this.plugin.downloadFormats();
     if (formats.length > 1)
-      new import_obsidian29.Setting(containerEl).setName(t("Download format")).setDesc(t("If a publication isn\u2019t available in this format, Lampada tries the other one.")).addDropdown((d) => {
+      new import_obsidian34.Setting(containerEl).setName(t("Download format")).setDesc(t("If a publication isn\u2019t available in this format, Lampada tries the other one.")).addDropdown((d) => {
         for (const f of formats) d.addOption(f.id, f.label);
         d.setValue(this.plugin.downloadFormat()).onChange(async (v) => {
           this.plugin.settings.downloadFormat = v;
           await this.plugin.saveSettings();
         });
       });
-    new import_obsidian29.Setting(containerEl).setName(t("Import JW Library\xAE backup")).setDesc(t("Notes, highlights, and bookmarks from a .jwlibrary file.")).addButton((b) => b.setButtonText(t("Import\u2026")).onClick(() => new JwlImportModal(this.plugin).open()));
-    new import_obsidian29.Setting(containerEl).setName(t("Export JW Library\xAE backup")).setDesc(this.plugin.jwlBase ? t("New .jwlibrary with the changes made here, starting from \u201C{name}\u201D.", { name: this.plugin.jwlBase.name }) : t("Available after you import a backup.")).addButton((b) => b.setButtonText(t("Export\u2026")).onClick(() => new JwlExportModal(this.plugin).open()));
-    new import_obsidian29.Setting(containerEl).setName(t("Notes index")).setDesc(t("{ev} highlights, {seg} bookmarks, {note} notes with Bible references.", { ev: this.plugin.marks.length, seg: this.plugin.bookmarks.length, note: this.plugin.noteIndex.byFile.size })).addButton(
+    new import_obsidian34.Setting(containerEl).setName(t("Import JW Library\xAE backup")).setDesc(t("Notes, highlights, and bookmarks from a .jwlibrary file.")).addButton((b) => b.setButtonText(t("Import\u2026")).onClick(() => new JwlImportModal(this.plugin).open()));
+    new import_obsidian34.Setting(containerEl).setName(t("Export JW Library\xAE backup")).setDesc(this.plugin.jwlBase ? t("New .jwlibrary with the changes made here, starting from \u201C{name}\u201D.", { name: this.plugin.jwlBase.name }) : t("Available after you import a backup.")).addButton((b) => b.setButtonText(t("Export\u2026")).onClick(() => new JwlExportModal(this.plugin).open()));
+    new import_obsidian34.Setting(containerEl).setName(t("Notes index")).setDesc(t("{ev} highlights, {seg} bookmarks, {note} notes with Bible references.", { ev: this.plugin.marks.length, seg: this.plugin.bookmarks.length, note: this.plugin.noteIndex.byFile.size })).addButton(
       (b) => b.setButtonText(t("Rebuild")).onClick(async () => {
         b.setDisabled(true);
         await this.plugin.noteIndex.build();
@@ -27192,9 +30420,9 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       await this.plugin.saveAll(false);
       if (again) this.renderPresets(el);
     };
-    new import_obsidian29.Setting(el).setName(t("Quick prompts")).setDesc(t('The items that appear when you tap the light bulb in the "Your answer" field. With {risposta} in the prompt, the item works on the text you wrote in the field, not on the article.'));
+    new import_obsidian34.Setting(el).setName(t("Quick prompts")).setDesc(t('The items that appear when you tap the light bulb in the "Your answer" field. With {risposta} in the prompt, the item works on the text you wrote in the field, not on the article.'));
     list.forEach((p, i) => {
-      const row = new import_obsidian29.Setting(el).setClass("lmp-setting-wide").setClass("lmp-preset");
+      const row = new import_obsidian34.Setting(el).setClass("lmp-setting-wide").setClass("lmp-preset");
       row.addText((c) => c.setPlaceholder(t("Name")).setValue(p.name).onChange((v) => (p.name = v, save())));
       row.addTextArea((c) => {
         c.setPlaceholder(t("What it should do")).setValue(p.prompt).onChange((v) => (p.prompt = v, save()));
@@ -27203,7 +30431,7 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
       row.addExtraButton((b) => b.setIcon("arrow-up").setTooltip(t("Move up")).setDisabled(i === 0).onClick(() => (list.splice(i - 1, 0, ...list.splice(i, 1)), save(true))));
       row.addExtraButton((b) => b.setIcon("trash-2").setTooltip(t("Delete")).onClick(() => (list.splice(i, 1), save(true))));
     });
-    new import_obsidian29.Setting(el).addButton((b) => b.setButtonText(t("Add")).onClick(() => (list.push({ name: t("New"), prompt: "" }), save(true)))).addButton(
+    new import_obsidian34.Setting(el).addButton((b) => b.setButtonText(t("Add")).onClick(() => (list.push({ name: t("New"), prompt: "" }), save(true)))).addButton(
       (b) => b.setButtonText(t("Restore defaults")).onClick(async () => {
         s.aiPresets = "";
         await this.plugin.saveAll(false);
@@ -27214,7 +30442,7 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
   /** Note folders that Ask also searches in; the ones that do not exist are visible right away. */
   renderChatFolders(containerEl) {
     const s = this.plugin.settings;
-    const folders = new import_obsidian29.Setting(containerEl).setClass("lmp-setting-wide").setName(t("Folders Ask also searches")).setDesc(t('Besides the publications. One per line, from the vault root (e.g. "Study/Talks"). After a change, press "Update the index" in Ask, from the computer.'));
+    const folders = new import_obsidian34.Setting(containerEl).setClass("lmp-setting-wide").setName(t("Folders Ask also searches")).setDesc(t('Besides the publications. One per line, from the vault root (e.g. "Study/Talks"). After a change, press "Update the index" in Ask, from the computer.'));
     const warn = folders.descEl.createDiv({ cls: "mod-warning" });
     const check = () => {
       const missing = String(s.chatFolders || "").split("\n").map((f) => f.trim().replace(/^\/+|\/+$/g, "")).filter((f) => f && !this.app.vault.getAbstractFileByPath(f));
@@ -27234,7 +30462,7 @@ var BibleSettingTab = class extends import_obsidian29.PluginSettingTab {
 };
 
 // src/whats-new.js
-var import_obsidian30 = require("obsidian");
+var import_obsidian35 = require("obsidian");
 function cmpVersion(a, b) {
   const x = a.split(".").map(Number);
   const y = b.split(".").map(Number);
@@ -27259,7 +30487,7 @@ function olderNews(all2, shown) {
     return m && cmpVersion(m[1], oldest) < 0;
   }).join("").trim();
 }
-var NewsModal = class extends import_obsidian30.Modal {
+var NewsModal = class extends import_obsidian35.Modal {
   /** all: the whole CHANGELOG, to show on request the versions before those in md. */
   constructor(app, title, md, all2 = "") {
     super(app);
@@ -27267,7 +30495,7 @@ var NewsModal = class extends import_obsidian30.Modal {
   }
   onOpen() {
     this.contentEl.addClass("lmp-news");
-    this.comp = new import_obsidian30.Component();
+    this.comp = new import_obsidian35.Component();
     this.comp.load();
     this.draw();
   }
@@ -27283,13 +30511,13 @@ var NewsModal = class extends import_obsidian30.Modal {
     for (const { title, md, all: all2 } of this.parts) {
       const box = this.contentEl.createDiv("lmp-news-part");
       if (many) box.createEl("h1", { text: title });
-      import_obsidian30.MarkdownRenderer.render(this.app, md, box.createDiv(), "", this.comp);
+      import_obsidian35.MarkdownRenderer.render(this.app, md, box.createDiv(), "", this.comp);
       const older = olderNews(all2, md);
       if (!older) continue;
       const more = box.createEl("button", { cls: "lmp-news-more", text: t("See earlier updates") });
       more.addEventListener("click", () => {
         more.remove();
-        import_obsidian30.MarkdownRenderer.render(this.app, older, box.createDiv("lmp-news-older"), "", this.comp);
+        import_obsidian35.MarkdownRenderer.render(this.app, older, box.createDiv("lmp-news-older"), "", this.comp);
       });
     }
   }
@@ -27320,13 +30548,13 @@ async function newsAfterUpdate(plugin, md, title, settings, save, isNew) {
 }
 
 // CHANGELOG.md
-var CHANGELOG_default = "# Novit\xE0\n\n## 0.32.1 \u2014 2026-12-28\n\n### Novit\xE0\n- **La piega del libro**: quando leggi a due pagine, al centro c\u2019\xE8 la piega, come in un libro aperto. Vale per la Bibbia e per le pubblicazioni, con tutti i temi. Per provarla: Aa \u2192 Lettura \u2192 \xABDue pagine\xBB.\n\n### Miglioramenti\n- Lampada ora ha la licenza GPL-3.0: puoi usarla, studiarla, modificarla e condividerla. Chi distribuisce una versione modificata deve lasciare il codice aperto e indicare da dove viene. La licenza e il link al codice sono in fondo alle impostazioni.\n\n## 0.32.0 \u2014 2026-12-27\n\n### Novit\xE0\n- **Backup per JW Library\xAE**: ora contiene anche i segnalibri nuovi (fino a dieci per pubblicazione, come nell\u2019app) e le etichette delle note.\n\n### Correzioni\n- Una nota modificata in JW Library\xAE dopo la prima importazione non torna pi\xF9 al testo vecchio quando esporti: importando un backup pi\xF9 recente si aggiorna anche qui. Se l\u2019hai cambiata da tutte e due le parti, restano tutti e due i testi.\n- Il backup si crea anche se hai note su una pubblicazione che non \xE8 pi\xF9 in biblioteca.\n\n## 0.31.1 \u2014 2026-12-27\n\n### Miglioramenti\n- Ebraico: titoli, numeri e barra in alto sono nell\u2019ordine giusto.\n\n### Correzioni\n- Inglese: la ricerca, lo studio della parola e i luoghi del capitolo trovano anche i nomi scritti con i segni di pronuncia, come \xABSa\xB7mar\u2032i\xB7a\xBB. Per trovarli anche in Chiedi, ricrea l\u2019indice.\n- Ebraico: i riferimenti biblici sono cliccabili e la ricerca funziona anche sul testo con le vocali. Riscarica le pubblicazioni in ebraico che hai gi\xE0.\n- Ricerca: il tipo delle schede SCRABB \xE8 nella lingua dell\u2019interfaccia.\n\n## 0.31.0 \u2014 2026-12-27\n\n### Novit\xE0\n- **Interfaccia in sei lingue**: a italiano, inglese e spagnolo si aggiungono francese, portoghese (Brasile) e tedesco.\n- **Pubblicazioni in 218 lingue**: con \xABAltre lingue\u2026\xBB scegli una qualsiasi lingua che ha la Bibbia in EPUB su jw.org. L\u2019elenco ha la ricerca.\n\n### Miglioramenti\n- Le lingue che si leggono da destra a sinistra, come l\u2019ebraico, hanno il testo nella direzione giusta.\n- In \xABChiedi\xBB, le fonti con un titolo poco chiaro mostrano anche la pubblicazione: non pi\xF9 solo \xABAprile\xBB, ma \xABEsaminiamo le Scritture ogni giorno del 2026, \xABAprile\xBB\xBB.\n- La finestra di download apre le condizioni d\u2019uso di jw.org anche in francese, portoghese e tedesco.\n\n### Correzioni\n- Nel pannello del versetto non compare pi\xF9 la linguetta \xABRbi8\xBB quando \xE8 vuota.\n\n## 0.30.0 \u2014 2026-12-27\n\n### Novit\xE0\n- **Spagnolo**: Lampada ora parla anche spagnolo. Puoi scegliere la lingua dell\u2019interfaccia e quella delle pubblicazioni, con Bibbia, adunanze e ricerca.\n\n### Correzioni\n- Nelle impostazioni i pulsanti non coprono pi\xF9 le descrizioni lunghe.\n\n## 0.29.0 \u2014 2026-12-26\n\n### Novit\xE0\n- **Periodici per anno**: Torre di Guardia, Svegliatevi! e gli altri hanno una pagina sola, con i numeri divisi per anno.\n- **Scarica o apri**: toccando un numero nuovo che non hai ancora, scegli se scaricarlo o aprirlo su jw.org.\n- **Evidenziazioni e note ovunque**: nei popup, nel pannello di studio e nelle anteprime vedi le tue evidenziazioni, e un\u2019icona apre le note.\n- **Riferimenti in un popup**: tocca una pubblicazione citata per leggerla senza lasciare la pagina, e se vuoi aprila in una nuova scheda di Lampada.\n\n### Miglioramenti\n- Tocca un\u2019evidenziazione per cambiarle colore o aggiungere una nota. Il modulo della nota \xE8 pi\xF9 semplice.\n- Se si aggiornano pi\xF9 plugin insieme, le novit\xE0 escono in una finestra sola.\n\n### Correzioni\n- \xABNelle mie note\xBB non mostra pi\xF9 le note di JW Library\xAE, che hanno gi\xE0 la loro sezione.\n- Cambiando colore a un\u2019evidenziazione, la sua nota resta collegata.\n- I download usano sempre il formato scelto nelle impostazioni, anche da Oggi e per i numeri nuovi.\n- Le pubblicazioni di cui c\u2019\xE8 solo qualche paragrafo citato non risultano pi\xF9 gi\xE0 scaricate.\n- Le anteprime delle pubblicazioni non mostrano pi\xF9 trattini bassi al posto del corsivo.\n\n## 0.28.3 \u2014 2026-12-21\n\n### Miglioramenti\n- La pagina di una pubblicazione segue il suo indice, quando c\u2019\xE8, con i gruppi di capitoli o lezioni come in JW Library\xAE.\n- Le appendici mostrano la loro lettera (\xABAppendice A\xBB).\n\n## 0.28.2 \u2014 2026-12-21\n\n### Miglioramenti\n- Due pubblicazioni con lo stesso titolo si distinguono con l\u2019anno dell\u2019edizione o con il simbolo, per esempio \xABFamiglia felice (2014)\xBB e \xABFamiglia felice (2017)\xBB.\n\n## 0.28.1 \u2014 2026-12-21\n\n### Miglioramenti\n- Nuova categoria \xABMateriale per le scuole\xBB nella Biblioteca, come in JW Library\xAE. Compare solo quando contiene qualcosa.\n\n## 0.28.0 \u2014 2026-12-20\n\n### Novit\xE0\n- **Pronto per Obsidian 1.16 (versione di prova) e per iPhone Duo.** Perch\xE9: Obsidian 1.16, per ora solo in anteprima, cambia molto l'interfaccia del telefono, con barre sue, comandi in una barra laterale sugli schermi larghi e una nuova barra in basso. Senza questo aggiornamento Lampada avrebbe due barre dei comandi una sopra l'altra e le linguette sotto quelle di Obsidian. Cos\xEC, quando la 1.16 sar\xE0 per tutti, Lampada \xE8 gi\xE0 pronto.\n  - Con la 1.16 i comandi di Lampada passano nella barra di Obsidian, con le sue icone, e la barra Oggi \xB7 Bibbia \xB7 Biblioteca diventa una pillola in basso. Lo schermo pieno nasconde anche le barre di Obsidian.\n  - iPhone Duo: Lampada si adatta chiuso, aperto in orizzontale e aperto in verticale. Da aperto Oggi si divide in due colonne; in verticale il versetto toccato sale in cima e il pannello di studio occupa meno spazio.\n  - Con le versioni attuali di Obsidian non cambia niente: barra e linguette restano come prima.\n- **Note JW Library\xAE**: puoi eliminare una nota (\xABModifica\xBB \u2192 \xABElimina\xBB, poi un secondo tocco per confermare). Tocca un'evidenziazione per selezionarla e aggiungerci una nota; se ne ha gi\xE0 una, si apre quella.\n- **Riferimenti come nella Bibbia per lo studio**: nel pannello del versetto ogni gruppo di riferimenti ha la sua lettera e la parola a cui si riferisce; le note in calce hanno l'asterisco e la parola.\n- **Una sola finestra \xABScarica pubblicazioni\xBB**: simbolo, nuovi numeri e file dal dispositivo nello stesso posto.\n\n### Miglioramenti\n- Oggi si divide in due colonne quando c'\xE8 spazio (tablet, computer).\n- Telefono in verticale: il versetto toccato sale in cima e il pannello di studio occupa meno spazio.\n- La dimensione del testo vale anche per il pannello di studio.\n- Copertine pi\xF9 piccole nella Biblioteca: ne vedi di pi\xF9.\n- I riquadri degli articoli si distinguono dal resto del testo.\n\n### Correzioni\n- La barra Oggi \xB7 Bibbia \xB7 Biblioteca non sparisce pi\xF9 quando passi a un'altra sezione dopo aver letto a schermo pieno.\n- In SCRABB e in Chiedi ci sono di nuovo Indietro, Bibbia, Cerca e Segnalibri.\n\n## 0.27.1 \u2014 2026-12-16\n\n### Novit\xE0\n- **Traduci la tua risposta**: scrivi il commento nella lingua che ti viene pi\xF9 facile, poi tocca la lampadina del campo e scegli \xABTraduci in English\xBB (o in italiano). L'AI riceve anche la domanda e i paragrafi nella lingua di arrivo, cos\xEC nomi, termini e citazioni sono quelli della pubblicazione. Puoi sostituire il testo, tenere le due versioni una sotto l'altra o copiarlo.\n\n### Miglioramenti\n- I prompt rapidi che contengono `{risposta}` lavorano su quello che hai scritto nel campo invece che sull'articolo, per esempio \xABAccorcia {risposta}\xBB. Vale anche per la richiesta scritta al momento.\n\n## 0.27.0 \u2014 2026-12-16\n\n### Novit\xE0\n\n- Per chi serve in un campo di un'altra lingua o va alle adunanze in una lingua che non \xE8 la sua: copia le evidenziazioni in un'altra lingua, dal menu \u22EF della Bibbia (per il capitolo) o dal menu della lingua di un documento. Due metodi: allineamento statistico frase per frase, sul dispositivo e senza rete, oppure allineamento semantico con l'AI, che abbina le parole per significato e verifica ogni risultato sul testo. Le copie hanno lo stesso colore e vanno anche nel backup per JW Library\xAE. Si aggiunge a quello che Lampada fa gi\xE0 con pi\xF9 lingue: lo stesso documento in due lingue (in colonne, sotto ogni paragrafo o frase per frase), note sui versetti e sui paragrafi valide in tutte le lingue, una biblioteca per ogni lingua.\n- Cartina navigabile: se un luogo non c'\xE8, lo crei dalla ricerca e tocchi la cartina dove si trova; il punto resta nella sua scheda e lo ritrovi cercandolo. Con \xABSposta il punto\xBB correggi anche la posizione di un luogo che c'\xE8 gi\xE0.\n- Legenda della cartina navigabile (icona \u24D8): cosa vogliono dire i colori dei luoghi.\n\n### Correzioni\n\n- Oggi non resta pi\xF9 a met\xE0 all'avvio: appena Bibbia e Biblioteca sono pronte compaiono la lettura biblica col nome del libro (non pi\xF9 \xAB-6\xBB), la Torre di Guardia della settimana, la scrittura del giorno e \xABRiprendi\xBB.\n\n## 0.26.3 \u2014 2026-12-10\n\n### Novit\xE0\n\n- Scrittura del giorno in Oggi: la scrittura e l'inizio del commento di \xABEsaminiamo le Scritture ogni giorno\xBB, con il versetto da aprire nella Bibbia e \xABContinua a leggere\xBB. Se l'opuscolo dell'anno non c'\xE8, lo scarichi da l\xEC (circa 3 MB).\n- Sul telefono l'ultima linguetta in basso \xE8 \xABMenu\xBB: barra laterale di Obsidian, schede aperte, nuova scheda di Lampada e modalit\xE0 app, anche quando la modalit\xE0 app nasconde Obsidian.\n\n### Miglioramenti\n\n- Il pannello di studio resta aperto quando togli l'evidenza dal versetto o dal paragrafo: si chiude solo con \u2715, trascinandolo gi\xF9 o con un doppio tocco sul versetto o paragrafo che contiene.\n- \xABApri in una nuova scheda\xBB (clic su un versetto in una nota) apre una scheda di Lampada completa, non solo il lettore della Bibbia.\n\n### Correzioni\n\n- Le impostazioni non si sovrascrivono pi\xF9 tra computer e telefono: quello che cambi su uno arriva sull'altro. Carattere, dimensione del testo, larghezza del pannello e modalit\xE0 app restano invece diversi per ogni dispositivo.\n- Importando un EPUB, i documenti divisi in pi\xF9 parti (come i mesi di \xABEsaminiamo le Scritture ogni giorno\xBB) arrivano interi, non solo con la prima parte.\n- Sul telefono le linguette di Lampada non finiscono pi\xF9 sotto la barra di Obsidian.\n- Se Lampada e un'estensione si aggiornano insieme, le finestre delle novit\xE0 si aprono una dopo l'altra invece di sovrapporsi.\n\n## 0.26.2 \u2014 2026-12-10\n\n### Correzioni\n\n- Il pannello di studio, nella Bibbia e nella Biblioteca, non torna pi\xF9 in cima e non chiude la nota aperta mentre leggi.\n- \xABNelle mie note\xBB mostra solo le tue note: le schede SCRABB non compaiono pi\xF9 tra le note di un versetto (restano nella loro sezione).\n\n## 0.26.0 \u2014 2026-12-08\n\n- Nuova sezione \xABCartine\xBB in SCRABB: le cartine della Biblioteca (Perspicacia, \xABVedete il buon paese\xBB, appendici della Bibbia per lo studio) con i luoghi che mostrano. Tocca un luogo dell'elenco e lo vedi evidenziato sulla cartina; se un punto manca o \xE8 al posto sbagliato, puoi segnarlo o spostarlo tu.\n- Cartina navigabile: tutti i luoghi su una mappa, con ricerca e tre fondi (rilievo, mondo romano, OpenStreetMap). Puoi nascondere i luoghi per vedere solo la cartina e rivedere i percorsi salvati, in ordine di data.\n- \xABMisura\xBB: tocca dei luoghi o dei punti qualsiasi della cartina per sapere i km in linea d'aria e quanti giorni servivano a piedi, con gli animali o in nave. Puoi vedere anche le salite e le discese, e salvare il percorso nella scheda di un evento.\n- Scheda di un luogo: il luogo di oggi, il paese, la zona, l'altitudine e le cartine dove compare. \xABCrea le schede dei luoghi\xBB le crea tutte insieme.\n- Bibbia: \xABLuoghi del capitolo\xBB e, in prova dal menu \u22EF, i nomi dei luoghi toccabili, con la distanza dal luogo precedente.\n- Le coordinate vengono dai dati aperti di OpenBible.info, confrontati con le cartine. Si scaricano (circa 12 MB) solo quando premi \xABRicalcola le coordinate\xBB.\n- Note su qualsiasi paragrafo delle pubblicazioni, come in JW Library\xAE: \xAB+ Aggiungi nota\xBB nel pannello del paragrafo, oppure seleziona del testo e tocca la nota. Le note si modificano l\xEC e passano nel backup che esporti per JW Library\xAE.\n- Toccando un paragrafo, il pannello mostra anche le altre pubblicazioni che cita, con il paragrafo citato. Toccane una per leggerla.\n- Rimandi ad altre pubblicazioni: si apre il paragrafo citato. Se nella biblioteca c'\xE8 solo un estratto senza quel punto, Lampada lo dice e lo apre su jw.org.\n- Nelle impostazioni, i crediti delle fonti di cartine e luoghi.\n\n## 0.25.5 \u2014 2026-12-06\n\n- Guida alle ricerche pi\xF9 leggibile: i versetti fanno da intestazione, sotto ogni titolo c\u2019\xE8 la sigla in piccolo e i rimandi \xABVedi:\xBB sono pulsanti.\n- Bibbia impaginata meglio: rimandi a lettere (a, b, c\u2026), paragrafi attaccati con la prima riga rientrata, rientri della poesia, soprascritta dei salmi centrata, \xAB(Sela)\xBB e le altre parole in corsivo.\n- Nuovo carattere \xABNoto\xBB (pannello Aa): la Bibbia in Noto Serif con i numeri dei versetti in grassetto blu, le pubblicazioni in Noto Sans.\n\n## 0.25.4 \u2014 2026-12-06\n\n- Guida alle ricerche: le sezioni (\xABInformazioni generali\xBB, \xABLezioni\xBB\u2026) si aprono e si chiudono come nella Guida originale, e i sottotitoli tornano evidenziati.\n\n## 0.25.3 \u2014 2026-12-06\n\n- Accanto alla sigla della pubblicazione, la pagina stampata del punto in cui sei (es. \xABw23.01 pag. 10\xBB), per le pubblicazioni scaricate da ora in poi.\n- Documenti: toccando di nuovo il paragrafo in evidenza torna tutto normale; doppio tocco per aprire il pannello di studio; al posto della scritta \xABApri il paragrafo\xBB c'\xE8 un'icona.\n- Nella finestra delle novit\xE0, il pulsante \xABVedi gli aggiornamenti precedenti\xBB.\n- Nelle risposte dell'AI le scritture citate si toccano: si apre il versetto, come negli articoli.\n\n## 0.25.2 \u2014 2026-12-06\n\n- Nelle pubblicazioni, in un angolo, la sigla come nei rimandi tra le pubblicazioni (es. \xABw23.01\xBB, \xABw12 1/3\xBB).\n\n## 0.25.1 \u2014 2026-12-06\n\n- Lettore dei video: puoi scegliere la qualit\xE0 (240p\u2013720p, ricordata per le volte dopo) e metterlo a schermo intero.\n\n## 0.25.0 \u2014 2026-12-06\n\n- Nelle trascrizioni dei video tocca un minuto (es. `01:33`): il video parte da quel punto, in un piccolo lettore sopra il testo.\n\n## 0.24.0 \u2014 2026-12-05\n\n- Chiedi alla biblioteca, rifatta: le conversazioni restano salvate e si ritrovano nell'elenco a lato, divise per data (Oggi, Ieri, Ultimi 7 giorni\u2026). Si riprende una conversazione da dove si era rimasti, se ne apre una nuova con la matita, si elimina con \xABAnnulla\xBB per qualche secondo. Le conversazioni si sincronizzano con gli altri dispositivi insieme al vault.\n- Spunti e domande all'AI pi\xF9 mirati: al modello va solo la domanda con i suoi paragrafi e le scritture che citano, con note di studio, note in calce e i riferimenti e le pubblicazioni pi\xF9 vicini al paragrafo. Prima andava tutto l'articolo con centinaia di fonti, e le risposte si somigliavano da un paragrafo all'altro. Ora ogni paragrafo ha i suoi commenti, che entrano nel dettaglio delle scritture. Ogni richiesta costa circa un decimo, e anche i modelli gratuiti la capiscono meglio. Le domande di ripasso ricevono ancora l'articolo intero.\n- Documenti: un tocco su un paragrafo non apre pi\xF9 il pannello. Il paragrafo si colora e in basso compare \xABApri il paragrafo\xBB. Con il pannello gi\xE0 aperto, toccando un altro paragrafo il pannello passa a quello.\n- Aprendo o chiudendo il pannello si resta sullo stesso punto del testo, anche nella lettura a pagine.\n- Scritture nelle pubblicazioni: un tocco apre sempre la finestrella con il versetto e i pulsanti \xABApri in Lampada\xBB, \xABJW Library\xAE\xBB e, dentro un paragrafo, \xABApprofondisci\xBB. Con \u2318/Ctrl-clic si apre il lettore della Bibbia.\n- Da un documento si scarica la stessa pubblicazione in un'altra lingua dal pulsante della lingua, senza passare dalla Biblioteca. Se manca la Bibbia in quella lingua, si scarica insieme. Finito lo scaricamento, il documento si riapre con le due lingue affiancate.\n- Posizione di lettura: quando due dispositivi la salvano nello stesso momento, le due copie si uniscono e la posizione non si perde.\n\n## 0.22.0 \u2014 2026-11-25\n\n- Pubblicazioni in due lingue: il pulsante in cima al documento affianca la stessa pubblicazione in un'altra lingua scaricata, paragrafo per paragrafo. Tre modi: in colonne, sotto ogni paragrafo, o interlineare frase per frase.\n- Bibbia in due lingue: dal menu \u22EF del lettore, \xABAffianca\xBB mostra ogni versetto anche nell'altra lingua, negli stessi tre modi. A colonne la traduzione parte dalla riga dove comincia il versetto; l'interlineare va frase per frase. Lingua e modo cambiano subito, anche tornando dalla Biblioteca.\n- Clic su un versetto in una nota: nelle impostazioni si sceglie cosa fa (finestrella, lettore, nuova scheda, barra laterale sinistra o destra, JW Library).\n- SCRABB: la scheda si compila tutta da Lampada con \xABModifica\xBB: nome, altri nomi, tipo, versetti, collegamenti, fonti, Perspicacia, date e cronologia, campi in pi\xF9, eliminazione. \xABca.\xBB (data approssimata) vale per la data d'inizio, per quella di fine o per entrambe. Il README spiega come compilare una scheda da SCRABB o nel file .md.\n- Lampada in una seconda scheda: si apre l\xEC, senza chiudere la scheda nuova.\n- Immagini: la didascalia e la descrizione dell'immagine (il testo alternativo) non si confondono pi\xF9. La didascalia \xE8 in testo normale, subito sotto l'immagine. La descrizione viene dopo, in corsivo, con il bordo a lato e l'etichetta \xABDescrizione dell'immagine\xBB. Cos\xEC anche nell'immagine a tutto schermo.\n\n## 0.21.0 \u2014 2026-11-23\n\n- Bibbia: schema del capitolo e del libro. Nel lettore, il pulsante \xABSchema del capitolo\xBB (sul telefono nel menu \u22EF) apre i punti del capitolo nel pannello; con \xABLibro\xBB si vede tutto lo schema, col capitolo aperto segnato. Toccando un punto si va al versetto. Nella pagina del libro, sotto i capitoli, \xABSchema del libro\xBB. Viene dal sommario o dalla panoramica della Bibbia scaricata.\n- Immagini: nello studio, nei documenti, nel programma dell'adunanza e nelle schede un tocco apre l'immagine a tutto schermo. Si ingrandisce col pizzico, col doppio tocco o con la rotella, e si sposta trascinando. Si chiude con \u2715, Esc o un tocco fuori dall'immagine.\n\n## 0.20.3 \u2014 2026-11-23\n\n- Pi\xF9 spazio per il testo: scorrendo non c'\xE8 pi\xF9 la riga in fondo con percentuale e minuti. Resta solo nella lettura a pagine (\xABPagina 3 di 7\xBB).\n- Oggi: il pulsante della lingua delle pubblicazioni accanto alla data.\n- Telefono e tablet: niente barre di scorrimento nelle viste di Lampada.\n- Oggi: il testo di \xABCerca o chiedi\xBB non esce pi\xF9 dal riquadro sugli schermi stretti.\n\n## 0.20.2 \u2014 2026-11-23\n\n- iPhone Duo aperto e tablet: selezionando il testo, la barra dei colori sta in colonna sul bordo del testo, a met\xE0 altezza, a portata di pollice e lontana dal menu di iOS. Sul telefono resta in basso.\n\n## 0.20.1 \u2014 2026-11-23\n\n- Telefono: il pannello del versetto che sale dal basso era diventato una striscia stretta a sinistra; torna largo quanto lo schermo.\n- Modalit\xE0 app, iPhone Duo aperto (o tablet) in orizzontale: strumenti e sezioni in una sola colonna laterale, il testo guadagna larghezza. Sul Duo chiuso restano due colonne.\n\n## 0.20.0 \u2014 2026-11-23\n\n- Modalit\xE0 app, telefono e tablet in orizzontale (anche iPhone Duo): i comandi vanno in colonna sul lato dove arriva il pollice, il testo prende tutta l'altezza. Indietro in alto, le azioni a met\xE0, le sezioni in basso nella colonna accanto all'ora e al Wi\u2011Fi. In verticale le sezioni stanno sempre in basso.\n- Modalit\xE0 normale: torna la riga delle linguette di Obsidian, cos\xEC si vede la differenza con la modalit\xE0 app.\n- Pannello di studio affiancato (Bibbia e Biblioteca): si allarga o si stringe trascinando il bordo; doppio tocco per la misura di prima.\n- Selezione del testo: la barra dei colori sta in basso anche sul tablet e sull'iPhone Duo aperto, dove il menu di iOS (Copia, Cerca info\u2026) non la copre.\n- Selezionando il testo nella Bibbia il testo non salta pi\xF9: niente pi\xF9 swipe per cambiare capitolo (si usano \u2039 \u203A) e le barre restano ferme mentre si trascinano le maniglie.\n\n## 0.19.0 \u2014 2026-11-23\n\n- Dopo un aggiornamento si apre una finestra con le novit\xE0. Tutte le novit\xE0 anche da Impostazioni \u2192 Novit\xE0 o dal comando \xABNovit\xE0 di Lampada\xBB.\n- iPad e iPhone pieghevole aperto: con Lampada unica scheda, la riga delle linguette di Obsidian sparisce e i pulsanti delle barre laterali passano nella barra di Lampada. Tolta anche la fascia vuota tra le linguette e la barra di Lampada: pi\xF9 spazio per il testo.\n\n## 0.18.0 \u2014 2026-11-23\n\n- Lampada in italiano e in inglese: segue la lingua di Obsidian, si cambia in Impostazioni \u2192 Lingua.\n- Pubblicazioni in pi\xF9 lingue: ogni lingua ha la sua biblioteca. Il pulsante \xABIT\xBB (pagina dei libri, Biblioteca, intestazione di una pubblicazione, accanto al titolo di un articolo) passa a un'altra lingua restando sulla stessa pagina, o scarica la pubblicazione in quella lingua.\n- Le note di JW Library sui versetti e sui paragrafi si vedono in tutte le lingue, come in JW Library. Le evidenziazioni restano nella loro lingua.\n- Backup di JW Library: le evidenziazioni di pi\xF9 lingue entrano ed escono ognuna nella sua; le risposte valgono in tutte le lingue.\n- Chi aveva gi\xE0 scaricato la Bibbia in un'altra lingua la ritrova dov'era.\n- Telefono: quando le barre si chiudono o si riaprono scorrendo, il testo resta fermo sotto il dito (prima per un attimo saltava).\n- iPhone: la barra dei colori non resta pi\xF9 sotto il menu Copia/Condividi.\n- Tablet e telefono: toccando i libri della Bibbia non si apre pi\xF9 la barra laterale di Obsidian.\n\n## 0.17.1 \u2014 2026-11-21\n\n- Tablet e telefono: toccando il selettore Bibbia/Biblioteca in alto (o le linguette in basso) non si apre pi\xF9 la barra laterale di Obsidian\n\n## 0.17.0 \u2014 2026-11-21\n\n- \xABCitato in\xBB nella Biblioteca: toccando una pubblicazione o un video si apre un'anteprima con i paragrafi; da l\xEC si entra nel punto giusto\n\n## 0.16.1 \u2014 2026-11-21\n\n- Biblioteca: in \xABNelle mie note\xBB si vedono le righe delle note che citano il versetto, come nella Bibbia\n\n## 0.16.0 \u2014 2026-11-21\n\n- Nella scheda vuota di Obsidian c'\xE8 \xABApri Lampada\xBB, accanto a Nuova nota e Nuova Base\n\n## 0.15.3 \u2014 2026-11-21\n\n- Lettore sul telefono: barra in alto pi\xF9 libera (segnalibri, recenti, racconti paralleli e aspetto del testo nel menu \u22EF), si legge dove sei\n\n## 0.15.2 \u2014 2026-11-21\n\n- Pannello del versetto: le pillole delle sezioni stanno su una riga e scorrono di lato\n\n## 0.15.1 \u2014 2026-11-21\n\n- Pannello del versetto: nomi pi\xF9 chiari e uguali ovunque (Note JW Library, Approfondimenti, Rbi8, Nelle mie note)\n\n## 0.15.0 \u2014 2026-11-21\n\n- Impostazioni \u2192 Pannello del versetto: scegli l'ordine delle sezioni (le tue note, studio, note in calce, riferimenti, Bibbia con riferimenti, nelle mie note, media, citato in, SCRABB). Le schede in alto seguono lo stesso ordine.\n\n## 0.14.1 \u2014 2026-11-21\n\n- Backup JW Library: i titoli lunghi delle note non vengono pi\xF9 accorciati quando il taglio a 160 caratteri cade su uno spazio.\n\n## 0.14.0 \u2014 2026-11-21\n\n- Segnalibri e recenti separati: nella barra c'\xE8 un'icona Recenti (orologio) accanto ai Segnalibri; nelle home un Tutti per ogni riga.\n\n## 0.13.1 \u2014 2026-11-21\n\n- Biblioteca, pannello del paragrafo: su tablet e telefono le azioni (Collega a SCRABB, Copia, JW Library, Spunti) vanno a capo e sono tutte raggiungibili.\n\n## 0.13.0 \u2014 2026-11-21\n\n- Bibbia: se nel vault ci sono pi\xF9 Bibbie complete, si sceglie quale usare dalla pagina dei libri o dal menu \u22EF del lettore. Si resta sullo stesso capitolo.\n\n## 0.12.0 \u2014 2026-11-21\n\n- Biblioteca: nell'intestazione di una pubblicazione le estensioni possono dire da dove arriva e offrire un pulsante.\n\n## 0.11.0 \u2014 2026-11-21\n\n- Biblioteca: pulsante cestino per togliere una pubblicazione o un solo numero (note, immagini, indici). La Bibbia in uso non si toglie.\n\n## 0.10.0 \u2014 2026-11-21\n\n- Importazione EPUB: titoli senza tag HTML, simbolo scritto come sul sito (T-31), i volantini e le altre pubblicazioni nuove vanno nella loro categoria quando \xE8 nota. Le estensioni possono scaricare una pubblicazione in EPUB (anche sul telefono).\n\n## 0.9.0 \u2014 2026-11-21\n\n- Nel programma della settimana le estensioni possono aggiungere un'icona accanto ai link (per esempio la trascrizione di un video).\n\n## 0.8.0 \u2014 2026-11-21\n\n- Le estensioni possono aggiungere pagine dentro la Biblioteca (una riga nella home, con il tasto indietro della biblioteca).\n\n## 0.7.2 \u2014 2026-11-21\n\n- La finestra \xABScarica da jw.org\xBB mostra i titoli puliti; \xABAnnulla\xBB sulla Bibbia con riferimenti non d\xE0 pi\xF9 errore; le estensioni possono usare la stessa finestra.\n\n## 0.7.1 \u2014 2026-11-21\n\n- Prima di ogni download da jw.org: finestra con l'indirizzo esatto del file, le condizioni d'uso del sito e la barra di avanzamento.\n\n## 0.7.0 \u2014 2026-11-21\n\n- Importa le pubblicazioni dagli EPUB (da file, per simbolo, nuovi numeri), con programma delle adunanze, campi risposta e testi delle immagini. Al primo avvio si scarica la Bibbia scegliendo la lingua. L'indice delle parole di Chiedi si crea anche dal telefono.\n\n";
+var CHANGELOG_default = "# Novit\xE0\n\n## 0.33.0 \u2014 2027-01-01\n\n### Novit\xE0\n- **Programmi di lettura della Bibbia**: in Oggi trovi la lettura del giorno. Puoi scegliere tutta la Bibbia in un anno, una sua parte, la lettura per l\u2019adunanza, quella per la Commemorazione o la vita di Ges\xF9 in ordine. Puoi anche creare un programma tuo, con i libri, i giorni e il ritmo che vuoi. Non vuoi una quantit\xE0 fissa? Scegli \xABQuanto voglio\xBB: leggi pochi versetti o pi\xF9 capitoli e Lampada tiene il segno, anche a met\xE0 capitolo.\n- **Lingue preferite**: in \xABAltre lingue e preferite\u2026\xBB tocca la stella accanto a una lingua e resta in cima ai menu.\n- **Linea del tempo**: accanto al capitolo e nelle schede SCRABB vedi chi viveva e che cosa succedeva in quel periodo, con le potenze mondiali e i loro sovrani.\n- **Trova nella pagina**: cerca una parola nel capitolo o nell\u2019articolo aperto (\u2318F o Ctrl+F).\n- **Condividi**: manda il link di un versetto o di un articolo, oppure mostra il suo codice QR.\n- **Scarica tutti**: scarica in una volta i numeri di un anno che ti mancano.\n- **Dizionario**: se una parola non \xE8 spiegata nelle pubblicazioni, puoi cercarla nel Wikizionario. La parola viene inviata solo quando tocchi.\n- **Giapponese**: puoi mostrare la pronuncia sopra il testo della Bibbia. Se l\u2019hai gi\xE0 scaricata, riscaricala.\n\n### Miglioramenti\n- **Nuovo aspetto**: Oggi si apre con la scrittura del giorno, i libri della Bibbia hanno colori pi\xF9 decisi e la Biblioteca ha scaffali colorati con le copertine. Ogni pubblicazione si apre con il colore della sua categoria.\n- **Ricerca**: corregge gli errori di battitura e mette prima i risultati in cui le parole sono vicine. Puoi cercare solo nella Bibbia, nelle pubblicazioni o in \xABIl mio studio\xBB (note, etichette e risposte), cambiare l\u2019ordine e ritrovare le ricerche recenti. Per l\u2019ordine \xABPi\xF9 citati\xBB aggiorna l\u2019indice in Chiedi.\n- **Guida alle ricerche**: se ce l\u2019hai in biblioteca, sotto il versetto vedi subito i riferimenti pi\xF9 utili, con il testo dei paragrafi.\n- **Schede SCRABB**: le persone, i luoghi e gli avvenimenti mostrano l\u2019inizio dell\u2019articolo di Perspicacia e i suoi argomenti, se ce l\u2019hai in biblioteca. I modelli dicono se sono da imitare o da evitare.\n- **Edizione stampata**: se una pubblicazione contiene le pagine stampate o gli spartiti, li apri con un pulsante e non sono pi\xF9 in mezzo al testo.\n\n### Correzioni\n- **Mac**: i link a JW Library\xAE funzionano anche con la nuova versione dell\u2019app.\n- **Backup**: una risposta modificata in JW Library\xAE si aggiorna anche qui. Se l\u2019hai cambiata da tutte e due le parti, restano tutti e due i testi.\n- **Backup**: le evidenziazioni esportate ma mai arrivate in JW Library\xAE non spariscono pi\xF9 quando importi un nuovo backup.\n- La linea tra una parola e la sua nota non resta pi\xF9 disegnata quando cambi pagina.\n\n## 0.32.1 \u2014 2026-12-28\n\n### Novit\xE0\n- **La piega del libro**: quando leggi a due pagine, al centro c\u2019\xE8 la piega, come in un libro aperto. Vale per la Bibbia e per le pubblicazioni, con tutti i temi. Per provarla: Aa \u2192 Lettura \u2192 \xABDue pagine\xBB.\n\n### Miglioramenti\n- Lampada ora ha la licenza GPL-3.0: puoi usarla, studiarla, modificarla e condividerla. Chi distribuisce una versione modificata deve lasciare il codice aperto e indicare da dove viene. La licenza e il link al codice sono in fondo alle impostazioni.\n\n## 0.32.0 \u2014 2026-12-27\n\n### Novit\xE0\n- **Backup per JW Library\xAE**: ora contiene anche i segnalibri nuovi (fino a dieci per pubblicazione, come nell\u2019app) e le etichette delle note.\n\n### Correzioni\n- Una nota modificata in JW Library\xAE dopo la prima importazione non torna pi\xF9 al testo vecchio quando esporti: importando un backup pi\xF9 recente si aggiorna anche qui. Se l\u2019hai cambiata da tutte e due le parti, restano tutti e due i testi.\n- Il backup si crea anche se hai note su una pubblicazione che non \xE8 pi\xF9 in biblioteca.\n\n## 0.31.1 \u2014 2026-12-27\n\n### Miglioramenti\n- Ebraico: titoli, numeri e barra in alto sono nell\u2019ordine giusto.\n\n### Correzioni\n- Inglese: la ricerca, lo studio della parola e i luoghi del capitolo trovano anche i nomi scritti con i segni di pronuncia, come \xABSa\xB7mar\u2032i\xB7a\xBB. Per trovarli anche in Chiedi, ricrea l\u2019indice.\n- Ebraico: i riferimenti biblici sono cliccabili e la ricerca funziona anche sul testo con le vocali. Riscarica le pubblicazioni in ebraico che hai gi\xE0.\n- Ricerca: il tipo delle schede SCRABB \xE8 nella lingua dell\u2019interfaccia.\n\n## 0.31.0 \u2014 2026-12-27\n\n### Novit\xE0\n- **Interfaccia in sei lingue**: a italiano, inglese e spagnolo si aggiungono francese, portoghese (Brasile) e tedesco.\n- **Pubblicazioni in 218 lingue**: con \xABAltre lingue\u2026\xBB scegli una qualsiasi lingua che ha la Bibbia in EPUB su jw.org. L\u2019elenco ha la ricerca.\n\n### Miglioramenti\n- Le lingue che si leggono da destra a sinistra, come l\u2019ebraico, hanno il testo nella direzione giusta.\n- In \xABChiedi\xBB, le fonti con un titolo poco chiaro mostrano anche la pubblicazione: non pi\xF9 solo \xABAprile\xBB, ma \xABEsaminiamo le Scritture ogni giorno del 2026, \xABAprile\xBB\xBB.\n- La finestra di download apre le condizioni d\u2019uso di jw.org anche in francese, portoghese e tedesco.\n\n### Correzioni\n- Nel pannello del versetto non compare pi\xF9 la linguetta \xABRbi8\xBB quando \xE8 vuota.\n\n## 0.30.0 \u2014 2026-12-27\n\n### Novit\xE0\n- **Spagnolo**: Lampada ora parla anche spagnolo. Puoi scegliere la lingua dell\u2019interfaccia e quella delle pubblicazioni, con Bibbia, adunanze e ricerca.\n\n### Correzioni\n- Nelle impostazioni i pulsanti non coprono pi\xF9 le descrizioni lunghe.\n\n## 0.29.0 \u2014 2026-12-26\n\n### Novit\xE0\n- **Periodici per anno**: Torre di Guardia, Svegliatevi! e gli altri hanno una pagina sola, con i numeri divisi per anno.\n- **Scarica o apri**: toccando un numero nuovo che non hai ancora, scegli se scaricarlo o aprirlo su jw.org.\n- **Evidenziazioni e note ovunque**: nei popup, nel pannello di studio e nelle anteprime vedi le tue evidenziazioni, e un\u2019icona apre le note.\n- **Riferimenti in un popup**: tocca una pubblicazione citata per leggerla senza lasciare la pagina, e se vuoi aprila in una nuova scheda di Lampada.\n\n### Miglioramenti\n- Tocca un\u2019evidenziazione per cambiarle colore o aggiungere una nota. Il modulo della nota \xE8 pi\xF9 semplice.\n- Se si aggiornano pi\xF9 plugin insieme, le novit\xE0 escono in una finestra sola.\n\n### Correzioni\n- \xABNelle mie note\xBB non mostra pi\xF9 le note di JW Library\xAE, che hanno gi\xE0 la loro sezione.\n- Cambiando colore a un\u2019evidenziazione, la sua nota resta collegata.\n- I download usano sempre il formato scelto nelle impostazioni, anche da Oggi e per i numeri nuovi.\n- Le pubblicazioni di cui c\u2019\xE8 solo qualche paragrafo citato non risultano pi\xF9 gi\xE0 scaricate.\n- Le anteprime delle pubblicazioni non mostrano pi\xF9 trattini bassi al posto del corsivo.\n\n## 0.28.3 \u2014 2026-12-21\n\n### Miglioramenti\n- La pagina di una pubblicazione segue il suo indice, quando c\u2019\xE8, con i gruppi di capitoli o lezioni come in JW Library\xAE.\n- Le appendici mostrano la loro lettera (\xABAppendice A\xBB).\n\n## 0.28.2 \u2014 2026-12-21\n\n### Miglioramenti\n- Due pubblicazioni con lo stesso titolo si distinguono con l\u2019anno dell\u2019edizione o con il simbolo, per esempio \xABFamiglia felice (2014)\xBB e \xABFamiglia felice (2017)\xBB.\n\n## 0.28.1 \u2014 2026-12-21\n\n### Miglioramenti\n- Nuova categoria \xABMateriale per le scuole\xBB nella Biblioteca, come in JW Library\xAE. Compare solo quando contiene qualcosa.\n\n## 0.28.0 \u2014 2026-12-20\n\n### Novit\xE0\n- **Pronto per Obsidian 1.16 (versione di prova) e per iPhone Duo.** Perch\xE9: Obsidian 1.16, per ora solo in anteprima, cambia molto l'interfaccia del telefono, con barre sue, comandi in una barra laterale sugli schermi larghi e una nuova barra in basso. Senza questo aggiornamento Lampada avrebbe due barre dei comandi una sopra l'altra e le linguette sotto quelle di Obsidian. Cos\xEC, quando la 1.16 sar\xE0 per tutti, Lampada \xE8 gi\xE0 pronto.\n  - Con la 1.16 i comandi di Lampada passano nella barra di Obsidian, con le sue icone, e la barra Oggi \xB7 Bibbia \xB7 Biblioteca diventa una pillola in basso. Lo schermo pieno nasconde anche le barre di Obsidian.\n  - iPhone Duo: Lampada si adatta chiuso, aperto in orizzontale e aperto in verticale. Da aperto Oggi si divide in due colonne; in verticale il versetto toccato sale in cima e il pannello di studio occupa meno spazio.\n  - Con le versioni attuali di Obsidian non cambia niente: barra e linguette restano come prima.\n- **Note JW Library\xAE**: puoi eliminare una nota (\xABModifica\xBB \u2192 \xABElimina\xBB, poi un secondo tocco per confermare). Tocca un'evidenziazione per selezionarla e aggiungerci una nota; se ne ha gi\xE0 una, si apre quella.\n- **Riferimenti come nella Bibbia per lo studio**: nel pannello del versetto ogni gruppo di riferimenti ha la sua lettera e la parola a cui si riferisce; le note in calce hanno l'asterisco e la parola.\n- **Una sola finestra \xABScarica pubblicazioni\xBB**: simbolo, nuovi numeri e file dal dispositivo nello stesso posto.\n\n### Miglioramenti\n- Oggi si divide in due colonne quando c'\xE8 spazio (tablet, computer).\n- Telefono in verticale: il versetto toccato sale in cima e il pannello di studio occupa meno spazio.\n- La dimensione del testo vale anche per il pannello di studio.\n- Copertine pi\xF9 piccole nella Biblioteca: ne vedi di pi\xF9.\n- I riquadri degli articoli si distinguono dal resto del testo.\n\n### Correzioni\n- La barra Oggi \xB7 Bibbia \xB7 Biblioteca non sparisce pi\xF9 quando passi a un'altra sezione dopo aver letto a schermo pieno.\n- In SCRABB e in Chiedi ci sono di nuovo Indietro, Bibbia, Cerca e Segnalibri.\n\n## 0.27.1 \u2014 2026-12-16\n\n### Novit\xE0\n- **Traduci la tua risposta**: scrivi il commento nella lingua che ti viene pi\xF9 facile, poi tocca la lampadina del campo e scegli \xABTraduci in English\xBB (o in italiano). L'AI riceve anche la domanda e i paragrafi nella lingua di arrivo, cos\xEC nomi, termini e citazioni sono quelli della pubblicazione. Puoi sostituire il testo, tenere le due versioni una sotto l'altra o copiarlo.\n\n### Miglioramenti\n- I prompt rapidi che contengono `{risposta}` lavorano su quello che hai scritto nel campo invece che sull'articolo, per esempio \xABAccorcia {risposta}\xBB. Vale anche per la richiesta scritta al momento.\n\n## 0.27.0 \u2014 2026-12-16\n\n### Novit\xE0\n\n- Per chi serve in un campo di un'altra lingua o va alle adunanze in una lingua che non \xE8 la sua: copia le evidenziazioni in un'altra lingua, dal menu \u22EF della Bibbia (per il capitolo) o dal menu della lingua di un documento. Due metodi: allineamento statistico frase per frase, sul dispositivo e senza rete, oppure allineamento semantico con l'AI, che abbina le parole per significato e verifica ogni risultato sul testo. Le copie hanno lo stesso colore e vanno anche nel backup per JW Library\xAE. Si aggiunge a quello che Lampada fa gi\xE0 con pi\xF9 lingue: lo stesso documento in due lingue (in colonne, sotto ogni paragrafo o frase per frase), note sui versetti e sui paragrafi valide in tutte le lingue, una biblioteca per ogni lingua.\n- Cartina navigabile: se un luogo non c'\xE8, lo crei dalla ricerca e tocchi la cartina dove si trova; il punto resta nella sua scheda e lo ritrovi cercandolo. Con \xABSposta il punto\xBB correggi anche la posizione di un luogo che c'\xE8 gi\xE0.\n- Legenda della cartina navigabile (icona \u24D8): cosa vogliono dire i colori dei luoghi.\n\n### Correzioni\n\n- Oggi non resta pi\xF9 a met\xE0 all'avvio: appena Bibbia e Biblioteca sono pronte compaiono la lettura biblica col nome del libro (non pi\xF9 \xAB-6\xBB), la Torre di Guardia della settimana, la scrittura del giorno e \xABRiprendi\xBB.\n\n## 0.26.3 \u2014 2026-12-10\n\n### Novit\xE0\n\n- Scrittura del giorno in Oggi: la scrittura e l'inizio del commento di \xABEsaminiamo le Scritture ogni giorno\xBB, con il versetto da aprire nella Bibbia e \xABContinua a leggere\xBB. Se l'opuscolo dell'anno non c'\xE8, lo scarichi da l\xEC (circa 3 MB).\n- Sul telefono l'ultima linguetta in basso \xE8 \xABMenu\xBB: barra laterale di Obsidian, schede aperte, nuova scheda di Lampada e modalit\xE0 app, anche quando la modalit\xE0 app nasconde Obsidian.\n\n### Miglioramenti\n\n- Il pannello di studio resta aperto quando togli l'evidenza dal versetto o dal paragrafo: si chiude solo con \u2715, trascinandolo gi\xF9 o con un doppio tocco sul versetto o paragrafo che contiene.\n- \xABApri in una nuova scheda\xBB (clic su un versetto in una nota) apre una scheda di Lampada completa, non solo il lettore della Bibbia.\n\n### Correzioni\n\n- Le impostazioni non si sovrascrivono pi\xF9 tra computer e telefono: quello che cambi su uno arriva sull'altro. Carattere, dimensione del testo, larghezza del pannello e modalit\xE0 app restano invece diversi per ogni dispositivo.\n- Importando un EPUB, i documenti divisi in pi\xF9 parti (come i mesi di \xABEsaminiamo le Scritture ogni giorno\xBB) arrivano interi, non solo con la prima parte.\n- Sul telefono le linguette di Lampada non finiscono pi\xF9 sotto la barra di Obsidian.\n- Se Lampada e un'estensione si aggiornano insieme, le finestre delle novit\xE0 si aprono una dopo l'altra invece di sovrapporsi.\n\n## 0.26.2 \u2014 2026-12-10\n\n### Correzioni\n\n- Il pannello di studio, nella Bibbia e nella Biblioteca, non torna pi\xF9 in cima e non chiude la nota aperta mentre leggi.\n- \xABNelle mie note\xBB mostra solo le tue note: le schede SCRABB non compaiono pi\xF9 tra le note di un versetto (restano nella loro sezione).\n\n## 0.26.0 \u2014 2026-12-08\n\n- Nuova sezione \xABCartine\xBB in SCRABB: le cartine della Biblioteca (Perspicacia, \xABVedete il buon paese\xBB, appendici della Bibbia per lo studio) con i luoghi che mostrano. Tocca un luogo dell'elenco e lo vedi evidenziato sulla cartina; se un punto manca o \xE8 al posto sbagliato, puoi segnarlo o spostarlo tu.\n- Cartina navigabile: tutti i luoghi su una mappa, con ricerca e tre fondi (rilievo, mondo romano, OpenStreetMap). Puoi nascondere i luoghi per vedere solo la cartina e rivedere i percorsi salvati, in ordine di data.\n- \xABMisura\xBB: tocca dei luoghi o dei punti qualsiasi della cartina per sapere i km in linea d'aria e quanti giorni servivano a piedi, con gli animali o in nave. Puoi vedere anche le salite e le discese, e salvare il percorso nella scheda di un evento.\n- Scheda di un luogo: il luogo di oggi, il paese, la zona, l'altitudine e le cartine dove compare. \xABCrea le schede dei luoghi\xBB le crea tutte insieme.\n- Bibbia: \xABLuoghi del capitolo\xBB e, in prova dal menu \u22EF, i nomi dei luoghi toccabili, con la distanza dal luogo precedente.\n- Le coordinate vengono dai dati aperti di OpenBible.info, confrontati con le cartine. Si scaricano (circa 12 MB) solo quando premi \xABRicalcola le coordinate\xBB.\n- Note su qualsiasi paragrafo delle pubblicazioni, come in JW Library\xAE: \xAB+ Aggiungi nota\xBB nel pannello del paragrafo, oppure seleziona del testo e tocca la nota. Le note si modificano l\xEC e passano nel backup che esporti per JW Library\xAE.\n- Toccando un paragrafo, il pannello mostra anche le altre pubblicazioni che cita, con il paragrafo citato. Toccane una per leggerla.\n- Rimandi ad altre pubblicazioni: si apre il paragrafo citato. Se nella biblioteca c'\xE8 solo un estratto senza quel punto, Lampada lo dice e lo apre su jw.org.\n- Nelle impostazioni, i crediti delle fonti di cartine e luoghi.\n\n## 0.25.5 \u2014 2026-12-06\n\n- Guida alle ricerche pi\xF9 leggibile: i versetti fanno da intestazione, sotto ogni titolo c\u2019\xE8 la sigla in piccolo e i rimandi \xABVedi:\xBB sono pulsanti.\n- Bibbia impaginata meglio: rimandi a lettere (a, b, c\u2026), paragrafi attaccati con la prima riga rientrata, rientri della poesia, soprascritta dei salmi centrata, \xAB(Sela)\xBB e le altre parole in corsivo.\n- Nuovo carattere \xABNoto\xBB (pannello Aa): la Bibbia in Noto Serif con i numeri dei versetti in grassetto blu, le pubblicazioni in Noto Sans.\n\n## 0.25.4 \u2014 2026-12-06\n\n- Guida alle ricerche: le sezioni (\xABInformazioni generali\xBB, \xABLezioni\xBB\u2026) si aprono e si chiudono come nella Guida originale, e i sottotitoli tornano evidenziati.\n\n## 0.25.3 \u2014 2026-12-06\n\n- Accanto alla sigla della pubblicazione, la pagina stampata del punto in cui sei (es. \xABw23.01 pag. 10\xBB), per le pubblicazioni scaricate da ora in poi.\n- Documenti: toccando di nuovo il paragrafo in evidenza torna tutto normale; doppio tocco per aprire il pannello di studio; al posto della scritta \xABApri il paragrafo\xBB c'\xE8 un'icona.\n- Nella finestra delle novit\xE0, il pulsante \xABVedi gli aggiornamenti precedenti\xBB.\n- Nelle risposte dell'AI le scritture citate si toccano: si apre il versetto, come negli articoli.\n\n## 0.25.2 \u2014 2026-12-06\n\n- Nelle pubblicazioni, in un angolo, la sigla come nei rimandi tra le pubblicazioni (es. \xABw23.01\xBB, \xABw12 1/3\xBB).\n\n## 0.25.1 \u2014 2026-12-06\n\n- Lettore dei video: puoi scegliere la qualit\xE0 (240p\u2013720p, ricordata per le volte dopo) e metterlo a schermo intero.\n\n## 0.25.0 \u2014 2026-12-06\n\n- Nelle trascrizioni dei video tocca un minuto (es. `01:33`): il video parte da quel punto, in un piccolo lettore sopra il testo.\n\n## 0.24.0 \u2014 2026-12-05\n\n- Chiedi alla biblioteca, rifatta: le conversazioni restano salvate e si ritrovano nell'elenco a lato, divise per data (Oggi, Ieri, Ultimi 7 giorni\u2026). Si riprende una conversazione da dove si era rimasti, se ne apre una nuova con la matita, si elimina con \xABAnnulla\xBB per qualche secondo. Le conversazioni si sincronizzano con gli altri dispositivi insieme al vault.\n- Spunti e domande all'AI pi\xF9 mirati: al modello va solo la domanda con i suoi paragrafi e le scritture che citano, con note di studio, note in calce e i riferimenti e le pubblicazioni pi\xF9 vicini al paragrafo. Prima andava tutto l'articolo con centinaia di fonti, e le risposte si somigliavano da un paragrafo all'altro. Ora ogni paragrafo ha i suoi commenti, che entrano nel dettaglio delle scritture. Ogni richiesta costa circa un decimo, e anche i modelli gratuiti la capiscono meglio. Le domande di ripasso ricevono ancora l'articolo intero.\n- Documenti: un tocco su un paragrafo non apre pi\xF9 il pannello. Il paragrafo si colora e in basso compare \xABApri il paragrafo\xBB. Con il pannello gi\xE0 aperto, toccando un altro paragrafo il pannello passa a quello.\n- Aprendo o chiudendo il pannello si resta sullo stesso punto del testo, anche nella lettura a pagine.\n- Scritture nelle pubblicazioni: un tocco apre sempre la finestrella con il versetto e i pulsanti \xABApri in Lampada\xBB, \xABJW Library\xAE\xBB e, dentro un paragrafo, \xABApprofondisci\xBB. Con \u2318/Ctrl-clic si apre il lettore della Bibbia.\n- Da un documento si scarica la stessa pubblicazione in un'altra lingua dal pulsante della lingua, senza passare dalla Biblioteca. Se manca la Bibbia in quella lingua, si scarica insieme. Finito lo scaricamento, il documento si riapre con le due lingue affiancate.\n- Posizione di lettura: quando due dispositivi la salvano nello stesso momento, le due copie si uniscono e la posizione non si perde.\n\n## 0.22.0 \u2014 2026-11-25\n\n- Pubblicazioni in due lingue: il pulsante in cima al documento affianca la stessa pubblicazione in un'altra lingua scaricata, paragrafo per paragrafo. Tre modi: in colonne, sotto ogni paragrafo, o interlineare frase per frase.\n- Bibbia in due lingue: dal menu \u22EF del lettore, \xABAffianca\xBB mostra ogni versetto anche nell'altra lingua, negli stessi tre modi. A colonne la traduzione parte dalla riga dove comincia il versetto; l'interlineare va frase per frase. Lingua e modo cambiano subito, anche tornando dalla Biblioteca.\n- Clic su un versetto in una nota: nelle impostazioni si sceglie cosa fa (finestrella, lettore, nuova scheda, barra laterale sinistra o destra, JW Library).\n- SCRABB: la scheda si compila tutta da Lampada con \xABModifica\xBB: nome, altri nomi, tipo, versetti, collegamenti, fonti, Perspicacia, date e cronologia, campi in pi\xF9, eliminazione. \xABca.\xBB (data approssimata) vale per la data d'inizio, per quella di fine o per entrambe. Il README spiega come compilare una scheda da SCRABB o nel file .md.\n- Lampada in una seconda scheda: si apre l\xEC, senza chiudere la scheda nuova.\n- Immagini: la didascalia e la descrizione dell'immagine (il testo alternativo) non si confondono pi\xF9. La didascalia \xE8 in testo normale, subito sotto l'immagine. La descrizione viene dopo, in corsivo, con il bordo a lato e l'etichetta \xABDescrizione dell'immagine\xBB. Cos\xEC anche nell'immagine a tutto schermo.\n\n## 0.21.0 \u2014 2026-11-23\n\n- Bibbia: schema del capitolo e del libro. Nel lettore, il pulsante \xABSchema del capitolo\xBB (sul telefono nel menu \u22EF) apre i punti del capitolo nel pannello; con \xABLibro\xBB si vede tutto lo schema, col capitolo aperto segnato. Toccando un punto si va al versetto. Nella pagina del libro, sotto i capitoli, \xABSchema del libro\xBB. Viene dal sommario o dalla panoramica della Bibbia scaricata.\n- Immagini: nello studio, nei documenti, nel programma dell'adunanza e nelle schede un tocco apre l'immagine a tutto schermo. Si ingrandisce col pizzico, col doppio tocco o con la rotella, e si sposta trascinando. Si chiude con \u2715, Esc o un tocco fuori dall'immagine.\n\n## 0.20.3 \u2014 2026-11-23\n\n- Pi\xF9 spazio per il testo: scorrendo non c'\xE8 pi\xF9 la riga in fondo con percentuale e minuti. Resta solo nella lettura a pagine (\xABPagina 3 di 7\xBB).\n- Oggi: il pulsante della lingua delle pubblicazioni accanto alla data.\n- Telefono e tablet: niente barre di scorrimento nelle viste di Lampada.\n- Oggi: il testo di \xABCerca o chiedi\xBB non esce pi\xF9 dal riquadro sugli schermi stretti.\n\n## 0.20.2 \u2014 2026-11-23\n\n- iPhone Duo aperto e tablet: selezionando il testo, la barra dei colori sta in colonna sul bordo del testo, a met\xE0 altezza, a portata di pollice e lontana dal menu di iOS. Sul telefono resta in basso.\n\n## 0.20.1 \u2014 2026-11-23\n\n- Telefono: il pannello del versetto che sale dal basso era diventato una striscia stretta a sinistra; torna largo quanto lo schermo.\n- Modalit\xE0 app, iPhone Duo aperto (o tablet) in orizzontale: strumenti e sezioni in una sola colonna laterale, il testo guadagna larghezza. Sul Duo chiuso restano due colonne.\n\n## 0.20.0 \u2014 2026-11-23\n\n- Modalit\xE0 app, telefono e tablet in orizzontale (anche iPhone Duo): i comandi vanno in colonna sul lato dove arriva il pollice, il testo prende tutta l'altezza. Indietro in alto, le azioni a met\xE0, le sezioni in basso nella colonna accanto all'ora e al Wi\u2011Fi. In verticale le sezioni stanno sempre in basso.\n- Modalit\xE0 normale: torna la riga delle linguette di Obsidian, cos\xEC si vede la differenza con la modalit\xE0 app.\n- Pannello di studio affiancato (Bibbia e Biblioteca): si allarga o si stringe trascinando il bordo; doppio tocco per la misura di prima.\n- Selezione del testo: la barra dei colori sta in basso anche sul tablet e sull'iPhone Duo aperto, dove il menu di iOS (Copia, Cerca info\u2026) non la copre.\n- Selezionando il testo nella Bibbia il testo non salta pi\xF9: niente pi\xF9 swipe per cambiare capitolo (si usano \u2039 \u203A) e le barre restano ferme mentre si trascinano le maniglie.\n\n## 0.19.0 \u2014 2026-11-23\n\n- Dopo un aggiornamento si apre una finestra con le novit\xE0. Tutte le novit\xE0 anche da Impostazioni \u2192 Novit\xE0 o dal comando \xABNovit\xE0 di Lampada\xBB.\n- iPad e iPhone pieghevole aperto: con Lampada unica scheda, la riga delle linguette di Obsidian sparisce e i pulsanti delle barre laterali passano nella barra di Lampada. Tolta anche la fascia vuota tra le linguette e la barra di Lampada: pi\xF9 spazio per il testo.\n\n## 0.18.0 \u2014 2026-11-23\n\n- Lampada in italiano e in inglese: segue la lingua di Obsidian, si cambia in Impostazioni \u2192 Lingua.\n- Pubblicazioni in pi\xF9 lingue: ogni lingua ha la sua biblioteca. Il pulsante \xABIT\xBB (pagina dei libri, Biblioteca, intestazione di una pubblicazione, accanto al titolo di un articolo) passa a un'altra lingua restando sulla stessa pagina, o scarica la pubblicazione in quella lingua.\n- Le note di JW Library sui versetti e sui paragrafi si vedono in tutte le lingue, come in JW Library. Le evidenziazioni restano nella loro lingua.\n- Backup di JW Library: le evidenziazioni di pi\xF9 lingue entrano ed escono ognuna nella sua; le risposte valgono in tutte le lingue.\n- Chi aveva gi\xE0 scaricato la Bibbia in un'altra lingua la ritrova dov'era.\n- Telefono: quando le barre si chiudono o si riaprono scorrendo, il testo resta fermo sotto il dito (prima per un attimo saltava).\n- iPhone: la barra dei colori non resta pi\xF9 sotto il menu Copia/Condividi.\n- Tablet e telefono: toccando i libri della Bibbia non si apre pi\xF9 la barra laterale di Obsidian.\n\n## 0.17.1 \u2014 2026-11-21\n\n- Tablet e telefono: toccando il selettore Bibbia/Biblioteca in alto (o le linguette in basso) non si apre pi\xF9 la barra laterale di Obsidian\n\n## 0.17.0 \u2014 2026-11-21\n\n- \xABCitato in\xBB nella Biblioteca: toccando una pubblicazione o un video si apre un'anteprima con i paragrafi; da l\xEC si entra nel punto giusto\n\n## 0.16.1 \u2014 2026-11-21\n\n- Biblioteca: in \xABNelle mie note\xBB si vedono le righe delle note che citano il versetto, come nella Bibbia\n\n## 0.16.0 \u2014 2026-11-21\n\n- Nella scheda vuota di Obsidian c'\xE8 \xABApri Lampada\xBB, accanto a Nuova nota e Nuova Base\n\n## 0.15.3 \u2014 2026-11-21\n\n- Lettore sul telefono: barra in alto pi\xF9 libera (segnalibri, recenti, racconti paralleli e aspetto del testo nel menu \u22EF), si legge dove sei\n\n## 0.15.2 \u2014 2026-11-21\n\n- Pannello del versetto: le pillole delle sezioni stanno su una riga e scorrono di lato\n\n## 0.15.1 \u2014 2026-11-21\n\n- Pannello del versetto: nomi pi\xF9 chiari e uguali ovunque (Note JW Library, Approfondimenti, Rbi8, Nelle mie note)\n\n## 0.15.0 \u2014 2026-11-21\n\n- Impostazioni \u2192 Pannello del versetto: scegli l'ordine delle sezioni (le tue note, studio, note in calce, riferimenti, Bibbia con riferimenti, nelle mie note, media, citato in, SCRABB). Le schede in alto seguono lo stesso ordine.\n\n## 0.14.1 \u2014 2026-11-21\n\n- Backup JW Library: i titoli lunghi delle note non vengono pi\xF9 accorciati quando il taglio a 160 caratteri cade su uno spazio.\n\n## 0.14.0 \u2014 2026-11-21\n\n- Segnalibri e recenti separati: nella barra c'\xE8 un'icona Recenti (orologio) accanto ai Segnalibri; nelle home un Tutti per ogni riga.\n\n## 0.13.1 \u2014 2026-11-21\n\n- Biblioteca, pannello del paragrafo: su tablet e telefono le azioni (Collega a SCRABB, Copia, JW Library, Spunti) vanno a capo e sono tutte raggiungibili.\n\n## 0.13.0 \u2014 2026-11-21\n\n- Bibbia: se nel vault ci sono pi\xF9 Bibbie complete, si sceglie quale usare dalla pagina dei libri o dal menu \u22EF del lettore. Si resta sullo stesso capitolo.\n\n## 0.12.0 \u2014 2026-11-21\n\n- Biblioteca: nell'intestazione di una pubblicazione le estensioni possono dire da dove arriva e offrire un pulsante.\n\n## 0.11.0 \u2014 2026-11-21\n\n- Biblioteca: pulsante cestino per togliere una pubblicazione o un solo numero (note, immagini, indici). La Bibbia in uso non si toglie.\n\n## 0.10.0 \u2014 2026-11-21\n\n- Importazione EPUB: titoli senza tag HTML, simbolo scritto come sul sito (T-31), i volantini e le altre pubblicazioni nuove vanno nella loro categoria quando \xE8 nota. Le estensioni possono scaricare una pubblicazione in EPUB (anche sul telefono).\n\n## 0.9.0 \u2014 2026-11-21\n\n- Nel programma della settimana le estensioni possono aggiungere un'icona accanto ai link (per esempio la trascrizione di un video).\n\n## 0.8.0 \u2014 2026-11-21\n\n- Le estensioni possono aggiungere pagine dentro la Biblioteca (una riga nella home, con il tasto indietro della biblioteca).\n\n## 0.7.2 \u2014 2026-11-21\n\n- La finestra \xABScarica da jw.org\xBB mostra i titoli puliti; \xABAnnulla\xBB sulla Bibbia con riferimenti non d\xE0 pi\xF9 errore; le estensioni possono usare la stessa finestra.\n\n## 0.7.1 \u2014 2026-11-21\n\n- Prima di ogni download da jw.org: finestra con l'indirizzo esatto del file, le condizioni d'uso del sito e la barra di avanzamento.\n\n## 0.7.0 \u2014 2026-11-21\n\n- Importa le pubblicazioni dagli EPUB (da file, per simbolo, nuovi numeri), con programma delle adunanze, campi risposta e testi delle immagini. Al primo avvio si scarica la Bibbia scegliendo la lingua. L'indice delle parole di Chiedi si crea anche dal telefono.\n\n";
 
 // src/plugin.js
 var DEVICE_KEY = "lampada-lettura";
 var DEVICE_SETTINGS = ["fontFamily", "fontSize", "lineHeight", "margins", "justify", "pageMode", "readingTheme", "paneWidth", "readerLocation", "seenVersion"];
 var DEVICE_UI_KEY = "lampada-ui-dispositivo";
-var DEVICE_UI = ["appMode", "recent"];
+var DEVICE_UI = ["appMode", "recent", "searches"];
 var without = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !keys.includes(k)));
 function mergeData(base, mine, theirs) {
   const same2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -27342,15 +30570,20 @@ function mergeData(base, mine, theirs) {
   const last = [mine.last, theirs.last].filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null;
   return { settings: merge3(base.settings, mine.settings, theirs.settings), last, ui: merge3(base.ui, mine.ui, theirs.ui) };
 }
-var LampadaPlugin = class extends import_obsidian31.Plugin {
+var LampadaPlugin = class extends import_obsidian36.Plugin {
   async onload() {
     this.providers = [];
+    if (import_obsidian36.Platform.isMacOS && import_obsidian36.Platform.isDesktopApp) {
+      const route = (win) => this.register(routeMacLinks(win, window.require("child_process").execFile));
+      route(window);
+      this.registerEvent(this.app.workspace.on("window-open", (_, win) => route(win)));
+    }
     await this.loadAll();
     await this.detectBaseLang();
     await this.moveDerivedData();
     this.bible = new BibleData(this);
     this.lastMarkdownView = null;
-    const save = (0, import_obsidian31.debounce)(() => this.saveAll(false), 800, true);
+    const save = (0, import_obsidian36.debounce)(() => this.saveAll(false), 800, true);
     this.requestSave = (userData) => {
       if (userData) this.userDataDirty = true;
       save();
@@ -27359,6 +30592,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     this.userDataReady = this.loadUserData().catch((e) => console.warn("[lampada] evidenziazioni non caricate", e));
     this.registerView(VIEW_TYPE, (leaf) => new BibleView(leaf, this));
     this.library = new LibraryData(this);
+    this.readingPlans = new ReadingPlans(this);
     this.registerView(LIB_VIEW_TYPE, (leaf) => new LibraryView(leaf, this));
     this.registerView(APP_VIEW_TYPE, (leaf) => new LampadaView(leaf, this));
     this.registerView(TODAY_VIEW_TYPE, (leaf) => new TodayView(leaf, this));
@@ -27368,11 +30602,11 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     this.addCommand({
       id: "refresh",
       name: t("Reload publications"),
-      callback: () => this.refresh().then(() => new import_obsidian31.Notice(t("Publications reloaded")), (e) => new import_obsidian31.Notice(t("Reload failed: {err}", { err: e.message })))
+      callback: () => this.refresh().then(() => new import_obsidian36.Notice(t("Publications reloaded")), (e) => new import_obsidian36.Notice(t("Reload failed: {err}", { err: e.message })))
     });
     this.addCommand({ id: "download-bible", name: t("Download the Bible"), callback: () => new BibleDownloadModal(this).open() });
     this.addCommand({ id: "news", name: t("What's new in Lampada"), callback: () => this.showNews() });
-    if (!import_obsidian31.Platform.isWeb) this.addCommand({ id: "web-update", name: t("Lampada web: update Lampada.html in the vault"), callback: () => updateWebViewerNow(this) });
+    if (!import_obsidian36.Platform.isWeb) this.addCommand({ id: "web-update", name: t("Lampada web: update Lampada.html in the vault"), callback: () => updateWebViewerNow(this) });
     this.addCommand({ id: "import-epub", name: t("Download publications\u2026"), callback: () => new EpubImportModal(this).open() });
     this.addCommand({ id: "new-issues", name: t("Check for new issues"), callback: () => runNewIssues(this) });
     this.addCommand({ id: "open-app", name: t("Open Lampada (Bible, Library, SCRABB, Ask)"), callback: () => this.openApp() });
@@ -27405,8 +30639,8 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
         if (!this.has("downloadCovers")) return false;
         if (!checking)
           this.ask("downloadCovers").then(
-            (got) => new import_obsidian31.Notice(got ? t("{n} covers added", { n: got }) : t("No new covers found")),
-            (e) => new import_obsidian31.Notice(t("Covers not downloaded: {err}", { err: e.message }))
+            (got) => new import_obsidian36.Notice(got ? t("{n} covers added", { n: got }) : t("No new covers found")),
+            (e) => new import_obsidian36.Notice(t("Covers not downloaded: {err}", { err: e.message }))
           );
         return true;
       }
@@ -27480,6 +30714,15 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
       name: t("Go to reference\u2026"),
       callback: () => new GotoModal(this, (ref) => this.openReader(ref)).open()
     });
+    this.addCommand({
+      id: "find-in-page",
+      name: t("Find in this page"),
+      checkCallback: (checking) => {
+        const v = this.pageView();
+        if (v && !checking) findInPage(v);
+        return !!v;
+      }
+    });
     this.addCommand({ id: "search", name: t("Search or ask (Bible, publications, paragraphs, SCRABB, notes, AI)\u2026"), callback: () => this.openSearch() });
     const viewCmd = (id, name, fn) => this.addCommand({
       id,
@@ -27547,7 +30790,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
         const hits = this.bible.scanLine(editor.getLine(cur2.line), true);
         const hit = hits.find((h) => cur2.ch >= h.start && cur2.ch <= h.end) || hits[0];
         if (hit) this.openReader(hit.ref);
-        else new import_obsidian31.Notice(t("No Bible reference on this line."));
+        else new import_obsidian36.Notice(t("No Bible reference on this line."));
       }
     });
     this.addCommand({ id: "import-jwlibrary", name: t("Import JW Library\xAE backup\u2026"), callback: () => new JwlImportModal(this).open() });
@@ -27563,13 +30806,13 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
       }
     });
     this.setupLinkHandling();
-    this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.scrabb.ensure(), import_obsidian31.Platform.isMobile ? 9e3 : 3500));
+    this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.scrabb.ensure(), import_obsidian36.Platform.isMobile ? 9e3 : 3500));
     const emptyTabs = () => {
       for (const leaf of this.app.workspace.getLeavesOfType("empty")) {
         const list = leaf.view.containerEl.querySelector(".empty-state-action-list");
         if (!list || list.querySelector(".lmp-empty-open")) continue;
         const b = createDiv({ cls: "text-icon-button tappable mod-pill empty-state-action lmp-empty-open", attr: { role: "button", tabindex: "0", "aria-label": t("Open Lampada") } });
-        (0, import_obsidian31.setIcon)(b.createSpan("text-button-icon"), "lamp");
+        (0, import_obsidian36.setIcon)(b.createSpan("text-button-icon"), "lamp");
         b.createSpan({ cls: "text-button-label", text: t("Open Lampada") });
         const open = async () => {
           await this.openApp();
@@ -27582,7 +30825,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     };
     this.app.workspace.onLayoutReady(emptyTabs);
     this.app.workspace.onLayoutReady(() => this.redirectRightSidebar());
-    this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.checkNewIssues().catch(() => null), import_obsidian31.Platform.isMobile ? 15e3 : 8e3));
+    this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.checkNewIssues().catch(() => null), import_obsidian36.Platform.isMobile ? 15e3 : 8e3));
     this.app.workspace.onLayoutReady(
       () => window.setTimeout(() => newsAfterUpdate(this, CHANGELOG_default, t("What's new in Lampada"), this.settings, () => this.saveAll(false), this.firstRun).catch(() => null), 1500)
     );
@@ -27605,7 +30848,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
           if (f.path === this.userDataPath) this.onUserDataChanged();
         })
       );
-      await sleep(import_obsidian31.Platform.isMobile ? 8e3 : 3e3);
+      await sleep(import_obsidian36.Platform.isMobile ? 8e3 : 3e3);
       try {
         await this.bible.ensureLoaded();
       } catch (e) {
@@ -27628,13 +30871,13 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     });
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
-        if (leaf && leaf.view instanceof import_obsidian31.MarkdownView) this.lastMarkdownView = leaf.view;
+        if (leaf && leaf.view instanceof import_obsidian36.MarkdownView) this.lastMarkdownView = leaf.view;
         if (leaf && leaf.view instanceof LampadaView) this.lastShellLeaf = leaf;
       })
     );
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file) => {
-        if (!(file instanceof import_obsidian31.TFile) || !file.path.startsWith(this.bible.bibleFolder + "/")) return;
+        if (!(file instanceof import_obsidian36.TFile) || !file.path.startsWith(this.bible.bibleFolder + "/")) return;
         menu.addItem(
           (item) => item.setTitle(t("Open in the Bible reader")).setIcon("book-open").onClick(async () => {
             await this.bible.ensureLoaded();
@@ -27698,6 +30941,12 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
       if (v) out.push(v);
     }
     return out;
+  }
+  /** The chapter or document in front, or null. */
+  pageView() {
+    const v = this.app.workspace.getActiveViewOfType(import_obsidian36.ItemView);
+    const s = v && v.sections && v.current ? v.current() : v;
+    return s && s.pager && s.pager.o.content() ? s : null;
   }
   /** The active Bible: a Bible tab, or the shell when it is showing the Bible. */
   activeBible() {
@@ -27810,7 +31059,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     document.querySelectorAll(".lmp-app-toggle").forEach((b) => {
       b.toggleClass("is-active", !!this.ui.appMode);
       const icon = b.querySelector(".lmp-tab-icon") || b;
-      (0, import_obsidian31.setIcon)(icon, this.ui.appMode ? "minimize-2" : "maximize-2");
+      (0, import_obsidian36.setIcon)(icon, this.ui.appMode ? "minimize-2" : "maximize-2");
     });
   }
   onunload() {
@@ -27853,7 +31102,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     const l = pubLang(s);
     if (l !== "I") {
       const a = this.app.vault.adapter;
-      const root = s.rootFolder && s.rootFolder !== "/" ? `${(0, import_obsidian31.normalizePath)(s.rootFolder)}/` : "";
+      const root = s.rootFolder && s.rootFolder !== "/" ? `${(0, import_obsidian36.normalizePath)(s.rootFolder)}/` : "";
       for (const p of [INDEX_MIRROR, "Indici"].flatMap((d) => ["nwtsty", "nwt"].map((sym) => `${root}${d}/${sym}.json`))) {
         const idx = await a.exists(p) && await this.readJson(p);
         if (!idx) continue;
@@ -27874,8 +31123,8 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     const a = this.app.vault.adapter;
     if (!await a.exists(DATA_DIR)) await a.mkdir(DATA_DIR);
     await this.ensureDataDir();
-    const notes = (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/JW Library`);
-    const idx = (0, import_obsidian31.normalizePath)(`${this.settings.rootFolder}/Indici`);
+    const notes = (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/JW Library`);
+    const idx = (0, import_obsidian36.normalizePath)(`${this.settings.rootFolder}/Indici`);
     const moves = [
       [`${notes}/campi-risposta.json`, `${DATA_DIR}/answer-fields.json`],
       [`${notes}/immagini.json`, `${DATA_DIR}/image-alts.json`],
@@ -27883,7 +31132,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
       [`${notes}/Bibbia con riferimenti`, `${DATA_DIR}/reference-bible`],
       [`${idx}/copertine`, `${DATA_DIR}/covers`],
       [`${idx}/ricerca`, `${DATA_DIR}/search`],
-      [idx, (0, import_obsidian31.normalizePath)(`${this.settings.rootFolder}/${INDEX_MIRROR}`)],
+      [idx, (0, import_obsidian36.normalizePath)(`${this.settings.rootFolder}/${INDEX_MIRROR}`)],
       // If a device that is not updated rewrites the old name, mergeConflictCopies merges it.
       [`${notes}/evidenziazioni.json`, this.userDataPath],
       [`${notes}/posizione.json`, this.positionPath]
@@ -27894,10 +31143,10 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     }
   }
   get userDataPath() {
-    return (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/JW Library/highlights.json`);
+    return (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/JW Library/highlights.json`);
   }
   get localUserDataPath() {
-    return `${this.manifest.dir}/stato-${import_obsidian31.Platform.isMobile ? "mobile" : "desktop"}.json`;
+    return `${this.manifest.dir}/stato-${import_obsidian36.Platform.isMobile ? "mobile" : "desktop"}.json`;
   }
   async readJson(path) {
     try {
@@ -27911,7 +31160,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
    * Merges several copies of the data (shared file, device copy, old data.json):
    * for each highlight/bookmark the most recent change wins, deletions are remembered.
    */
-  mergeUserData(parts) {
+  mergeUserData(parts2) {
     const marks = /* @__PURE__ */ new Map();
     const markTomb = {};
     const bms = /* @__PURE__ */ new Map();
@@ -27919,7 +31168,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     const deleted = /* @__PURE__ */ new Set();
     const answers = {};
     let base = null;
-    for (const p of parts) {
+    for (const p of parts2) {
       if (!p) continue;
       for (let m of p.marks || []) {
         if (/^meps\d+$/.test(m.lang)) m = { ...m, lang: langOfMeps(+m.lang.slice(4), baseLang(this.settings)) };
@@ -28273,7 +31522,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
   async setPubLang(code) {
     if (code === pubLang(this.settings)) return;
     this.settings.bibleLang = code;
-    this.settings.moreLangs = pubLangs(this.settings).map(([c]) => c).slice(MAIN_LANGS.length);
+    this.settings.moreLangs = [.../* @__PURE__ */ new Set([...this.settings.moreLangs || [], code])].filter((c) => !MAIN_LANGS.includes(c));
     await this.saveAll(false);
     await this.ensureDataDir();
     this.bible.reset(false);
@@ -28328,7 +31577,7 @@ var LampadaPlugin = class extends import_obsidian31.Plugin {
     if (!this.settings.openAfterCite) return;
     const noteLeaf = this.app.workspace.getMostRecentLeaf();
     await this.openReader(ref);
-    if (import_obsidian31.Platform.isPhone || !noteLeaf) return;
+    if (import_obsidian36.Platform.isPhone || !noteLeaf) return;
     this.app.workspace.setActiveLeaf(noteLeaf, { focus: true });
     editor.focus();
   }
@@ -28444,10 +31693,15 @@ Fonte: ${source}`;
     }).open();
   }
   /** Insight article of a card: in the library (with highlights and notes), otherwise the file. */
-  async openPerspicacia(e) {
+  /** The Insight article of a card, if it is in the library. */
+  async insightDoc(e) {
     const f = linkDest(this.app, e.perspicacia, e.path);
     await this.library.ensureLoaded().catch(() => null);
-    const d = this.library.byFile && this.library.byFile.get(f ? f.basename : String(e.perspicacia).split("/").pop());
+    return this.library.byFile && this.library.byFile.get(f ? f.basename : String(e.perspicacia).split("/").pop()) || null;
+  }
+  async openPerspicacia(e) {
+    const f = linkDest(this.app, e.perspicacia, e.path);
+    const d = await this.insightDoc(e);
     if (d) return this.openLibraryDoc(d);
     if (f && f.disk) return this.openFileRaw(f, "tab");
     if (f) this.mainAreaLeaf().openFile(f, { active: true });
@@ -28469,13 +31723,13 @@ Fonte: ${source}`;
   }
   /**
    * Downloads a publication or an issue: first in the preferred format, then in the others (EPUB from jw.org with confirmation,
-   * the others from the extension, downloadPub hook). { symbol, issue, title, skipped? } or null if in none; errors go up.
+   * the others from the extension, downloadPub hook). auto = already confirmed (the issues of a year after the first). { symbol, issue, title, skipped? } or null if in none; errors go up.
    */
   async downloadPub(symbol, issue = "", progress = () => {
-  }, category = "") {
+  }, category = "", auto = false) {
     const pref = this.downloadFormat();
     for (const format of [pref, ...this.downloadFormats().map((f) => f.id).filter((id) => id !== pref)]) {
-      const r = format === "epub" ? await this.importFromJw(symbol, issue, progress, category) : await this.ask("downloadPub", { symbol, issue, format }, progress);
+      const r = format === "epub" ? await this.importFromJw(symbol, issue, progress, category, auto) : await this.ask("downloadPub", { symbol, issue, format, auto }, progress);
       if (!r) continue;
       if (format !== "epub") await this.refresh();
       return r;
@@ -28516,10 +31770,10 @@ Fonte: ${source}`;
    * category: id of a library category (e.g. "volantini") for a new publication; ignored if it does not exist.
    */
   async importFromJw(pub, issue = "", progress = () => {
-  }, category = "") {
+  }, category = "", auto = false) {
     const info = await epubInfo(this.settings.bibleLang || "I", pub, issue || "");
     if (!info) return null;
-    const r = await importInfo(this, { ...info, category }, progress);
+    const r = await importInfo(this, { ...info, category }, progress, auto);
     await this.refresh();
     return r;
   }
@@ -28556,6 +31810,27 @@ Fonte: ${source}`;
     await leaf.setViewState({ type: LIB_VIEW_TYPE, active: true, state });
     await this.app.workspace.revealLeaf(leaf);
   }
+  /** Languages of the publications, for a menu drawn by an extension. */
+  langMenuItems(menu) {
+    return pubLangItems(this, menu);
+  }
+  /** Document at the paragraph of the note, with the note in the pane. */
+  async openDocNote(d, par) {
+    const done = await this.shellGo("lib", async (v) => {
+      await v.navigate({ mode: "doc", sym: d.pub.symbol, doc: d.id, par: par ?? void 0 });
+      if (par != null) v.openParPane(par);
+      else v.openNotesPane();
+    });
+    if (!done) await this.openLibraryDoc(d, par);
+  }
+  /** Chapter at the verse of the note, with the note in the pane. */
+  async openVerseNote(ref) {
+    const done = await this.shellGo("bible", async (v) => {
+      await v.navigate(ref);
+      v.openNotesOf(ref.verse);
+    });
+    if (!done) await this.openReader(ref);
+  }
   async openLibraryDoc(d, par) {
     if (await this.shellGo("lib", (v) => v.navigate({ mode: "doc", sym: d.pub.symbol, doc: d.id, par: par ?? void 0 }))) return;
     const ws = this.app.workspace;
@@ -28574,7 +31849,7 @@ Fonte: ${source}`;
    */
   updateScrabbAction(leaf) {
     const view2 = leaf && leaf.view;
-    if (!(view2 instanceof import_obsidian31.MarkdownView)) return;
+    if (!(view2 instanceof import_obsidian36.MarkdownView)) return;
     const path = view2.file && view2.file.path;
     const isCard = !!(path && this.scrabb && this.scrabb.ready && this.scrabb.get(path));
     if (isCard && !view2.lmpScrabbAction) {
@@ -28589,7 +31864,7 @@ Fonte: ${source}`;
     const ws = this.app.workspace;
     let leaf = ws.getLeavesOfType(CHAT_VIEW_TYPE)[0];
     if (!leaf) {
-      leaf = import_obsidian31.Platform.isMobile ? ws.getLeaf("tab") : ws.getRightLeaf(false);
+      leaf = import_obsidian36.Platform.isMobile ? ws.getLeaf("tab") : ws.getRightLeaf(false);
       await leaf.setViewState({ type: CHAT_VIEW_TYPE, active: true });
     }
     await ws.revealLeaf(leaf);
@@ -28629,10 +31904,10 @@ Fonte: ${source}`;
   }
   /** Last imported JW Library backup (base for export). Computed: jwlBase.path may have an old folder. */
   get jwlBasePath() {
-    return (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/JW Library/backup-base.jwlibrary`);
+    return (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/JW Library/backup-base.jwlibrary`);
   }
   get positionPath() {
-    return (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/JW Library/position.json`);
+    return (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/JW Library/position.json`);
   }
   /**
    * How far you have read (Bible and each document), shared between devices: the most recent reading wins.
@@ -28694,7 +31969,7 @@ Fonte: ${source}`;
       const par = /\^p(\d+)/.exec(subpath || "");
       if (d) return this.openLibraryDoc(d, par ? +par[1] : void 0);
       if (file.extension !== "md") return window.open(fileSrc(this.app, file));
-      return new import_obsidian31.Notice(t("This file only opens inside Lampada"));
+      return new import_obsidian36.Notice(t("This file only opens inside Lampada"));
     }
     const leaf = this.app.workspace.getLeaf(mode === "split" ? "split" : "tab");
     await leaf.openFile(file, subpath ? { eState: { subpath } } : void 0);
@@ -28730,7 +32005,7 @@ Fonte: ${source}`;
   /** All the notes (JW Library blocks) in the notes folder, with their labels. */
   async collectTaggedNotes() {
     await this.loadTagNames();
-    const folder = (0, import_obsidian31.normalizePath)(this.settings.notesFolder);
+    const folder = (0, import_obsidian36.normalizePath)(this.settings.notesFolder);
     const out = [];
     for (const f of this.app.vault.getMarkdownFiles()) {
       if (!f.path.startsWith(`${folder}/`)) continue;
@@ -28760,7 +32035,9 @@ Fonte: ${source}`;
           snippet,
           tags,
           ref: ref ? { book: ref.book, chapter: ref.chapter, verse: ref.verse } : null,
-          where
+          where,
+          doc: linkLine && /docid=(\d+)/.exec(linkLine)?.[1] || null,
+          par: linkLine && /&par=(\d+)/.test(linkLine) ? +/&par=(\d+)/.exec(linkLine)[1] : null
         });
       }
     }
@@ -28837,15 +32114,15 @@ Fonte: ${source}`;
       const extra = [];
       for (const r of m.ranges) {
         const cut = ranges.find((x) => x.v === r.v);
-        const end = r.e < 0 ? Infinity : r.e;
+        const end2 = r.e < 0 ? Infinity : r.e;
         const cEnd = !cut ? -1 : cut.e < 0 ? Infinity : cut.e;
-        if (!cut || cEnd < r.s || cut.s > end) {
+        if (!cut || cEnd < r.s || cut.s > end2) {
           keep.push(r);
           continue;
         }
         changed = true;
         if (r.s < cut.s) keep.push({ v: r.v, s: r.s, e: cut.s - 1 });
-        if (end > cEnd) extra.push({ v: r.v, s: cEnd + 1, e: r.e });
+        if (end2 > cEnd) extra.push({ v: r.v, s: cEnd + 1, e: r.e });
       }
       if (!changed) continue;
       if (!keep.length && extra.length) keep.push(...extra.splice(0));
@@ -28871,7 +32148,7 @@ Fonte: ${source}`;
       this.bmTomb[bookmarkKey(place)] = Date.now();
     } else this.bookmarks.push({ ...place, created: Date.now(), t: Date.now() });
     this.requestSave(true);
-    new import_obsidian31.Notice(existing ? t("Bookmark removed") : t("Bookmark added"));
+    new import_obsidian36.Notice(existing ? t("Bookmark removed") : t("Bookmark added"));
   }
   /** Recently opened (Bible chapters and documents), on this device. */
   addRecent(place) {
@@ -28891,9 +32168,10 @@ Fonte: ${source}`;
     const describe = (p) => {
       if (p.doc) {
         const d = lib.byDocId && lib.byDocId.get(String(p.doc));
-        return d && { icon: "library-big", title: d.title, sub: d.pub.title, open: () => this.openLibraryDoc(d, p.par) };
+        return d && { cls: `cat-lib-${d.pub.category}`, icon: "library-big", title: d.title, sub: d.pub.title, open: () => this.openLibraryDoc(d, p.par) };
       }
       return this.bible.byNum && this.bible.byNum.get(p.book) && {
+        cls: `cat-${categoryOf(p.book)}`,
         icon: "book-open",
         title: this.bible.refLabel(p),
         sub: t("Bible"),
@@ -28907,8 +32185,8 @@ Fonte: ${source}`;
       all2.addEventListener("click", () => new PlacesModal(this, null, kind).open());
       const row = el.createDiv("lmp-strip");
       for (const [, x] of items) {
-        const chip = row.createEl("button", { cls: "lmp-chip", attr: { "aria-label": `${x.title} \xB7 ${x.sub}` } });
-        (0, import_obsidian31.setIcon)(chip.createSpan("lmp-chip-icon"), x.icon);
+        const chip = row.createEl("button", { cls: `lmp-chip ${x.cls}`, attr: { "aria-label": `${x.title} \xB7 ${x.sub}` } });
+        (0, import_obsidian36.setIcon)(chip.createSpan("lmp-chip-icon"), x.icon);
         chip.createSpan({ cls: "lmp-chip-text", text: x.title });
         chip.addEventListener("click", () => x.open());
       }
@@ -28930,7 +32208,7 @@ Fonte: ${source}`;
     const placeRows = (box, items, removable) => {
       for (const [p, x] of items) {
         const row = box.createDiv("lmp-place");
-        (0, import_obsidian31.setIcon)(row.createSpan("lmp-place-icon"), x.icon);
+        (0, import_obsidian36.setIcon)(row.createSpan("lmp-place-icon"), x.icon);
         const txt = row.createDiv("lmp-place-text");
         txt.createDiv({ cls: "lmp-place-title", text: x.title });
         if (p.doc) txt.createDiv({ cls: "lmp-place-sub", text: x.sub });
@@ -28940,7 +32218,7 @@ Fonte: ${source}`;
         });
         if (!removable) continue;
         const del = row.createEl("button", { cls: "clickable-icon lmp-place-remove", attr: { "aria-label": t("Remove bookmark") } });
-        (0, import_obsidian31.setIcon)(del, "x");
+        (0, import_obsidian36.setIcon)(del, "x");
         del.addEventListener("click", (evt) => {
           evt.stopPropagation();
           this.toggleBookmark(p);
@@ -28956,7 +32234,7 @@ Fonte: ${source}`;
     new NewsModal(this.app, t("What's new in Lampada"), newsBetween(CHANGELOG_default)).open();
   }
   notePath(book, chapter, verse) {
-    return (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/${book.title} ${chapter}-${verse}.md`);
+    return (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/${book.title} ${chapter}-${verse}.md`);
   }
   /**
    * Notes file of a verse: with the name in the language of the open Bible, otherwise by code ("codice" in the
@@ -28969,7 +32247,7 @@ Fonte: ${source}`;
   /** verse code → notes file (notes folder). Rebuilt when those files change. */
   verseNotesByCode() {
     if (!this.verseNoteIdx) {
-      const folder = this.settings.notesFolder ? `${(0, import_obsidian31.normalizePath)(this.settings.notesFolder)}/` : "";
+      const folder = this.settings.notesFolder ? `${(0, import_obsidian36.normalizePath)(this.settings.notesFolder)}/` : "";
       const map = /* @__PURE__ */ new Map();
       for (const f of this.app.vault.getMarkdownFiles()) {
         if (!f.path.startsWith(folder)) continue;
@@ -28984,7 +32262,7 @@ Fonte: ${source}`;
     const path = this.notePath(book, chapter, verse);
     let file = this.verseNoteFile(book, chapter, verse);
     if (!file) {
-      const folder = (0, import_obsidian31.normalizePath)(this.settings.notesFolder);
+      const folder = (0, import_obsidian36.normalizePath)(this.settings.notesFolder);
       if (folder && !this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder);
       const label = `${book.title} ${chapter}:${verse}`;
       const content = [
@@ -29013,7 +32291,7 @@ Fonte: ${source}`;
   async savePubNote(d, note) {
     let file = note.file;
     if (!file) {
-      const folder = (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/JW Library`);
+      const folder = (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/JW Library`);
       const issue = /^\d{6,8}$/.test(d.issue || "") ? formatIssue(d.issue.padEnd(8, "0")) : "";
       const path = `${folder}/${safeFileName(`${d.pub.symbol}${issue ? ` ${issue}` : ""}`)}.md`;
       file = this.app.vault.getAbstractFileByPath(path);
@@ -29064,7 +32342,7 @@ ${md}
       this.app.workspace.setActiveLeaf(existing, { focus: true });
       return;
     }
-    const leaf = this.readerInMainArea() && !import_obsidian31.Platform.isPhone ? this.app.workspace.getLeaf("split", "vertical") : this.mainAreaLeaf();
+    const leaf = this.readerInMainArea() && !import_obsidian36.Platform.isPhone ? this.app.workspace.getLeaf("split", "vertical") : this.mainAreaLeaf();
     await leaf.openFile(file, { active: true });
   }
   readerInMainArea() {
@@ -29088,7 +32366,7 @@ ${md}
    */
   async pubNotesFor(doc) {
     if (!this.pubNoteIndex) {
-      const folder = (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/JW Library`) + "/";
+      const folder = (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/JW Library`) + "/";
       const map = /* @__PURE__ */ new Map();
       for (const f of this.app.vault.getMarkdownFiles()) {
         if (!f.path.startsWith(folder)) continue;
@@ -29105,7 +32383,7 @@ ${md}
     return this.pubNoteIndex.get(String(doc)) || [];
   }
   onPubNoteFileChange(f) {
-    const folder = (0, import_obsidian31.normalizePath)(`${this.settings.notesFolder}/JW Library`) + "/";
+    const folder = (0, import_obsidian36.normalizePath)(`${this.settings.notesFolder}/JW Library`) + "/";
     if (!f || f.extension !== "md" || !f.path.startsWith(folder) || !this.pubNoteIndex) return;
     this.pubNoteIndex = null;
     window.clearTimeout(this.pubNoteTimer);
@@ -29161,11 +32439,11 @@ ${md}
       return line;
     });
     if (!count) {
-      new import_obsidian31.Notice(t("No references to convert."));
+      new import_obsidian36.Notice(t("No references to convert."));
       return;
     }
     editor.replaceRange(out.join("\n"), from, to);
-    new import_obsidian31.Notice(count === 1 ? t("1 reference converted to a link") : t("{n} references converted to links", { n: count }));
+    new import_obsidian36.Notice(count === 1 ? t("1 reference converted to a link") : t("{n} references converted to links", { n: count }));
   }
   async showNoteRefs(file) {
     await this.bible.ensureLoaded();
@@ -29215,16 +32493,16 @@ ${md}
       }
       return null;
     }
-    const span = target.closest(".cm-link, .cm-url, .cm-hmd-internal-link");
-    if (!span || !span.closest(".cm-content")) return null;
-    const leaf = this.app.workspace.getLeavesOfType("markdown").find((l) => l.view.containerEl.contains(span));
+    const span2 = target.closest(".cm-link, .cm-url, .cm-hmd-internal-link");
+    if (!span2 || !span2.closest(".cm-content")) return null;
+    const leaf = this.app.workspace.getLeavesOfType("markdown").find((l) => l.view.containerEl.contains(span2));
     const view2 = leaf && leaf.view;
     const cm = view2 && view2.editor && view2.editor.cm;
     if (!cm || !cm.posAtDOM) return null;
     if (forClick && view2.getState().source) return null;
     let pos;
     try {
-      pos = cm.posAtDOM(span);
+      pos = cm.posAtDOM(span2);
     } catch (e) {
       return null;
     }
@@ -29236,7 +32514,7 @@ ${md}
       const head = cm.state.selection.main.head;
       if (head >= line.from + hit.start && head <= line.from + hit.end) return null;
     }
-    return { kind: hit.kind, ref: hit.ref, el: span };
+    return { kind: hit.kind, ref: hit.ref, el: span2 };
   }
   onDocPointer(evt) {
     const pinned = this.hoverInfo && this.hoverInfo.pinned;
@@ -29331,17 +32609,17 @@ ${md}
     const view2 = this.lastMarkdownView;
     const stillOpen = view2 && this.app.workspace.getLeavesOfType("markdown").some((l) => l.view === view2);
     if (!stillOpen || !view2.editor) {
-      new import_obsidian31.Notice(t("First open a note to insert the verse into."));
+      new import_obsidian36.Notice(t("First open a note to insert the verse into."));
       return;
     }
     view2.editor.replaceSelection(this.fillTemplate(info));
-    new import_obsidian31.Notice(t("Inserted into {note}", { note: view2.file ? view2.file.basename : t("note") }));
+    new import_obsidian36.Notice(t("Inserted into {note}", { note: view2.file ? view2.file.basename : t("note") }));
   }
 };
 
 // src/main.js
 var main_default = LampadaPlugin;
-var _test = { wordKey, highlightParts, sourceLabel, norm, NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, studyWeeks, weekFromNumbers, monthStart, plainText, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guidePars, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, updateNotes, writeBookmarks, writeTags, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, noRuby, parseSymbol, refRange };
+var _test = { qrMatrix, qrPath, bibleUrl, lookUp, meanings, placeReadings, readingsOf, finderWebUrl, routeMacLinks, downloadList, printPages, ReadingPlans, freePlace, moveOn, setPlace, chapterUnits, endsOn, mergePlans, parseGospelTables, parseOfficial, parseWhat, planToday, withKeys, rtfText, memorialCodes, focusOf, focusOfCard, insightFor, named, packRows, wordKey, highlightParts, sourceLabel, norm, NoteIndex, markedParts, docParagraphText, docParList, mapRange, findWords, sentences, mergeData, citedParsIn, perspicaciaFinder, olderNews, pageAt, pubRef, parseMapIndex, placeEntries, mapImages, parsePositions, placeList, listNames, parseNameIndex, gridOf, labelTexts, findLabel, guessGrids, groupPlaces, loadMaps, parseOpenBible, chapterVerses, matchByVerses, georeference, distanceKm, routeStats, routePoints, climb, routeToList, routeFromList, parsePoint, placesInText, parseModern, continentOf, countryFinder, wikidataFacts, modernExtra, updateWebViewer, sentenceEnds, splitSentences, alignSentences, ScrabbEditModal, routeStops, graphStep, nearby, scrabbApprox, scrabbCoord, scrabbDate, parseOutline, newsBetween, cmpVersion, showTogether, langOfMeps, mepsOf, i18n: i18n_exports, dataDir, langRoot, epubExtras, LibraryData, issueYears, jwPubUrl, mergeIssues, findDocLabel, parseMeetingHtml, weekStartFromLabel, studyWeeks, weekFromNumbers, monthStart, plainText, dayTextIn, scanHidden, fileAt, folderFiles, subfolders, mdFiles, readFile, fileMeta, linkDest, fileSrc, LampadaView, IndexBuilder, IndexReader, citedCodes, closeness, distance, findVerses, matcher, noteParts, searchMine, notePars, paragraphsOf, stem, terms, LibrarySearch, askLibrary, chatGroup, listChats, saveChat, BibleView, LibraryView, SourceList, askAboutSources, splitCited, guideOrder, guidePars, guideVerse, leadText, parseGuide, parsePresets, suggestComments, BibleSettingTab, jwTokenText, jwlMarker, parseNoteFile, formatNoteBlock, noteFreeText, JwlImporter, JwlExporter, zipFiles, crc32, parseJwlBlocks, sameNoteTitle, updateNotes, updateAnswers, neverArrived, findLocation, backupFiles, writeBookmarks, writeTags, jwTokenCount, splitJwTokens, unzipEntries, buildJwlPlan, jwlTag, formatIssue, jwlNoteBlock, refFromCodes, jwLibraryUrl, cleanSnippet, parseChapterMarkdown, parseVerseList, compressVerses, extractBlock, BibleData, convertBibleEpub, convertPubEpub, noRuby, parseSymbol, refRange };
 /* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade

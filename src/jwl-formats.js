@@ -190,7 +190,14 @@ function buildJwlPlan(SQL, dbBytes, ctx) {
       if (!(r.title || '').trim() && !(r.content || '').trim()) continue;
       pubNotes.push({ ...r, par: r.par || r.markPar || null, mark: r.mark || '', tags: tagsByNote.get(r.id) || [] });
     }
-    return { marks, docMarks, bookmarks, bibleNotes, pubNotes };
+    // Answers in the publications' fields: "document|field" → text (backups of old versions have no such table).
+    const answers = new Map();
+    if (rows("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'InputField'").length) {
+      for (const r of rows('SELECT l.DocumentId AS d, f.TextTag AS t, f.Value AS v FROM InputField f JOIN Location l ON l.LocationId = f.LocationId WHERE l.DocumentId IS NOT NULL')) answers.set(`${r.d}|${r.t}`, r.v || '');
+    }
+    // Every highlight of the backup, also those skipped above (publication not in the library).
+    const markIds = new Set(rows('SELECT UserMarkGuid AS g FROM UserMark').map((r) => r.g));
+    return { marks, docMarks, bookmarks, bibleNotes, pubNotes, answers, markIds };
   } finally {
     db.close();
   }

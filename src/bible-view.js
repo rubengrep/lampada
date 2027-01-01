@@ -1,23 +1,28 @@
 import { compare, lang, pubLangs, t, tLabel } from './i18n.js';
 import { fillPar, fillVerses } from './quotes.js';
+import { ShareModal, bibleUrl } from './share.js';
+import { drawReadings } from './readings.js';
 import { ItemView, Component, Notice, setIcon, debounce, Platform, Menu, normalizePath } from 'obsidian';
 import { GotoModal } from './bible-modals.js';
 import { renderBibleDownload } from './bible-epub.js';
-import { LIB_VIEW_TYPE } from './library-data.js';
+import { CITE_CATEGORIES, LIB_VIEW_TYPE } from './library-data.js';
 import { interline } from './library-view.js';
 import { CopyMarksModal } from './highlight-languages.js';
 import { CATEGORIES, HIGHLIGHTS, SECTION_ORDER, VIEW_TYPE, paneOrder, paneLabel, pubLang } from './constants.js';
 import { geoPlaces, loadMaps, placeFold } from './maps.js';
 import { fileAt, fileMeta, fileSrc, readFile, renderMd } from './file.js';
 import { SCRABB_TYPES } from './scrabb-data.js';
+import { focusOf, named, renderTimeBar } from './time-bar.js';
 import { GEO_LAYERS, renderToday } from './scrabb-geo.js';
 import { linkVerseToScrabb } from './scrabb-modals.js';
 import { BY_SEA_RE, distanceKm, nameMatcher, placesInText, routeStats, routeToList } from './maps-geo.js';
 import { categoryOf, codesFromJwUrl, parseRefLinks, compressVerses, extractBlock, jwTokenText, norm, noteFreeText, parseNoteFile, refFromCodes, splitJwTokens, stripFrontmatter, verseCode } from './text.js';
 import { Pager, ReadingModal, pageKey, paintSelBar, placeSelBar, selectMark, selectedMark, showDefinition } from './reading.js';
-import { GOSPELS, ParallelModal, aiMenu, guidePars, quickDefinition, highlightParts, parallelsInChapter, parseGuide, renderRbi8Verse, showAiSuggestions, verseAiCtx, wordStudy } from './study.js';
+import { GOSPELS, ParallelModal, aiMenu, GUIDE_FEW, bodyPars, guideBookId, guideOrder, guidePars, guideVerse, quickDefinition, highlightParts, parallelsInChapter, parseGuide, renderRbi8Verse, showAiSuggestions, verseAiCtx, wordStudy } from './study.js';
 import { ChapterAudio } from './audio.js';
-import { PlacesModal, addGoToAction, nativeChrome, pubLangItems, noteForm, addViewSwitch, autoHideBars, citedPars, fillCitePreview, hasBibleIn, langName, paneResizer, renderCitedIn, renderNoteCites, pubLangButton, setBarsHidden, viewKeys } from './ui.js';
+import { findInPage } from './find-bar.js';
+import { unitAt } from './reading-plans.js';
+import { PlacesModal, addGoToAction, nativeShell, pubLangItems, noteForm, addViewSwitch, autoHideBars, citedPars, fillCitePreview, hasBibleIn, langName, paneResizer, renderCitedIn, renderNoteCites, pubLangButton, setBarsHidden, viewKeys } from './ui.js';
 
 /* ------------------------------------------------------------------ */
 /* Reader view                                                         */
@@ -152,7 +157,8 @@ class BibleView extends ItemView {
       ['ArrowRight', () => (this.pager.on ? pageKey(this.pager, 1) : (this.stepChapter(1), false))],
       ['ArrowUp', () => (this.primary == null ? true : (this.stepVerse(-1), false))],
       ['ArrowDown', () => (this.primary == null ? true : (this.stepVerse(1), false))],
-      ['Escape', () => (this.clearSelection(), false)],
+      ['Escape', () => (this.findBar ? this.findBar.close() : this.clearSelection(), false)],
+      ['Mod+F', () => !findInPage(this)],
     ]);
 
     // Bursts of resizes (bars closing, phone opening): recalculate only once at the end.
@@ -216,6 +222,20 @@ class BibleView extends ItemView {
     this.plugin.last = { book: d.book.num, chapter: d.chapter, verse: +el.dataset.v, t: Date.now() };
     this.plugin.savePosition(null, this.plugin.last);
     this.plugin.requestSave();
+    const s = this.reading;
+    if (!s) return;
+    const v = this.plugin.last.verse;
+    this.plugin.readingPlans.follow(s, v, false, d.verseCount);
+    // The end is in view: the chapter is read after the time for the verses on the screen.
+    window.clearTimeout(this.endTimer);
+    if (this.endShown()) this.endTimer = window.setTimeout(() => this.reading === s && this.contentEl.isShown() && this.endShown() && this.plugin.readingPlans.follow(s, 0, true, d.verseCount), (d.verseCount - v + 1) * 2000);
+  }
+
+  /** The last verse of the chapter is on the screen. */
+  endShown() {
+    if (this.pager.on) return this.pager.page >= this.pager.pages() - 1;
+    const r = [...this.mainEl.querySelectorAll('.lmp-reader .lmp-verse')].pop()?.getBoundingClientRect();
+    return !!r && r.height > 0 && r.bottom <= this.mainEl.getBoundingClientRect().bottom + 4;
   }
 
   /* ---------------- toolbar ---------------- */
@@ -244,6 +264,7 @@ class BibleView extends ItemView {
     this.audioBtn = btn('headphones', t('Listen to the chapter'), () => this.toggleAudio(), 'lmp-reader-only lmp-desktop-only');
     btn('search', t('Search everywhere'), () => this.plugin.openSearch(this));
     // On the phone these are in the ⋯ menu (fillMenu): the bar stays readable, with the full title.
+    btn('text-search', t('Find in this page'), () => findInPage(this), 'lmp-reader-only lmp-desktop-only');
     this.parBtn = btn('columns-3', t('Parallel accounts'), () => this.toggleParallels(), 'lmp-reader-only lmp-desktop-only');
     this.outlineBtn = btn('list-tree', t('Chapter outline'), () => this.openOutline(), 'lmp-reader-only lmp-desktop-only');
     this.histBtn = btn('history', t('Recently opened'), () => new PlacesModal(this.plugin, null, 'recent').open(), 'lmp-desktop-only');
@@ -422,24 +443,29 @@ class BibleView extends ItemView {
     const s = this.plugin.settings;
     // compact bar (phone, app mode column): recents and bookmarks move here
     // with the native interface the buttons are already in Obsidian's bar (shell.js syncNative)
-    if (!(this.inShell && nativeChrome()) && (Platform.isPhone || (this.histBtn && !this.histBtn.offsetParent))) {
+    if (!nativeShell(this) && (Platform.isPhone || (this.histBtn && !this.histBtn.offsetParent))) {
       menu.addItem((i) => i.setTitle(t('Bookmarks')).setIcon('bookmark').onClick(() => new PlacesModal(this.plugin, this.herePlace(), 'bookmarks').open()));
       menu.addItem((i) => i.setTitle(t('Recently opened')).setIcon('history').onClick(() => new PlacesModal(this.plugin, null, 'recent').open()));
       menu.addSeparator();
     }
     // Native interface (shell): the buttons of Obsidian's bar are not repeated here (those that don't fit there are
     // added by the shell); languages and translations are in the Language button, the switches in Text appearance.
-    const rail = this.inShell && nativeChrome();
+    const rail = nativeShell(this);
     menu.addItem((i) => i.setTitle(t('Go to reference…')).setIcon('locate').onClick(() => this.openGoto()));
     if (rail) menu.addItem((i) => i.setTitle(t('Books and chapters')).setIcon('list').onClick(() => this.titleBtn.click()));
     else menu.addItem((i) => i.setTitle(t('Books of the Bible')).setIcon('library').onClick(() => this.navigate({ mode: 'books' })));
     if (!rail) this.translationItems(menu);
     menu.addItem((i) => i.setTitle(t('Tags')).setIcon('tags').onClick(() => this.navigate({ mode: 'tags' })));
+    if (this.state.mode === 'reader' && this.canLinkLines()) {
+      const on = this.plugin.ui.autoLinks !== false;
+      menu.addItem((i) => i.setTitle(on ? t('Hide link lines') : t('Show link lines')).setIcon(on ? 'unlink' : 'spline').onClick(() => this.toggleLinkLines()));
+    }
     menu.addSeparator();
     menu.addItem((i) => i.setTitle(t('Text appearance…')).setIcon('type').onClick(() => new ReadingModal(this.plugin).open()));
     menu.addSeparator();
     if (this.state.mode === 'reader') {
       if (!rail) {
+        if (Platform.isPhone) menu.addItem((i) => i.setTitle(t('Find in this page')).setIcon('text-search').onClick(() => findInPage(this)));
         if (Platform.isPhone || (this.outlineBtn && !this.outlineBtn.offsetParent))
           menu.addItem((i) => i.setTitle(t('Chapter outline')).setIcon('list-tree').onClick(() => this.openOutline()));
         // compact bar: the headphones are not visible, listening moves here
@@ -455,6 +481,14 @@ class BibleView extends ItemView {
           menu.addItem((i) => i.setTitle(t('Parallel accounts')).setIcon('columns-3').setChecked(!!this.plugin.ui.parallels).onClick(() => this.toggleParallels()));
         menu.addItem((i) => i.setTitle(t('Copy highlights to another language…')).setIcon('languages').onClick(() => this.copyMarksToLang()));
       }
+      const { book, chapter } = this.chapterData || {};
+      if (book) menu.addItem((i) => i.setTitle(t('Share…')).setIcon('share-2').onClick(() => new ShareModal(this.app, this.bible.refLabel({ book: book.num, chapter }), bibleUrl(this.plugin.settings, { book: book.num, chapter })).open()));
+      if (book?.readingsFile)
+        menu.addItem((i) => i.setTitle(t('Pronunciation above the text')).setIcon('a-large-small').setChecked(!!this.plugin.ui.readings).onClick(() => {
+          this.plugin.ui.readings = !this.plugin.ui.readings;
+          this.plugin.requestSave();
+          this.navigate({ ...this.state }, { push: false });
+        }));
       menu.addItem((i) => i.setTitle(t('Ideas on the chapter')).setIcon('lightbulb').onClick((evt) => this.bibleAi(evt, null)));
     }
     const here = this.plugin.leafLocation(this.leaf);
@@ -668,6 +702,7 @@ class BibleView extends ItemView {
       return;
     }
     if (token !== this.renderToken) return;
+    this.clearNoteLinks(); // the line between a word and its note stayed drawn over the next page
 
     if (target.mode === 'tags' || target.mode === 'tag') {
       if (push && this.state.mode) {
@@ -712,6 +747,12 @@ class BibleView extends ItemView {
     if (push && this.state.mode && !(sameChapter && !target.verse)) {
       this.pushHistory();
     }
+    // On to the next chapter: for the reading programs without a daily amount this one is finished.
+    if (this.reading && this.chapterData && mode === 'reader' && !sameChapter) {
+      const next = this.bible.adjacentChapter(this.reading.b, this.reading.c, 1);
+      if (next && next.book === book.num && next.chapter === chapter) this.plugin.readingPlans.follow(this.reading, 0, true, this.chapterData.verseCount, this.endShown());
+    }
+    if (!sameChapter) this.reading = null;
     this.state = { mode, book: book?.num, chapter };
     this.hidePopover();
     this.contentEl.dataset.mode = mode;
@@ -737,6 +778,10 @@ class BibleView extends ItemView {
         this.applyTargetSelection(target);
       } else {
         await this.renderReader(book, chapter, target, token);
+      }
+      if (!(sameChapter && target.verse)) {
+        const plans = this.plugin.readingPlans;
+        plans.load().then(() => token === this.renderToken && (this.reading = plans.open(book.num, chapter, target.verse ?? target.at)));
       }
       this.plugin.last = { book: book.num, chapter, verse: target.verse ?? target.at, t: Date.now() };
       this.plugin.savePosition(null, this.plugin.last);
@@ -927,7 +972,10 @@ class BibleView extends ItemView {
         }
       }
       card.addEventListener('click', (evt) => {
-        if (n.ref && !(evt.metaKey || evt.ctrlKey)) this.navigate({ ...n.ref });
+        const file = evt.metaKey || evt.ctrlKey;
+        const d = !file && n.doc && this.plugin.library.byDocId?.get(n.doc);
+        if (n.ref && !file) this.navigate({ ...n.ref });
+        else if (d) this.plugin.openDocNote(d, n.par);
         else {
           const f = this.bible.getFile(n.path);
           if (f) this.plugin.openNoteAt(f, n.line, evt);
@@ -1078,6 +1126,11 @@ class BibleView extends ItemView {
       }
     }
 
+    if (book.readingsFile && this.plugin.ui.readings) {
+      const list = await this.bible.chapterReadings(book, chapter);
+      if (token !== this.renderToken) return;
+      drawReadings(wrap, list);
+    }
     const nav = wrap.createDiv('lmp-chapter-nav');
     const prev = this.bible.adjacentChapter(book.num, chapter, -1);
     const next = this.bible.adjacentChapter(book.num, chapter, 1);
@@ -1272,13 +1325,34 @@ class BibleView extends ItemView {
     if (this.paneEl) this.paneEl.querySelectorAll('.is-linked').forEach((e) => e.removeClass('is-linked'));
   }
 
+  /** Not on a phone with the pane at the bottom; an open Duo has it at the side, like a tablet. */
+  canLinkLines() {
+    return !Platform.isPhone || !this.bodyEl.hasClass('is-narrow');
+  }
+
+  /** Same switch in the ⋯ menu and in the Note section of the pane. */
+  toggleLinkLines() {
+    this.plugin.ui.autoLinks = this.plugin.ui.autoLinks === false;
+    this.plugin.requestSave();
+    const tg = this.paneEl.querySelector('.lmp-links-toggle');
+    if (tg) this.paintLinkToggle(tg);
+    this.showSelectedNoteLinks();
+  }
+
+  paintLinkToggle(tg) {
+    const on = this.plugin.ui.autoLinks !== false;
+    tg.toggleClass('is-active', on);
+    tg.setAttr('aria-label', on ? t('Hide link lines') : t('Show link lines'));
+    setIcon(tg, on ? 'spline' : 'unlink');
+  }
+
   /**
    * Lines between the highlights and the notes open in the pane: they appear on their own
    * (they can be turned off with the button in the Note section); otherwise only on hover.
    */
   showSelectedNoteLinks() {
     this.clearNoteLinks();
-    if (this.plugin.ui.autoLinks === false || !this.paneEl || Platform.isPhone) return;
+    if (this.plugin.ui.autoLinks === false || !this.paneEl || !this.canLinkLines()) return;
     // only the visible notes (with tabs the Note section can be hidden)
     this.paneEl.querySelectorAll('.lmp-note-card[data-mid]').forEach((card) => card.offsetParent && this.drawNoteConnector(card.dataset.mid, card));
   }
@@ -2019,18 +2093,31 @@ class BibleView extends ItemView {
       this.plugin.toggleBookmark({ book: book.num, chapter: c, verse: v });
       this.renderPane();
     }, !!bm);
+    const plans = this.plugin.readingPlans;
+    const upTo = { b: book.num, c, v: Math.max(...this.selected, v) };
+    const inFree = plans.free().some((x) => unitAt(x.units, upTo) >= 0);
+    if (inFree) {
+      tool('book-open-check', t('I’ve read up to here'), () => {
+        for (const { at } of plans.readTo(upTo, upTo.v >= this.chapterData.verseCount)) {
+          new Notice(at ? t('Next time you continue from {place}', { place: this.bible.refLabel({ book: at.b, chapter: at.c, verse: at.v > 1 ? at.v : undefined }) }) : t('You’ve read it all.'));
+        }
+        if (this.reading) this.reading = plans.open(this.reading.b, this.reading.c);
+      });
+    }
     tool('copy', t('Copy text'), async () => {
       await navigator.clipboard.writeText(`${info.text} (${info.label})`);
       new Notice(t('Verse copied'));
     });
     tool('lightbulb', t('Ideas on these verses'), (evt) => this.bibleAi(evt, [...this.selected]));
-    tool('smartphone', t('Open in JW Library®'), () => this.plugin.openInJwLibrary(info.ref));
+    if (!inFree) tool('smartphone', t('Open in JW Library®'), () => this.plugin.openInJwLibrary(info.ref)); // with seven tools the last one is cut off
     tool('more-horizontal', t('More actions'), (evt) => {
       const menu = new Menu();
+      if (inFree) menu.addItem((it) => it.setTitle(t('Open in JW Library®')).setIcon('smartphone').onClick(() => this.plugin.openInJwLibrary(info.ref)));
       menu.addItem((it) => it.setTitle(t('Copy link')).setIcon('link').onClick(async () => {
         await navigator.clipboard.writeText(info.link);
         new Notice(t('Link copied'));
       }));
+      menu.addItem((it) => it.setTitle(t('Share…')).setIcon('share-2').onClick(() => new ShareModal(this.app, info.label, bibleUrl(this.plugin.settings, { book: book.num, chapter: c, verse: Math.min(...this.selected), to: Math.max(...this.selected) })).open()));
       menu.addItem((it) => it.setTitle(t('Insert into the open note')).setIcon('text-cursor-input').onClick(() => this.plugin.insertIntoNote(info)));
       if (this.plugin.scrabb && this.plugin.scrabb.ready)
         menu.addItem((it) => it.setTitle(t('Link to a SCRABB card…')).setIcon('waypoints').onClick(() => this.linkToScrabb(book, c, v)));
@@ -2088,6 +2175,8 @@ class BibleView extends ItemView {
       const known = new Set(refs ? [...refs.body.matchAll(/bible=(\d{8})/g)].map((m) => m[1]) : []);
       this.renderRbi8(content, book, c, v, token, known).catch((e) => console.warn('[lampada] Bibbia con riferimenti', e));
     };
+    const guide = await this.guideFor(book, c, v);
+    if (token !== this.paneToken) return;
     for (const s of sections) {
       if (token !== this.paneToken) return;
       if (['Media', 'Citato in'].includes(s.title)) await renderRbi();
@@ -2097,7 +2186,7 @@ class BibleView extends ItemView {
       if (s.title === 'Approfondimenti') await this.renderStudyNotes(sec, s.body, src, comp, token);
       else if (s.title === 'Riferimenti') this.renderReferences(sec, s.body, src, this.verseMarks(book, c, v));
       else if (s.title === 'Media') this.renderMedia(sec, s.body, src, comp);
-      else if (s.title === 'Citato in') await this.renderCitedIn(sec, s.body, src, comp);
+      else if (s.title === 'Citato in') await this.renderCitedIn(sec, s.body, src, comp, new Set(guide.map((x) => x.file)));
       else await renderMd(this.app, s.body, sec.createDiv('lmp-md'), src, comp);
       if (s.title === 'Note in calce') this.markFootnotes(sec, book, c, v);
       this.addSectionCount(sec, s.title);
@@ -2107,10 +2196,12 @@ class BibleView extends ItemView {
     await renderRbi();
     if (token !== this.paneToken) return;
     renderMine();
+    this.renderVerseGuide(content, guide);
+    this.renderTimeSection(content, book, c, v);
     this.renderScrabbSection(content, book, c, v);
     await this.renderPlacesSection(content, book, c, v, token);
     if (token !== this.paneToken) return;
-    if (!sections.length && !(parsedNote && parsedNote.blocks.length) && !cites.length)
+    if (!sections.length && !guide.length && !(parsedNote && parsedNote.blocks.length) && !cites.length)
       content.createDiv({ cls: 'lmp-empty', text: t('No study material for this verse.') });
 
     this.buildPaneNav(content, wantNotes ? 'Note' : null);
@@ -2185,6 +2276,24 @@ class BibleView extends ItemView {
     this.paneSpy = null;
     if (want && !saved().has(want)) ui.paneTabs = [...saved(), want];
     apply();
+  }
+
+  /** The timeline of SCRABB around the verse (time-bar.js); no section when the cards have no date for it. */
+  renderTimeSection(content, book, c, v) {
+    const sc = this.plugin.scrabb;
+    const d = this.chapterData;
+    if (!sc || !sc.ready || !d) return;
+    const cards = sc.all();
+    const text = [...d.verseLines.keys()].map((n) => this.bible.verseText(d, n)).join(' ');
+    const at = { book: book.num, chapter: c, verse: v, names: [book.title, this.bible.bookName(book, true)].filter(Boolean), text };
+    const focus = focusOf(cards, at);
+    if (!focus) return;
+    renderTimeBar(this.section(content, 'Tempo').createDiv('lmp-tbar'), cards, {
+      focus,
+      inText: named(cards, at, focus),
+      openCard: (path) => this.plugin.showInScrabb(path),
+      openTimeline: async (path) => (await this.plugin.openScrabb({ tab: 'cronologia' }))?.select?.(path, true),
+    });
   }
 
   /** SCRABB cards that cite the verse, and quick linking of the verse to a card. */
@@ -2325,24 +2434,15 @@ class BibleView extends ItemView {
     sec.dataset.sourcePath = file ? file.path : '';
     const list = sec.createDiv('lmp-notes');
     for (const blk of blocks) await this.renderNoteCard(list, blk, ctx, comp);
-    if (!Platform.isPhone && list.querySelector('.lmp-note-card[data-mid]')) {
+    if (this.canLinkLines() && list.querySelector('.lmp-note-card[data-mid]')) {
       // Button in the section header: connecting lines always visible yes/no
       const summary = sec.parentElement.querySelector('summary');
       const tg = summary.createEl('button', { cls: 'clickable-icon lmp-links-toggle' });
-      const paint = () => {
-        const on = this.plugin.ui.autoLinks !== false;
-        tg.toggleClass('is-active', on);
-        tg.setAttr('aria-label', on ? t('Hide link lines') : t('Show link lines'));
-        setIcon(tg, on ? 'spline' : 'unlink');
-      };
-      paint();
+      this.paintLinkToggle(tg);
       tg.addEventListener('click', (evt) => {
         evt.preventDefault();
         evt.stopPropagation();
-        this.plugin.ui.autoLinks = this.plugin.ui.autoLinks === false;
-        this.plugin.requestSave();
-        paint();
-        this.showSelectedNoteLinks();
+        this.toggleLinkLines();
       });
     }
 
@@ -2515,8 +2615,8 @@ class BibleView extends ItemView {
    * "Citato in" split by type of publication (Watchtower, Books, Videos…), like the library.
    * Each group opens and closes (and remembers it); periodicals from the most recent issue.
    */
-  renderCitedIn(el, md, sourcePath, comp) {
-    return renderCitedIn(this.plugin, el, md, sourcePath, comp);
+  renderCitedIn(el, md, sourcePath, comp, inGuide) {
+    return renderCitedIn(this.plugin, el, md, sourcePath, comp, inGuide);
   }
 
   /** Marks of the verse in the open chapter: cross-references `[{ start, l, w }]` (in order) and words of the notes; null if it is another chapter. */
@@ -2873,48 +2973,10 @@ class BibleView extends ItemView {
     await lib.ensureLoaded().catch(() => null);
     const g = parseGuide(await readFile(this.app, main.file).catch(() => ''));
     const n = g.groups.reduce((s, x) => s + x.items.length, 0);
-    const sec = this.section(content, 'Guida per le ricerche', n ? String(n) : '');
+    const sec = this.section(content, 'Guida alle ricerche', n ? String(n) : '');
     const openEntry = (file) => this.plugin.openPerspicacia({ perspicacia: file, path: main.file.path });
     const head = sec.createDiv({ cls: 'lmp-guide-title', text: main.title, attr: { role: 'button', tabindex: '0', 'aria-label': t('Open the entry') } });
     head.addEventListener('click', () => openEntry(main.file.basename));
-    const item = (list, x) => {
-      const row = list.createDiv('lmp-guide-item');
-      const top = row.createDiv('lmp-guide-item-head');
-      top.createSpan({ cls: 'lmp-guide-item-title', text: x.title });
-      if (x.cite) top.createSpan({ cls: 'lmp-guide-cite', text: x.cite });
-      const d = x.file && lib.byFile && lib.byFile.get(x.file);
-      let run = null;
-      if (x.file && x.file.startsWith('rsg_')) run = () => openEntry(x.file);
-      else if (d) {
-        // the paragraphs cited below (tap to open there); without paragraphs the document is opened
-        let box = null;
-        run = async () => {
-          if (box) return box.remove(), (box = null);
-          box = row.createDiv({ cls: 'lmp-guide-pars', text: t('Loading…') });
-          const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
-          const pars = guidePars(f ? await readFile(this.app, f).catch(() => '') : '', x.cite, x.par);
-          if (!pars.length) {
-            box.remove();
-            box = null;
-            return this.plugin.openLibraryDoc(d);
-          }
-          const at = box;
-          at.empty();
-          for (const p of pars) {
-            const par = at.createDiv({ cls: 'lmp-guide-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Open at paragraph {n}', { n: p }) } });
-            if (!(await fillPar(this.plugin, par, d, p))) par.setText(t('Paragraph text not found.'));
-            par.addEventListener('click', () => this.plugin.openLibraryDoc(d, p));
-          }
-          at.createEl('button', { cls: 'lmp-small-btn', text: t('Open the publication') }).addEventListener('click', () => this.plugin.openLibraryDoc(d, pars[0]));
-        };
-      }
-      else if (x.url) run = () => window.open(x.url);
-      if (!run) return row.addClass('is-missing');
-      top.setAttr('role', 'button');
-      top.setAttr('tabindex', '0');
-      top.addEventListener('click', run);
-      top.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), run()));
-    };
     for (const grp of g.groups) {
       const det = sec.createEl('details', { cls: 'lmp-word-book' });
       const sum = det.createEl('summary', { text: grp.title || main.title });
@@ -2924,7 +2986,7 @@ class BibleView extends ItemView {
         if (det.dataset.done) return;
         det.dataset.done = '1';
         const list = det.createDiv('lmp-guide-list');
-        for (const x of grp.items) item(list, x);
+        for (const x of grp.items) this.guideItem(list, x, { openEntry });
       };
       if (det.open) fill();
       det.addEventListener('toggle', () => det.open && fill());
@@ -2934,6 +2996,131 @@ class BibleView extends ItemView {
       const chips = sec.createDiv('lmp-word-chips lmp-guide-more');
       for (const p of rest) chips.createEl('button', { cls: 'lmp-word-chip', text: p.title }).addEventListener('click', () => openEntry(p.file.basename));
     }
+  }
+
+  /**
+   * A reference of the Research Guide: title and source; tapping it shows the cited paragraphs below (tap one to open it there).
+   * open = already shown; lead = the beginning of the first paragraph as a preview.
+   */
+  guideItem(list, x, { openEntry, open = false, lead = false } = {}) {
+    const PARS = 3; // paragraphs shown before "Show all"
+    const lib = this.plugin.library;
+    const row = list.createDiv('lmp-guide-item');
+    const top = row.createDiv('lmp-guide-item-head');
+    top.createSpan({ cls: 'lmp-guide-item-title', text: x.title });
+    if (x.cite) top.createSpan({ cls: 'lmp-guide-cite', text: x.cite });
+    const d = x.file && lib.byFile && lib.byFile.get(x.file);
+    // A whole article or chapter has no paragraph of its own: `whole` = then the first one.
+    const pars = async (whole) => {
+      const f = fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+      const md = f ? await readFile(this.app, f).catch(() => '') : '';
+      const list = guidePars(md, x.cite, x.par);
+      return list.length || !whole ? list : bodyPars(md).slice(0, 1);
+    };
+    let run = null;
+    if (x.file && x.file.startsWith('rsg_')) run = () => openEntry(x.file);
+    else if (d) {
+      let box = null;
+      run = async (auto) => {
+        if (box) return box.remove(), (box = null), row.removeClass('is-open');
+        const at = (box = row.createDiv({ cls: 'lmp-guide-pars', text: t('Loading…') }));
+        row.addClass('is-open');
+        const found = await pars(auto);
+        if (box !== at) return; // closed meanwhile
+        if (!found.length) {
+          // a whole article or chapter: no single paragraph to show, the document is opened
+          at.remove();
+          box = null;
+          row.removeClass('is-open');
+          return auto ? undefined : this.plugin.openLibraryDoc(d);
+        }
+        at.empty();
+        const add = async (p) => {
+          const par = at.createDiv({ cls: 'lmp-guide-par', attr: { role: 'button', tabindex: '0', 'aria-label': t('Open at paragraph {n}', { n: p }) } });
+          par.addEventListener('click', () => this.plugin.openLibraryDoc(d, p));
+          if (!(await fillPar(this.plugin, par, d, p))) par.setText(t('Paragraph text not found.'));
+        };
+        const few = found.length > PARS + 1 ? found.slice(0, PARS) : found;
+        for (const p of few) await add(p);
+        if (few.length < found.length) {
+          const more = at.createEl('button', { cls: 'lmp-small-btn', text: t('Show all ({n})', { n: found.length }) });
+          more.addEventListener('click', async () => {
+            const end = more.nextSibling;
+            more.remove();
+            for (const p of found.slice(PARS)) await add(p);
+            if (end) at.appendChild(end);
+          });
+        }
+        at.createEl('button', { cls: 'lmp-small-btn', text: t('Open the publication') }).addEventListener('click', () => this.plugin.openLibraryDoc(d, found[0]));
+      };
+    } else if (x.url) run = () => window.open(x.url);
+    if (!run) return row.addClass('is-missing'), row;
+    top.setAttr('role', 'button');
+    top.setAttr('tabindex', '0');
+    top.addEventListener('click', () => run());
+    top.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), run()));
+    if (open && d) run(true);
+    else if (lead && d)
+      pars(true).then((l) => l.length && fillPar(this.plugin, top.createDiv('lmp-guide-lead'), d, l[0], { max: 170 })).catch(() => null);
+    return row;
+  }
+
+  /** References of the Research Guide for the verse, if the Guide is in the library: [] otherwise. */
+  async guideFor(book, c, v) {
+    const lib = this.plugin.library;
+    await lib.ensureLoaded().catch(() => null);
+    const d = lib.byDocId && lib.byDocId.get(guideBookId(book.num));
+    const f = d && fileAt(this.app, `${d.pub.prefix}${d.rel}`);
+    return f ? guideVerse(await readFile(this.app, f).catch(() => ''), verseCode(book.num, c, v)) : [];
+  }
+
+  /**
+   * "Research Guide" of the verse. One or two references: their text is already open. Up to six: all of them.
+   * More: a filter by type of publication, the widest studies first, then "Show all".
+   */
+  renderVerseGuide(content, refs) {
+    if (!refs.length) return;
+    const { docCats: cats, docDates: dates } = this.plugin.bible;
+    const labels = new Map(CITE_CATEGORIES);
+    const items = guideOrder(refs, (x) => cats?.get(x.file) || 'altre', (x) => dates?.get(x.file)?.key);
+    const sec = this.section(content, 'Guida', String(items.length));
+    const many = items.length > GUIDE_FEW;
+    const bar = many && sec.createDiv('lmp-guide-types');
+    const list = sec.createDiv('lmp-guide-cards');
+    let cat = null;
+    let all = false;
+    const draw = () => {
+      list.empty();
+      const of = cat ? items.filter((x) => x.cat === cat) : items;
+      const shown = all || cat || !many ? of : of.slice(0, GUIDE_FEW);
+      for (const x of shown) {
+        const row = this.guideItem(list, x, { openEntry: (file) => this.plugin.openPerspicacia({ perspicacia: file, path: '' }), open: items.length <= 2, lead: many && !all && !cat && x.broad });
+        row.addClass(`lmp-guide-card`);
+        row.dataset.cat = x.cat;
+        row.toggleClass('is-broad', x.broad);
+        row.prepend(createDiv({ cls: 'lmp-guide-cat', text: tLabel(labels.get(x.cat) || x.cat) }));
+      }
+      if (shown.length < of.length)
+        list.createEl('button', { cls: 'lmp-small-btn', text: t('Show all ({n})', { n: of.length }) }).addEventListener('click', () => {
+          all = true;
+          draw();
+        });
+      bar && bar.querySelectorAll('button').forEach((b) => {
+        b.toggleClass('is-active', b.dataset.cat === cat);
+        b.setAttr('aria-pressed', String(b.dataset.cat === cat));
+      });
+    };
+    if (bar)
+      for (const k of [...labels.keys()].filter((k) => items.some((x) => x.cat === k))) {
+        const b = bar.createEl('button', { cls: 'lmp-guide-type', attr: { 'data-cat': k } });
+        b.createSpan({ text: tLabel(labels.get(k)) });
+        b.createSpan({ cls: 'lmp-guide-type-n', text: String(items.filter((x) => x.cat === k).length) });
+        b.addEventListener('click', () => {
+          cat = cat === k ? null : k;
+          draw();
+        });
+      }
+    draw();
   }
 
   appendHighlighted(el, key, text) {

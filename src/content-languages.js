@@ -11,9 +11,11 @@
 // bookInfo      lines of a book's note               psalm     "Salmo 23" (the book is "Salmi"), if the Bible doesn't say it
 // aliases       book abbreviations written by hand, besides those of the Bible (Italian: EXTRA_ALIASES)
 // maps          titles of the map index (Insight), of the names (atlas), of the list of places, caption, and "See" in the names
+// insight       words an Insight article begins with when it is about a prophet or a place (several people and places share a name)
 // Without `study` the weeks come from the numbers in the headings (studyWeeks), as in the languages without a card.
 const SHEETS = {
   it: {
+    insight: { prophet: 'profeta', place: 'città cittadina villaggio località luogo monte regione valle fiume torrente paese territorio deserto isola bassopiano pianura porto distretto provincia impero capitale accampamento sorgente' },
     months: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
     dates: 'dm',
     contents: 'Indice',
@@ -25,6 +27,7 @@ const SHEETS = {
     maps: { index: 'Indice delle cartine', names: 'Indice dei nomi', places: 'Luoghi indicati sulla cartina', caption: 'CARTINA:', see: 'Vedi' },
   },
   en: {
+    insight: { prophet: 'prophet', place: 'city town village site location place mountain region valley river land territory wilderness island plain port district province empire capital encampment spring country' },
     months: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
     dates: 'md',
     contents: 'Table of Contents',
@@ -48,6 +51,7 @@ const SHEETS = {
     },
   },
   es: {
+    insight: { prophet: 'profeta', place: 'ciudad pueblo aldea localidad lugar monte montaña región valle río país territorio desierto isla llanura puerto distrito provincia imperio capital manantial' },
     months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
     dates: 'dm',
     contents: 'Índice',
@@ -72,6 +76,7 @@ const SHEETS = {
     },
   },
   fr: {
+    insight: { prophet: 'prophète', place: 'ville village localité lieu mont montagne région vallée fleuve pays territoire désert île plaine port district province empire capitale source' },
     months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
     dates: 'dm',
     contents: 'Sommaire',
@@ -92,6 +97,7 @@ const SHEETS = {
     },
   },
   pt: {
+    insight: { prophet: 'profeta', place: 'cidade povoado aldeia localidade lugar monte região vale rio país território deserto ilha planície porto distrito província império capital' },
     months: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
     dates: 'dm',
     contents: 'Artigos',
@@ -112,6 +118,7 @@ const SHEETS = {
     },
   },
   de: {
+    insight: { prophet: 'prophet', place: 'stadt ort dorf berg gebiet tal fluss land wüste insel ebene hafen provinz reich hauptstadt lagerplatz quelle' },
     months: ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'],
     dates: 'dm',
     contents: 'Inhaltsverzeichnis',
@@ -157,9 +164,11 @@ const isAnswer = (text) => ANSWER_WORDS.has(text.toLowerCase());
 const learnAnswers = (words) => (words || []).forEach((w) => ANSWER_WORDS.add(w.toLowerCase()));
 const BOOK_INFO = Object.assign({}, ...all.map((s) => s.bookInfo));
 // "par.", "parr.", "pars.", "párr.", "párrs.", "Abs.", "§", "§§"
+const INSIGHT_PROPHETS = [...new Set(all.map((s) => s.insight.prophet))];
+const INSIGHT_PLACES = [...new Set(all.flatMap((s) => s.insight.place.split(' ')))];
 const PAR_ABBR = '(?:\\bp(?:arr?|ars|árrs?)\\.|\\bAbs\\.|§§?)';
 
 /** Map titles in every language: mapWords('index') → ['Indice delle cartine', 'Index to Maps', …]. */
 const mapWords = (k) => all.flatMap((s) => s.maps[k]);
 
-export { BOOK_INFO, CONTENTS_TITLES, LABEL_KIND, LABEL_WORDS, MONTH_NAMES, PAR_ABBR, SHEETS, STUDY_RE, isAnswer, learnAnswers, mapWords, monthIndex, sheet };
+export { BOOK_INFO, CONTENTS_TITLES, INSIGHT_PLACES, INSIGHT_PROPHETS, LABEL_KIND, LABEL_WORDS, MONTH_NAMES, PAR_ABBR, SHEETS, STUDY_RE, isAnswer, learnAnswers, mapWords, monthIndex, sheet };

@@ -172,16 +172,20 @@ function parseGuide(md) {
   return { groups: groups.filter((g) => g.items.length) };
 }
 
+/** Numbers of the paragraphs of real text: no titles, pictures, captions or short lines. */
+const bodyPars = (md) => [...stripFrontmatter(String(md)).matchAll(/^(?![#!>|]).{60,}\s\^p(\d+)\s*$/gm)].map((m) => +m[1]);
+
 /**
  * Paragraphs (^pN) of a Research Guide reference: the numbers of the citation («parr. 18-21», «par. 15», «parr. 4, 6»)
- * searched in the document (lines starting with <sup>number</sup>); if there are none, the one in the link. At most 8.
+ * searched in the document (lines starting with <sup>number</sup>). Insight has no numbers: as many paragraphs from the one in
+ * the link (from the first, without a link, if the citation starts at 1). Otherwise only the one in the link. At most 40.
  */
 function guidePars(md, cite, anchor) {
   const want = new Set();
   const m = new RegExp(`${PAR_ABBR}\\s*([\\d,\\s-]+)`).exec(cite || '');
   for (const part of m ? m[1].split(',') : []) {
     const [a, b] = part.split('-').map((x) => parseInt(x, 10));
-    for (let n = a; n <= (b || a) && want.size < 8; n++) want.add(n);
+    for (let n = a; n <= (b || a) && want.size < 40; n++) want.add(n);
   }
   const out = [];
   if (want.size)
@@ -189,8 +193,81 @@ function guidePars(md, cite, anchor) {
       const p = /^(?:\*\*)?<sup>(\d+)<\/sup>.*\^p(\d+)\s*$/.exec(l);
       if (p && want.has(+p[1])) out.push(+p[2]);
     }
+  if (!out.length && want.size && (anchor || want.has(1))) {
+    const body = bodyPars(md);
+    const at = anchor ? body.indexOf(anchor) : 0;
+    const first = Math.min(...want);
+    let n = 0;
+    while (want.has(first + n)) n++;
+    if (at >= 0) out.push(...body.slice(at, at + n));
+  }
   if (!out.length && anchor) out.push(anchor);
   return out;
+}
+
+/**
+ * Research Guide page of a Bible book → references of a verse, in the order of the Guide: [{ title, file, par, url, cite }].
+ * Each verse is a line with only its link; the references follow. code = "01003015".
+ */
+function guideVerse(md, code) {
+  const out = [];
+  let on = false;
+  let lines = [];
+  const close = () => {
+    if (on) out.push(...parseGuide(lines.join('\n')).groups.flatMap((g) => g.items));
+    lines = [];
+  };
+  for (const line of stripFrontmatter(md).split('\n')) {
+    const head = /^\[[^\]]+\]\((jwlibrary:[^)]+)\)\s*\^p\d+\s*$/.exec(line);
+    if (!head) {
+      if (on) lines.push(line);
+      continue;
+    }
+    close();
+    const [a, b] = codesFromJwUrl(head[1]) || [];
+    on = +code >= +a && +code <= +(b || a);
+  }
+  close();
+  return out;
+}
+
+/** The Guide has one page per Bible book, with the same document number in every language: Genesis 1200029010 … Revelation 1200029075. */
+const guideBookId = (book) => String(1200029009 + book);
+
+/** How much text a reference covers, about in paragraphs: "parr. 6-33" = 28; "pp. 14-19" = 6 pages; a whole article or chapter = 20. */
+function guideSize({ cite, par }) {
+  const span = (list) => list.split(',').reduce((n, x) => {
+    const [a, b] = x.split('-').map((y) => parseInt(y, 10));
+    return n + (a ? Math.max((b || a) - a, 0) + 1 : 0);
+  }, 0);
+  const pars = new RegExp(`${PAR_ABBR}\\s*([\\d,\\s-]+)`).exec(cite || '');
+  if (pars) return span(pars[1]);
+  const pages = /(\d+-\d+)$/.exec(cite || '');
+  return pages ? span(pages[1]) * 5 : par ? 4 : 20;
+}
+
+const GUIDE_BROAD = 12; // paragraphs from which a reference is a study of its own
+const GUIDE_FEW = 6;
+const GUIDE_FIRST = ['perspicacia', 'torre-di-guardia', 'libri', 'opuscoli'];
+
+/**
+ * References of a verse → the same with `cat`, `broad`, in the order to show. Up to six: the order of the Guide. More: the
+ * first six are the widest studies, taken in turn from each type of publication; then the others by type. Periodicals from the latest.
+ */
+function guideOrder(items, catOf, dateOf) {
+  const all = items.map((x) => ({ ...x, cat: catOf(x), size: guideSize(x) })).map((x) => ({ ...x, broad: x.size >= GUIDE_BROAD }));
+  if (all.length <= GUIDE_FEW) return all;
+  const rank = (c) => GUIDE_FIRST.indexOf(c) + 1 || 99;
+  const cats = [...new Set(all.map((x) => x.cat))].sort((a, b) => rank(a) - rank(b));
+  const by = cats.map((c) => all.filter((x) => x.cat === c).sort((a, b) => b.broad - a.broad || String(dateOf(b) || '').localeCompare(String(dateOf(a) || '')) || b.size - a.size));
+  const top = [];
+  for (const broad of [true, false])
+    for (let i = 0; top.length < GUIDE_FEW && i < all.length; i++)
+      for (const l of by) {
+        const x = l.filter((y) => y.broad === broad)[i];
+        if (x && top.length < GUIDE_FEW) top.push(x);
+      }
+  return [...top, ...by.flat().filter((x) => !top.includes(x))];
 }
 
 /* ---------------- parallel accounts (appendix A7) ---------------- */
@@ -199,7 +276,7 @@ const GOSPELS = [40, 41, 42, 43];
 
 /**
  * Events of Jesus' life from the A7 tables of the study Bible: place, event and four cells
- * (Matthew, Mark, Luke, John). Empty cells are lines with a single non-breaking space.
+ * (Matthew, Mark, Luke, John; `last` = last verse, also when it is in another chapter). Empty cells are lines with a single non-breaking space.
  */
 function parallelEvents(plugin) {
   return memo(plugin, 'parallels', async () => {
@@ -214,7 +291,7 @@ function parallelEvents(plugin) {
         if (/^ \s*$/.test(t)) items.push({ cell: [] });
         else if (/^\[.*bible=/.test(t.trim())) {
           const refs = [];
-          for (const m of t.matchAll(/\(jwlibrary:[^)]*bible=(\d+)(?:-(\d+))?\)/g)) refs.push(refFromCodes(m[1], m[2]));
+          for (const m of t.matchAll(/\(jwlibrary:[^)]*bible=(\d+)(?:-(\d+))?\)/g)) refs.push({ ...refFromCodes(m[1], m[2]), last: +(m[2] || m[1]).slice(5) });
           items.push({ cell: refs });
         } else if (t.trim()) items.push({ text: t.trim() });
       }
@@ -1108,4 +1185,4 @@ async function renderRbi8Verse(plugin, sec, ref, { alive, onRef, refresh, known 
   draw();
 }
 
-export { wordKey, showAnswerRework, reworkAnswer, guidePars, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };
+export { wordKey, showAnswerRework, reworkAnswer, GUIDE_FEW, bodyPars, guideBookId, guideOrder, guidePars, guideVerse, parseGuide, AI_DEFAULT_MODEL, openRouter, withUserStyle, DEFAULT_PRESETS, aiMenu, askAboutSources, renderAskBox, splitCited, showAiSuggestions, GOSPELS, ParallelModal, SourceList, addScriptureSources, highlightParts, leadText, parallelEvents, parallelsInChapter, parsePresets, plain, quickDefinition, renderRbi8Verse, suggestComments, verseAiCtx, wordStudy };

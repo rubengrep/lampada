@@ -1,6 +1,7 @@
 import { Modal, Platform, debounce } from 'obsidian';
 import { FONT_CHOICES } from './constants.js';
-import { t, tLabel } from './i18n.js';
+import { lookUp } from './dictionary.js';
+import { contentLang, t, tLabel } from './i18n.js';
 import { quickDefinition } from './study.js';
 import { hasSelection, setBarsHidden } from './ui.js';
 
@@ -211,6 +212,14 @@ class Pager {
     el.scrollIntoView({ block });
   }
 
+  /** Brings a piece of text into view (find in page): its page, or the middle of the screen if it is not visible. */
+  revealRange(r) {
+    if (this.on) return this.goTo(this.pageOf(r));
+    const b = r.getBoundingClientRect();
+    const v = this.el.getBoundingClientRect();
+    if (b.top < v.top + 60 || b.bottom > v.bottom - 60) this.el.scrollTop += b.top - v.top - v.height / 3;
+  }
+
   updateFoot() {
     if (!this.foot.isShown()) return;
     const el = this.el;
@@ -281,10 +290,11 @@ function showDefinition(view, el, text, open, placed) {
   el.empty();
   el.hide();
   view.selBar.removeClass('has-def');
-  if (!/^[\p{L}'’-]{3,40}$/u.test(word)) return;
+  if (!/^[\p{L}\p{M}'’-]{1,40}$/u.test(word)) return;
   quickDefinition(view.plugin, word)
     .then((def) => {
-      if (!def || token !== view.defToken || !view.selInfo) return;
+      if (token !== view.defToken || !view.selInfo) return;
+      if (!def) return offerDictionary(view, el, word, token, placed);
       el.createDiv({ cls: 'lmp-selbar-def-title', text: `${def.title} · ${tLabel(def.source)}` });
       if (def.text) el.createDiv({ cls: 'lmp-selbar-def-text', text: def.text });
       el.onclick = () => open(def);
@@ -293,6 +303,27 @@ function showDefinition(view, el, text, open, placed) {
       placed();
     })
     .catch(() => null);
+}
+
+/** Word of which the publications have no entry: the dictionary of Wiktionary, asked only with a tap (the word is sent there). */
+function offerDictionary(view, el, word, token, placed) {
+  const show = () => {
+    el.show();
+    view.selBar.addClass('has-def');
+    placed();
+  };
+  const title = el.createDiv({ cls: 'lmp-selbar-def-title', text: t('Look up “{word}” in the dictionary', { word }) });
+  el.onclick = async () => {
+    el.onclick = null;
+    title.setText(t('Searching…'));
+    const r = await lookUp(word, contentLang(view.plugin.settings)).catch((e) => ({ error: e.message || String(e) }));
+    if (token !== view.defToken || !view.selInfo) return;
+    title.setText(r ? r.error || `${r.title} · Wiktionary` : t('No results'));
+    if (r?.text) el.createDiv({ cls: 'lmp-selbar-def-text is-dictionary', text: r.text });
+    if (r?.url) el.onclick = () => window.open(r.url);
+    placed();
+  };
+  show();
 }
 
 /** Selection bar: below the chosen text; on touch, away from the iOS menu (at the bottom, or in a side column if wide). */

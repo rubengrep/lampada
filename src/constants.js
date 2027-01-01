@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
   symbol: 'nwtsty',
   // Language of the Bible downloaded from the EPUB (site code: I, E…).
   bibleLang: 'I',
+  favLangs: [], // starred publication languages (site codes), first in every menu
   moreLangs: [], // other publication languages chosen by the user (site codes), after the main ones
   // Interface language: 'auto' = that of Obsidian (see i18n.js).
   uiLang: 'auto',
@@ -121,8 +122,10 @@ const PANE_SECTIONS = [
   ['Note in calce', 'Note in calce'],
   ['Riferimenti', 'Riferimenti'],
   ['Bibbia con riferimenti', 'Rbi8'],
+  ['Tempo', 'Linea del tempo'],
   ['Nelle mie note', 'Nelle mie note'],
   ['Media', 'Media'],
+  ['Guida', 'Guida alle ricerche'],
   ['Citato in', 'Citato in'],
   ['Luoghi', 'Luoghi del capitolo'],
   ['SCRABB', 'SCRABB'],

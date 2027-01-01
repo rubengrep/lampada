@@ -196,6 +196,7 @@ class BibleData {
         chapterName: b.chapterName || '',
         dir: b.rel ? b.rel.split('/').slice(0, -1).join('/') : `${this.folder}/${b.slug || b.file}`,
         versesFile: b.versesFile || null,
+        readingsFile: b.readingsFile || null, // pronunciation of the characters (Japanese)
       }))
       .sort((a, b) => a.num - b.num);
     this.byNum = new Map(this.books.map((b) => [b.num, b]));
@@ -271,6 +272,14 @@ class BibleData {
     }
     this.outlines.set(book.num, items);
     return items;
+  }
+
+  /** Pronunciation of a chapter: [characters, reading, …] in the order of the text. */
+  async chapterReadings(book, ch) {
+    this.readings ??= new Map();
+    const path = `${this.prefix}${book.readingsFile}`;
+    if (!this.readings.has(path)) this.readings.clear(), this.readings.set(path, await this.plugin.readJson(path));
+    return this.readings.get(path)?.[ch] || [];
   }
 
   async getChapter(bookNum, ch) {

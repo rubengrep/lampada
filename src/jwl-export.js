@@ -1,10 +1,11 @@
 import { Modal, Setting, normalizePath } from 'obsidian';
 import { JWL_COLORS, jwlTag, langOfMeps, mepsOf, unzipEntries } from './jwl-formats.js';
-import { baseLang } from './constants.js';
+import { baseLang, pubLang } from './constants.js';
 import { JwlImportModal, JwlImporter, wholeNote } from './jwl-import.js';
 import { JWL_MARKER_RE, jwTokenCount, parseCode } from './text.js';
 import { t } from './i18n.js';
 import { bookmarkKey } from './ui.js';
+import { dbRows, findLocation } from './jwl-db.js';
 
 /* ------------------------------------------------------------------ */
 /* Export of a JW Library® backup (.jwlibrary)                         */
@@ -140,14 +141,14 @@ function sameNoteTitle(blockTitle, dbTitle) {
   return blockTitle === old.slice(0, 160).trim() || (blockTitle === 'Nota' && !old);
 }
 
-/** Rows of a query on the backup database, as objects. */
-function dbRows(db, sql, params = []) {
-  const st = db.prepare(sql);
-  const out = [];
-  st.bind(params);
-  while (st.step()) out.push(st.getAsObject());
-  st.free();
-  return out;
+/** The files of the new archive: those of the starting one (the other files too, without them the restore fails) with the new manifest and database. */
+function backupFiles(entries, dbName, manifest, bytes) {
+  const own = ['manifest.json', dbName];
+  return [
+    { name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify(manifest)) },
+    { name: dbName, data: bytes },
+    ...Object.entries(entries).filter(([name]) => !own.includes(name) && !name.endsWith('/')).map(([name, data]) => ({ name, data })),
+  ];
 }
 
 /**
@@ -197,12 +198,12 @@ async function writeBookmarks(db, list, gone, place) {
     const p = await place(b);
     if (!p) continue;
     const l = dbRows(db, 'SELECT KeySymbol AS k, MepsLanguage AS m, IssueTagNumber AS i FROM Location WHERE LocationId = ?', [p.loc])[0];
-    let pub = dbRows(db, 'SELECT LocationId AS id FROM Location WHERE Type = 1 AND KeySymbol = ? AND MepsLanguage = ? AND IssueTagNumber = ?', [l.k, l.m, l.i])[0];
+    let pub = findLocation(db, { Type: 1, KeySymbol: l.k, MepsLanguage: l.m, IssueTagNumber: l.i });
     if (!pub) {
       db.run('INSERT INTO Location (KeySymbol, MepsLanguage, IssueTagNumber, Type) VALUES (?, ?, ?, 1)', [l.k, l.m, l.i]);
-      pub = dbRows(db, 'SELECT last_insert_rowid() AS id')[0];
+      pub = dbRows(db, 'SELECT last_insert_rowid() AS id')[0].id;
     }
-    const used = new Set(dbRows(db, 'SELECT Slot AS s FROM Bookmark WHERE PublicationLocationId = ?', [pub.id]).map((r) => r.s));
+    const used = new Set(dbRows(db, 'SELECT Slot AS s FROM Bookmark WHERE PublicationLocationId = ?', [pub]).map((r) => r.s));
     const slot = [...Array(BOOKMARK_SLOTS).keys()].find((s) => !used.has(s));
     if (slot === undefined) {
       res.full++;
@@ -210,7 +211,7 @@ async function writeBookmarks(db, list, gone, place) {
     }
     const block = b.doc ? b.par || null : b.verse;
     db.run('INSERT INTO Bookmark (LocationId, PublicationLocationId, Slot, Title, Snippet, BlockType, BlockIdentifier) VALUES (?, ?, ?, ?, ?, ?, ?)', [
-      p.loc, pub.id, slot, p.title, p.snippet || null, block ? (b.doc ? 1 : 2) : 0, block,
+      p.loc, pub, slot, p.title, p.snippet || null, block ? (b.doc ? 1 : 2) : 0, block,
     ]);
     res.added++;
   }
@@ -239,7 +240,9 @@ class JwlExporter {
     const SQL = await this.importer.loadSqlJs(progress);
     const db = new SQL.Database(entries[dbName]);
     const res = { added: 0, updated: 0, deleted: 0, notesUpdated: 0, notesAdded: 0, notesSkipped: 0, tags: 0 };
+    const fresh = new Set(); // highlights the backup did not have: neverArrived() needs to know them
     let bytes;
+    let more;
     try {
       const one = (sql, params) => {
         const st = db.prepare(sql);
@@ -267,8 +270,8 @@ class JwlExporter {
       };
       const locationId = (b, c, meps = loc.m) => {
         const bl = bibleLoc(meps);
-        const r = one('SELECT LocationId AS id FROM Location WHERE BookNumber = ? AND ChapterNumber = ? AND KeySymbol = ? AND MepsLanguage = ? AND Type = 0', [b, c, bl.k, bl.m]);
-        if (r) return r.id;
+        const found = findLocation(db, { Type: 0, BookNumber: b, ChapterNumber: c, KeySymbol: bl.k, MepsLanguage: bl.m });
+        if (found) return found;
         const book = meps === loc.m ? this.bible.byNum.get(b) : null;
         exec('INSERT INTO Location (BookNumber, ChapterNumber, KeySymbol, MepsLanguage, Type, Title, IssueTagNumber) VALUES (?, ?, ?, ?, 0, ?, 0)', [
           b,
@@ -302,10 +305,10 @@ class JwlExporter {
         let i = m.loc ? m.loc.i : 0;
         if (!m.loc && d && d.issue && /^\d{6,8}$/.test(d.issue)) i = +d.issue.padEnd(8, '0');
         const lang = m.loc && m.loc.lang != null ? m.loc.lang : mepsOf(m.lang, baseLang(this.plugin.settings));
-        const r =
-          one('SELECT LocationId AS id FROM Location WHERE DocumentId = ? AND KeySymbol = ? AND IssueTagNumber = ? AND MepsLanguage = ? AND Type = 0', [+m.doc, k, i, lang]) ||
-          one('SELECT LocationId AS id FROM Location WHERE DocumentId = ? AND MepsLanguage = ? AND Type = 0', [+m.doc, lang]);
-        if (r) return r.id;
+        const found =
+          findLocation(db, { Type: 0, DocumentId: +m.doc, KeySymbol: k, IssueTagNumber: i, MepsLanguage: lang }) ||
+          findLocation(db, { Type: 0, DocumentId: +m.doc, MepsLanguage: lang });
+        if (found) return found;
         exec('INSERT INTO Location (DocumentId, IssueTagNumber, KeySymbol, MepsLanguage, Type, Title) VALUES (?, ?, ?, ?, 0, ?)', [+m.doc, i, k, lang, d ? d.title : null]);
         return lastId();
       };
@@ -333,6 +336,7 @@ class JwlExporter {
             m.id,
           ]);
           id = lastId();
+          fresh.add(m);
           res.added++;
         }
         for (const r of ranges) {
@@ -432,6 +436,7 @@ class JwlExporter {
           } else res.notesSkipped++;
         }
       }
+      more = await this.plugin.ask('backupOut', db, (l) => mepsOf(l, pubLang(this.plugin.settings)));
       bytes = db.export();
     } finally {
       db.close();
@@ -443,12 +448,7 @@ class JwlExporter {
     manifest.name = name;
     manifest.creationDate = stamp;
     manifest.userDataBackup = { ...manifest.userDataBackup, databaseName: dbName, deviceName: 'Obsidian', lastModifiedDate: stamp, hash: await sha256Hex(bytes) };
-    const files = [
-      { name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify(manifest)) },
-      { name: dbName, data: bytes },
-    ];
-    if (entries['default_thumbnail.png']) files.push({ name: 'default_thumbnail.png', data: entries['default_thumbnail.png'] });
-    const zip = await zipFiles(files);
+    const zip = await zipFiles(backupFiles(entries, dbName, manifest, bytes));
     const outFolder = `${this.importer.baseFolder}/Esportati`;
     await this.importer.ensureFolder(outFolder);
     const outPath = `${outFolder}/${name}`;
@@ -456,15 +456,17 @@ class JwlExporter {
 
     // The exported backup becomes the new base: it is what will be restored into JW Library®.
     await a.writeBinary(this.plugin.jwlBasePath, zip.buffer);
-    this.plugin.jwlBase = { ...base, name, device: 'Obsidian', date: stamp, importedAt: new Date().toISOString() };
+    this.plugin.jwlBase = { ...base, name, device: 'Obsidian', date: stamp, importedAt: new Date().toISOString(), tracked: base.device !== 'Obsidian' || !!base.tracked };
     for (const m of this.plugin.marks) {
       m.src = 'jwl';
       m.mod = false;
       m.t = Date.now();
+      if (fresh.has(m)) m.sent = m.t;
     }
     this.plugin.deletedJwl = [];
     await this.plugin.saveAll();
-    return { ...res, path: outPath };
+    await more?.done();
+    return { ...res, more: more?.text, path: outPath };
   }
 }
 
@@ -518,6 +520,7 @@ class JwlExportModal extends Modal {
             if (bm.added || bm.deleted) ul.createEl('li', { text: t('Bookmarks: {added} new, {deleted} deleted', { added: bm.added, deleted: bm.deleted }) });
             if (bm.full) ul.createEl('li', { text: t('Bookmarks left out: {n}. JW Library® has room for ten in each publication: remove some to make room.', { n: bm.full }) });
             if (res.tags) ul.createEl('li', { text: t('Tags added to the notes: {n}', { n: res.tags }) });
+            if (res.more) ul.createEl('li', { text: res.more });
             if (res.answers) ul.createEl('li', { text: t('Answers in publications: {n}', { n: res.answers }) });
             ul.createEl('li', { text: res.path });
             const p = this.statusEl.createEl('p', { cls: 'setting-item-description' });
@@ -537,4 +540,4 @@ class JwlExportModal extends Modal {
   }
 }
 
-export { JWL_COLOR_INDEX, CRC_TABLE, crc32, zipFiles, sha256Hex, jwlStamp, parseJwlBlocks, sameNoteTitle, writeBookmarks, writeTags, JwlExporter, JwlExportModal };
+export { JWL_COLOR_INDEX, CRC_TABLE, crc32, zipFiles, sha256Hex, jwlStamp, parseJwlBlocks, sameNoteTitle, findLocation, backupFiles, writeBookmarks, writeTags, JwlExporter, JwlExportModal };

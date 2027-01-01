@@ -65,7 +65,7 @@ class BibleSettingTab extends PluginSettingTab {
         })
       )
       .addButton((b) =>
-        b.setButtonText(t('Other languages…')).onClick(() =>
+        b.setButtonText(t('Other languages and favorites…')).onClick(() =>
           new LanguageModal(this.plugin, async (v) => {
             await this.plugin.setPubLang(v);
             this.display();

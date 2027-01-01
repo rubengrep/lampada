@@ -1,4 +1,4 @@
-import { FuzzySuggestModal, Modal, normalizePath, requestUrl } from 'obsidian';
+import { FuzzySuggestModal, Modal, normalizePath, requestUrl, setIcon } from 'obsidian';
 import { jwDownload } from './jw-download.js';
 import { compare, langNameHere, langName, LANGUAGES, pubLangs, t } from './i18n.js';
 import { baseLang, langRoot, pubLang } from './constants.js';
@@ -20,6 +20,15 @@ const slugify = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const jwLink = (a, b) => `jwlibrary:///finder?bible=${a}${b && b !== a ? `-${b}` : ''}`;
 /** Without the reading aids over Japanese and Chinese characters (<ruby>漢<rt>かん</rt></ruby>): they would end up in the text. */
 const noRuby = (html) => html.replace(/<r[pt]\b[^>]*>[\s\S]*?<\/r[pt]>/g, '');
+/** What noRuby takes away, in the order of the text: [characters, reading, characters, reading…]. */
+function readingsOf(html) {
+  const out = [];
+  const text = (s) => decode(s.replace(/<[^>]*>/g, ''));
+  for (const [, x] of html.matchAll(/<ruby\b[^>]*>([\s\S]*?)<\/ruby>/g)) {
+    for (const [, base, rt] of x.replace(/<rp\b[^>]*>[\s\S]*?<\/rp>/g, '').matchAll(/([\s\S]*?)<rt\b[^>]*>([\s\S]*?)<\/rt>/g)) if (text(base) && text(rt)) out.push(text(base), text(rt));
+  }
+  return out;
+}
 const q = (s) => JSON.stringify(String(s));
 
 /**
@@ -151,6 +160,8 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
       return '';
     });
     body = body.replace(/<div class="groupFootnote">[\s\S]*$/, '');
+    const readings = readingsOf(body);
+    if (readings.length) (b.readings ??= {})[c.ch] = readings;
     const paras = [];
     for (const m of body.matchAll(/<(h[1-6]|p)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
       let t = inlineMd(m[3], st).replace(/^[ \t]+|[ \t]+$/g, '');
@@ -182,7 +193,9 @@ async function convertBibleEpub(buffer, { symbol = EPUB_SYMBOL, title = '', lang
     out.set(rel, `${fm.join('\n')}\n\n# ${b.title}\n\n## Capitoli\n\n${b.chapters.map((ch) => `[[${b.slug}_${ch}|${ch}]]`).join(' ')}\n`);
     const versesFile = `${b.dir}/${b.slug}.versi.json`;
     out.set(versesFile, JSON.stringify({ version: 1, symbol, book: b.num, slug: b.slug, verses: b.verses }));
-    index.books[b.num] = { file: b.slug, rel, title: b.title, slug: b.slug, abbr: b.abbr, chapters: b.chapters, versesFile, ...(b.chapterName ? { chapterName: b.chapterName } : {}) };
+    const readingsFile = b.readings && `${b.dir}/${b.slug}.readings.json`;
+    if (readingsFile) out.set(readingsFile, JSON.stringify(b.readings));
+    index.books[b.num] = { file: b.slug, rel, title: b.title, slug: b.slug, abbr: b.abbr, chapters: b.chapters, versesFile, ...(b.chapterName ? { chapterName: b.chapterName } : {}), ...(readingsFile ? { readingsFile } : {}) };
   }
   // The index last: if the writing is interrupted, Lampada does not find a half Bible.
   out.set(`index/${symbol}.json`, JSON.stringify(index));
@@ -269,7 +282,7 @@ function renderBibleDownload(plugin, el, opts = {}) {
   const fill = (value) => {
     sel.empty();
     for (const [k, n] of pubLangs({ ...plugin.settings, bibleLang: value })) sel.createEl('option', { value: k, text: n });
-    sel.createEl('option', { value: '', text: t('Other languages…') });
+    sel.createEl('option', { value: '', text: t('Other languages and favorites…') });
     sel.value = value;
   };
   let chosen = plugin.settings.bibleLang || 'I';
@@ -314,18 +327,45 @@ function renderBibleDownload(plugin, el, opts = {}) {
   return box;
 }
 
-/** All the languages with a Bible to download: searched by name, in that language or in the interface one. */
+/** All the languages with a Bible to download: searched by name, in that language or in the interface one. The star puts a language first, here and in the menus. */
 class LanguageModal extends FuzzySuggestModal {
   constructor(plugin, onChoose) {
     super(plugin.app);
+    this.plugin = plugin;
     this.onChoose = onChoose;
     this.setPlaceholder(t('Search among {n} languages…', { n: LANGUAGES.length }));
   }
   getItems() {
-    return LANGUAGES.map(([code, , , english]) => ({ code, name: langName(code), here: langNameHere(code), english })).sort((a, b) => compare(a.here, b.here));
+    return LANGUAGES.map(([code, , , english]) => ({ code, name: langName(code), here: langNameHere(code), english })).sort((a, b) => this.isFav(b.code) - this.isFav(a.code) || compare(a.here, b.here));
   }
   getItemText({ name, here, english }) {
     return [...new Set([here, name, english])].join(' · ');
+  }
+  isFav(code) {
+    return (this.plugin.settings.favLangs || []).includes(code);
+  }
+  renderSuggestion(match, el) {
+    super.renderSuggestion(match, el);
+    const { code, here } = match.item;
+    el.addClass('lmp-lang-row');
+    const star = el.createEl('button', { cls: 'clickable-icon lmp-lang-star', attr: { type: 'button' } });
+    setIcon(star, 'star');
+    const show = () => {
+      star.toggleClass('is-on', this.isFav(code));
+      star.setAttribute('aria-pressed', String(this.isFav(code)));
+      star.setAttribute('aria-label', this.isFav(code) ? t('Remove {language} from favorites', { language: here }) : t('Add {language} to favorites', { language: here }));
+    };
+    show();
+    // only the star: the row under it would choose the language
+    star.addEventListener('click', (evt) => {
+      evt.preventDefault();
+      evt.stopPropagation();
+      const s = this.plugin.settings;
+      const favs = s.favLangs || [];
+      s.favLangs = this.isFav(code) ? favs.filter((c) => c !== code) : [...favs, code];
+      show();
+      this.plugin.saveAll(false);
+    });
   }
   onChooseItem(l) {
     this.onChoose(l.code);
@@ -360,4 +400,4 @@ class BibleDownloadModal extends Modal {
   }
 }
 
-export { BibleDownloadModal, LanguageModal, convertBibleEpub, decode, downloadBible, epubInfo, jwLink, mb, noRuby, q, renderBibleDownload, slugify };
+export { BibleDownloadModal, LanguageModal, convertBibleEpub, decode, downloadBible, epubInfo, jwLink, mb, noRuby, q, readingsOf, renderBibleDownload, slugify };

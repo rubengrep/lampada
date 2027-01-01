@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/it/hero.webp" alt="Lampada: Genesi 3 con evidenziazioni e note collegate, e la pagina Oggi sul telefono" width="100%">
+  <img src="docs/en/hero.webp" alt="Lampada: Genesi 3 con evidenziazioni e note collegate, e la pagina Oggi sul telefono" width="100%">
 </p>
 
 <h1 align="center">Lampada: studio approfondito della Bibbia in Obsidian</h1>
@@ -55,33 +55,33 @@ Se non hai mai usato Obsidian, non devi impararlo prima: in **modalità app** ve
 
 Evidenzi «Dio ha detto davvero» in Genesi 3 e scrivi un pensiero. Una linea unisce la nota proprio a quelle parole, così quando rileggi ricordi subito a cosa pensavi.
 
-![Genesi 3 con evidenziazioni di vari colori e tre note unite da linee alle parole evidenziate](docs/it/bible.webp)
+![Genesi 3 con evidenziazioni di vari colori e tre note unite da linee alle parole evidenziate](docs/en/bible.webp)
 
 ## Tutto sul versetto, in un solo pannello
 
 Tocchi un versetto e si apre il pannello. Scegli tu quali sezioni vedere, anche tutte insieme: le tue note, le note in calce, i riferimenti marginali con il testo già scritto per esteso, i punti dei tuoi appunti in cui lo hai citato e le schede di studio collegate.
 
-![Genesi 3:15 con le sezioni del pannello aperte: la nota sul versetto, le note in calce e i riferimenti marginali con il testo](docs/it/verse.webp)
+![Genesi 3:15 con le sezioni del pannello aperte: la nota sul versetto, le note in calce e i riferimenti marginali con il testo](docs/en/verse.webp)
 
 ## Da una parola a tutta la Bibbia
 
 Selezioni una parola e tocchi «Studia la parola»: Lampada elenca tutti i versetti in cui compare, libro per libro, comprese le parole con la stessa radice. Se la tua biblioteca li contiene, prima trovi il glossario e gli approfondimenti che la spiegano. Per un versetto, un paragrafo o un discorso da preparare, passi da un collegamento all'altro senza perdere il punto.
 
-![Studio della parola «riscatto» da Matteo 20:28: glossario, note di studio e versetti in cui compare](docs/it/word.webp)
+![Studio della parola «riscatto» da Matteo 20:28: glossario, note di studio e versetti in cui compare](docs/en/word.webp)
 
 ## Vai più a fondo, senza lasciare la pagina
 
 **Approfondimenti e riferimenti.** Accanto al versetto leggi la spiegazione delle parole, i versetti collegati e le pubblicazioni che lo citano. Ogni link si apre lì.
 
-![Matteo 24:14 con gli approfondimenti su ogni espressione, i riferimenti e le pubblicazioni che citano il versetto](docs/it/refs.webp)
+![Matteo 24:14 con gli approfondimenti su ogni espressione, i riferimenti e le pubblicazioni che citano il versetto](docs/en/refs.webp)
 
 **I luoghi del capitolo.** Paolo salpa da Troas: dov'è, e quanto dista Filippi? I luoghi nominati nel capitolo sono sulla cartina, con il percorso, la distanza e i giorni di viaggio.
 
-![Atti 16 con i luoghi del capitolo sulla cartina e il percorso del viaggio](docs/it/journey.webp)
+![Atti 16 con i luoghi del capitolo sulla cartina e il percorso del viaggio](docs/en/journey.webp)
 
 **Racconti paralleli.** Lo stesso avvenimento in Matteo, Marco, Luca e Giovanni, affiancati, per notare i particolari che aggiunge ognuno.
 
-![Gesù sfama 5.000 uomini nei quattro Vangeli, affiancati](docs/it/parallels.webp)
+![Gesù sfama 5.000 uomini nei quattro Vangeli, affiancati](docs/en/parallels.webp)
 
 > Riferimenti marginali, approfondimenti, glossario, luoghi, racconti paralleli e citazioni compaiono quando la tua biblioteca contiene le fonti da cui provengono. I file EPUB di jw.org non li comprendono tutti.
 
@@ -89,19 +89,19 @@ Selezioni una parola e tocchi «Studia la parola»: Lampada elenca tutti i verse
 
 Prendi appunti come hai sempre fatto in Obsidian. I riferimenti biblici diventano cliccabili da soli, con l'anteprima del testo, e dal versetto ritrovi la nota anche dopo anni. Per inserire il versetto intero scrivi `@mt 6:33`.
 
-![La Bibbia aperta accanto a una nota di Obsidian](docs/it/notes.webp)
+![La Bibbia aperta accanto a una nota di Obsidian](docs/en/notes.webp)
 
 ## Tutto quello che ti serve, fianco a fianco
 
 Obsidian divide la finestra in tutti i riquadri che vuoi, e Lampada può stare in ognuno: un PDF da una parte, la Bibbia dall’altra e sotto un articolo di studio. Trascini una scheda verso un bordo e si apre un riquadro nuovo, oppure la sposti in una finestra a parte, magari su un secondo schermo. Ogni riquadro tiene il suo punto.
 
-![Un PDF a sinistra, Matteo 6 in alto a destra e sotto un articolo di studio, in tre riquadri di Obsidian](docs/it/windows.webp)
+![Un PDF a sinistra, Matteo 6 in alto a destra e sotto un articolo di studio, in tre riquadri di Obsidian](docs/en/windows.webp)
 
 ## La settimana di adunanze è già pronta
 
 La pagina **Oggi** riunisce la scrittura del giorno, la lettura biblica, l'adunanza infrasettimanale e lo studio della *Torre di Guardia*. Scrivi i commenti nei campi «La tua risposta», sotto ogni domanda, e in sala li hai sul telefono.
 
-![Il programma della settimana e un articolo di studio con le risposte](docs/it/meetings.webp)
+![Il programma della settimana e un articolo di studio con le risposte](docs/en/meetings.webp)
 
 ## Due lingue, uno studio solo
 
@@ -114,7 +114,7 @@ Per chi serve in un campo di un'altra lingua. Leggi lo stesso articolo o lo stes
 
 Le pubblicazioni possono essere in una qualsiasi delle **218 lingue** che hanno la Bibbia in EPUB su jw.org. L'interfaccia è in italiano, inglese, spagnolo, francese, portoghese e tedesco.
 
-![Un articolo di studio in italiano e in inglese, affiancati](docs/it/languages.webp)
+![Un articolo di studio in italiano e in inglese, affiancati](docs/en/languages.webp)
 
 <details>
 <summary><b>Vedi tutte le 218 lingue</b></summary>
@@ -129,16 +129,16 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/it/tool-refs.webp" alt=""><br><b>Il riferimento marginale, lì dove sei</b><br>Tocchi la letterina: i versetti a cui rimanda si aprono sopra il testo.</td>
-    <td width="50%" valign="top"><img src="docs/it/tool-card.webp" alt=""><br><b>Dal versetto a una scheda</b><br>Colleghi un versetto a un personaggio, un luogo o una qualità, e lo ritrovi da entrambe le parti.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-refs.webp" alt=""><br><b>Il riferimento marginale, lì dove sei</b><br>Tocchi la letterina: i versetti a cui rimanda si aprono sopra il testo.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-card.webp" alt=""><br><b>Dal versetto a una scheda</b><br>Colleghi un versetto a un personaggio, un luogo o una qualità, e lo ritrovi da entrambe le parti.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/it/tool-colours.webp" alt=""><br><b>Sei colori, parola per parola</b><br>Selezioni il testo e scegli il colore. Dalla stessa barra aggiungi una nota, copi o studi la parola.</td>
-    <td width="50%" valign="top"><img src="docs/it/tool-preview.webp" alt=""><br><b>Il versetto senza perdere il punto</b><br>Tocchi un riferimento in un articolo: il testo si apre lì.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-colours.webp" alt=""><br><b>Sei colori, parola per parola</b><br>Selezioni il testo e scegli il colore. Dalla stessa barra aggiungi una nota, copi o studi la parola.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-preview.webp" alt=""><br><b>Il versetto senza perdere il punto</b><br>Tocchi un riferimento in un articolo: il testo si apre lì.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/it/tool-lines.webp" alt=""><br><b>Frase per frase</b><br>Sotto ogni frase, la sua traduzione nell'altra lingua.</td>
-    <td width="50%" valign="top"><img src="docs/it/tool-text.webp" alt=""><br><b>Il testo come piace a te</b><br>Carattere, dimensione, interlinea, margini e tema, diversi su ogni dispositivo.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-lines.webp" alt=""><br><b>Frase per frase</b><br>Sotto ogni frase, la sua traduzione nell'altra lingua.</td>
+    <td width="50%" valign="top"><img src="docs/en/tool-text.webp" alt=""><br><b>Il testo come piace a te</b><br>Carattere, dimensione, interlinea, margini e tema, diversi su ogni dispositivo.</td>
   </tr>
 </table>
 
@@ -146,7 +146,7 @@ Abkhaz – аԥсуа · Abua · Afrikaans · Aja · Albanian – shqip · Altai
 
 Una sola ricerca per versetti, titoli, paragrafi delle pubblicazioni e le tue cartelle di appunti. Funziona sul dispositivo, anche senza internet: basta creare l'indice una volta, dalla pagina **Chiedi**.
 
-![La ricerca «perdonare» con pubblicazioni, schede di studio, appunti personali e paragrafi](docs/it/search.webp)
+![La ricerca «perdonare» con pubblicazioni, schede di studio, appunti personali e paragrafi](docs/en/search.webp)
 
 ## Chiedi alla tua biblioteca
 
@@ -157,7 +157,7 @@ Una sola ricerca per versetti, titoli, paragrafi delle pubblicazioni e le tue ca
 3. **Risponde con le fonti.** Accanto alle affermazioni trovi i paragrafi usati: ne tocchi uno e controlli nel contesto.
 4. **Approfondisci.** Continui a chiedere nella stessa conversazione, che resta salvata con le tue note.
 
-![Una domanda vera a Chiedi, «Come posso perdonare chi mi ha ferito profondamente?», con la risposta e le fonti](docs/it/ask.webp)
+![Una domanda vera a Chiedi, «Come posso perdonare chi mi ha ferito profondamente?», con la risposta e le fonti](docs/en/ask.webp)
 
 Ha l'istruzione di usare solo le fonti trovate e di dire quando non bastano. Può comunque sbagliare: usalo per trovare il materiale, poi leggi e ragiona tu.
 
@@ -178,27 +178,27 @@ L'assistente è **facoltativo e spento in partenza**. Funziona con una tua chiav
 
 Il nome viene da un progetto di studio personale ed è un acronimo: ***S**istema di **C**orrelazione, **R**icerche e **A**ppunti **B**asati sulla **B**ibbia*. L'idea è rimasta quella. Mentre studi o ascolti un discorso annoti un principio, un'illustrazione o un luogo, e lo colleghi a quello che hai già. A poco a poco i collegamenti crescono da soli.
 
-![La rete dei collegamenti e la scheda «Perdonare di cuore»](docs/it/scrabb.webp)
+![La rete dei collegamenti e la scheda «Perdonare di cuore»](docs/en/scrabb.webp)
 
 Le stesse schede diventano una **cronologia** e una **cartina** da esplorare, con i percorsi, le distanze e i giorni di cammino.
 
-![La cronologia biblica e il secondo viaggio di Paolo sulla cartina](docs/it/places.webp)
+![La cronologia biblica e il secondo viaggio di Paolo sulla cartina](docs/en/places.webp)
 
 **Le cartine della tua biblioteca, riunite.** Lampada cerca tra le pubblicazioni che hai quelle che contengono cartine: *Perspicacia nello studio delle Scritture*, *Vedete il buon paese* e le appendici della Bibbia per lo studio. Le raccoglie in un elenco in cui cerchi una cartina o un luogo, e porta i luoghi su un'unica cartina navigabile. Sul Mac legge anche i nomi scritti sulle cartine, per trovare il punto di ogni luogo.
 
 **Anche il dislivello.** In Luca 10:30 un uomo scende da Gerusalemme a Gerico. Quanto scende? Quasi 1.000 metri in 22 km. Per ogni percorso vedi la distanza, i giorni di viaggio a piedi, con gli asini o con i cammelli, e il profilo delle salite e delle discese.
 
-![La strada da Gerusalemme a Gerico sulla cartina, con i giorni di viaggio e il profilo del dislivello](docs/it/climb.webp)
+![La strada da Gerusalemme a Gerico sulla cartina, con i giorni di viaggio e il profilo del dislivello](docs/en/climb.webp)
 
 ## In tasca, sul tavolo, a libro
 
 Sul telefono le linguette stanno in basso e il pannello di studio sale con il dito. Su tablet e pieghevoli leggi su due pagine, come in un libro. Scegli carattere, margini e tema: Carta, Seppia o Notte.
 
-![Lampada sul telefono in tema scuro e a due pagine su un pieghevole](docs/it/devices.webp)
+![Lampada sul telefono in tema scuro e a due pagine su un pieghevole](docs/en/devices.webp)
 
 Lampada è **compatibile con iPhone Duo**: aperto a libro, mostra una pagina per ogni lato della piega.
 
-![Lampada su iPhone Duo: aperto, con Genesi 3 su due pagine, e chiuso, con la pagina Oggi](docs/it/duo.webp)
+![Lampada su iPhone Duo: aperto, con Genesi 3 su due pagine, e chiuso, con la pagina Oggi](docs/en/duo.webp)
 
 ## Funziona insieme a JW Library®
 
